@@ -107,6 +107,11 @@ On metallicity evolution: "the metallicity-evolution slope (ZH beta, the zevo ar
 wiki/research/experiments/e-dust-bump.md) should be part of the production default".
 On this section: "make sure all the defaults are well saved in apporpriate skillsl, wiki etc".
 
+Liu Hao, 2026-11-29, on the LEGA-C fits on the 15 Gyr grid: "C/N free should be
+default! c/n fixed should never be used atp". The notebook default of
+`abundance_response` is `data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105`, so
+`cfe` and `nfe` are free. `scripts/experiment.py` refuses `abundance_response: null`.
+
 The M1_210210 configs of 2026-09-29 and 2026-09-30 under `results/` set
 `diffuse_Ebump` to `Uniform(low=0.0, high=12.0)`; their records state it. The notebook
 default is `Uniform(low=0.0, high=6.0)`.

@@ -71,7 +71,7 @@ These settings are the same in each fit of each run in the table "C and N in eac
 
 | Parameter | State | Prior or value | Source |
 |---|---|---|---|
-| `cfe`, [C/Fe] | Free only when `abundance_response` is set. When it is null: fixed, solar-scaled as in the grid. | Uniform −0.3 to +0.5 dex | `PRIORS`. Cell 8: `if cn_response is None: joint_priors.pop("cfe")`. P25 §2.4. |
+| `cfe`, [C/Fe] | Free when `abundance_response` is set, the notebook default since 2026-11-29. When it is null: fixed, solar-scaled as in the grid; `scripts/experiment.py` refuses null. | Uniform −0.3 to +0.5 dex | `PRIORS`. Cell 8: `if cn_response is None: joint_priors.pop("cfe")`. P25 §2.4. |
 | `nfe`, [N/Fe] | Same as `cfe` | Uniform −0.3 to +1.0 dex | Same as `cfe` |
 | `logzsol`, [Fe/H] | Free | Uniform on the grid, −2.5 to +0.5 | Cell 8, `joint_priors["logzsol"]`. `model/metallicity_axis_logzsol` in `ceridwen_result.h5`. |
 | `zh_beta_unit` | Free | Uniform 0 to 1. It sets how [Fe/H] rises with formed mass. | `PRIORS`. Cell 8, `zh_from_mass`. |
@@ -155,7 +155,7 @@ Summary:
 
 1. The grid is α-MC: MIST v2.5 isochrones, C3K v2.3 spectra and one Kroupa IMF (P25 §2.1 to §2.3).
 2. One [α/Fe] sets O, Ne, Mg, Si, S, Ar, Ca and Ti together. No α element is free alone (P25 §2.1, §2.4).
-3. C and N are solar-scaled in the grid (P25 §2.4). Ceridwen adds the alf C and N response with free `cfe` and `nfe` only when `abundance_response` is set. See "Free and fixed parameters". There is no free Na.
+3. C and N are solar-scaled in the grid (P25 §2.4). Ceridwen adds the alf C and N response with free `cfe` and `nfe` when `abundance_response` is set, the default since 2026-11-29. See "Free and fixed parameters". There is no free Na.
 4. The line list is "tuned to the observed high-resolution spectra of the Sun and Arcturus for 4728 Å–1 μm" (P25 §2.2). The paper states nothing for shorter wavelengths. The LEGA-C window 4074.5 to 4666.1 Å is fully below 4728 Å. See "Blue of 4728 Å" below.
 5. `logzsol` is [Fe/H], not total metallicity (`ceridwen/docs/afe.md:47-51`).
 6. The age axis has 107 nodes with a step of 0.05 dex (P25 §2.3). One step is 12.2 % in age. Four nodes are older than 13.8 Gyr.

@@ -85,6 +85,9 @@ def configuration(path, revision):
         if arm.keys() - {'settings', 'priors'}:
             raise ValueError(f'unknown fields in arm {name}')
         arm_settings = merge(settings, arm.get('settings', {}))
+        # Liu Hao, 2026-11-29: "c/n fixed should never be used atp".
+        if 'abundance_response' in arm_settings and arm_settings['abundance_response'] is None:
+            raise ValueError(f'arm {name}: abundance_response null fixes C and N; new fits keep them free')
         arm_priors = merge(priors, arm.get('priors', {}))
         for expression in arm_priors.values():
             if not isinstance(expression, str):

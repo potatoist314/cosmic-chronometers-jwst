@@ -71,6 +71,26 @@ def test_invalid_configuration_fails_locally(config, bad):
         exp.configuration(config, 'abc')
 
 
+def test_production_notebook_frees_c_and_n_and_refuses_them_fixed(config, monkeypatch):
+    notebook = (exp.ROOT / exp.engine.NOTEBOOK).read_text()
+    monkeypatch.setattr(exp.engine, 'git', lambda *args, **kw: notebook)
+    config.write_text(json.dumps({'targets': ['M1_210210', 'M3_119700'],
+                                  'arms': {'a': {}, 'b': {'settings': {'sfh_grid_age': 15.0}}}}))
+    assert {cell['settings']['abundance_response'] for cell in exp.configuration(config, 'abc')} == {
+        'data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105'}
+    config.write_text(json.dumps({'arms': {'a': {}, 'fixed': {'settings': {'abundance_response': None}}}}))
+    with pytest.raises(ValueError, match='arm fixed'):
+        exp.configuration(config, 'abc')
+
+
+def test_target_inputs_take_the_default_alf_files(monkeypatch):
+    monkeypatch.setattr(exp.vast.subprocess, 'check_output',
+                        lambda *a, **kw: json.dumps({'M1_210210': 'legac_M1_210210_v2.0.fits'}))
+    files = exp.vast.target_inputs(['M1_210210'])
+    alf = [name for name in files if name.startswith('data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105/')]
+    assert len(alf) == 25 and all(name.endswith('.abund.krpa.s100') for name in alf)
+
+
 def test_fit_downloads_then_destroys_and_resume_does_not_rent(run, cloud, monkeypatch):
     _, state = cloud
     pulls = []

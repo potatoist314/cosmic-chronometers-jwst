@@ -456,7 +456,7 @@ def _assembled(request, **settings):
         if isinstance(node, ast.Assign) and any(
                 isinstance(t, ast.Name) and t.id in {"SETTINGS", "PRIORS"} for t in node.targets):
             exec(compile(ast.Module(body=[node], type_ignores=[]), "settings", "exec"), env)
-    env["SETTINGS"].update(settings)
+    env["SETTINGS"].update({"abundance_response": None, **settings})  # the tiny grid has no alf response
     wave = jnp.geomspace(1000., 30000., 256)
     # logzsol range [-1.6, 0]: holds the mass-mapped logzsol_bins at theta_init (down to -1.1).
     env["ssp"] = SSPDataAfe(jnp.array([-3.0, -1.4]), jnp.array([-3., -1., 0., 1.2]), wave,

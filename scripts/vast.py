@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import hashlib
 import os
@@ -369,6 +370,14 @@ def selected_inputs(cells):
     return sorted(files)
 
 
+def notebook_settings():
+    """SETTINGS of the working-tree production notebook."""
+    cells = json.loads((PROJECT_ROOT / 'notebooks/ceridwen_integrated_photometry_spectra.ipynb').read_text())['cells']
+    top = next(''.join(c['source']) for c in cells if 'SETTINGS = {' in ''.join(c['source']))
+    return next(ast.literal_eval(node.value) for node in ast.parse(top).body if isinstance(node, ast.Assign)
+                and getattr(node.targets[0], 'id', None) == 'SETTINGS')
+
+
 def target_inputs(targets, photometry="cosmos2025_uv"):
     """Resolve catalogue filenames with the local scientific interpreter."""
     code = """
@@ -382,8 +391,10 @@ print(json.dumps({text(row['SPECT_ID']): text(row['Filename']) for row in catalo
     filenames = json.loads(subprocess.check_output([
         str(PROJECT_ROOT / 'ceridwen/.venv/bin/python'), '-c', code,
         str(PROJECT_ROOT / 'data/raw/legac_dr2/legaCdr2.fits.gz')], text=True))
+    # The notebook default response files: these runners fit with the notebook SETTINGS.
+    settings = {'photometry': photometry, 'abundance_response': notebook_settings()['abundance_response']}
     files = selected_inputs([{'target': target, 'target_metadata': {'filename': filenames[target]},
-                             'settings': {'photometry': photometry}} for target in targets])
+                             'settings': settings} for target in targets])
     for name in files:
         if not (PROJECT_ROOT / name).is_file():
             raise SweepError(f'missing selected input: {name}')

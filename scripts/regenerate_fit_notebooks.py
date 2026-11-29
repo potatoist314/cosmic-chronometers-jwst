@@ -65,6 +65,7 @@ def stored_fit(result_dir: Path) -> dict:
             "dust_law": "noll" if "diffuse_tau_noll" in names else "kriek_conroy",
             "free_zred": "zred" in names,
             "free_sigma": "sigma_smooth" in names,
+            "free_cn": "cfe" in names,
             "absolute_z": "Z" in names,
         }
 
@@ -100,6 +101,8 @@ def compact_notebook(result_dir: Path, fit: dict, settings_override: dict | None
         replacements.append((r'\n    "zred": "[^\n]*\n', "\n"))
     if not fit["free_sigma"]:
         replacements.append((r'\n    "sigma_smooth": "[^\n]*\n', "\n"))
+    if not fit["free_cn"]:
+        replacements.append((r'"abundance_response": "[^"]*",', '"abundance_response": None,'))
     for pattern, replacement in replacements:
         top.source, count = re.subn(pattern, replacement, top.source)
         assert count == 1, pattern

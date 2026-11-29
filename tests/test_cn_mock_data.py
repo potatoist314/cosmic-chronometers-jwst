@@ -39,7 +39,7 @@ def test_real_model_injection_round_trips_in_spectrum_and_photometry(monkeypatch
     np.testing.assert_array_equal(loaded["spectrum_wave"], a["spectrum_wave"])
     np.testing.assert_array_equal(loaded["FILTER_NAMES"], a["filter_names"])
     np.testing.assert_array_equal(loaded["spectrum_mask"], enabled["spectrum_mask"])
-    assert loaded["cn_response"] is None
+    assert loaded["cn_response"].source == enabled["cn_response"].source
 
 
 def test_mock_file_is_a_selected_modal_input():
