@@ -1659,4 +1659,4 @@
 ## [2026-11-29] codebase | C and N free by default
 
 - Pages: `notes/model.md`, `index.md`
-- Change: `SETTINGS["abundance_response"]` in `notebooks/ceridwen_integrated_photometry_spectra.ipynb` defaults to `data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105`, so `cfe` and `nfe` are free in each new fit; `scripts/experiment.py` refuses `abundance_response: null`; `scripts/vast.py` `target_inputs` uploads the default alf files. Liu Hao: "C/N free should be default! c/n fixed should never be used atp"; card t_590dd59a.
+- Change: `SETTINGS["abundance_response"]` in `notebooks/ceridwen_integrated_photometry_spectra.ipynb` defaults to `data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105`, so `cfe` and `nfe` are free in each new fit; `scripts/experiment.py` refuses `abundance_response: null`; `scripts/vast.py` `target_inputs` uploads the default alf files; `scripts/regenerate_fit_notebooks.py` keeps C and N fixed for a stored fit without `cfe`. Liu Hao: "C/N free should be default! c/n fixed should never be used atp"; card t_590dd59a.
