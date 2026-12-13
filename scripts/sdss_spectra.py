@@ -80,10 +80,9 @@ BRIGHTSKY = 1 << 23
 AB_OFFSET = {"u": -0.04, "g": 0.0, "r": 0.0, "i": 0.0, "z": 0.02}
 
 
-def process(row: dict, photometry: str = "model") -> dict:
-    plate, mjd, fiber = int(row["plate"]), int(row["mjd"]), int(row["fiberID"])
-    target = f"{plate:04d}-{mjd}-{fiber:04d}"
-    coadd = fits.getdata(RAW / "spectra" / f"spec-{target}.fits", "COADD")
+def read_coadd(path: Path, ebv: float):
+    """Deredden the native SDSS spectrum and its error before aperture scaling."""
+    coadd = fits.getdata(path, "COADD")
     wave = 10.0 ** coadd["loglam"].astype(float)
     ivar = coadd["ivar"].astype(float)
     valid = (ivar > 0) & ((coadd["and_mask"] & BRIGHTSKY) == 0)
@@ -91,9 +90,16 @@ def process(row: dict, photometry: str = "model") -> dict:
         error = np.where(ivar > 0, ivar ** -0.5, 0.0)
     wdisp = coadd["wdisp"].astype(float)
     lsf_sigma = np.interp(wave, wave[wdisp > 0], wdisp[wdisp > 0]) * 1e-4 * np.log(10.0) * wave
-    ebv = float(row["extinction_r"]) / SF11_R
     extinction = 10.0 ** (0.4 * 3.1 * ebv * np.asarray(cardelli(wave, tau_card=1.0, R_v_card=3.1)))
     flux, error = coadd["flux"].astype(float) * extinction, error * extinction
+    return wave, flux, error, valid, lsf_sigma
+
+
+def process(row: dict, photometry: str = "model") -> dict:
+    plate, mjd, fiber = int(row["plate"]), int(row["mjd"]), int(row["fiberID"])
+    target = f"{plate:04d}-{mjd}-{fiber:04d}"
+    ebv = float(row["extinction_r"]) / SF11_R
+    wave, flux, error, valid, lsf_sigma = read_coadd(RAW / "spectra" / f"spec-{target}.fits", ebv)
 
     bands, filters, maggies, maggie_errors = [], [], [], []
     for band, name in SDSS_BANDS.items():

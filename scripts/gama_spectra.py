@@ -6,6 +6,11 @@ Input: data/raw/gama_dr4/ from scripts/download_gama_dr4.py.
 Output: data/processed/gama_dr4/<CATAID>.fits (SPECTRUM and PHOTOMETRY tables, fit metadata in
 the primary header) and data/processed/gama_dr4/summary.csv.
 
+With --hunt, use the matched SDSS DR17 COADD (scripts/sdss_spectra.py),
+its own redshift and velocity dispersion, and GAMA gkv EBV and photometry.
+The Hunt reconstruction in data/raw/gama_hunt2026/ has a separate
+hunt_summary.csv and hunt-<CATAID>.fits files in the same output folder.
+
 Spectrum (SpecAllv27 FITS file; header ROW1-ROW5)
 - Row 1: flux-calibrated spectrum in 1E-17 erg/s/cm^2/A; row 2: 1 sigma error. Linear
   wavelength axis CRVAL1, CRPIX1, CD1_1. Wavelengths are in air (Hopkins et al. 2013,
@@ -36,6 +41,7 @@ total flux; median LSF sigma in km/s; R = lambda / FWHM at 4800 and 7250 A; HEL_
 
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -50,6 +56,7 @@ from specutils.utils.wcs_utils import air_to_vac
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "external/sedpy_jax"))
 from ceridwen.dust.attenuation_laws import cardelli  # noqa: E402
+from sdss_spectra import read_coadd  # noqa: E402
 from manga_aperture_spectra import read_csv, synthetic_maggies  # noqa: E402
 from sedpy_jax.observate import load_filters  # noqa: E402
 
@@ -86,8 +93,7 @@ def gkv_maggies(row: dict) -> tuple[list, list, list, list]:
     return bands, filters, maggies, maggie_errors
 
 
-def process(row: dict) -> dict:
-    target = row["CATAID"]
+def aaomega(row: dict):
     with fits.open(RAW / "spectra" / f"{row['SPECID']}.fit") as hdul:
         header, data = hdul[0].header, hdul[0].data.astype(float)
     pixel = np.arange(header["NAXIS1"]) + 1.0
@@ -101,27 +107,45 @@ def process(row: dict) -> dict:
     extinction = 10.0 ** (0.4 * 3.1 * ebv * np.asarray(cardelli(wave, tau_card=1.0, R_v_card=3.1)))
     flux, error = flux * extinction, error * extinction
 
+    return wave, flux, error, valid, sigma_aa, float(header["HEL_VC"])
+
+
+def process(row: dict, *, hunt=False) -> dict:
+    target = ("hunt-" if hunt else "") + row["CATAID"]
+    ebv = float(row["EBV"])
+    if hunt:
+        name = f"spec-{int(row['sdss_plate']):04d}-{row['sdss_mjd']}-{int(row['sdss_fiberID']):04d}.fits"
+        path = RAW.parent / "gama_hunt2026" / "spectra" / name
+        wave, flux, error, valid, sigma_aa = read_coadd(path, ebv)
+        keys = ("sdss_specObjID", "sdss_z", "sdss_velDisp", "sdss_velDispErr", "sdss_snMedian_r")
+        resolution = {f"resolution_{int(lam)}": float(np.interp(lam, wave, wave * FWHM_TO_SIGMA / sigma_aa))
+                      for lam in LSF_WAVE_AIR}
+    else:
+        wave, flux, error, valid, sigma_aa, hel_vc = aaomega(row)
+        keys = ("SPECID", "Z", "SIG_STARCORR", "SIGERR_STARCORR", "SN")
+        resolution = {f"resolution_{int(lam)}": float(lam * FWHM_TO_SIGMA / lsf_sigma(lam)) for lam in LSF_WAVE_AIR}
+        resolution["hel_vc_kms"] = hel_vc
+    specid, z, sigma, sigma_err, sn = (row[key] for key in keys)
     bands, filters, maggies, maggie_errors = gkv_maggies(row)
     check = load_filters(["omegacam_g", "omegacam_r", "omegacam_i"], directory=str(FILTER_DIR))
     synthetic = synthetic_maggies(wave, flux * 1e-17, valid, check)
     aperture_scale = float(maggies[bands.index("r")] / synthetic[1])
     flux, error = flux * aperture_scale, error * aperture_scale
     record = {
-        "target": target, "cataid": int(target), "specid": row["SPECID"],
-        "z": float(row["Z"]), "sigma": float(row["SIG_STARCORR"]), "sigma_err": float(row["SIGERR_STARCORR"]),
-        "ebvgal": ebv, "sn": float(row["SN"]), "aperture_scale": aperture_scale,
+        "target": target, "cataid": int(row["CATAID"]), "specid": specid,
+        "z": float(z), "sigma": float(sigma), "sigma_err": float(sigma_err),
+        "ebvgal": ebv, "sn": float(sn), "aperture_scale": aperture_scale,
         "valid_fraction": float(valid.mean()), "bands": " ".join(bands),
         **{f"synthetic_over_total_{b}": float(aperture_scale * synthetic[k] / maggies[bands.index(b)])
            for k, b in ((0, "g"), (2, "i"))},
         "median_lsf_sigma_kms": float(np.median(C_KMS * sigma_aa[valid] / wave[valid])),
-        **{f"resolution_{int(lam)}": float(lam / (lsf_sigma(lam) / FWHM_TO_SIGMA)) for lam in LSF_WAVE_AIR},
-        "hel_vc_kms": float(header["HEL_VC"]),
+        **resolution,
     }
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     spectrum = Table({"WAVE": wave, "FLUX": flux, "ERROR": error, "VALID": valid, "LSF_SIGMA": sigma_aa})
     spectrum.meta.update({"EXTNAME": "SPECTRUM", "BUNIT": "1E-17 erg/s/cm^2/Angstrom",
-                          "WAVEUNIT": "Angstrom vacuum, from air", "LSFUNIT": "Angstrom sigma, Dogruel+24"})
+                          "WAVEUNIT": "Angstrom vacuum" if hunt else "Angstrom vacuum, from air", "LSFUNIT": "Angstrom sigma, WDISP" if hunt else "Angstrom sigma, Dogruel+24"})
     photometry = Table({"BAND": bands, "FILTER": filters, "FLUX_MAGGIES": maggies, "ERROR_MAGGIES": maggie_errors})
     photometry.meta["EXTNAME"] = "PHOTOMETRY"
     primary = fits.PrimaryHDU()
@@ -134,11 +158,15 @@ def process(row: dict) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hunt", action="store_true", help="GAMA selection with SDSS DR17 spectra")
+    args = parser.parse_args()
+    raw = RAW.parent / "gama_hunt2026" if args.hunt else RAW
     records = []
-    for row in read_csv(RAW / "targets.csv", "SPECID").values():
-        records.append(process(row))
+    for row in read_csv(raw / "targets.csv", "CATAID" if args.hunt else "SPECID").values():
+        records.append(process(row, hunt=args.hunt))
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in records[-1].items()}, flush=True)
-    with (PROCESSED / "summary.csv").open("w", newline="") as out:
+    with (PROCESSED / ("hunt_summary.csv" if args.hunt else "summary.csv")).open("w", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=list(records[0]))
         writer.writeheader()
         writer.writerows(records)

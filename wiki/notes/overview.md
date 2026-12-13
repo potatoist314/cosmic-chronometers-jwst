@@ -8,7 +8,7 @@ job:
 old: _old/overview.html
 ---
 
-Ceridwen is the project’s primary stellar-population inference path. The active notebooks fit LEGA-C spectra and photometry. The longer-term goal is age-based cosmology with massive quiescent galaxies.
+Ceridwen is the project’s primary stellar-population inference path. The joint notebook fits spectra and photometry from LEGA-C, SDSS, GAMA and JWST. The longer-term goal is age-based cosmology with massive quiescent galaxies.
 
 <details>
 <summary>Project flow</summary>
@@ -30,6 +30,10 @@ Ceridwen is the project’s primary stellar-population inference path. The activ
 
 <details>
 <summary>Details</summary>
+
+The GAMA pilot uses AAOmega spectra. For the Hunt selection, `ceridwen/.venv/bin/python scripts/gama_spectra.py --hunt` reads `data/raw/gama_hunt2026/targets.csv` and the matched SDSS spectra. `scripts/sdss_spectra.py` supplies `read_coadd`. The redshift, velocity dispersion and instrumental resolution come from the same spectrum.
+
+`gama_spectra.process` scales the spectrum and its errors to the GAMA total \(r\)-band flux. The notebook reads `data/processed/gama_dr4/hunt-<CATAID>.fits` with `data_source=gama_dr4`. The file contains the spectrum and 13 photometric bands. `hunt_summary.csv` records the SDSS identifiers and aperture factors.
 
 The current workflow has these boundaries:
 

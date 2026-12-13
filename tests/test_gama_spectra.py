@@ -32,3 +32,33 @@ def test_gkv_jansky_to_maggies_and_missing_bands():
     assert filters[bands.index("K")] == "vista_vircam_Ks"
     assert maggies == pytest.approx([1e-6] * len(bands))
     assert errors == pytest.approx([1e-7] * len(bands))
+
+
+def test_hunt_sdss_spectrum_and_gkv_photometry(tmp_path, monkeypatch):
+    from astropy.io import fits
+
+    raw = gama.RAW.parent / "gama_hunt2026"
+    row = gama.read_csv(raw / "targets.csv", "CATAID")["7484"]
+    monkeypatch.setattr(gama, "PROCESSED", tmp_path)
+    result = gama.process(row, hunt=True)
+    path = tmp_path / "hunt-7484.fits"
+    header = fits.getheader(path)
+    assert header["CATAID"] == 7484
+    for key, col in [("Z", "sdss_z"), ("SIGMA", "sdss_velDisp"), ("SIGMAERR", "sdss_velDispErr")]:
+        assert header[key] == pytest.approx(float(row[col]))
+    coadd = fits.getdata(raw / "spectra/spec-3842-55565-0853.fits", "COADD")
+    spec = fits.getdata(path, "SPECTRUM")
+    wave = 10.0 ** coadd["loglam"].astype(float)
+    np.testing.assert_allclose(spec["WAVE"], wave)
+    valid = (coadd["ivar"] > 0) & ((coadd["and_mask"] & (1 << 23)) == 0)
+    np.testing.assert_array_equal(spec["VALID"], valid)
+    np.testing.assert_allclose(spec["LSF_SIGMA"][valid], wave[valid] * np.log(10) * 1e-4 * coadd["wdisp"][valid])
+    np.testing.assert_allclose(spec["FLUX"][valid] / spec["ERROR"][valid],
+                               coadd["flux"][valid] * np.sqrt(coadd["ivar"][valid]), rtol=2e-7)
+    phot = fits.getdata(path, "PHOTOMETRY")
+    r = phot["FLUX_MAGGIES"][phot["BAND"] == "r"].item()
+    assert r == pytest.approx(float(row["flux_rt"]) / 3631, rel=1e-10)
+    filters = gama.load_filters(["omegacam_r"], directory=str(gama.FILTER_DIR))
+    synthetic = gama.synthetic_maggies(wave, spec["FLUX"].astype(float) * 1e-17, valid, filters)
+    assert synthetic[0] == pytest.approx(r, rel=1e-6)
+    assert header["APERSCL"] == result["aperture_scale"]
