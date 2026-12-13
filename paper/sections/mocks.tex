@@ -1,0 +1,53 @@
+\section{Tests on simulated galaxies}
+\label{sec:mocks}
+
+The tests in this section fit simulated spectra whose star formation histories are known. They check the method and say nothing directly about the real galaxies. Each simulated galaxy takes the wavelength grid, the uncertainties and the photometric bands of one LEGA-C galaxy, and its flux is scaled to that galaxy's spectrum and photometry. Noise is drawn from the real uncertainties. Unless stated otherwise, the simulated galaxies were fitted with carbon and nitrogen fixed at solar values, unlike the real galaxies in Sections~\ref{sec:results} and~\ref{sec:tests}; we mark this where each test is introduced.
+
+\subsection{Recovery of the age--redshift slope}
+
+% source: results/mock-chronometer-window-2026-11-13/mocks.py (docstring, SHAPES, FORMATION, TRUE_FEH, TRUE_AFE, NOISE_SEED, FIT_SEED), inputs.json (formation_time_gyr 2.9689), slopes.csv, age-bias-thirds.csv
+The first test placed one simulated galaxy on each of the 194 LEGA-C galaxies that cover the full rest-frame window of 4074.5--4666.1\,\AA, and fitted them on the Planck bins with carbon and nitrogen fixed. Every simulated galaxy formed its stars around the same cosmic time, with a mass-weighted formation time 2.97\,Gyr after the big bang, so the true mass-weighted ages fall with redshift as the age of the Universe does. Four star formation histories were used, with 48 or 49 galaxies each: constant star formation for 1\,Gyr; constant star formation for 0.5\,Gyr; star formation declining as $\exp(-t/1\,\mathrm{Gyr})$ for 2\,Gyr; and 80 per cent of the mass in 0.5\,Gyr followed 2\,Gyr later by the remaining 20 per cent in 0.5\,Gyr. All have $\feh=-0.2$ and $\afe=0.2$. The noise seed was 20261113 and the sampler seed 20260832.
+
+The true slope of mass-weighted age against redshift is $-5.23$\,Gyr per unit redshift, and the fitted ages give $-5.12$ with a 68 per cent interval of $-5.36$ to $-4.88$, a ratio to the truth of 0.979. Separately for the four histories the ratio is 0.961, 1.026, 1.000 and 0.949. The ages themselves are too old: the median offset is $+0.62$\,Gyr, and the true age lies inside the 68 per cent interval for 59 of the 194 galaxies. The offset is nearly the same at all redshifts and signal-to-noise ratios; in thirds of redshift it is 0.60, 0.65 and 0.62\,Gyr, and in thirds of signal-to-noise ratio 0.59, 0.70 and 0.65\,Gyr. The median \afe\ is recovered to within 0.005.
+
+% source: results/mock-chronometer-window-2026-11-13/age_offset.py (docstring, EARLIER), age-offset.csv (medians; rows all, experiment9_P, experiment9_W); results/cn-response-2026-11-10/prior-slope/inputs.json and runs/*/manifest.json (abundance_response null)
+Part of the offset comes from the bins. When the true history is put on the 14 bins of the fit and its mass-weighted age is computed from the bin centres, it is already older than the truth by a median of 0.26\,Gyr, and the fitted age exceeds this binned truth by a median of 0.40\,Gyr. The fits put a median 0.27 of the mass in bins older than the true formation window, where the truth has none. An earlier set of 30 simulated galaxies, built on 10 LEGA-C galaxies with three noise seeds each and with constant star formation for 1\,Gyr at the same formation epoch, was fitted with two scales of the Student-$t$ prior on the bin ratios, also with carbon and nitrogen fixed. Widening the scale from 0.3 to 1.0\,dex reduced the median age offset from $+0.56$ to $+0.25$\,Gyr.
+
+\subsection{Carbon and nitrogen free}
+
+% source: results/mock-chronometer-cn-free-2026-11-16/slopes.csv, paired-slopes.csv, experiment-subset.json
+Forty of the same simulated galaxies were fitted again with carbon and nitrogen free, as for the real galaxies. The simulated spectra have no carbon or nitrogen response. The fitted slope is $-5.04$ ($-5.47$ to $-4.57$) against a true $-5.35$\,Gyr per unit redshift, a ratio of 0.943, and the median age offset is $+0.70$\,Gyr, with the truth inside the 68 per cent interval for 10 of the 40. The fits of the same 40 galaxies with carbon and nitrogen fixed give $-5.24$ ($-5.67$ to $-4.78$), a ratio of 0.979. The paired difference between the two slopes is $+0.19$, with a 68 per cent interval of $-0.06$ to $+0.46$.
+
+\subsection{Ages on the two bin sets}
+
+% source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md (sections 1 and 3), mock-fits.csv, mock-summary.csv
+The third test asks how well each bin set recovers a known age. Twelve simulated galaxies were built on two LEGA-C galaxies, M1\_208622 at $z=0.648$ and M27\_245661 at $z=0.852$, where the Universe in the Planck 2018 cosmology is 7.61 and 6.50\,Gyr old. Each formed all its stars in a single burst 0.5\,Gyr long, with a mass-weighted age of 3.0, 4.5 or 6.0\,Gyr, $\feh=-0.2$ and $\afe=0.2$, and each was drawn with two noise seeds, 20261124 and 20261125. All 24 fits had carbon and nitrogen fixed. Fig.~\ref{fig:sfh_recovery} shows the fitted histories of the six galaxies built on M1\_208622.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/sfh_recovery.png}
+\caption{Star formation histories fitted to simulated galaxies built on M1\_208622 ($z=0.648$), on the Planck bins (top) and the cosmology-independent bins (bottom). Each column is one true age. The lines are the medians and the bands the 16th to 84th percentiles of the posterior draws of the two noise realisations together.}
+\label{fig:sfh_recovery}
+% source: results/sandro-deck-2026-11-26/plot_deck2.py (figure 5), reading results/legac-fixed-grid-mock-2026-11-24/run/fits/{p18,g15}_a{30,45,60}_s{1,2}/208622-M1_208622/ceridwen_derived_outputs.h5
+\end{figure*}
+
+On the Planck bins the mean error of the mass-weighted age is $+0.03$\,Gyr and the median half-width of the 68 per cent interval is 0.52\,Gyr; the truth lies inside the interval for 5 of the 12. The fitted ages are drawn together: a true age of 3\,Gyr gives a mean of 3.87\,Gyr and a true age of 6\,Gyr gives 5.17\,Gyr. On the cosmology-independent bins all 12 fitted ages lie above the truth. The mean error is $+2.29$\,Gyr, the median half-width 1.36\,Gyr, and the truth lies inside the interval for 1 of the 12. These fits put between 0.19 and 0.61 of the mass in bins older than the Universe, and 5 of the 12 fitted ages exceed the age of the Universe. The cosmology-independent age is above the Planck age for every galaxy, by 1.33 to 3.67\,Gyr with a median of 2.23\,Gyr. The fits on the two bin sets match the spectra equally well: the median $\chi^2$ per pixel differs by 0.0002, and the evidence $\ln Z$ is lower on the cosmology-independent bins by a median of 0.91.
+
+% source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md (summary and section 3)
+The same pattern appears in 60 real LEGA-C galaxies fitted on both bin sets with carbon and nitrogen fixed. The median half-width of the age interval grows from 0.50 to 1.33\,Gyr, close to the 0.52 and 1.36\,Gyr of the simulated galaxies, and the change in age of each galaxy follows the mass that its Planck fit put in the oldest bin, with a Spearman coefficient of $+0.89$. The Planck and cosmology-independent fits of these 60 galaxies were made with different versions of the code.
+
+\subsection{$t_{90}$ and the end of star formation}
+\label{sec:quench}
+
+% source: results/quenching-age-2026-11-26/simulated/quench_mock.py (docstring), quench-mock.csv (24 rows)
+The same 24 fits were used to test $t_{90}$ and a second measure of when star formation stopped, the young edge of the most recent bin whose star formation rate exceeds 10 per cent of the peak rate of the posterior draw. We call this the SFR drop. The true values of the simulated galaxies are 2.8, 4.3 and 5.8\,Gyr for $t_{90}$ and 2.75, 4.25 and 5.75\,Gyr for the SFR drop. Fig.~\ref{fig:quench_mock} compares the fitted and true values.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/quench_mock.png}
+\caption{Fitted against true $t_{90}$, SFR drop and mass-weighted age for the 12 simulated galaxies on the two bin sets. Points are posterior medians and bars the 16th to 84th percentiles. The line marks equality.}
+\label{fig:quench_mock}
+% source: results/quenching-age-2026-11-26/simulated/quench_mock.py figure(), quench-mock.png
+\end{figure*}
+
+Both measures come out too small. The mean error of $t_{90}$ is $-1.73$\,Gyr on the Planck bins and $-1.85$\,Gyr on the cosmology-independent bins, and that of the SFR drop is $-2.44$ and $-3.17$\,Gyr. The fitted $t_{90}$ is below the truth for all 24 fits, and the 84th percentile is below it for 23. The fitted values do increase with the true value: for true $t_{90}$ of 2.8, 4.3 and 5.8\,Gyr the medians span 1.29--2.23, 1.81--3.27 and 2.28--4.32\,Gyr. Part of the shortfall is set by the bins. Placed on the Planck bins of M1\_208622, the true history itself has a $t_{90}$ of 2.24, 3.43 and 4.63\,Gyr instead of 2.8, 4.3 and 5.8\,Gyr.

@@ -1,0 +1,40 @@
+\section{Clock values of the three surveys}
+\label{sec:results}
+
+\input{sections/tab_clock}
+
+% source: paper/sections/tab_clock.tex (scripts/run_register.py --json, run 2026-12-13)
+Tables~\ref{tab:clock_mw} and~\ref{tab:clock_t90} give the clock values of every sample, cut and bin set. For all 347 LEGA-C galaxies the clock value is $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.23$ (mass weighted, cosmology independent). The mass cuts give values between $0.98\pm0.09$ and $1.07\pm0.09$ (mass weighted, Planck), and the 58 galaxies with $\sigma_\star\ge250$\,\kms\ give $1.08\pm0.15$ (mass weighted, Planck). From $t_{90}$ the value for all galaxies is lower, $0.75\pm0.12$ (t90, Planck) and $0.86\pm0.19$ (t90, cosmology independent), and it rises to $1.02\pm0.25$ (t90, Planck) for $\sigma_\star\ge250$\,\kms.
+
+The SDSS samples give clock values above one. The 501 galaxies give $1.25\pm0.08$ (mass weighted, cosmology independent) and $1.15\pm0.10$ (t90, cosmology independent). The 140 galaxies with $\sigma_\star\ge300$\,\kms\ give $1.54\pm0.14$ (mass weighted, cosmology independent), and the oldest tenth per redshift bin gives $2.31\pm0.29$ (t90, cosmology independent). The 50 galaxies fitted on the Planck bins give $1.46\pm0.23$ (mass weighted, Planck) and $1.77\pm0.47$ (t90, Planck).
+
+The 57 JWST galaxies give $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). The value increases with stellar mass, to $0.79\pm0.14$ (mass weighted, Planck) for the 12 galaxies with $\log(M_\star/\mathrm{M_\odot})\ge11.3$. The 10 GAMA galaxies give $0.84\pm0.39$ (mass weighted, Planck) and $0.58\pm0.79$ (t90, Planck).
+
+% source: results/sandro-deck-2026-11-27/t90_sdss.png, t90_jwst.png (plot_deck3.py: OLS on the medians, error = standard error;
+%   SDSS: results/sdss-500-2026-11-26 validation.csv, 499 galaxies with sigma <= 420 km/s; 56 with over half the mass in 12.75-15 Gyr)
+Figs~\ref{fig:t90_sdss} and~\ref{fig:t90_jwst} show $t_{90}$ against redshift. For the 499 SDSS galaxies with $\sigma_\star\le420$\,\kms, $t_{90}$ falls by $12.8\pm1.0$\,Gyr per unit redshift. In 56 of them more than half of the stellar mass lies in the oldest bin, 12.75--15\,Gyr; without these 56 the slope is $-8.1\pm0.8$\,Gyr per unit redshift. For the JWST galaxies the slope is $-0.26\pm0.05$\,Gyr per unit redshift.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/t90_sdss.png}
+\caption{$t_{90}$ against redshift for the SDSS galaxies, cosmology-independent bins. The slopes and their standard errors are from least-squares fits to the posterior medians.}
+\label{fig:t90_sdss}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/t90_jwst.png}
+\caption{$t_{90}$ against redshift for the 57 JWST galaxies (Planck bins).}
+\label{fig:t90_jwst}
+\end{figure}
+
+% source: results/sandro-deck-2026-11-27/formed_slopes.png (plot_deck3.py formed_slopes(); inputs: SDSS validation.csv 499, cosmology independent;
+%   LEGA-C results/dr3-trends-2026-11-18/per-galaxy.csv arm cn_free 347, Planck; JWST 57, Planck)
+Fig.~\ref{fig:formed} shows the same fits as the age of the Universe at the epoch when each galaxy had formed 90 per cent of its mass, against the age of the Universe at observation. If all galaxies had reached that point at the same cosmic time, the points would lie on a horizontal line. The slope in this figure equals one minus the clock value from $t_{90}$. It is $0.71\pm0.05$ for JWST, $0.25\pm0.13$ for LEGA-C, $-0.02\pm0.24$ for the LEGA-C galaxies with $\sigma_\star\ge250$\,\kms\ and $-0.15\pm0.09$ for SDSS. For the SDSS galaxies that do not have more than half of their mass in the oldest bin it is $0.28\pm0.07$.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/formed_slopes.png}
+\caption{Age of the Universe at the epoch of $t_{90}$ against the age of the Universe at observation, Planck 2018 cosmology. JWST and LEGA-C fits use the Planck bins, SDSS fits the cosmology-independent bins.}
+\label{fig:formed}
+\end{figure*}

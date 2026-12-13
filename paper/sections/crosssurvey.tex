@@ -1,0 +1,74 @@
+\section{The surveys compared}
+\label{sec:cross}
+
+\subsection{LEGA-C and SDSS as one sample}
+
+% source: results/cross-survey-2026-12-03/tables.md, table 1; analyse.py (joint(): one line, and one slope with one offset per survey; 400 bootstrap resamples per survey, seed 20261203)
+LEGA-C and SDSS cover $0.60<z<1.00$ and $0.05<z<0.30$ and do not overlap in redshift. We fitted their galaxies together in two ways (Table~\ref{tab:joint}): with one straight line through all galaxies, and with a common slope and a separate zero-point for each survey. The difference of the two zero-points is the offset in age between LEGA-C and SDSS galaxies at the same age of the Universe. The errors come from 400 bootstrap resamples of the galaxies of each survey, drawn separately from those of Table~\ref{tab:clock_mw}, so the single-survey errors differ from it in the last digit.
+
+\begin{table*}
+\centering
+\small
+\caption{Clock values of LEGA-C and SDSS fitted together. `One line' is a single fit through the galaxies of both surveys; `common slope' fits one slope with a separate zero-point for each survey. The last column is the LEGA-C zero-point minus the SDSS zero-point at the same age of the Universe.}
+\label{tab:joint}
+% source: results/cross-survey-2026-12-03/tables.md, table 1
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\hline
+Bins and windows & Measure & $N$ & LEGA-C & SDSS & One line & Common slope & Offset (Gyr) \\
+\hline
+Planck, both narrow & mass weighted & 347 + 50 & $0.96\pm0.09$ & $1.06\pm0.08$ & $0.81\pm0.02$ & $0.99\pm0.07$ & $0.93\pm0.34$ \\
+ & $t_{90}$ & 347 + 50 & $0.75\pm0.12$ & $1.18\pm0.16$ & $0.63\pm0.03$ & $0.89\pm0.09$ & $1.32\pm0.48$ \\
+Planck, SDSS wide & mass weighted & 347 + 50 & $0.96\pm0.09$ & $1.46\pm0.24$ & $0.94\pm0.04$ & $1.12\pm0.09$ & $0.90\pm0.46$ \\
+ & $t_{90}$ & 347 + 50 & $0.75\pm0.11$ & $1.77\pm0.47$ & $0.77\pm0.08$ & $1.07\pm0.17$ & $1.56\pm0.83$ \\
+Cosm.\ indep., SDSS wide & mass weighted & 347 + 501 & $0.97\pm0.22$ & $1.25\pm0.07$ & $0.30\pm0.03$ & $1.20\pm0.08$ & $4.49\pm0.38$ \\
+ & $t_{90}$ & 347 + 501 & $0.87\pm0.18$ & $1.15\pm0.11$ & $0.16\pm0.03$ & $1.10\pm0.11$ & $4.66\pm0.46$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+With both surveys fitted over 4074.5--4666.1\,\AA\ on the Planck bins, the common slope is $0.99\pm0.07$ (mass weighted, Planck), and LEGA-C galaxies are older than SDSS galaxies at the same age of the Universe by $0.93\pm0.34$\,Gyr. A single line through both gives $0.81\pm0.02$ (mass weighted, Planck). On the cosmology-independent bins the offset is $4.49\pm0.38$\,Gyr, the common slope $1.20\pm0.08$ (mass weighted, cosmology independent) and the single line $0.30\pm0.03$ (mass weighted, cosmology independent).
+
+\subsection{SDSS and GAMA at the same redshifts}
+
+% source: results/cross-survey-2026-12-03/tables.md, table 2 and the two lines below it
+The SDSS and GAMA pilots each have 10 galaxies, two in each of the same five redshift bins, and were fitted in the same way, over 4074.5--4666.1\,\AA\ on the Planck bins. Their clock values are $1.51\pm0.63$ and $0.84\pm0.42$ (mass weighted, Planck). The median mass-weighted age is 0.66 of the age of the Universe for SDSS and 0.77 for GAMA, and the median $t_{90}$ 0.36 and 0.52 of it. At the same age of the Universe the GAMA galaxies are older by $2.16\pm0.65$\,Gyr in mass-weighted age and by $2.71\pm0.91$\,Gyr in $t_{90}$. The median \feh\ is $-0.28$ for SDSS and $-0.18$ for GAMA, the median \afe\ $+0.11$ and $+0.28$; the median age uncertainty is 1.07 and 1.10\,Gyr.
+
+\subsection{Metallicity}
+\label{sec:metallicity}
+
+% source: results/cross-survey-2026-12-03/tables.md, tables 3 and 5
+Table~\ref{tab:feh} gives the metallicities of the fitted samples. Over 4074.5--4666.1\,\AA, the median \feh\ is $-0.33$ for LEGA-C on the Planck bins, $-0.42$ on the cosmology-independent bins and $-0.28$ for the 50 SDSS galaxies, and \feh\ is below solar for 98 to 99 per cent of the galaxies. The oldest quarter in each redshift bin has lower \feh\ than the younger half, $-0.36$ against $-0.29$ for LEGA-C and $-0.36$ against $-0.24$ for SDSS on the Planck bins. The total metallicity, $\zh=\feh+0.94\afe$ \citep[][equation 4]{Thomas2003}, is below solar for 85 to 92 per cent of these galaxies. Over 3604.0--7079.3\,\AA\ the SDSS medians are higher, $\feh=+0.05$ on the Planck bins and $-0.05$ on the cosmology-independent bins, with $\zh=+0.22$ in both. For comparison, \citet{Borghi2022a} found a median $\zh=0.08\pm0.18$ and $\afe=0.13\pm0.11$ for 140 LEGA-C chronometers from Lick indices, and \citet{Conroy2014} found that \feh\ varies by less than 0.1\,dex across stacked SDSS early-type spectra with velocity dispersions of 90 to 300\,\kms.
+
+\begin{table*}
+\centering
+\small
+\caption{Metallicities of the fitted samples: medians of the posterior medians, for all galaxies and for the oldest quarter in each redshift bin. Narrow is the rest-frame window 4074.5--4666.1\,\AA, wide is 3604.0--7079.3\,\AA. $\zh=\feh+0.94\afe$ \citep{Thomas2003}. $f_{<0}$ is the fraction of galaxies with \feh\ below solar. $r$ is the correlation between age and \feh\ among the posterior samples of one fit, and $\mathrm{d}t/\mathrm{d}\feh$ the weighted least-squares slope of age on \feh\ in one fit, each the median over the galaxies.}
+\label{tab:feh}
+% source: results/cross-survey-2026-12-03/tables.md, tables 3 (columns all, oldest quarter, [alpha/Fe] all, below solar, correlation, age change per dex) and 5 ([Z/H], [Z/H] oldest quarter)
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrrrrrrrrr}
+\hline
+Sample & Bins & Window & $N$ & \feh & \feh & \afe & \zh & \zh & $f_{<0}$ & $r$ & $\mathrm{d}t/\mathrm{d}\feh$ \\
+ & & & & all & oldest & all & all & oldest & (per cent) & & (Gyr\,dex$^{-1}$) \\
+\hline
+LEGA-C & Planck & narrow & 347 & $-0.33$ & $-0.36$ & $+0.15$ & $-0.16$ & $-0.25$ & 99 & $-0.51$ & $-3.3$ \\
+LEGA-C & cosmology independent & narrow & 347 & $-0.42$ & $-0.48$ & $+0.15$ & $-0.25$ & $-0.34$ & 99 & $-0.52$ & $-8.4$ \\
+SDSS & Planck & narrow & 50 & $-0.28$ & $-0.36$ & $+0.16$ & $-0.20$ & $-0.21$ & 98 & $-0.56$ & $-5.6$ \\
+SDSS & Planck & wide & 50 & $+0.05$ & $+0.08$ & $+0.19$ & $+0.22$ & $+0.23$ & 28 & $-0.44$ & $-9.3$ \\
+SDSS & cosmology independent & wide & 501 & $-0.05$ & $-0.03$ & $+0.29$ & $+0.22$ & $+0.24$ & 86 & $-0.27$ & $-6.9$ \\
+GAMA & Planck & narrow & 10 & $-0.18$ & & $+0.28$ & $+0.09$ & & 90 & & \\
+JWST & Planck & wide & 57 & $-0.14$ & $-0.01$ & $+0.26$ & $+0.11$ & $+0.22$ & 77 & $-0.22$ & $-0.3$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+% source: results/cross-survey-2026-12-03/tables.md, table 3 (correlation inside one fit) and table 8 (rank correlation -0.82)
+Age and \feh\ are anticorrelated within each fit. The median correlation between them among the posterior samples is $-0.51$ for LEGA-C on the Planck bins and between $-0.22$ and $-0.56$ for the other samples. Across galaxies the same trade appears between the two bin sets: the LEGA-C galaxies whose age rises most on the cosmology-independent bins lose the most \feh, with a rank correlation of $-0.82$ (Section~\ref{sec:tests}).
+
+% source: results/cross-survey-2026-12-03/tables.md, table 6 (bound +0.0)
+To see how firmly the fits exclude solar iron abundance, we took the posterior samples of each stored fit with $\feh\ge0$. For LEGA-C on the Planck bins the median posterior weight above this bound is zero to two decimal places, and the best such sample has a log-likelihood lower than the best sample overall by a median of 21.0; the gap exceeds 10 for 74 per cent of the galaxies. On the cosmology-independent bins the median gap is 28.8, and for the 50 narrow-window SDSS fits it is 7.9. For the wide-window SDSS fits on the Planck bins the median weight above the bound is 0.95, and for GAMA and JWST it is 0.04 and 0.06, with median gaps of 5.5 and 0.7.
+
+% source: results/cross-survey-2026-12-03/tables.md, table 7 (bound +0.0; galaxies with 30 or more effective samples above the bound)
+Re-weighting the stored SDSS posteriors to keep only samples with $\feh\ge0$ moves the clock value little for the 50 wide-window fits on the Planck bins, from $1.45\pm0.25$ to $1.49\pm0.25$ (mass weighted, Planck). For the 383 of the 501 cosmology-independent fits that have at least 30 effective samples above the bound, it moves from $1.43\pm0.09$ to $1.61\pm0.10$ (mass weighted, cosmology independent) and from $1.34\pm0.13$ to $1.24\pm0.13$ (t90, cosmology independent). These are re-weighted posteriors, not new fits with the bound in the prior.
+% to come: refits with [Fe/H] >= 0 in the prior, results/feh-lower-bound-2026-12-03 (legac, sdss experiment.json prepared, not run); see Section sec:tocome

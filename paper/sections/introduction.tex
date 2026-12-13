@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:intro}
+
+% source: JimenezLoeb2002 (arXiv:astro-ph/0106145), eq. 2
+\citet{JimenezLoeb2002} proposed to measure the expansion rate of the Universe from the relative ages of passive galaxies. If two populations of galaxies formed their stars at the same epoch and are observed at slightly different redshifts, the difference of their ages is the cosmic time elapsed between the two redshifts, and
+\begin{equation}
+H(z) = -\frac{1}{1+z}\frac{\mathrm{d}z}{\mathrm{d}t}.
+\label{eq:hz}
+\end{equation}
+The method needs neither the distance ladder nor a model of the cosmic microwave background, and the galaxies that serve as clocks have come to be called cosmic chronometers.
+
+% source: abstracts of Simon2005, Stern2010, Moresco2012, Moresco2015, Moresco2016, Moresco2018, Moresco2020, Moresco2022
+Measurements followed from the differential ages of early-type galaxies \citep{Simon2005,Stern2010}. \citet{Moresco2012} used the 4000\,\AA\ break of passive galaxies to measure $H(z)$ at redshifts from 0.18 to 1.04, from $75\pm4$\,\Hu\ at $z=0.18$ to $154\pm20$\,\Hu\ at $z=1.04$. Later work extended the method to $z\sim2$ \citep{Moresco2015} and reached a precision of 6 per cent at $z\sim0.45$ \citep{Moresco2016}. The main systematic uncertainties are a young stellar component in the clock galaxies \citep{Moresco2018} and the choice of stellar population model \citep{Moresco2020}; \citet{Moresco2022} review the method among other emerging probes.
+
+% source: abstracts of Borghi2022a, Borghi2022b, Jiao2023, Jimenez2023, Tomasetti2023, Wang2026, Loubser2025, Alvarez2026
+The Large Early Galaxy Astrophysics Census \citep[LEGA-C;][]{vanderWel2021} gave chronometers at $z\sim0.7$ with spectra deep enough for individual galaxies. \citet{Borghi2022a} measured Lick indices of 140 passive LEGA-C galaxies and found a median $[\mathrm{Z/H}]=0.08\pm0.18$ and $[\alpha/\mathrm{Fe}]=0.13\pm0.11$. From the same galaxies \citet{Borghi2022b} obtained $H(z=0.75)=98.8\pm24.8\,(\mathrm{stat})\pm22.7\,(\mathrm{syst})$\,\Hu. Full-spectrum fits of LEGA-C galaxies gave $113.1\pm15.1\,(\mathrm{stat})\,^{+29.1}_{-11.3}\,(\mathrm{syst})$\,\Hu\ at $z=0.80$ \citep{Jiao2023}, and photometric ages gave $105.0\pm7.9\,(\mathrm{stat})\pm7.3\,(\mathrm{syst})$\,\Hu\ at $z=0.75$ \citep{Jimenez2023}. Other recent measurements use VANDELS galaxies at $z=1.26$ \citep{Tomasetti2023} and DESI galaxies at lower redshift \citep{Loubser2025,Wang2026,Alvarez2026}.
+
+% source: Planck2020 abstract (H0 = 67.4 +- 0.5); Riess2022 abstract (H0 = 73.04 +- 1.04, 5 sigma)
+The local distance ladder gives $H_0=73.04\pm1.04$\,\Hu\ \citep{Riess2022}, which differs by $5\sigma$ from the value $67.4\pm0.5$\,\Hu\ inferred from the cosmic microwave background under $\Lambda$CDM \citep{Planck2020}. A chronometer measurement of $H(z)$ at several redshifts would test the expansion history between these two anchors with a third kind of observation.
+
+% source: AGENTS.md (Ceridwen is the primary model); notebooks/ceridwen_integrated_photometry_spectra.ipynb
+Equation~(\ref{eq:hz}) applies only if the fitted ages of the clock galaxies grow at the rate of cosmic time. In this paper we test that condition before measuring $H(z)$. We fit the spectra and photometry of passive galaxies in four data sets, from $z=0.05$ to $z=4.6$, with the stellar population code \textsc{Ceridwen} \citep{Stoffers2026}, and measure how the fitted ages change with the age of the Universe at each redshift. We call the slope of that relation the clock value. We report it for two measures of age and two sets of age bins and test how it depends on the settings of the fit. Fits to simulated galaxies, whose star formation histories are known, check the recovered ages. Ages of the Universe are those of the Planck 2018 cosmology \citep{Planck2020} as implemented in \textsc{astropy} \citep{Astropy2022}.

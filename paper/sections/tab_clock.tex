@@ -1,0 +1,52 @@
+\begin{table*}
+\small
+\caption{Clock values from the mass-weighted age (mass weighted), with the bin set of each fit. The number of galaxies is in brackets. ``Too few'' marks cuts that leave fewer than six galaxies. The SDSS 50 column is the fit over 3604.0--7079.3\,\AA; Table~\ref{tab:runs} gives the settings of every column.}
+\label{tab:clock_mw}
+% source: scripts/run_register.py --json (clock(): OLS slope against the Planck18 age of the Universe,
+%   400 bootstrap resamples, seed 20261129), run on 2026-12-13 over the fit folders below.
+%   LEGA-C dr3_cn_free_w (n 347, Planck): results/dr3-more-galaxies-2026-11-16/first-10/run, results/dr3-more-galaxies-2026-11-16/rest-a/run, results/dr3-more-galaxies-2026-11-16/rest-b/run, results/legac-dr3-2026-11-11/window-194/run
+%   LEGA-C dr3_cn_free_age15 (n 347, cosmology independent): results/legac-dr3-cn-free-age15-2026-11-29/part-01/run, results/legac-dr3-cn-free-age15-2026-11-29/part-02/run, results/legac-dr3-cn-free-age15-2026-11-29/part-03/run, results/legac-dr3-cn-free-age15-2026-11-29/part-04/run, results/legac-dr3-cn-free-age15-2026-11-29/part-05/run, results/legac-dr3-cn-free-age15-2026-11-29/part-06/run, results/legac-dr3-cn-free-age15-2026-11-29/part-07/run, results/legac-dr3-cn-free-age15-2026-11-29/part-08/run, results/legac-dr3-cn-free-age15-2026-11-29/part-10/run, results/legac-dr3-cn-free-age15-2026-11-29/part-11/run, results/legac-dr3-cn-free-age15-2026-11-29/part-12/run, results/legac-dr3-cn-free-age15-2026-11-29/part-13/run, results/legac-dr3-cn-free-age15-2026-11-29/part-14/run, results/legac-dr3-cn-free-age15-2026-11-29/part-15/run, results/legac-dr3-cn-free-age15-2026-11-29/part-16/run, results/legac-dr3-cn-free-age15-2026-11-29/pilot/run
+%   SDSS planck18 (n 50, Planck): results/sdss-wide-range-2026-11-24/run
+%   SDSS age15_nad (n 501, cosmology independent): results/sdss-500-2026-11-26/pilot, results/sdss-500-2026-11-26/run
+%   JWST planck (n 57, Planck): results/jwst-t90-bins-2026-11-26/run, results/jwst-t90-bins-2026-11-26/run-47
+%   GAMA gama (n 10, Planck): results/gama-pilot-2026-11-20/run
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\hline
+Cut & LEGA-C & LEGA-C & SDSS 50 & SDSS 501 & JWST & GAMA \\
+ & Planck & cosm.\ indep. & Planck & cosm.\ indep. & Planck & Planck \\
+\hline
+All galaxies & $0.96\pm0.09$ (347) & $0.97\pm0.23$ (347) & $1.46\pm0.23$ (50) & $1.25\pm0.08$ (501) & $0.59\pm0.06$ (57) & $0.84\pm0.39$ (10) \\
+$\log M_\star \geq 10.8$ & $1.02\pm0.09$ (331) & $1.04\pm0.23$ (339) & $1.46\pm0.23$ (50) & $1.25\pm0.08$ (501) & $0.64\pm0.06$ (45) & $1.12\pm0.50$ (9) \\
+$\log M_\star \geq 11.0$ & $1.07\pm0.09$ (291) & $1.17\pm0.23$ (307) & $1.46\pm0.23$ (50) & $1.26\pm0.08$ (500) & $0.70\pm0.06$ (36) & $1.12\pm0.50$ (9) \\
+$\log M_\star \geq 11.3$ & $0.98\pm0.09$ (185) & $0.91\pm0.22$ (216) & $1.46\pm0.23$ (50) & $1.27\pm0.08$ (498) & $0.79\pm0.14$ (12) & $1.12\pm0.91$ (7) \\
+$\sigma_\star \geq 250$\,km\,s$^{-1}$ & $1.08\pm0.15$ (58) & $1.05\pm0.42$ (58) & $1.46\pm0.23$ (50) & $1.25\pm0.08$ (501) & no $\sigma_\star$ & too few (3) \\
+$\sigma_\star \geq 300$\,km\,s$^{-1}$ & $1.87\pm10.17$ (7) & $2.83\pm31.95$ (7) & $1.70\pm0.26$ (20) & $1.54\pm0.14$ (140) & no $\sigma_\star$ & too few (1) \\
+Oldest quarter per $z$ bin & $1.02\pm0.10$ (86) & $0.90\pm0.22$ (86) & $1.27\pm0.25$ (10) & $1.14\pm0.10$ (125) & $0.74\pm0.08$ (15) & no $z$ bins \\
+Oldest tenth per $z$ bin & $1.03\pm0.11$ (35) & $0.92\pm0.24$ (35) & too few (5) & $1.14\pm0.10$ (50) & $0.72\pm0.07$ (7) & no $z$ bins \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}
+\small
+\caption{Clock values from $t_{90}$, as in Table~\ref{tab:clock_mw}.}
+\label{tab:clock_t90}
+% source: as Table~\ref{tab:clock_mw}; same run of scripts/run_register.py --json, t90 columns.
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\hline
+Cut & LEGA-C & LEGA-C & SDSS 50 & SDSS 501 & JWST & GAMA \\
+ & Planck & cosm.\ indep. & Planck & cosm.\ indep. & Planck & Planck \\
+\hline
+All galaxies & $0.75\pm0.12$ (347) & $0.86\pm0.19$ (347) & $1.77\pm0.47$ (50) & $1.15\pm0.10$ (501) & $0.29\pm0.05$ (57) & $0.58\pm0.79$ (10) \\
+$\log M_\star \geq 10.8$ & $0.83\pm0.13$ (331) & $0.91\pm0.19$ (339) & $1.77\pm0.47$ (50) & $1.15\pm0.10$ (501) & $0.32\pm0.05$ (45) & $1.16\pm1.00$ (9) \\
+$\log M_\star \geq 11.0$ & $0.91\pm0.13$ (291) & $1.04\pm0.20$ (307) & $1.77\pm0.47$ (50) & $1.16\pm0.10$ (500) & $0.36\pm0.05$ (36) & $1.16\pm1.00$ (9) \\
+$\log M_\star \geq 11.3$ & $0.85\pm0.14$ (185) & $0.96\pm0.21$ (216) & $1.77\pm0.47$ (50) & $1.16\pm0.10$ (498) & $0.47\pm0.13$ (12) & $1.18\pm1.86$ (7) \\
+$\sigma_\star \geq 250$\,km\,s$^{-1}$ & $1.02\pm0.25$ (58) & $1.19\pm0.43$ (58) & $1.77\pm0.47$ (50) & $1.15\pm0.10$ (501) & no $\sigma_\star$ & too few (3) \\
+$\sigma_\star \geq 300$\,km\,s$^{-1}$ & $2.70\pm13.08$ (7) & $3.80\pm26.27$ (7) & $2.55\pm0.61$ (20) & $1.63\pm0.23$ (140) & no $\sigma_\star$ & too few (1) \\
+Oldest quarter per $z$ bin & $1.11\pm0.18$ (86) & $1.33\pm0.35$ (86) & $1.53\pm0.59$ (10) & $1.89\pm0.22$ (125) & $0.45\pm0.10$ (15) & no $z$ bins \\
+Oldest tenth per $z$ bin & $1.04\pm0.20$ (35) & $1.13\pm0.41$ (35) & too few (5) & $2.31\pm0.29$ (50) & $0.55\pm0.13$ (7) & no $z$ bins \\
+\hline
+\end{tabular}
+\end{table*}

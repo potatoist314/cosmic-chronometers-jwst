@@ -1,0 +1,15 @@
+\begin{abstract}
+A cosmic chronometer measures the expansion rate from the age difference of passive galaxies at different redshifts. Before any measurement of $H(z)$, the fitted ages must grow with cosmic time. We fit the spectra and photometry of passive galaxies from four data sets with the stellar population code \textsc{Ceridwen} and define a clock value: the slope of fitted age against the age of the Universe at the redshift of each galaxy, which is one when the ages keep step with cosmic time.
+% source: N and z ranges: results/dr3-trends-2026-11-18/per-galaxy.csv (LEGA-C 347, z 0.603-0.999);
+%   results/sdss-500-prep-2026-11-26/sample.csv (SDSS 501, z 0.051-0.300);
+%   data/processed/jwst_ito2026/summary.csv (JWST 57, z 1.508-4.622); results/gama-pilot-2026-11-20/run (GAMA 10)
+The samples are 347 LEGA-C galaxies at $0.60<z<1.00$, 501 SDSS galaxies at $0.05<z<0.30$, 57 JWST/NIRSpec galaxies at $1.5<z<4.7$ and a pilot of 10 GAMA galaxies. Carbon and nitrogen abundances are free parameters in every production fit.
+% source: paper/sections/tab_clock.tex (scripts/run_register.py --json, clock(), all galaxies)
+For all galaxies the clock value is $0.96\pm0.09$ (mass weighted, Planck) for LEGA-C, $1.25\pm0.08$ (mass weighted, cosmology independent) for SDSS and $0.59\pm0.06$ (mass weighted, Planck) for JWST. The three values differ by more than their errors.
+% source: results/quenching-age-2026-11-26/simulated/quench-mock.csv (mean fitted minus true, 12 fits per bin set)
+On simulated galaxies the mass-weighted age is recovered with a mean error of $+0.03$\,Gyr on the Planck age bins, which end at the age of the Universe. On the cosmology-independent bins, which extend to 15\,Gyr, every fit is too old, by 2.29\,Gyr on average. On both bin sets the fitted $t_{90}$, the look-back time by which 90 per cent of the mass had formed, is too small by 1.7 to 1.9\,Gyr.
+% source: results/cross-survey-2026-12-03/tables.md, tables 3 and 4
+The fitted iron abundance is below solar for 99 per cent of the LEGA-C galaxies, and for the same 50 SDSS galaxies the median $[\mathrm{Fe/H}]$ moves from $-0.28$ to $+0.05$ when the fitted rest-frame window is widened.
+% source: data/raw/gama_hunt2026/candidates.csv (192 rows pass every cut)
+We also rebuild the GAMA chronometer selection of \citet{Hunt2026}, which gives 192 galaxies. We have not found why the surveys disagree or why the fitted metallicities are low, and the weight of the star formation history prior in the fitted ages is not yet known.
+\end{abstract}

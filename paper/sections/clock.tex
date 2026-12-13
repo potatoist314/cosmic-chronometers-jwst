@@ -1,0 +1,14 @@
+\section{The clock value}
+\label{sec:clock}
+
+% source: scripts/run_register.py, clock() (lines 334-371), z bins (run_register.z_bins); Planck18 from astropy.cosmology
+For each galaxy we take two measures of age from the posterior. The mass-weighted age is
+\begin{equation}
+t_\mathrm{MW}=\frac{\sum_i M_i\,\bar{t}_i}{\sum_i M_i},
+\label{eq:tmw}
+\end{equation}
+where $M_i$ is the stellar mass formed in bin $i$ and $\bar{t}_i$ the mean look-back time of the bin, measured from the epoch of observation. The second measure, $t_{90}$, is the look-back time from the epoch of observation by which 90 per cent of the stellar mass had formed. We use the posterior median of each.
+
+If every clock galaxy formed at the same epoch, its age would grow one for one with the age of the Universe $t_\mathrm{U}(z)$ at its redshift. We therefore define the clock value as the ordinary least-squares slope of $t_\mathrm{MW}$, or of $t_{90}$, against $t_\mathrm{U}(z)$ in the Planck 2018 cosmology \citep{Planck2020,Astropy2022}. A clock value of one means that the fitted ages keep step with cosmic time. We call the result ``mass weighted'' or ``$t_{90}$'' after the measure of age, and name the bin set of the fit with it, as in ``0.96 (mass weighted, Planck)''.
+
+The clock value is computed for all galaxies of a sample and for subsets: galaxies with $\log(M_\star/\mathrm{M_\odot})$ of at least 10.8, 11.0 or 11.3; galaxies with a stellar velocity dispersion of at least 250 or 300\,\kms; and the oldest quarter or oldest tenth of the galaxies in each redshift bin, ranked by the same measure of age. The redshift bins are 0.1 wide from $z=0.55$ for LEGA-C and 0.05 wide from $z=0.05$ for SDSS; for JWST their edges are at $z=1.5$, 2.0, 2.5, 3.0, 3.5 and 5.0. The GAMA pilot has too few galaxies for redshift bins. A cut that leaves fewer than six galaxies gives no value. The uncertainty is the standard deviation of the slope over 400 bootstrap resamples of the galaxies, with the cut applied to each resample.

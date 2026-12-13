@@ -1,0 +1,76 @@
+\section{Stellar population model}
+\label{sec:model}
+
+% source: wiki/notes/model.md (settings, priors, sampler); notebooks/ceridwen_integrated_photometry_spectra.ipynb
+We fit the spectrum and photometry of each galaxy together with \textsc{Ceridwen} \citep{Stoffers2026} and sample the posterior with nested slice sampling \citep{Yallup2026}, using 500 live points. The likelihood is a diagonal Gaussian in the photometry and the spectrum.
+
+\subsection{Stellar populations}
+
+% source: wiki/notes/model.md, section Stellar model (grid, IMF, priors, C and N responses)
+The simple stellar populations are the $\alpha$-MC models of \citet{Park2025}, built from aMIST isochrones and the high-resolution C3K spectral library with a \citet{Kroupa2001} initial mass function. The grid has 13 nodes in \feh, 5 in \afe\ and 107 in age. The priors on \feh\ and \afe\ are uniform over the grid, $-2.5<\feh<0.5$ and $-0.2<\afe<0.6$.
+
+% source: wiki/notes/model.md, row C and N responses; data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105
+The grid has no separate carbon or nitrogen abundance. We take the response of the spectrum to \cfe\ and \nfe\ from the models of \citet{ConroyvanDokkum2012} and \citet{Conroy2018} and multiply it into the $\alpha$-MC spectrum, with uniform priors $-0.3<\cfe<0.5$ and $-0.3<\nfe<1.0$. The response is interpolated in age between 1 and 13\,Gyr and in \feh\ between $-1.5$ and 0, and is clamped outside these ranges. Carbon and nitrogen are free in every fit of a real galaxy reported here; some of the simulated-galaxy tests of Section~\ref{sec:mocks} hold them fixed, and we say so where that is the case.
+
+% source: wiki/notes/model.md, row Abundances over age; Gallazzi2026 Table 1; commit 88856323
+The metallicity rises with the stellar mass already formed, following the chemical evolution form of \citet[Table~1]{Gallazzi2026}, $Z(m)=Z_\mathrm{f}-(Z_\mathrm{f}-Z_0)(1-m)^{\alpha}$, where $m$ is the fraction of the final mass formed. The \afe\ ratio does not change with time. The \feh\ we report is the logarithm of the mass-weighted mean $Z$ of the formed stars relative to $Z_\odot=0.0185$.
+
+\subsection{Star formation history}
+
+% source: wiki/notes/model.md, rows SFH nodes and SFH prior; Leja2019
+The star formation history is a step function in 14 bins of look-back time. The first two bins cover 0--30\,Myr and 30--100\,Myr, the next bins are spaced logarithmically up to $0.85\,t_\mathrm{last}$, and the last bin runs from $0.85\,t_\mathrm{last}$ to $t_\mathrm{last}$, where $t_\mathrm{last}$ is the oldest edge. The prior is the continuity prior of \citet{Leja2019}: a Student-$t$ distribution with location zero, scale 0.3\,dex and two degrees of freedom on each of the 13 logarithmic ratios of the star formation rates in adjacent bins.
+
+% source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md, section 2 (H0 34.0665 for M1_208622, Om0 0.30966, flux difference 0.0);
+%   results/sandro-deck-2026-11-26/bins.png
+We use two sets of bin edges, shown in Fig.~\ref{fig:bins}. In the Planck set, $t_\mathrm{last}$ is the age of the Universe at the redshift of the galaxy in the Planck 2018 cosmology \citep{Planck2020}, so no star is older than the Universe. In the cosmology-independent set, $t_\mathrm{last}=15$\,Gyr at every redshift. To build this set we keep $\Omega_\mathrm{m}=0.30966$ of Planck 2018 and choose the Hubble constant that makes the Universe 15\,Gyr old at the redshift of the galaxy; for the LEGA-C galaxy M1\_208622 this is 34.07\,\Hu. The luminosity distance stays that of Planck 2018, so for the same star formation history the model flux is the same on both sets. The simple stellar population grid extends to 19.95\,Gyr. For some tests we also use Planck-type edges computed with $H_0=50$ or 90\,\Hu\ in place of the Planck value.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/bins.png}
+\caption{The two sets of star formation history bins. The Planck set is shown at $z=0.7$.}
+\label{fig:bins}
+\end{figure}
+
+\subsection{Dust, kinematics and calibration}
+
+% source: wiki/notes/model.md, rows Dust law, tau_dust, Birth-cloud dust, sigma_star, Calibration polynomial, f_calib
+Dust follows the attenuation law of \citet{Noll2009}, with extra attenuation of young stars in their birth clouds and a uniform prior $0<\tau<1$ on the optical depth at 5500\,\AA. The prior on the stellar velocity dispersion is a Gaussian centred on the catalogue value with the catalogue error as its width, clipped at three times the error. The spectrum is multiplied by a Chebyshev polynomial of order 10, whose coefficients are marginalised. A fractional error term $f_\mathrm{calib}$ is added in quadrature to the spectral errors, $\sigma_\mathrm{eff}^2=\sigma_\mathrm{obs}^2+(f_\mathrm{calib}\,\mu)^2$, where $\mu$ is the model flux. Its prior is log-uniform between 1 and 10 per cent, and between 0.1 and 10 per cent for the JWST fits and the fit with finer old bins.
+
+\subsection{Emission lines and masks}
+
+% source: wiki/notes/model.md (line marginalisation; line mask: Ca II K 3934.77, Ca II H 3966.6/3973.3, Ca I 4227.92 A vacuum, +-1500 km/s)
+The fluxes of the emission lines in the fitted window are free, non-negative parameters and are marginalised, so Balmer and [O\,\textsc{iii}] emission in the window is fitted rather than masked. We mask $\pm1500$\,\kms\ around Ca\,\textsc{ii}~K (3934.77\,\AA), Ca\,\textsc{ii}~H (3966.6 and 3973.3\,\AA) and Ca\,\textsc{i} (4227.92\,\AA), all vacuum wavelengths. In the rest-frame window 4074.5--4666.1\,\AA\ only the Ca\,\textsc{i} mask falls inside. Some runs also mask the Na\,D doublet or the CN\,4150, G\,4300, Fe\,4383 and C\,4668 bands. Table~\ref{tab:runs} lists the window, the bin set, the masks and the photometry of every run in this paper.
+
+\begin{table*}
+\centering
+\caption{Settings of the fits. Narrow is the rest-frame window 4074.5--4666.1\,\AA, wide is 3604.0--7079.3\,\AA. The Ca\,\textsc{ii} H and K masks lie outside the narrow window. Carbon and nitrogen are free in every run listed.}
+\label{tab:runs}
+% source: scripts/run_register.py --json (window, bins, masks, n, cn = free for every row), run folders:
+%   LEGA-C results/dr3-more-galaxies-2026-11-16/*/run (Planck), results/legac-dr3-cn-free-age15-2026-11-29/part-*/run (cosmology independent),
+%   results/legac-prior-cosmology-2026-11-24/run (H0 test), results/sfh-bins-2026-11-20/run (bin number);
+%   SDSS results/sdss-500-2026-11-26/{pilot,run} (501), results/sdss-50-2026-11-24 (narrow 50), results/sdss-wide-range-2026-11-24/run (Planck, H0),
+%   results/sdss-wide-fixed-age-2026-11-24/run (cosmology independent), results/sdss-mask-nad-2026-11-24/run (+Na D),
+%   results/sdss-carbon-mask-15gyr-2026-11-25/part-*/run (+carbon bands), results/sdss-fine-old-bins-2026-11-27, results/sdss-pilot-2026-11-20;
+%   GAMA results/gama-pilot-2026-11-20/run; JWST results/jwst-t90-bins-2026-11-26/{run,run-47}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrlll}
+\hline
+Survey & Run & $N$ & Window & Bin set & Masks \\
+\hline
+LEGA-C & production & 347 & narrow & Planck & Ca\,\textsc{i} \\
+LEGA-C & production & 347 & narrow & cosmology independent & Ca\,\textsc{i} \\
+LEGA-C & $H_0$ test & 10 & narrow & Planck; $H_0=50$, 90 & Ca\,\textsc{i} \\
+LEGA-C & bin-number test & 10 & narrow & Planck, 14, 20 and 28 bins & Ca\,\textsc{i} \\
+SDSS & production & 501 & wide & cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
+SDSS & sample of 50 & 50 & narrow & Planck & Ca\,\textsc{i} \\
+SDSS & sample of 50 & 50 & wide & Planck; $H_0=50$, 90; cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i} \\
+SDSS & mask test & 50 & wide & cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; $+$Na\,D; $+$carbon bands \\
+SDSS & finer old bins & 10 & wide & cosmology independent, 19 bins & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
+SDSS & pilot & 10 & narrow & Planck & Ca\,\textsc{i} \\
+GAMA & pilot & 10 & narrow & Planck & Ca\,\textsc{i} \\
+JWST & production & 57 & wide & Planck & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
+JWST & $H_0$ test & 10 & wide & Planck with $1.3\,H_0$ & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
+\hline
+\end{tabular}
+\end{table*}

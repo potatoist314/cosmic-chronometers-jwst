@@ -1,0 +1,64 @@
+\section{Dependence on the settings of the fit}
+\label{sec:tests}
+
+Each test in this section refits the same galaxies and changes one setting. Table~\ref{tab:tests} gives the clock values of all galaxies in each test.
+
+\input{sections/tab_tests}
+
+\subsection{Planck and cosmology-independent bins}
+
+% source: results/cross-survey-2026-12-03/tables.md, table 8 (medians of 347; median of per-galaxy changes); tab_clock.tex
+For the 347 LEGA-C galaxies the two bin sets give almost the same clock value, $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.23$ (mass weighted, cosmology independent), but the uncertainty is more than twice as large on the cosmology-independent bins. The ages themselves differ. The median mass-weighted age is 4.84\,Gyr on the Planck bins and 8.28\,Gyr on the cosmology-independent bins, and the median change per galaxy is $+3.26$\,Gyr; 73 per cent of the cosmology-independent ages exceed the age of the Universe at the redshift of the galaxy in the Planck 2018 cosmology. The median $t_{90}$ changes less, from 2.77 to 3.04\,Gyr. The median \feh\ falls from $-0.33$ to $-0.42$, and the rank correlation between the change in age and the change in \feh\ is $-0.82$. The median \afe\ of 0.15 does not change.
+
+% source: paper/sections/tab_tests.tex (SDSS 50, 3604.0-7079.3 A)
+For the 50 SDSS galaxies fitted over 3604.0--7079.3\,\AA, the clock value falls from $1.46\pm0.23$ (mass weighted, Planck) to $1.03\pm0.29$ (mass weighted, cosmology independent), while the $t_{90}$ values, $1.77\pm0.47$ and $1.55\pm0.51$, agree within their errors.
+
+\subsection{The Hubble constant of the bins}
+
+% source: paper/sections/tab_tests.tex; JWST planck_plus30: scripts/run_register.py --json (arm planck_plus30, n 10)
+Changing the Hubble constant that sets the oldest bin edge moves the clock value in the same direction for LEGA-C and SDSS. For 10 LEGA-C galaxies the mass-weighted value is $1.57\pm0.91$ with $H_0=50$\,\Hu, $1.25\pm0.63$ with the Planck value and $0.87\pm0.42$ with $H_0=90$\,\Hu. For the 50 SDSS galaxies the same three settings give $1.60\pm0.30$, $1.46\pm0.23$ and $1.10\pm0.16$. Ten JWST galaxies fitted with 1.3 times the Planck Hubble constant give $0.50\pm0.20$ (mass weighted) and $0.19\pm0.06$ (t90).
+
+\subsection{Mass-weighted age and $t_{90}$}
+
+% source: paper/sections/tab_clock.tex
+The two measures of age give clock values that differ by more than their errors in some samples. For all JWST galaxies the value is $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). For LEGA-C it is $0.96\pm0.09$ (mass weighted, Planck) and $0.75\pm0.12$ (t90, Planck). For SDSS the $t_{90}$ value is the larger one in the oldest galaxies, $1.14\pm0.10$ (mass weighted, cosmology independent) against $2.31\pm0.29$ (t90, cosmology independent) for the oldest tenth per redshift bin. Section~\ref{sec:quench} tests how well each measure is recovered from simulated spectra.
+
+\subsection{Carbon and nitrogen}
+
+% source: results/dr3-trends-2026-11-18/per-galaxy.csv, arms cn_free and plain, 347 galaxies in both (paired median of q50 differences)
+The LEGA-C galaxies were also fitted on the Planck bins without the carbon and nitrogen responses. For the 347 galaxies fitted both ways, the median change per galaxy when carbon and nitrogen are freed is $-0.009$\,dex in \feh\ and $+0.016$\,Gyr in the mass-weighted age. All other fits in this paper have carbon and nitrogen free.
+
+\subsection{Masks}
+
+% source: paper/sections/tab_tests.tex (SDSS 50, cosmology independent, mask block)
+For the 50 SDSS galaxies on the cosmology-independent bins, masking the Na\,D doublet in addition to Ca\,\textsc{ii} H, K and Ca\,\textsc{i} changes the clock value from $1.03\pm0.29$ to $0.87\pm0.25$ (mass weighted, cosmology independent) and from $1.55\pm0.51$ to $0.83\pm0.31$ (t90, cosmology independent). Masking in addition the CN\,4150, G\,4300, Fe\,4383 and C\,4668 bands gives $1.18\pm0.30$ (mass weighted, cosmology independent) and $2.30\pm0.54$ (t90, cosmology independent).
+
+\subsection{Rest-frame window}
+
+% source: results/cross-survey-2026-12-03/tables.md, table 4 (medians of 50; median of per-galaxy changes) and table 1 (clock values, Planck)
+The same 50 SDSS galaxies were fitted on the Planck bins over 4074.5--4666.1\,\AA\ and over 3604.0--7079.3\,\AA. Table~\ref{tab:window} gives the median parameters. The median \feh\ rises from $-0.28$ to $+0.05$ and the median \cfe\ from $-0.03$ to $+0.17$; the median mass-weighted age rises from 8.47 to 9.06\,Gyr. The clock value is $1.06\pm0.08$ (mass weighted, Planck) over the narrow window and $1.46\pm0.24$ (mass weighted, Planck) over the wide one.
+
+\begin{table}
+\centering
+\caption{Median parameters of the same 50 SDSS galaxies fitted over two rest-frame windows on the Planck bins. The last column is the median of the changes of the individual galaxies.}
+\label{tab:window}
+% source: results/cross-survey-2026-12-03/tables.md, table 4
+\begin{tabular}{lrrr}
+\hline
+Parameter & 4074.5--4666.1\,\AA & 3604.0--7079.3\,\AA & change \\
+\hline
+\feh & $-0.28$ & $+0.05$ & $+0.34$ \\
+\afe & $+0.16$ & $+0.19$ & $+0.05$ \\
+\cfe & $-0.03$ & $+0.17$ & $+0.22$ \\
+\nfe & $+0.18$ & $+0.20$ & $+0.06$ \\
+$t_\mathrm{MW}$ (Gyr) & 8.47 & 9.06 & $+0.65$ \\
+$t_{90}$ (Gyr) & 5.53 & 5.13 & $+0.40$ \\
+$\tau$ & 0.56 & 0.39 & $-0.17$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Number and width of the bins}
+
+% source: paper/sections/tab_tests.tex (LEGA-C 10, bins14/20/28); results/sdss-fine-old-bins-2026-11-27/comparison.csv (10 galaxies)
+For 10 LEGA-C galaxies on the Planck bins, 14, 20 and 28 bins give $1.09\pm0.59$, $1.26\pm0.74$ and $1.19\pm0.73$ (mass weighted, Planck). In a second test we replaced the three oldest of the 14 cosmology-independent bins, which span 5.28--15\,Gyr, by eight bins of equal width, and refitted 10 SDSS galaxies over 3604.0--7079.3\,\AA. The median change of the mass-weighted age is $+0.33$\,Gyr and that of $t_{90}$ is $+0.46$\,Gyr. The mean fraction of the stellar mass older than 12.75\,Gyr falls from 0.672 to 0.633.
