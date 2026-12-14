@@ -1766,3 +1766,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The single-population profile can use separate continuum polynomials and fix carbon and nitrogen at their solar ratios.
+
+## [2026-12-14] codebase | Common wavelength coverage
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- Redshift pairs share rest-frame wavelength cells. The slope uses the age differences within those groups.

@@ -285,6 +285,67 @@ def age_at_reference_iron_gyr(
     return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
+def redshift_pairs(redshift) -> np.ndarray:
+    """Pair opposite ranks in redshift, keeping a central triple for odd N."""
+    order = np.argsort(np.asarray(redshift), kind="stable")
+    left = np.arange(len(order))
+    group = np.minimum(left, left[::-1])
+    group = np.minimum(group, len(order) // 2 - 1)
+    return group[np.argsort(order)]
+
+
+def shared_spectral_masks(spectra, groups, limits, cell_width=4.0):
+    """Use exactly the same rest wavelength cells within each group.
+
+    spectra contains (rest wavelengths in Angstroms, mask) on the native
+    pixel grids. Only full cells inside limits enter. A contributor must
+    have at least one pixel centre in a cell and no masked centres there.
+    Keep the instrument sampling and never fill a gap by interpolation.
+    """
+    lo, hi = limits
+    ncell = int(np.floor((hi - lo) / cell_width))
+    coverage, indices = [], []
+    for wavelength, mask in spectra:
+        idx = np.floor((np.asarray(wavelength) - lo) / cell_width).astype(int)
+        inside = (idx >= 0) & (idx < ncell)
+        flagged = inside & ~np.asarray(mask, dtype=bool)
+        total = np.bincount(idx[inside], minlength=ncell)
+        bad = np.bincount(idx[flagged], minlength=ncell)
+        coverage.append((total > 0) & (bad == 0))
+        indices.append((inside, idx))
+    coverage = np.stack(coverage)
+    labels, inverse = np.unique(groups, return_inverse=True)
+    shared = np.ones((len(labels), ncell), dtype=bool)
+    np.logical_and.at(shared, inverse, coverage)
+    masks = []
+    for label, (inside, idx) in zip(inverse, indices, strict=True):
+        valid = inside.copy()
+        valid[inside] = shared[label, idx[inside]]
+        masks.append(valid)
+    return masks, coverage
+
+
+def within_group_gradient(coordinate, ages, groups, *, draws=0, seed=20261213):
+    """Fit one intercept per group and bootstrap whole groups together.
+
+    The first result is the measured slope. Subsequent entries use the
+    same group resamples for every age column. Rows correspond to galaxies.
+    """
+    labels, index, n = np.unique(groups, return_inverse=True, return_counts=True)
+    x = np.asarray(coordinate, dtype=float)
+    y = np.asarray(ages, dtype=float)
+    dx = x - (np.bincount(index, weights=x) / n)[index]
+    denominator = np.bincount(index, weights=dx**2)
+    numerator = np.zeros((len(labels), y.shape[1]))
+    total_age = np.zeros_like(numerator)
+    np.add.at(total_age, index, y)
+    dy = y - (total_age / n[:, None])[index]
+    np.add.at(numerator, index, dx[:, None] * dy)
+    selected = np.random.default_rng(seed).integers(len(labels), size=(draws, len(labels)))
+    rows = np.vstack([np.arange(len(labels)), selected])
+    return numerator[rows].sum(axis=1) / denominator[rows].sum(axis=1)[:, None]
+
+
 def single_population_profile(
     wavelength, flux, error, mask, emission, predictor, max_age_gyr, dispersion_kms,
     *, order=10, starts=None, continuum_breaks=(), fixed_cn=False,

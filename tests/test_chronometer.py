@@ -35,6 +35,46 @@ NOTEBOOK_PATH = (
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
 
 
+def test_matched_wavelength_masks_intersect_flags_and_missing_pixels():
+    from src.chronometer import redshift_pairs, shared_spectral_masks
+
+    z = [0.9, 0.4, 0.6, 0.7, 0.2]
+    groups = redshift_pairs(z)
+    np.testing.assert_array_equal(groups, [0, 1, 1, 1, 0])
+    np.testing.assert_array_equal(redshift_pairs([3, 1, 4, 2]), [1, 0, 0, 1])
+    spectra = [
+        (np.array([4001., 4003., 4005., 4009., 4013.]), [1, 1, 1, 1, 1]),
+        (np.array([4001., 4006., 4008., 4010.]), [1, 1, 0, 1]),
+        (np.array([3999., 4003., 4007., 4009.]), [1, 1, 1, 1]),
+        (np.array([4002., 4006., 4010.]), [1, 1, 1]),
+        (np.array([4001., 4002., 4009., 4012.]), [1, 1, 1, 1]),
+    ]
+    masks, have = shared_spectral_masks(spectra, groups, (4000., 4014.))
+    assert have.shape == (5, 3)
+    for i, ((w, m), mask) in enumerate(zip(spectra, masks)):
+        assert not np.any(mask & ~np.asarray(m, dtype=bool))
+        shared = np.unique(np.floor((w[mask] - 4000.) / 4.))
+        np.testing.assert_array_equal(shared, [0, 2] if groups[i] == 0 else [0, 1])
+    assert masks[0].sum() == 3
+    assert masks[2].sum() == 2
+
+
+def test_paired_gradient_fits_intercepts_and_preserves_resampled_differences():
+    from src.chronometer import redshift_pairs, within_group_gradient
+
+    x = -np.log1p([.33, .35, .14, .22, .47, .28, .13])
+    group = redshift_pairs(-x)
+    offset = np.array([3., 8., 5.])[group]
+    y = offset + 9.5 * x + np.array([.2, -.1, 0., .1, .1, 0., -.3])
+    fit = within_group_gradient(x, np.column_stack([y, y + x, offset]), group, draws=500)
+    design = np.column_stack([x, np.eye(3)[group]])
+    assert fit.shape == (501, 3)
+    assert fit[0, 0] == pytest.approx(np.linalg.lstsq(design, y, rcond=None)[0][0])
+    assert np.ptp(fit[:, 0]) > 0.
+    np.testing.assert_allclose(fit[:, 1] - fit[:, 0], 1., atol=1.e-12)
+    np.testing.assert_allclose(fit[:, 2], 0., atol=1.e-12)
+
+
 def test_single_population_profile_eliminates_gas_and_continuum():
     from src.chronometer import single_population_profile
 

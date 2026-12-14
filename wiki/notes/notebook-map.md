@@ -300,6 +300,23 @@ The default uses one polynomial and fits carbon and nitrogen. The arguments `con
 
 </details>
 
+<details>
+<summary>Matched wavelength coverage</summary>
+
+```python
+from src.chronometer import redshift_pairs, shared_spectral_masks, within_group_gradient
+
+groups = redshift_pairs(z)
+masks, coverage = shared_spectral_masks(spectra, groups, limits, cell_width=4.)
+slopes = within_group_gradient(-np.log1p(z), age_columns, groups, draws=10000)
+```
+
+Each spectrum supplies rest-frame vacuum wavelengths in Å and the original fit mask. The lowest redshift pairs with the highest. An odd sample has a central triple. Each group retains a full cell inside the common endpoints only if every spectrum has a pixel centre there and no centre is masked. The retained pixels stay on their native grids.
+
+The age columns must come from the corresponding fits. The slope in Gyr uses a separate intercept for each group. Row zero is the measurement. The remaining rows resample whole groups, using the same draws for every column.
+
+</details>
+
 ## Change in age with fitted iron abundance
 
 `src/chronometer.py` · `window_age_iron_response` and `age_at_reference_iron_gyr`
