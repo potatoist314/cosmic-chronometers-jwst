@@ -1761,3 +1761,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The nonlinear spectral test measures an age per object with four free abundances and fixed gas profiles.
+
+## [2026-12-14] codebase | Spectral intervals
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The single-population profile can use separate continuum polynomials and fix carbon and nitrogen at their solar ratios.

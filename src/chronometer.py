@@ -287,7 +287,7 @@ def age_at_reference_iron_gyr(
 
 def single_population_profile(
     wavelength, flux, error, mask, emission, predictor, max_age_gyr, dispersion_kms,
-    *, order=10, starts=None,
+    *, order=10, starts=None, continuum_breaks=(), fixed_cn=False,
 ):
     """Profile the continuum and non-negative emission at fixed stellar parameters.
 
@@ -295,6 +295,8 @@ def single_population_profile(
     The six parameters are age (Gyr), Fe/H, alpha/Fe, C/Fe, N/Fe (dex) and
     dispersion (km/s). Gas widths and wavelengths stay fixed. The fitted
     age is single-population equivalent, independent of the overall error scale.
+    Each wavelength break starts a separate polynomial. fixed_cn imposes
+    solar C/Fe and N/Fe in the stellar predictor.
     """
     from functools import lru_cache
 
@@ -305,15 +307,29 @@ def single_population_profile(
     wave = np.asarray(wavelength)[mask]
     sigma = np.asarray(error)[mask]
     y = np.asarray(flux)[mask] / sigma
-    u = 2 * (wave - wave.min()) / np.ptp(wave) - 1
-    poly = np.polynomial.chebyshev.chebvander(u, order)
+    segments = np.searchsorted(continuum_breaks, wave, side="right")
+    blocks = []
+    for segment in np.unique(segments):
+        use = segments == segment
+        u = 2 * (wave[use] - wave[use].min()) / np.ptp(wave[use]) - 1
+        part = np.zeros((len(wave), order + 1))
+        part[use] = np.polynomial.chebyshev.chebvander(u, order)
+        blocks.append(part)
+    poly = np.column_stack(blocks)
     keep = emission[mask].max(axis=0) > 1.e-4 * emission.max(axis=0)
     gas = emission[mask][:, keep] / sigma[:, None]
     gas /= np.linalg.norm(gas, axis=0)
 
+    free = np.array([0, 1, 2, 5]) if fixed_cn else np.arange(6)
+
+    def expand(params):
+        values = np.zeros(6)
+        values[free] = params
+        return values
+
     @lru_cache(maxsize=1)
     def projected(params):
-        star, response = predictor(np.asarray(params))
+        star, response = predictor(expand(params))
         design = poly * (star[mask] / sigma)[:, None]
         norm = np.linalg.norm(design, axis=0)
         design /= norm
@@ -331,6 +347,8 @@ def single_population_profile(
         # column space. Its product with delta is zero at the linear optimum.
         active = np.column_stack([design, gas[:, weights > 0]])
         jac = response[mask] * (continuum / sigma)[:, None]
+        if fixed_cn:
+            jac = jac[:, free]
         jac -= active @ lstsq(active, jac, cond=1.e-9, lapack_driver="gelsy")[0]
         return delta, jac, continuum
 
@@ -343,11 +361,12 @@ def single_population_profile(
     solutions = []
     for start in starts:
         fit = least_squares(
-            lambda p: projected(tuple(p))[0], start, jac=lambda p: projected(tuple(p))[1],
-            bounds=bounds, x_scale=scale, ftol=1.e-7, xtol=1.e-6, max_nfev=60,
+            lambda p: projected(tuple(p))[0], np.asarray(start)[free],
+            jac=lambda p: projected(tuple(p))[1], bounds=np.asarray(bounds)[:, free],
+            x_scale=np.asarray(scale)[free], ftol=1.e-7, xtol=1.e-6, max_nfev=60,
         )
         continuum = projected(tuple(fit.x))[2]
-        solutions.append(dict(chi2_per_pixel=2 * fit.cost / len(y), parameters=fit.x,
+        solutions.append(dict(chi2_per_pixel=2 * fit.cost / len(y), parameters=expand(fit.x),
                               nfev=fit.nfev, status=fit.status, min_continuum=continuum.min()))
     return sorted(solutions, key=lambda x: x["chi2_per_pixel"])
 

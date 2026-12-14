@@ -69,6 +69,17 @@ def test_single_population_profile_eliminates_gas_and_continuum():
     )
     assert biased[0]["chi2_per_pixel"] > 1.
 
+    # A new normalization on the red side of the break and a fixed C/N pair.
+    truth[3:5] = 0.
+    continuum[wave >= 4800.] *= 1.7
+    y = predictor(truth)[0] * continuum + lines @ [.14, 0., .22]
+    segmented = single_population_profile(
+        wave, y, errors, keep, lines, predictor, 15., 250., order=2,
+        fixed_cn=True, continuum_breaks=(4800.,),
+    )
+    np.testing.assert_allclose(segmented[0]["parameters"], truth, rtol=1.e-6)
+    assert segmented[0]["chi2_per_pixel"] < 1.e-12
+
 
 def test_paired_window_response_reverses_a_known_iron_shift():
     age = np.array([2., 4., 7., 5.])

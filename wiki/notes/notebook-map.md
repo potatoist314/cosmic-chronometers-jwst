@@ -291,6 +291,15 @@ Both starting points return a solution and the lower residual comes first. The f
 
 </details>
 
+<details>
+<summary>Changing the continuum or carbon and nitrogen</summary>
+
+`src/chronometer.py` · `single_population_profile`
+
+The default uses one polynomial and fits carbon and nitrogen. The arguments `continuum_breaks=(4800., 5800.)` and `order=7` give three independent continua on the 3800–6400 Å rest interval. The wavelengths and breaks must be in the same frame. With `fixed_cn=True`, the fit sets both abundance ratios to zero and varies the other four parameters.
+
+</details>
+
 ## Change in age with fitted iron abundance
 
 `src/chronometer.py` · `window_age_iron_response` and `age_at_reference_iron_gyr`
