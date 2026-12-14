@@ -7,6 +7,9 @@ Output: <PLATE-MJD-FIBER>.fits (SPECTRUM and PHOTOMETRY tables, fit metadata in 
 header) and summary.csv, in data/processed/sdss_dr17_model/ (--photometry model, the default)
 or data/processed/sdss_dr17/ (--photometry cmodel, the input of the fits of 2026-11-20 to
 2026-11-25).
+With --hunt, use the GAMA selection and its original spectral calibration.
+Replace only the photometry with SDSS model fluxes and WISE. The paired
+files are hunt-<CATAID>.fits in data/processed/sdss_dr17_model/.
 
 Spectrum (spec-lite COADD table, sdss/datamodel spec-lite.md)
 - Wavelength 10^LOGLAM, heliocentric vacuum (https://www.sdss4.org/dr17/spectro/spectro_basics/;
@@ -95,12 +98,7 @@ def read_coadd(path: Path, ebv: float):
     return wave, flux, error, valid, lsf_sigma
 
 
-def process(row: dict, photometry: str = "model") -> dict:
-    plate, mjd, fiber = int(row["plate"]), int(row["mjd"]), int(row["fiberID"])
-    target = f"{plate:04d}-{mjd}-{fiber:04d}"
-    ebv = float(row["extinction_r"]) / SF11_R
-    wave, flux, error, valid, lsf_sigma = read_coadd(RAW / "spectra" / f"spec-{target}.fits", ebv)
-
+def photometry_table(row: dict, photometry: str) -> Table:
     bands, filters, maggies, maggie_errors = [], [], [], []
     for band, name in SDSS_BANDS.items():
         scale = 10.0 ** (0.4 * (float(row[f"extinction_{band}"]) - AB_OFFSET[band])) * 1e-9
@@ -112,6 +110,30 @@ def process(row: dict, photometry: str = "model") -> dict:
         bands.append(label), filters.append(name)
         maggies.append(float(row[f"{key}_nanomaggies"]) * scale)
         maggie_errors.append(float(row[f"{key}_nanomaggies_ivar"]) ** -0.5 * scale)
+    table = Table({"BAND": bands, "FILTER": filters, "FLUX_MAGGIES": maggies, "ERROR_MAGGIES": maggie_errors})
+    table.meta["EXTNAME"] = "PHOTOMETRY"
+    return table
+
+
+def process_hunt(row: dict) -> None:
+    """Keep the GAMA-calibrated spectrum, errors, redshift, LSF and dispersion unchanged."""
+    name = f"hunt-{row['CATAID']}.fits"
+    output = PROCESSED["model"]
+    output.mkdir(parents=True, exist_ok=True)
+    with fits.open(output.parent / "gama_dr4" / name) as hdus:
+        hdus[0].header["OBJID"] = int(row["bestObjID"])
+        hdus[0].header["PHOTSRC"] = "sdss_model_wise"
+        hdus["PHOTOMETRY"] = fits.table_to_hdu(photometry_table(row, "model"))
+        hdus.writeto(output / name, overwrite=True)
+
+
+def process(row: dict, photometry: str = "model") -> dict:
+    plate, mjd, fiber = int(row["plate"]), int(row["mjd"]), int(row["fiberID"])
+    target = f"{plate:04d}-{mjd}-{fiber:04d}"
+    ebv = float(row["extinction_r"]) / SF11_R
+    wave, flux, error, valid, lsf_sigma = read_coadd(RAW / "spectra" / f"spec-{target}.fits", ebv)
+    phot = photometry_table(row, photometry)
+    bands, maggies = list(phot["BAND"]), phot["FLUX_MAGGIES"]
 
     check = load_filters(["sdss_g0", "sdss_r0", "sdss_i0"])
     synthetic = synthetic_maggies(wave, flux * 1e-17, valid, check)
@@ -135,14 +157,12 @@ def process(row: dict, photometry: str = "model") -> dict:
     spectrum = Table({"WAVE": wave, "FLUX": flux, "ERROR": error, "VALID": valid, "LSF_SIGMA": lsf_sigma})
     spectrum.meta.update({"EXTNAME": "SPECTRUM", "BUNIT": "1E-17 erg/s/cm^2/Angstrom",
                           "WAVEUNIT": "Angstrom vacuum heliocentric", "LSFUNIT": "Angstrom sigma, WDISP"})
-    photometry_table = Table({"BAND": bands, "FILTER": filters, "FLUX_MAGGIES": maggies, "ERROR_MAGGIES": maggie_errors})
-    photometry_table.meta["EXTNAME"] = "PHOTOMETRY"
     primary = fits.PrimaryHDU()
     for keyword, key in (("TARGET", "target"), ("OBJID", "objid"), ("Z", "z"), ("SIGMA", "sigma"),
                          ("SIGMAERR", "sigma_err"), ("EBVGAL", "ebvgal"), ("APERSCL", "aperture_scale"),
                          ("PHOTSRC", "photometry")):
         primary.header[keyword] = record[key]
-    fits.HDUList([primary, fits.table_to_hdu(spectrum), fits.table_to_hdu(photometry_table)]).writeto(
+    fits.HDUList([primary, fits.table_to_hdu(spectrum), fits.table_to_hdu(phot)]).writeto(
         PROCESSED[photometry] / f"{target}.fits", overwrite=True)
     return record
 
@@ -151,7 +171,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--photometry", choices=sorted(PROCESSED), default="model",
                         help="ugriz fluxes: model (default) or cmodel")
+    parser.add_argument("--hunt", action="store_true", help="pair SDSS model and WISE fluxes with the GAMA selection")
     args = parser.parse_args()
+    if args.hunt:
+        for row in read_csv(RAW.parent / "gama_hunt2026/sdss_photometry.csv", "CATAID").values():
+            process_hunt(row)
+        return
     records = []
     for targets in sorted(RAW.glob("targets*.csv")):  # targets.csv, then targets_sigma250.csv
         for row in read_csv(targets, "specObjID").values():

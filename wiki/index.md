@@ -35,7 +35,7 @@ and Add priority. Inline forms use Save/Cancel, Unscored or 1–10 scores, diffi
 Research priorities: Home and `/wiki/roadmap/`, from the single
 Roadmap task list in `research/direction.md`. Priorities use 1–10, with 10 highest;
 difficulty and dependencies remain separate. Unspecified work stays unscored.
-GAMA selection with SDSS spectra and GAMA photometry: `notes/overview.md`, `scripts/gama_spectra.py --hunt`.
+The GAMA selection with SDSS spectra has two photometry sets. See `notes/overview.md`, `scripts/gama_spectra.py --hunt` and `scripts/sdss_spectra.py --hunt`.
 Meeting: `notes/meeting-2026-09-15-mj-park-sandro.md` — corrected meeting notes,
 original transcription and PDF, linked from Home and Meetings. Transcribe and
 lightly rephrase only; never add commentary. Standing rule: `wiki/AGENTS.md`.

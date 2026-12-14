@@ -67,3 +67,22 @@ def test_cmodel_reproduces_the_stored_file(row, tmp_path, monkeypatch):
     for name in ("WAVE", "FLUX", "ERROR", "VALID", "LSF_SIGMA"):
         assert np.array_equal(spectrum[name], Table.read(stored, "SPECTRUM")[name])
     assert header["APERSCL"] == fits.getheader(stored)["APERSCL"]
+
+
+def test_hunt_control_changes_only_photometry_and_its_metadata(row, tmp_path, monkeypatch):
+    original = tmp_path / "gama_dr4"
+    _, header, spectrum, _ = processed(row, "cmodel", original, monkeypatch)
+    name = "hunt-1.fits"
+    (original / f"{TARGET}.fits").rename(original / name)
+    output = tmp_path / "sdss_dr17_model"
+    monkeypatch.setitem(sdss.PROCESSED, "model", output)
+    sdss.process_hunt(dict(row, CATAID="1"))
+    with fits.open(output / name) as paired:
+        for column in spectrum.colnames:
+            np.testing.assert_array_equal(paired["SPECTRUM"].data[column], spectrum[column])
+        for key in ("APERSCL", "Z", "SIGMA", "SIGMAERR", "EBVGAL"):
+            assert paired[0].header[key] == header[key]
+        assert paired[0].header["PHOTSRC"] == "sdss_model_wise"
+        model = sdss.photometry_table(row, "model")
+        np.testing.assert_array_equal(paired["PHOTOMETRY"].data["FLUX_MAGGIES"], model["FLUX_MAGGIES"])
+    assert fits.getheader(original / name)["PHOTSRC"] == "sdss_cmodel_wise"

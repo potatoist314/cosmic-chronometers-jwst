@@ -35,6 +35,8 @@ The GAMA pilot uses AAOmega spectra. For the Hunt selection, `ceridwen/.venv/bin
 
 `gama_spectra.process` scales the spectrum and its errors to the GAMA total \(r\)-band flux. The notebook reads `data/processed/gama_dr4/hunt-<CATAID>.fits` with `data_source=gama_dr4`. The file contains the spectrum and 13 photometric bands. `hunt_summary.csv` records the SDSS identifiers and aperture factors.
 
+The matched photometry test uses `python3 scripts/download_sdss_dr17.py --hunt` and `ceridwen/.venv/bin/python scripts/sdss_spectra.py --hunt`. It requires clean SDSS photometry and detections above five times the error in both WISE bands. For 170 matches, `data/processed/sdss_dr17_model/hunt-<CATAID>.fits` has the same spectral data as its GAMA counterpart, including the GAMA aperture scale. The photometry table contains SDSS model \(ugriz\) and forced WISE W1 and W2 fluxes.
+
 The current workflow has these boundaries:
 
 - Ceridwen infers stellar-population parameters from spectra and photometry.

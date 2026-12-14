@@ -1676,3 +1676,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - `jwst_resolving_power_scale` multiplies the tabulated resolving power in the JWST fits. It defaults to one. The input FITS file stays unchanged.
+
+## [2026-12-14] codebase | SDSS and WISE photometry for the GAMA selection
+
+- Pages include `notes/overview.md` and `index.md`.
+- The two SDSS scripts accept `--hunt`. For 170 matches the paired FITS files preserve the GAMA-calibrated spectral pixels and replace the photometry.
