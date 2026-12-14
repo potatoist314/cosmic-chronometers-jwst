@@ -55,6 +55,29 @@ def test_real_spectrum_and_photometry_zero_response_are_bitwise(monkeypatch, tmp
         assert not np.array_equal(modified[key], actual[key])
 
 
+def test_abundance_normals_preserve_grid_and_prediction(monkeypatch, tmp_path):
+    from scipy.stats import truncnorm
+
+    base = build_model(monkeypatch, tmp_path / "uniform", True)
+    settings = dict(logzsol=[-.05, .06], afe=[.28, .06], cfe=[.23, .05], nfe=[.28, .10])
+    test = build_model(monkeypatch, tmp_path / "normal", True, abundance_normals=settings)
+    for name, (mu, width) in settings.items():
+        lo, hi = base["joint_bounds"][name]
+        assert test["joint_bounds"][name] == (lo, hi)
+        p = test["joint_priors"][name]
+        q = np.array([.05, .5, .95])
+        expected = truncnorm.ppf(q, (lo - mu) / width, (hi - mu) / width,
+                                 loc=mu, scale=width)
+        np.testing.assert_allclose(p.tfp_dist().quantile(q), expected, atol=1.e-6)
+    theta = dict(base["joint_model"].theta_init)
+    theta.update({k: np.array([pair[0]]) for k, pair in settings.items()})
+    reference = base["joint_model"].predict(theta)
+    prediction = test["joint_model"].predict(theta)
+    for key in ("photometry", "spectrum"):
+        np.testing.assert_array_equal(reference[key], prediction[key])
+    assert test["joint_bounds"]["zh_beta_unit"] == base["joint_bounds"]["zh_beta_unit"]
+
+
 def test_zero_emission_control_keeps_redshift_pixels_and_stellar_model(monkeypatch, tmp_path):
     baseline = build_model(monkeypatch, tmp_path / "lines", True)
     control = build_model(monkeypatch, tmp_path / "zero", True,

@@ -1726,3 +1726,8 @@
 
 - Pages include `notes/overview.md` and `index.md`.
 - The GAMA controls use the preferred survey match or replace only the NUV measurement. Both keep the original spectral aperture scale.
+
+## [2026-12-14] codebase | Abundance prior controls
+
+- Pages include `notes/model.md` and `index.md`.
+- The optional `abundance_normals` setting changes the density within the original bounds of each selected abundance. The defaults are unchanged.
