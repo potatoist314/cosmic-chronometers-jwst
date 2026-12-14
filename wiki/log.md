@@ -1781,3 +1781,4 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - `scripts/clock_report.py` builds the offline viewer from completed fits, with actual wavelength coverage, settings, galaxy flags and a Planck18 comparison.
+- The SDSS window comparison groups runs by fit settings and reports mean absolute differences on the common targets.

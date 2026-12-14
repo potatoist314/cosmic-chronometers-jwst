@@ -20,6 +20,7 @@ The MIST grid support check and the rates in each time bin are in `scripts/per_g
 Intrinsic optical light-weighted ages and iron abundances use `optical_light_draws` in the same module (see `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The offline fit viewer and age–redshift plots read saved runs (`scripts/clock_report.py`, `notes/notebook-map.md`).
+The same viewer compares matched galaxy IDs across wavelength windows and reports absolute and signed changes.
 The same module checks whether the time bins can contain a short burst at a given mean age (`mass_interval_age_limit_gyr`).
 The paired wavelength test estimates a log age response to fitted iron and projects the test ages to a reference abundance (`notes/notebook-map.md`).
 The likelihood calculation in `src/chronometer.py` separates changes in posterior mean age by wavelength interval (`notes/notebook-map.md`).

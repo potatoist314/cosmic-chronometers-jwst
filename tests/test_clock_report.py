@@ -166,6 +166,7 @@ def test_manifest_to_self_contained_viewer(tmp_path):
         report.row("Matched IDs", 2),
         report.row("Median ΔT (Gyr)", "+1.000"),
     ]
+    assert data["comparisons"][0]["rows"][3] == report.row("Mean |ΔT| (Gyr)", "1.000 ± 0.000")
     assert len(list(out.glob("*.svg"))) == 2
     for svg in out.glob("*.svg"):
         ElementTree.parse(svg)
@@ -189,3 +190,23 @@ def test_build_after_success(tmp_path, monkeypatch):
             == code
         )
         assert calls == ([] if code else [tmp_path])
+
+
+def test_partitions_group_by_settings_and_compare_only_shared_ids(tmp_path):
+    for subdir, ids, floor in [("part-1", [1, 2], 0.05), ("part-2", [3], 0.05), ("adjusted", [2, 3], 0.10)]:
+        folder = tmp_path / subdir / "run"
+        cells = []
+        for i in ids:
+            c = save_target(folder, "fit", f"id-{i}", 0.1 * i, 4.0 if floor == 0.05 else 4.0 + (-1) ** i, i)
+            c["settings"]["photometry_floor"] = floor
+            cells.append(c)
+        (folder / "manifest.json").write_text(
+            json.dumps({"source": {"experiment": cells, "commit": "rev"}, "completed_cells": [c["name"] for c in cells]})
+        )
+    data = report.build([tmp_path], tmp_path / "out")
+    assert [(s["name"], len(s["points"])) for s in data["series"]] == [(tmp_path.name, 3), ("adjusted", 2)]
+    changed = {r["label"]: r["value"] for r in data["comparisons"][0]["rows"]}
+    assert changed["Matched IDs"] == "2"
+    assert changed["Mean ΔT (Gyr)"] == "0.000 ± 0.707"
+    assert changed["Mean |ΔT| (Gyr)"] == "1.000 ± 0.000"
+    assert changed["Photometric floor"] == "5.0% → 10.0%"

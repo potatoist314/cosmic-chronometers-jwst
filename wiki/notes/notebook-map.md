@@ -251,6 +251,14 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper</code></pre>
 
 <p>Select a point or galaxy ID for the fitted wavelength limits, spectrum and photometry masks, band residuals, posteriors, sampler records and source files. Selecting a flag filters the table. The regression retains every galaxy in that arm.</p>
 
+<p>Compare runs matches IDs before taking differences. The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs. The change in slope uses the same pairs when their redshifts agree.</p>
+
+<p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
+
+<pre><code>ceridwen/.venv/bin/python scripts/clock_report.py results/sdss-noise-clock \
+    --arm lowz --arm highz --arm mid1 --arm mid2 \
+    --output results/chronometer-results/sdss-windows</code></pre>
+
 <p>The sample definition follows <code>paper/sections/data.tex</code> for objects in the saved selection lists. For a new selection, <code>--sample PATH</code> reads a JSON object with string fields <code>source</code>, <code>cuts</code>, <code>quiescence</code> and <code>aperture</code>.</p>
 
 <p>The solid curve regresses median formed-mass age against Planck18 age. The dashed curve has unit slope and the same mean. The band shows the 16th and 84th percentiles of 10,000 galaxy resamples. The separate gradient in Gyr uses the logarithm of the scale factor.</p>

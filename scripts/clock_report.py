@@ -939,11 +939,12 @@ def grouped_runs(inputs, arms, paper):
             for cell, revision in manifest_cells(path):
                 if not arms or cell["arm"] in arms:
                     groups[setting_key(cell)].append((path, cell, revision))
-        for group in groups.values():
+        for group in sorted(groups.values(), key=len, reverse=True):
             arm = group[0][1]["arm"]
             if len({c["target"] for _, c, _ in group}) != len(group):
                 raise ValueError(f"Duplicate targets in {root}, arm {arm}. Supply each run as a separate argument.")
-            yield arm, root.name if root.name != "run" else root.parent.name, group
+            run = Path(os.path.commonpath([path.parent.resolve() for path, _, _ in group]))
+            yield arm, run.parent.name if run.name == "run" else run.name, group
 
 
 def compare(a, b):
@@ -960,6 +961,13 @@ def compare(a, b):
             diffs = delta(key)
             if diffs:
                 rows.append(row(f"Median Δ{label}", f"{np.median(diffs):+.3f}"))
+                name, unit = ("T", " (Gyr)") if key == "age" else (label, "")
+                for statistic, vector in [(f"Δ{name}", np.asarray(diffs)), (f"|Δ{name}|", np.abs(diffs))]:
+                    value = f"{np.mean(vector):.3f}"
+                    if len(vector) > 1:
+                        # Exact standard deviation of a mean over all N-out-of-N bootstrap samples.
+                        value += f" ± {np.std(vector) / np.sqrt(len(vector)):.3f}"
+                    rows.append(row(f"Mean {statistic}{unit}", value))
         if len(ids) > 1 and not any(delta("z")):
             stats = clock([x[k]["z"] for k in ids], delta("age"), [x[k]["universe"] for k in ids])
             for name, err, label in [("slope", "se", "Paired ΔC"), ("b", "bse", "Paired ΔB (Gyr)")]:
