@@ -20,7 +20,7 @@ The MIST grid support check and the rates in each time bin are in `scripts/per_g
 Intrinsic optical light-weighted ages and iron abundances use `optical_light_draws` in the same module (see `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The offline fit viewer compares fitted pixels, fluxes, errors and photometric bands between runs and measures slopes within matched wavelength groups (`scripts/clock_report.py`, `notes/notebook-map.md`).
-The notebook map also describes how to pair LEGA-C spectra at similar redshift across a coverage threshold.
+The notebook map also describes how to compare LEGA-C observations of the same galaxy and pair different galaxies at similar redshift across a coverage threshold.
 The same viewer compares matched galaxy IDs across wavelength windows and reports absolute and signed changes.
 For SDSS and GAMA spectra it matches the FIREFLY and Gallazzi catalogues by plate, MJD and fibre.
 For early LEGA-C DR2 fits it reads the original abundance coordinate and prior strings.

@@ -1801,3 +1801,4 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - `match_feature_coverage` pairs spectra on redshift, catalogue dispersion and signal-to-noise in a common band without using the inferred ages.
+- Repeat fits retain both DR3 spectrum IDs. Comparisons match the galaxy ID and count matching rest-frame cells.

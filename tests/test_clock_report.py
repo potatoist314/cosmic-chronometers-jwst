@@ -305,6 +305,34 @@ def test_photometry_swap_keeps_gama_selection_and_spectral_scale(tmp_path, monke
     assert fit.meta["photo"] == "sdss_model_wise"
 
 
+def test_repeats_match_galaxies_without_counting_exposures_twice(tmp_path, monkeypatch):
+    original = {"M1_111", "M2_222"}
+    monkeypatch.setattr(report, "members", lambda source: original if source == "legac_dr3" else set())
+    folder = tmp_path / "run"
+    cells = []
+    for label, number, z, age in [
+        ("M1_111", 111, .65, 5.), ("M2_222", 222, .8, 4.),
+        ("M3_111", 111, .6501, 7.), ("M4_222", 222, .8002, 6.),
+    ]:
+        cell = save_target(folder, "overlap", label, z, age, number)
+        cell["settings"]["data_source"] = "legac_dr3"
+        cells.append(cell)
+    (folder / "manifest.json").write_text(json.dumps({
+        "source": {"experiment": cells, "commit": "rev"}, "completed_cells": [c["name"] for c in cells],
+    }))
+    data = report.build([folder], tmp_path / "out")
+    first, second = data["series"]
+    assert first["arm"] == "overlap" and second["arm"] == "overlap · repeat"
+    assert {p["id"] for p in second["points"]} == {"M3_111", "M4_222"}
+    assert {p["galaxy"] for p in second["points"]} == original
+    checks = {r["label"]: r["value"] for r in data["comparisons"][0]["rows"]}
+    assert checks["Matched galaxies · DR3 OBJECT"] == "2"
+    assert checks["Same 4 Å rest cells"] == "2/2"
+    assert checks["Identical fitted wavelengths · observed"] == "0/2"
+    assert checks["Mean ΔT (Gyr)"] == "2.000 ± 0.000"
+    assert "Paired ΔC" not in checks
+
+
 def test_partitions_group_by_settings_and_compare_only_shared_ids(tmp_path):
     for subdir, ids, floor in [("part-1", [1, 2], 0.05), ("part-2", [3], 0.05), ("adjusted", [2, 3], 0.10)]:
         folder = tmp_path / subdir / "run"

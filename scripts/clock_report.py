@@ -446,6 +446,7 @@ def read_fit(manifest, cell, revision, output):
         )
         point = dict(
             id=target,
+            galaxy=galaxy_id(cell),
             z=z,
             age=age,
             lo=low,
@@ -584,6 +585,8 @@ def read_fit(manifest, cell, revision, output):
             extras.append(row("Input file", str(settings["mock_data"])))
         if "adjustment" in meta:
             extras.append(row("Spectral correction", meta["adjustment"]))
+    if point["galaxy"] != target:
+        extras.append(row("Original exposure", point["galaxy"]))
     extras.insert(1, row("Photometry", meta["photo"]))
     point["parameters"] = [p for p in extras if p["value"] not in ("None", "")]
     point["files"] = [
@@ -620,6 +623,16 @@ def members(source):
     if source in ("jwst_ito2026", "gama_dr4"):
         return {k for k, r in survey_properties(source).items() if r.get("selected", "True") == "True"}
     return set()
+
+
+def galaxy_id(cell):
+    """Use the original DR3 spectrum ID for the same OBJECT on another mask."""
+    if cell["settings"].get("data_source") == "legac_dr3":
+        obj = str(cell["target_metadata"]["object_id"])
+        for target in members("legac_dr3"):
+            if target.rsplit("_", 1)[-1] == obj:
+                return target
+    return cell["target"]
 
 
 # Selection definitions and primary citations in paper/sections/data.tex.
@@ -815,7 +828,7 @@ def describe(records, stats, sample):
     n = len(records)
     z = np.array([p["z"] for p in points])
     metadata = [r.meta for r in records]
-    known = {p["id"] for p in points} <= members(source)
+    known = {p["galaxy"] for p in points} <= members(source)
     selection = sample or (SELECTION[source] if known else {})
     aperture = selection.get("aperture", APERTURE.get(source))
     if source == "gama_dr4" and not all(p["id"].startswith("hunt-") for p in points):
@@ -869,6 +882,7 @@ def describe(records, stats, sample):
     group(
         "Selection",
         row("Sample", selection.get("source", source)),
+        row("Exposure", "Second DR3 spectrum of the selected object") if points[0]["galaxy"] != points[0]["id"] else None,
         row("Galaxies", f"{n} · z = {span(z, 4)}"),
         row("Input", unique("input")),
         row("Cuts", selection.get("cuts", "")),
@@ -1103,11 +1117,15 @@ def revised_jwst(folder, targets):
 
 def grouped_runs(inputs, arms, paper):
     if paper:
+        repeats = []
         for root, arm, n in PAPER:
             folder = ROOT / "results" / root
             cells = []
             for path in sorted(folder.glob("*/run*/manifest.json")) + list(folder.glob("*/manifest.json")):
                 part = path.relative_to(folder).parts[0]
+                if root == "legac-wide-clock" and (part == "remaining_repeat" or re.fullmatch(r"repeat[1-5]", part)):
+                    repeats.extend((path, c, rev) for c, rev in manifest_cells(path) if c["arm"] == arm)
+                    continue
                 if part not in {"pilot", "run", "g-band-check"} and not part.startswith("part"):
                     continue
                 for cell, revision in manifest_cells(path):
@@ -1124,26 +1142,32 @@ def grouped_runs(inputs, arms, paper):
                 yield "Stellar redshifts + gas velocities", root, revised_jwst(
                     folder, {c["target"] for _, c, _ in cells}
                 )
+        if len(repeats) == len({galaxy_id(c) for _, c, _ in repeats}) == 60:
+            yield "wide15 · repeat", "legac-wide-clock", repeats
     for root in inputs:
         groups = defaultdict(list)
         manifests = [root] if root.is_file() else sorted(root.rglob("manifest.json"))
         for path in manifests:
             for cell, revision in manifest_cells(path):
                 if not arms or cell["arm"] in arms:
-                    groups[setting_key(cell)].append((path, cell, revision))
+                    repeat = galaxy_id(cell) != cell["target"]
+                    groups[setting_key(cell), repeat].append((path, cell, revision))
         for group in sorted(groups.values(), key=len, reverse=True):
             arm = group[0][1]["arm"]
-            if len({c["target"] for _, c, _ in group}) != len(group):
+            if galaxy_id(group[0][1]) != group[0][1]["target"]:
+                arm += " · repeat"
+            if len({galaxy_id(c) for _, c, _ in group}) != len(group):
                 raise ValueError(f"Duplicate targets in {root}, arm {arm}. Supply each run as a separate argument.")
             run = Path(os.path.commonpath([path.parent.resolve() for path, _, _ in group]))
             yield arm, run.parent.name if run.name == "run" else run.name, group
 
 
 def compare(a, b, spectra=None):
-    x = {p["id"]: p for p in a["points"]}
-    y = {p["id"]: p for p in b["points"]}
+    x = {p["galaxy"]: p for p in a["points"]}
+    y = {p["galaxy"]: p for p in b["points"]}
     ids = sorted(x.keys() & y.keys(), key=lambda k: (x[k]["z"], k))
-    rows = [row("Matched IDs", len(ids))]
+    repeats = any(x[k]["id"] != y[k]["id"] for k in ids)
+    rows = [row("Matched galaxies · DR3 OBJECT" if repeats else "Matched IDs", len(ids))]
 
     def delta(key):
         return [y[k][key] - x[k][key] for k in ids if None not in (x[k][key], y[k][key])]
@@ -1173,12 +1197,22 @@ def compare(a, b, spectra=None):
                 rows.extend(grouped_clock([grouped[0][k] for k in ids], delta("age")))
         if spectra is not None:
             left, right = spectra[a["id"]], spectra[b["id"]]
-            same = [k for k in ids if np.array_equal(left[k][0], right[k][0])]
+            if repeats:
+                rows.append(row("Median |Δz|", f"{np.median(np.abs(delta('z'))):.5f}"))
+                cells = sum(
+                    left[k]["origin"] == right[k]["origin"] and np.array_equal(left[k]["cells"], right[k]["cells"])
+                    for k in ids
+                )
+                rows.append(row("Same 4 Å rest cells", f"{cells}/{len(ids)}"))
+            same = [k for k in ids if np.array_equal(left[k]["fitted_spectrum"][0], right[k]["fitted_spectrum"][0])]
             rows.append(row("Identical fitted wavelengths · observed", f"{len(same)}/{len(ids)}"))
             if same:
                 # The GAMA NUV substitution round-trips spectral units to 3.2e-16 relative.
                 for i, label in [(1, "flux"), (2, "statistical errors")]:
-                    equal = sum(np.allclose(left[k][i], right[k][i], rtol=1e-12, atol=0) for k in same)
+                    equal = sum(
+                        np.allclose(left[k]["fitted_spectrum"][i], right[k]["fitted_spectrum"][i], rtol=1e-12, atol=0)
+                        for k in same
+                    )
                     rows.append(row(f"Same {label} on those grids", f"{equal}/{len(same)}"))
 
         def fitted(p):
@@ -1221,7 +1255,7 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         stats = clock(*([p[key] for p in points] for key in ("z", "age", "universe")))
         settings, references = describe(records, stats, sample)
         key = f"arm-{len(series) + 1}"
-        spectra[key] = {r.point["id"]: r.meta["fitted_spectrum"] for r in records}
+        spectra[key] = {r.point["galaxy"]: r.meta for r in records}
         series.append(
             dict(
                 name=survey if paper and name in {root for root, _, _ in PAPER} else name,
