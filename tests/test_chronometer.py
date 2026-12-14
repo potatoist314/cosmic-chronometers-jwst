@@ -120,6 +120,20 @@ def test_single_population_profile_eliminates_gas_and_continuum():
     np.testing.assert_allclose(segmented[0]["parameters"], truth, rtol=1.e-6)
     assert segmented[0]["chi2_per_pixel"] < 1.e-12
 
+    def with_recent_mass(x):
+        young = 1. - .25 * np.exp(-.5 * ((wave - 5640.) / 25.)**2)
+        old, jac = predictor(x[:6])
+        return old + x[6] * (young - old), np.column_stack([(1. - x[6]) * jac, young - old])
+
+    mixture = np.r_[truth, .005]
+    blended = with_recent_mass(mixture)[0] * continuum + lines @ [.14, 0., .22]
+    row = single_population_profile(
+        wave, blended, errors, keep, lines, with_recent_mass, 15., 250., order=2,
+        fixed_cn=True, continuum_breaks=(4800.,), recent=True,
+    )[0]
+    np.testing.assert_allclose(row["parameters"], mixture, rtol=1.e-6)
+    assert row["age_gyr"] == pytest.approx(.995 * truth[0] + .005 * 1.00315)
+
 
 def test_paired_window_response_reverses_a_known_iron_shift():
     age = np.array([2., 4., 7., 5.])

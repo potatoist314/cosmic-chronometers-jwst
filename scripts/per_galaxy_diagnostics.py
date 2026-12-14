@@ -633,12 +633,14 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
 
 
 def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
-                                redshift, dispersion_kms, max_age_gyr):
-    """Return a spectrum and six derivatives for a single population.
+                                redshift, dispersion_kms, max_age_gyr, *, recent=False):
+    """Return the stellar spectrum and its derivatives.
 
     Parameters are age (Gyr), Fe/H, alpha/Fe, C/Fe, N/Fe (dex) and
     dispersion (km/s). Interpolate in linear age between adjacent SSPs.
     The fixed grid must extend through the cell above max_age_gyr.
+    With recent=True the seventh parameter is the fraction of formed
+    mass in a constant rate between 6.3 Myr and 2 Gyr.
     """
     from copy import copy
 
@@ -654,6 +656,11 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
     first = np.searchsorted(nodes, 0.1, side="right")
     last = np.searchsorted(nodes, max_age_gyr)
     edges = np.r_[0., mid[first - 1:last + 1]]
+    if recent:
+        edges = np.unique(np.r_[edges, .0063, 2.])
+        recent_mass = jnp.asarray(np.diff(np.clip(edges, .0063, 2.)) / 1.9937)
+    # If the 2 Gyr edge splits an SSP cell, both pieces have that SSP.
+    bins = jnp.asarray(np.searchsorted(edges, nodes[first:last + 1]) - 1)
     age = jnp.asarray(nodes[first:last + 1])
     duration = jnp.asarray(1.e9 * np.diff(edges))
     theta = dict(logzsol=jnp.array([-.15]), afe=jnp.array([.2]), sfh=jnp.ones_like(duration))
@@ -674,7 +681,9 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
     def predict(x):
         hi = jnp.clip(jnp.searchsorted(age, x[0], method="compare_all"), 1, len(age) - 1)
         frac = (x[0] - age[hi - 1]) / (age[hi] - age[hi - 1])
-        mass = jnp.zeros_like(duration).at[hi].set(1. - frac).at[hi + 1].set(frac)
+        mass = jnp.zeros_like(duration).at[bins[hi - 1]].set(1. - frac).at[bins[hi]].set(frac)
+        if recent:
+            mass = (1. - x[6]) * mass + x[6] * recent_mass
         pars = dict(sfh=mass / duration, logzsol=x[1:2], afe=x[2:3], cfe=x[3:4],
                     nfe=x[4:5], sigma_smooth=x[5:6], logmass=init["logmass"])
         flux = model.predict(pars)["spectrum"]

@@ -301,6 +301,15 @@ The default uses one polynomial and fits carbon and nitrogen. The arguments `con
 </details>
 
 <details>
+<summary>Recent mass in the spectral profile</summary>
+
+In `scripts/per_galaxy_diagnostics.py` and `src/chronometer.py`, pass `recent=True` to both the predictor and the profile. This adds a constant rate from 6.3 Myr to 2 Gyr with the same composition as the main population. The fit allows between zero and ten per cent of the total formed mass in this component.
+
+Parameter zero is now the age of the main population in Gyr. Parameter six is the fraction of formed mass in the recent component. The result `age_gyr` weights both ages by formed mass. The original profile has zero recent mass and stays the default.
+
+</details>
+
+<details>
 <summary>Matched wavelength coverage</summary>
 
 ```python

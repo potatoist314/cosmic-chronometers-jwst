@@ -260,6 +260,15 @@ def test_single_population_predictor_interpolates_mass_and_preserves_fit(monkeyp
     f1 = predict(np.r_[a, x[1:]])[0]
     f2 = predict(np.r_[b, x[1:]])[0]
     np.testing.assert_allclose(predict(x)[0][mask], (.25*f1 + .75*f2)[mask], rtol=1.e-5, atol=0.)
+    blend = single_population_predictor(ns["ssp"], ns["spectrum_obs"], ns["cn_response"],
+                                        ns["sfh_grid_cosmo"], ns["z_catalog"], ns["sigma_star"],
+                                        15., recent=True)
+    old = blend(np.r_[x, 0.])[0]
+    young = blend(np.r_[x, 1.])[0]
+    combined, gradients = blend(np.r_[x, .005])
+    np.testing.assert_allclose(old[mask], predict(x)[0][mask], rtol=1.e-5, atol=0.)
+    np.testing.assert_allclose(combined[mask], (.995*old + .005*young)[mask], rtol=1.e-5, atol=0.)
+    np.testing.assert_allclose(gradients[mask, 6], (young - old)[mask], rtol=1.e-4, atol=0.)
     x[3:5] = [.08, .22]
     flux, jac = predict(x)
     assert np.all(np.isfinite(jac[mask]))

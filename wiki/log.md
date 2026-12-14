@@ -1771,3 +1771,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - Redshift pairs share rest-frame wavelength cells. The slope uses the age differences within those groups.
+
+## [2026-12-14] codebase | Recent stars in a spectrum
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The spectral profile can separate the age of the main population and the mass formed at a constant recent rate.

@@ -348,7 +348,7 @@ def within_group_gradient(coordinate, ages, groups, *, draws=0, seed=20261213):
 
 def single_population_profile(
     wavelength, flux, error, mask, emission, predictor, max_age_gyr, dispersion_kms,
-    *, order=10, starts=None, continuum_breaks=(), fixed_cn=False,
+    *, order=10, starts=None, continuum_breaks=(), fixed_cn=False, recent=False, max_nfev=60,
 ):
     """Profile the continuum and non-negative emission at fixed stellar parameters.
 
@@ -358,6 +358,8 @@ def single_population_profile(
     age is single-population equivalent, independent of the overall error scale.
     Each wavelength break starts a separate polynomial. fixed_cn imposes
     solar C/Fe and N/Fe in the stellar predictor.
+    With recent=True, parameter 0 is the age of the main component,
+    parameter 6 is the recent mass fraction and age_gyr includes both.
     """
     from functools import lru_cache
 
@@ -381,10 +383,11 @@ def single_population_profile(
     gas = emission[mask][:, keep] / sigma[:, None]
     gas /= np.linalg.norm(gas, axis=0)
 
-    free = np.array([0, 1, 2, 5]) if fixed_cn else np.arange(6)
+    n_params = 7 if recent else 6
+    free = np.delete(np.arange(n_params), [3, 4]) if fixed_cn else np.arange(n_params)
 
     def expand(params):
-        values = np.zeros(6)
+        values = np.zeros(n_params)
         values[free] = params
         return values
 
@@ -416,18 +419,27 @@ def single_population_profile(
     # Fe/H <= 0.25 keeps all alpha planes clear of the missing grid point.
     bounds = ([.2, -2.5, -.2, -.3, -.3, 50.], [max_age_gyr, .25, .6, .5, 1., 600.])
     scale = [.3 * max_age_gyr, .25, .15, .15, .3, 70.]
+    if recent:
+        bounds[0].append(0.)
+        bounds[1].append(.1)
+        scale.append(.005)
     if starts is None:
         starts = [[.25 * max_age_gyr, -.21, .26, .07, .12, dispersion_kms],
                   [.69 * max_age_gyr, .07, .26, .15, .25, dispersion_kms]]
+        if recent:
+            starts = [row + [fraction] for row, fraction in zip(starts, [.001, .01])]
     solutions = []
     for start in starts:
         fit = least_squares(
             lambda p: projected(tuple(p))[0], np.asarray(start)[free],
             jac=lambda p: projected(tuple(p))[1], bounds=np.asarray(bounds)[:, free],
-            x_scale=np.asarray(scale)[free], ftol=1.e-7, xtol=1.e-6, max_nfev=60,
+            x_scale=np.asarray(scale)[free], ftol=1.e-7, xtol=1.e-6, max_nfev=max_nfev,
         )
         continuum = projected(tuple(fit.x))[2]
-        solutions.append(dict(chi2_per_pixel=2 * fit.cost / len(y), parameters=expand(fit.x),
+        parameters = expand(fit.x)
+        f = parameters[6] if recent else 0.
+        age = (1. - f) * parameters[0] + f * (.0063 + 2.) / 2
+        solutions.append(dict(chi2_per_pixel=2 * fit.cost / len(y), parameters=parameters, age_gyr=age,
                               nfev=fit.nfev, status=fit.status, min_continuum=continuum.min()))
     return sorted(solutions, key=lambda x: x["chi2_per_pixel"])
 
