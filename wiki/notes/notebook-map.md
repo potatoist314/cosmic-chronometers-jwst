@@ -309,6 +309,8 @@ The projection removes the calibration polynomial and emission profiles before t
 
 The regression removes a constant fractional residual in each bin. Supplying <code>dispersion</code> removes a trend with log dispersion as well. Each row after the first contains a new draw of whole galaxies. The inferred gradient depends on the reference population.
 
+For matched wavelength cells pass the same <code>groups</code> to <code>shared_spectral_masks</code> and <code>differential_spectral_gradient</code>. Each group gets a separate intercept per wavelength. The stellar derivatives still refer to a common reference population. Each bootstrap draw resamples entire groups.
+
 </details>
 
 ## Single-population ages

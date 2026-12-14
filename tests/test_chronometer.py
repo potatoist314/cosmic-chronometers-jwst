@@ -26,6 +26,7 @@ from src.chronometer import (
     residual_template,
     spectral_divisor,
     window_age_iron_response,
+    within_group_gradient,
 )
 
 
@@ -99,7 +100,7 @@ def test_feature_matching_maximises_number_before_distance():
 
 
 def test_paired_gradient_fits_intercepts_and_preserves_resampled_differences():
-    from src.chronometer import redshift_pairs, within_group_gradient
+    from src.chronometer import redshift_pairs
 
     x = -np.log1p([.33, .35, .14, .22, .47, .28, .13])
     group = redshift_pairs(-x)
@@ -248,6 +249,31 @@ def test_spectral_clock_separates_age_chemistry_and_selection():
     np.testing.assert_allclose(estimate, np.tile(truth, (9, 1)), atol=1e-10)
     again = differential_spectral_gradient(x + 5, spectra, dispersion=sigma)
     np.testing.assert_allclose(again[0], truth, atol=1e-10)
+
+
+def test_grouped_spectra_project_offsets_and_resample_intact_groups():
+    rng = np.random.default_rng(1207)
+    group = np.repeat(np.arange(17), [2] * 16 + [3])
+    x = rng.normal(size=len(group))
+    signal = rng.uniform(.5, 1.5, (len(x), 13))
+    response = rng.normal(size=(*signal.shape, 2))
+    sigma = rng.uniform(175., 320., len(x))
+    residual = signal * (rng.normal(size=(17, 13))[group]
+                         + np.log10(sigma[:, None]) * rng.normal(size=13))
+    truth = np.array([7.4, .23])
+    residual += (x - x.mean())[:, None] * (response @ truth)
+    spectra = np.concatenate([signal[:, :, None], residual[:, :, None], response], axis=2)
+    spectra[group < 3, :2] = 0.
+    spectra[:, 7] = 0.
+    estimate = differential_spectral_gradient(x, spectra, dispersion=sigma, groups=group, draws=12)
+    np.testing.assert_allclose(estimate, np.tile(truth, (13, 1)), atol=1.e-10)
+
+    # For identical response and signal columns this is the paired age slope.
+    age = 6. + 2. * x + rng.normal(size=len(x))
+    data = np.stack([np.ones_like(age), age, np.ones_like(age)], axis=-1)[:, None, :]
+    expected = within_group_gradient(x, age[:, None], group, draws=30)
+    actual = differential_spectral_gradient(x, data, groups=group, draws=30)
+    np.testing.assert_allclose(actual, expected, atol=1.e-12)
 
 
 def test_spectral_clock_recovers_zero_with_fixed_template_residual():

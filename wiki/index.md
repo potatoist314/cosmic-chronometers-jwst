@@ -35,6 +35,7 @@ Its optional wavelength breaks and fixed carbon and nitrogen test use the same s
 With `recent=True` the profile includes a second component and reports the age of the combined population.
 The spectral diagnostics use independent velocity broadening when a mock and its fit share the input spectrum.
 The paired wavelength test uses identical rest-frame cells within each redshift pair and one intercept per pair (`notes/notebook-map.md`).
+The spectral gradient can also remove a separate wavelength-dependent offset for each pair.
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
 The optional `sfh_recent_log10_fraction` adds a constant rate between 6.3 and 2000 Myr to that model (see `notes/model.md`).
 For abundance controls the notebook can set a truncated Gaussian prior per element using `abundance_normals` (see `notes/model.md`).

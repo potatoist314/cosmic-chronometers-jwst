@@ -1812,3 +1812,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The spectral response can vary the fraction of mass formed from 6.3 Myr to 2 Gyr independently of the age of the main burst.
+
+## [2026-12-14] codebase | Paired spectral gradients
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The differential spectral fit supports group-specific intercepts per wavelength and group resampling. With constant signal and response it reproduces the grouped age regression.

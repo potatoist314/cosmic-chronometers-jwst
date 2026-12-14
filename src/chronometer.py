@@ -551,7 +551,7 @@ def project_spectral_response(
 
 
 def differential_spectral_gradient(
-    coordinate, spectra, *, dispersion=None, draws=0, seed=20261213
+    coordinate, spectra, *, dispersion=None, groups=None, draws=0, seed=20261213
 ) -> np.ndarray:
     """Regress spectral changes against a common coordinate, e.g. -ln(1+z).
 
@@ -560,7 +560,9 @@ def differential_spectral_gradient(
     optionally, a linear dependence on log dispersion. Regress the residual
     trend on all the derivative trends simultaneously. If the first response
     is per Gyr, the first coefficient is in Gyr per unit coordinate.
-    Row zero is the estimate. Remaining rows resample whole galaxies.
+    With groups, fit a separate fractional offset per group and wavelength.
+    Row zero is the estimate. Remaining rows resample whole groups when
+    supplied and whole galaxies otherwise.
     """
     from scipy.linalg import lstsq
 
@@ -576,12 +578,34 @@ def differential_spectral_gradient(
     # Compress to cross products before resampling. At each wavelength
     # the three design columns are a, a*s, a*x.
     w = a**2
+    # The stellar derivatives refer to the common sample pivot. Only the
+    # columns used for projection are centred within each coverage group.
+    pivot_offset = x
+    if groups is not None:
+        labels, group = np.unique(groups, return_inverse=True)
+        total = np.zeros((len(labels), w.shape[1]))
+        np.add.at(total, group, w)
+
+        def within(values):
+            sums = np.zeros_like(total)
+            np.add.at(sums, group, w * values)
+            np.divide(sums, total, where=total > 0, out=sums)
+            return values - sums[group]
+
+        x = within(x)
+        if dispersion is not None:
+            s = within(s)
     moments = np.stack([w, w * s, w * s**2, w * x, w * x * s, w * x**2], axis=2)
     rhs = data[:, :, 1:].copy()
-    rhs[:, :, 1:] *= x[:, :, None]
+    rhs[:, :, 1:] *= pivot_offset[:, :, None]
     rhs *= a[:, :, None]
     cross = np.concatenate([moments, rhs, rhs * s[:, :, None], rhs * x[:, :, None]], axis=2)
     products = cross.reshape(n, -1)
+    if groups is not None:
+        n = len(labels)
+        block_sums = np.zeros((n, products.shape[1]))
+        np.add.at(block_sums, group, products)
+        products = block_sums
     counts = np.ones((1 + draws, n))
     if draws:
         indices = np.random.default_rng(seed).integers(n, size=(draws, n))
