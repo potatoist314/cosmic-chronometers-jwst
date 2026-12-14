@@ -596,6 +596,17 @@ We reserve the spectrum above 6000\,\AA\ for the same prediction test as in the 
 
 After applying the correction in both windows, the mean solar residual coefficients of Section~\ref{sec:solaramplitude} are 0.029 and $-0.002$ over all 60 controls. The difference falls from $0.447\pm0.009$ to $0.031\pm0.008$.
 
+\subsubsection{Refitting the LEGA-C spectra}
+\label{sec:signed36}
+
+We apply the factor from Section~\ref{sec:residuals} to the 36 LEGA-C spectra excluded from the scale estimate. Before refitting we divide both the flux and the statistical error by $1+0.483569r_j$. We verify the transformation in all 122\,730 fitted pixels. The masks, wavelengths, age bins, photometry and priors are unchanged. The original and corrected fits span $0.6084\leq z\leq0.9993$. The first retained rest wavelengths range from 3604.0 to 3845.1\,\AA\ and the last from 4667.8 to 5361.8\,\AA.
+
+The median $\feh$ changes from $-0.433$ to $-0.357$\,dex and $\afe$ from $+0.077$ to $+0.193$\,dex. The median total abundance of equation~(\ref{eq:mist}) changes from $-0.376$ to $-0.223$\,dex, with 33 corrected values below solar. The iron gradient changes from $+0.122$ to $+0.006$\,dex per Gyr of reference cosmic time, a paired change of $-0.116\pm0.021$. The correction has a larger effect on the 12 spectra with less than half of the H$\beta$ band. Their mean age decreases by $1.14\pm0.21$\,Gyr and $\feh$ increases by $0.205\pm0.027$\,dex. The corresponding changes in the other 24 are $-0.26\pm0.14$\,Gyr and $+0.046\pm0.012$\,dex.
+
+In the 28 matches to \citet{Cheng2025} the mean absolute differences decrease by $0.43\pm0.15$\,Gyr in age and $0.094\pm0.021$\,dex in iron. The median age excess is still 2.50\,Gyr. For the seven matches with $[\mathrm{Mg/Fe}]$ the mean absolute difference from $\afe$ changes by $-0.011\pm0.023$\,dex.
+
+The correction changes $C$ from $-0.571\pm0.586$ to $+0.170\pm0.513$. The paired increase is $0.741\pm0.175$. The corresponding change in $B$ is $+6.80\pm1.62$\,Gyr, giving $B=1.41\pm4.78$\,Gyr. The reduction of the iron trend is clearer than the evidence for a positive age gradient. These errors condition on the measured spectral correction.
+
 \subsubsection{Where does the spectral correction act?}
 \label{sec:wherecorrection}
 
