@@ -575,6 +575,16 @@ We ranked 12\,\AA\ intervals in the first ten galaxies by the absolute value of 
 
 In two draws of the high-redshift fit of SDSS 1670-54553-0254 the [O\,\textsc{ii}] pair crosses the probability threshold of Section~\ref{sec:odds}. The largest discrepancy between the integral and direct log likelihood change is 17.57. The separate remainder contributes 0.001\,Gyr in this galaxy. In the corrected low-redshift fit of SDSS 1813-53903-0595 the recalculated log likelihood differs from the stored value by up to 0.87. Reweighting the 768 draws by this difference changes the mean age by $-0.013$\,Gyr. Removing both galaxies for this check changes the contribution of the common interval from 1.794 to 1.792\,Gyr.
 
+We can also separate the effect of the library difference of Section~\ref{sec:librarypattern} along this same path. Let $P$ be the least-squares projection on the polynomial, age, velocity, variance and abundance responses. Let $n=Pr$ and $l=0.5194(D-PD)$, where 0.5194 is the coefficient fitted to the training residuals after removal of these responses. The vectors $n$ and $l$ are orthogonal in fractional flux. For the change of log flux we split each interval's contribution in the proportions
+\begin{equation}
+ q_{n,j}=\frac{\ln(1+n_j)}{\ln(1+r_j)},\qquad
+ q_{l,j}=\frac{\ln(1+l_j)}{\ln(1+r_j)},\qquad
+ 1-q_{n,j}-q_{l,j},
+\end{equation}
+where $r_j$ in the denominators is the original, unfiltered residual in equation~(\ref{eq:residualtemplate}). All 563 retained residuals are non-zero. The three contributions can have opposite signs.
+
+Of the $2.584$\,Gyr change, the fitted responses contribute $1.225\pm0.070$\,Gyr, the independent component of the library difference $0.484\pm0.029$\,Gyr and the remainder $0.874\pm0.051$\,Gyr. The library component contributes $-0.0756\pm0.0028$\,dex in $\feh$ and $-0.0368\pm0.0019$\,dex in $\afe$. The errors resample the 50 test galaxies at fixed templates. Its age contribution ranges from 0.406 to 0.525\,Gyr for the nine reference populations. Retaining only C and N among the individual element responses increases this contribution to 0.682\,Gyr. The split depends on which changes in the library spectrum we permit the abundance parameters to absorb.
+
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
 
