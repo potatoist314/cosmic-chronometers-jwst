@@ -395,7 +395,18 @@ The largest absolute median residual in units of the statistical error occurs in
 
 We test an additional wavelength-dependent error term, motivated by the photometric template error method of \citet[section~2.3]{Brammer2008}. We use the absolute median fractional SDSS residual in each 4\,\AA\ interval between 3604 and 6000\,\AA, setting it to zero where fewer than 50 SDSS galaxies contribute. For the 36 LEGA-C spectra we multiply this fraction by the original predicted flux and add the result in quadrature to the statistical error before refitting. This changes the weights without subtracting a signed correction from the data. The diagonal term cannot describe correlations between neighbouring pixels.
 
-We also test a correction to the mean predicted spectrum, following the use of a training set to correct spectral templates \citep[cf. section~3.2 of][]{Feldmann2006}. We leave out all 60 SDSS controls. The remaining 441 galaxies define a signed median fractional residual $r(\lambda)$ in 563 intervals with at least 50 contributors. Dividing the flux and its statistical error by $1+r$ in the 60 controls reduces the root mean square of their median fractional residuals against the original predictions from 2.17 to 0.57 per cent. This comparison holds the original model fixed. It tests reproducibility of the residual, without fitting any age trend.
+We also test a correction to the mean predicted spectrum, following the use of a training set to correct spectral templates \citep[cf. section~3.2 of][]{Feldmann2006}. We leave out all 60 SDSS controls. We measure the fractional residual on the remaining 441 galaxies. For a rest-frame interval $j$, let $P_{ij}$ contain all fitted pixels of spectrum $i$ in the interval. We compute
+\begin{equation}
+ r_j = {\rm median}_{i: |P_{ij}|>0}
+ \left[\frac{1}{|P_{ij}|}\sum_{k\in P_{ij}}
+       \frac{F_{ik}-\widehat F_{ik}}{\widehat F_{ik}}\right].
+ \label{eq:residualtemplate}
+\end{equation}
+Here $\widehat F$ is the median flux prediction from the full fit including the calibration and emission. We use 4\,\AA\ intervals starting at 3604\,\AA\ and ending at 6000\,\AA. We set $r_j=0$ outside the 563 intervals with at least 50 contributors. This gives one term per contributing galaxy, independent of the number of native pixels. The estimated residual is $+7.76$ per cent over 3904--3908\,\AA\ and $-5.17$ per cent over 4644--4648\,\AA. The corresponding measurements on the 60 controls are $+8.79$ and $-4.71$ per cent.
+
+For each control we divide both $F_{ik}$ and its statistical error by $1+r_j$ before fitting. The signal-to-noise ratio of each pixel is unchanged. At fixed original model predictions the root mean square of the median fractional residuals in the controls falls from 2.17 to 0.57 per cent. The root mean square also decreases in each of the 60 spectra, with the sample median falling from 4.12 to 3.56 per cent.
+
+As a check for redshift dependence, we estimate $r_j$ separately on either side of the median training redshift, 0.1745. The two estimates have a correlation of 0.966 across 563 cells and a root mean square difference of 0.55 per cent. Applying each estimate separately to the 60 controls gives residuals of 0.59 and 0.68 per cent by the first measure. We use the same template for all 60 independent of redshift. No age gradient enters equation~(\ref{eq:residualtemplate}).
 
 The full correction is too large for LEGA-C. We reserve the 36 test galaxies and use the other 311 to regress the median LEGA-C residual on $r$, with zero intercept. The coefficient is 0.484 over 413 intervals. In the 358 intervals with at least ten test spectra, the original root mean square of 1.62 per cent becomes 1.26 per cent with this coefficient and 1.91 per cent with coefficient one. The scale of a common residual need not be the same in two surveys.
 
