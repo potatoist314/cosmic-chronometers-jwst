@@ -1691,3 +1691,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - `age_gradient_gyr` measures the slope against log scale factor. `model_gradient_gyr` predicts it on the same redshift sample for an input cosmology.
+
+## [2026-12-14] codebase | MIST grid support and rate diagnostics
+
+- Pages include `notes/model.md`, `notes/notebook-map.md` and `index.md`.
+- The support check compares ages before and after excluding histories that use the missing MIST model. The KL diagnostic now uses every step rate, including the oldest bin. The fit likelihood is unchanged.

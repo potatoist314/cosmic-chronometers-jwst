@@ -195,6 +195,21 @@ A slope near zero maps to a broad, non-Gaussian \(H(z)\) distribution. The noteb
 
 </details>
 
+<details>
+<summary>Star formation rates and age checks</summary>
+
+`scripts/per_galaxy_diagnostics.py` · `sfh_bin_rates` returns a rate for every time bin. Earlier node-based fits need an average of adjacent nodes. Step fits use the stored ratios directly. `scripts/plot_prior_kl.py` uses these rates for both the prior and posterior.
+
+```python
+from scripts.per_galaxy_diagnostics import load_galaxy, mist_age_support
+
+support = mist_age_support(load_galaxy(folder))
+```
+
+The diagnostic reconstructs fixed-grid histories from weighted samples. It checks every populated bin against the missing MIST corner. A zero retained effective sample size gives an undefined restricted age.
+
+</details>
+
 ## Age gradient across a redshift interval
 
 `src/chronometer.py` · `age_gradient_gyr` and `model_gradient_gyr`

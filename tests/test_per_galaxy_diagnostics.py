@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -15,6 +16,43 @@ import per_galaxy_diagnostics as pgd  # noqa: E402
 from build_dr2_quiescent_summary import formation_times  # noqa: E402
 
 EDGES = np.array([0.0, 1.0, 2.0, 3.0])
+
+
+class MistSupport(unittest.TestCase):
+    def test_both_abundances_must_exceed_the_cell_edges(self):
+        galaxy = SimpleNamespace(
+            sfh_edges_gyr=EDGES,
+            log_weights=np.log([0.2, 0.3, 0.5]),
+            samples=dict(logsfr_ratios=np.zeros((3, 2)), logzsol=np.array([0.25, 0.35, 0.35]),
+                         afe=np.array([0.5, 0.4, 0.5])),
+        )
+        s = pgd.mist_age_support(galaxy)
+        self.assertAlmostEqual(s["excluded_probability"], 0.5)
+        self.assertAlmostEqual(s["mean_unsupported_mass_fraction"], 0.5)
+        self.assertAlmostEqual(s["retained_ess"], 0.5**2 / (0.2**2 + 0.3**2))
+        self.assertAlmostEqual(s["supported_age_gyr"], 1.5)
+
+    def test_enrichment_can_cross_the_edge_below_the_mean_limit(self):
+        galaxy = SimpleNamespace(
+            sfh_edges_gyr=EDGES, log_weights=np.zeros(1),
+            samples=dict(logsfr_ratios=np.zeros((1, 2)), logzsol=np.array([0.2]),
+                         zh_beta_unit=np.ones(1), afe=np.array([0.5])),
+        )
+        s = pgd.mist_age_support(galaxy)
+        self.assertEqual(s["excluded_probability"], 1)
+        self.assertAlmostEqual(s["mean_unsupported_mass_fraction"], 1 / 3)
+        self.assertEqual(s["retained_ess"], 0)
+        self.assertTrue(np.isnan(s["supported_age_gyr"]))
+
+    def test_delayed_history_uses_the_same_midpoints(self):
+        galaxy = SimpleNamespace(
+            sfh_edges_gyr=EDGES, log_weights=np.zeros(1),
+            samples=dict(onset_gyr=np.array([1.5]), tau_gyr=np.array([0.001]),
+                         logzsol=np.array([0.0]), afe=np.array([0.3])),
+        )
+        s = pgd.mist_age_support(galaxy)
+        self.assertEqual(s["excluded_probability"], 0)
+        self.assertAlmostEqual(s["supported_age_gyr"], 1.5)
 
 
 class FormationTimes(unittest.TestCase):

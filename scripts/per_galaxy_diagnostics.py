@@ -49,6 +49,7 @@ row per galaxy, and the cross-galaxy summary figures.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -543,6 +544,84 @@ def weighted_quantile(values, weights, q):
     cdf = np.cumsum(weights[order])
     cdf = cdf / cdf[-1]
     return float(np.interp(q, cdf, values[order]))
+
+
+@functools.cache
+def _sfh_rates_fn():
+    import jax
+    from ceridwen.model import logsfr_ratios_to_sfh
+
+    return jax.jit(jax.vmap(lambda r, t: logsfr_ratios_to_sfh(r, sfh_times_yr=t), in_axes=(0, None)))
+
+
+def sfh_bin_rates(logsfr_ratios, times_yr) -> np.ndarray:
+    """Unit-mass rates within bins, for both step and earlier node-based fits."""
+    rates = np.asarray(_sfh_rates_fn()(np.asarray(logsfr_ratios, dtype=float), times_yr))
+    if rates.shape[1] == len(times_yr):
+        rates = 0.5 * (rates[:, :-1] + rates[:, 1:])
+    return rates
+
+
+@functools.cache
+def _enriched_mass_fn():
+    """Fraction with [Fe/H] > 0.25 for the production chemical history."""
+    import jax
+    import jax.numpy as jnp
+    from ceridwen.model import mass_mapped_beta, mass_mapped_zh
+
+    def one(rate, times, feh, unit):
+        initial = jnp.minimum(feh, -1.7328283 - np.log10(50.0) - STORED_LOG10_ZSUN)
+        beta = mass_mapped_beta(unit, feh, initial, 0.5)
+        bins = mass_mapped_zh(rate, times, feh, beta, initial, sfh_per_bin=True)
+        return jnp.sum(jnp.where(bins > 0.25, rate * jnp.diff(times), 0.0))
+
+    return jax.jit(jax.vmap(one, in_axes=(0, None, 0, 0)))
+
+
+def mist_age_support(galaxy: GalaxyResult) -> dict:
+    """Check the missing MIST corner in fixed-grid alpha-MC fits with free [alpha/Fe].
+
+    Dotter et al. (2026), section 2.1, and Ceridwen grid_metadata._A3_CORNER.
+    Reconstruct the original nested samples so that restrictions act on
+    individual histories. No samples or fit files are changed.
+    """
+    s = galaxy.samples
+    w = posterior_weights(galaxy).ravel()
+    t = galaxy.sfh_edges_gyr * 1e9
+    feh = s["logzsol"].ravel()
+    alpha = s["afe"].ravel()
+    affected = np.zeros_like(w)
+    ages = np.empty_like(w)
+    # Fixed batch size keeps the compiled shape independent of the number of dead points.
+    for start in range(0, len(w), 2048):
+        rows = slice(start, start + 2048)
+        n = len(w[rows])
+        ix = np.minimum(start + np.arange(2048), len(w) - 1)
+        if "logsfr_ratios" in s:
+            rates = sfh_bin_rates(s["logsfr_ratios"][ix], t)
+        else:
+            from scipy.special import gammainc
+
+            elapsed = np.maximum(0, s["onset_gyr"][ix].reshape(-1, 1) - galaxy.sfh_edges_gyr)
+            cdf = gammainc(2.0, elapsed / s["tau_gyr"][ix].reshape(-1, 1))
+            rates = -np.diff(cdf) / (cdf[:, :1] * np.diff(t))
+        ages[rows] = (rates[:n] * np.diff(t)) @ (0.5e-9 * (t[1:] + t[:-1]))
+        if "zh_beta_unit" in s:
+            mass = _enriched_mass_fn()(rates, t, feh[ix], s["zh_beta_unit"].ravel()[ix])
+            affected[rows] = np.asarray(mass)[:n]
+        else:
+            affected[rows] = feh[rows] > 0.25
+    affected[alpha <= 0.4] = 0
+    positive = w > 0
+    keep = positive & (affected == 0)
+    wk = w[keep]
+    return {
+        "excluded_probability": float(w[affected > 0].sum()),
+        "mean_unsupported_mass_fraction": float(w @ affected),
+        "retained_ess": float(wk.sum() ** 2 / (wk @ wk)) if wk.size else 0.0,
+        "age_gyr": weighted_quantile(ages[positive], w[positive], 0.5),
+        "supported_age_gyr": weighted_quantile(ages[keep], wk, 0.5) if wk.size else np.nan,
+    }
 
 
 def prior_unit_values(values, prior) -> np.ndarray:

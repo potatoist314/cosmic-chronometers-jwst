@@ -14,7 +14,6 @@ Usage: ``JAX_PLATFORMS=cpu ceridwen/.venv/bin/python scripts/plot_prior_kl.py``
 
 from __future__ import annotations
 
-import functools
 import sys
 from pathlib import Path
 
@@ -61,30 +60,12 @@ def label(name, j, edges_gyr):
     return rf"$\log_{{10}}\mathrm{{SFR}}$ {a}-{b} Gyr"
 
 
-@functools.cache
-def _sfh_nodes_fn():
-    """Compiled once per process: ``logsfr_ratios_to_sfh`` over rows of ratios."""
-    import jax
-    from ceridwen.model import logsfr_ratios_to_sfh
-
-    return jax.jit(jax.vmap(lambda r, t: logsfr_ratios_to_sfh(r, sfh_times_yr=t), in_axes=(0, None)))
-
-
-def _sfh_nodes(logsfr_ratios, times_yr):
-    return _sfh_nodes_fn()(logsfr_ratios, times_yr)
-
-
 def log_sfr_bins(logmass, logsfr_ratios, edges_gyr) -> np.ndarray:
-    """log10 SFR [M_sun/yr] in each SFH bin, shape (n, bins).
-
-    ``logsfr_ratios_to_sfh`` (the notebook's ``sfh_from_ratios``) gives the
-    unit-mass SFR at the bin edges; the bin SFR is the mean of its two edges
-    (the notebook's ``interval_masses`` over the bin width) times 10**logmass.
-    """
+    """log10 SFR [M_sun/yr] in each SFH bin, shape (n, bins)."""
     times_yr = np.asarray(edges_gyr, dtype=float) * 1e9
-    nodes = np.asarray(_sfh_nodes(np.asarray(logsfr_ratios, dtype=float), times_yr))
+    rates = pgd.sfh_bin_rates(logsfr_ratios, times_yr)
     with np.errstate(divide="ignore"):  # extreme prior draws underflow to SFR 0, log10 -inf; ranks stay valid
-        return np.asarray(logmass, dtype=float)[:, None] + np.log10(0.5 * (nodes[:, :-1] + nodes[:, 1:]))
+        return np.asarray(logmass, dtype=float)[:, None] + np.log10(rates)
 
 
 def student_t_quantile_df2(u, loc=0.0, scale=1.0):

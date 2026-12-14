@@ -46,6 +46,14 @@ needs_fit = pytest.mark.skipif(
 )
 
 
+def test_step_sfh_keeps_the_oldest_bin_and_its_rate():
+    edges = np.array([0.0, 0.1, 1.0, 5.0])
+    rates = 10 ** pkl.log_sfr_bins([10.0], np.array([[1.0, -2.0]]), edges)
+    assert rates.shape == (1, 3)
+    np.testing.assert_allclose(rates[0] / rates[0, 0], [1, 0.1, 10])
+    np.testing.assert_allclose(rates @ (np.diff(edges) * 1e9), [1e10])
+
+
 def test_student_t_df2_matches_scipy():
     from scipy.stats import t
 
