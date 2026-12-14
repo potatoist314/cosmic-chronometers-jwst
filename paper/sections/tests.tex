@@ -691,6 +691,28 @@ We order the windows by increasing red limit, 4735, 4884, 5101 and 5295\,\AA. Fo
 \end{equation}
 This linear interpolation within each step assumes equal contributions from cells of equal weight. For two exposures of a galaxy the predicted difference is $\sum_j(p_{{\rm B}j}-p_{{\rm A}j})d_j$. We compare it to the actual difference in all 60 pairs. In the other 287 galaxies we estimate the effect of transferring to the fourth window by adding $\sum_j(1-p_{ij})d_j$ to each fitted quantity. We resample the SDSS galaxies and the LEGA-C galaxies independently, keeping each galaxy's observations together. The three quantities are checks of the coverage model. We leave the original posteriors unchanged.
 
+The SDSS steps change the mean log age by $-0.130$, $-0.064$ and $+0.044$\,dex. The corresponding changes in $\feh$ are $+0.196$, $+0.119$ and $+0.030$\,dex. The predictions reduce the mean absolute differences in log age, iron and $\afe$ between LEGA-C exposures (Table~\ref{tab:masktransfer}). Almost all of the improvement in age comes from the 21 pairs crossing the H$\beta$ threshold. In those pairs we predict a mean change in log age of $+0.129\pm0.009$\,dex and measure $+0.152\pm0.022$\,dex. The change in the other 39 pairs is small by both measures.
+
+\begin{table}
+\centering
+\caption{Mean absolute differences between LEGA-C exposures before and after subtracting the change predicted from the SDSS spectra. All differences are in dex. The last column gives the number of pairs with a smaller absolute difference.}
+\label{tab:masktransfer}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Quantity & Before & After & Change & $N_-/N$\\
+\hline
+$\log_{10}\tmw$ & 0.119 & 0.093 & $-0.026\pm0.008$ & 37/60\\
+$\feh$ & 0.206 & 0.123 & $-0.083\pm0.016$ & 40/60\\
+$\afe$ & 0.214 & 0.149 & $-0.065\pm0.016$ & 37/60\\
+\hline
+\end{tabular}
+\end{table}
+
+In the 287 single observations the iron gradient falls from $+0.201\pm0.030$ to $+0.033\pm0.028$\,dex per Gyr of reference cosmic time. The median $\feh$ rises from $-0.300$ to $-0.206$\,dex and the median $\afe$ from $+0.086$ to $+0.228$\,dex. In the 200 matches to \citet{Cheng2025}, the median absolute iron difference falls by $0.058\pm0.011$\,dex. The median absolute age difference changes by only $-0.06\pm0.10$\,Gyr. The corresponding change for the 86 matches to \citet{Borghi2022a} is $-0.03\pm0.13$\,Gyr. Six adjusted $\afe$ values and one $\feh$ value fall outside the grid.
+
+The change in $C$ is $+1.027\pm0.125$, from $-0.693\pm0.290$ to $0.335\pm0.237$. The corresponding $B$ increases from $-6.74\pm2.69$ to $2.97\pm2.20$\,Gyr. The pixels alone predict the sign and much of the magnitude of the repeat discrepancy. Mapping every galaxy to the reddest of these four restricted windows still gives a shallow age gradient.
+
 \subsection{Spectra and catalogue photometry}
 \label{sec:fluxchecks}
 
