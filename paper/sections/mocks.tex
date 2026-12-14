@@ -495,6 +495,33 @@ We set the reference for the same 180 GAMA galaxies using the 441 SDSS training 
 
 We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
 
+\subsection{A nonlinear response at the JWST redshifts}
+\label{sec:jnresponse}
+
+For the 57 JWST spectra we use the absorption redshifts and the separate gas velocities of Section~\ref{sec:stellarshift}. We repeat the differential calculation at four reference ages. The reference burst has width 0.5\,Gyr, $\feh=-0.2$, $\afe=+0.2$ and solar carbon and nitrogen ratios. For the matched comparison we form 27 pairs and one central group of three. The first eligible cell starts at 3898\,\AA, the last ends at 6498\,\AA, and 611 cells have at least 12 contributors. We compare only within groups.
+
+\begin{table*}
+\centering
+\caption{Dependence of the differential JWST clock on reference age. We use the same galaxies, masks and velocity settings at all four ages. The two $C$ estimates use the wide interval and the common cells within groups. All $B$ estimates use the common cells and have units of Gyr. We resample galaxies for the wide interval and groups for the matched comparison. The final four columns give recovered $B$ for noiseless spectra. The input age is $A+B(x-\bar x)$ in Gyr and the column headings give $(A,B)$.}
+\label{tab:jnonlin}
+\small
+\begin{tabular}{lrrrrrrr}
+\hline
+Reference (Gyr) & $C_{\rm wide}$ & $C_{\rm matched}$ & $B_{\rm matched}$ & $(2.25,2.5)$ & $(2.25,3.0)$ & $(2.25,3.5)$ & $(2.05,3.0)$\\
+\hline
+0.80 & $0.146\pm0.031$ & $0.148\pm0.034$ & $0.58\pm0.13$ & 0.28 & 0.44 & 0.61 & 0.60\\
+1.80 & $0.692\pm0.129$ & $0.845\pm0.108$ & $3.28\pm0.43$ & 1.67 & 2.50 & 3.41 & 3.34\\
+2.25 & $0.948\pm0.189$ & $1.310\pm0.158$ & $5.10\pm0.63$ & 2.92 & 4.25 & 5.70 & 5.54\\
+2.80 & $1.389\pm0.296$ & $2.047\pm0.246$ & $7.95\pm0.98$ & 4.76 & 6.87 & 9.17 & 8.89\\
+\hline
+\end{tabular}
+\end{table*}
+
+% Noiseless spectra from burst_spectral_responses at the same abundances and native dispersion as the template. PCG64(20261213), 1000 bootstrap draws for C, 1500 for B.
+In the wide spectra a reference age of 2.25\,Gyr gives a slope close to one (Table~\ref{tab:jnonlin}). The matched simulations show a difficulty with this comparison. At the same reference age, increasing the input $B$ from 2.5 to 3.5\,Gyr increases the recovered value by 2.78\,Gyr. Decreasing only the input mean age from 2.25 to 2.05\,Gyr at $B=3$\,Gyr increases the recovered value by 1.29\,Gyr.
+
+In fact, the last two simulated populations in Table~\ref{tab:jnonlin} give similar results at \emph{all four} reference ages. Their predicted gradients differ by less than a third of the individual sampling error at every age. The four measurements use the same spectra. The last three have pairwise correlations above 0.98 in the bootstrap differences between the observations and the $(2.25,3.0)$ simulation. A precise measurement of the spectral change alone leaves the age at which that change occurred poorly determined.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 
