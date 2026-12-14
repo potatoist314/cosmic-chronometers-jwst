@@ -287,6 +287,35 @@ JWST & 10 & $0.46\pm0.18$ & $-0.42\pm0.21$ & $0.44\pm0.29$ \\
 
 For LEGA-C the 95 per cent interval for $C_{\rm obs}-C_1$ is $-2.53$ to $-0.15$. The observed galaxies have lower fitted $\feh$ and $\afe$ than the simulated coeval galaxies by median differences of 0.27 and 0.11\,dex. The linear adjustment still leaves a negative slope (Table~\ref{tab:matchedsim}). In GAMA the response of 0.50 nearly doubles the uncertainty in the adjusted slope. A calibration on two histories from the same library does not remove the discrepancy between the four samples.
 
+\subsection{Do the shorter histories also improve the observations?}
+\label{sec:realhistory}
+
+We repeat the delayed fits on observed galaxies, holding their individual input arrays and the upper age fixed. We use 15\,Gyr for SDSS and GAMA, 9\,Gyr for LEGA-C and 5\,Gyr for JWST. The GAMA and LEGA-C galaxies are the hosts of Table~\ref{tab:recover}. We keep the original NUV measurement in GAMA. For JWST we use the stellar redshifts with separate gas profiles in 18 objects (Table~\ref{tab:kinclock}). Within each comparison both histories fit the same set of emission fluxes. The arbitrary constant from the flat line priors therefore cancels in their difference of log evidence.
+
+\begin{table*}
+\centering
+\caption{Paired fits of observed galaxies. Subscripts c and d denote the continuity and delayed models. Ages in Gyr, abundances in dex and log evidence differences are medians across galaxies. $N_{\rm old}$ counts fits assigning more than ten per cent of the mass to ages above $\tu$, before and after the change. $\Delta\ln Z$ is delayed minus continuity.}
+\label{tab:realhistory}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+Sample & $N$ & $C_{\rm c}$ & $C_{\rm d}$ & $\tmw{}_{\rm c}$ & $\tmw{}_{\rm d}$ & $\feh_{\rm d}$ & $\afe_{\rm d}$ & $N_{\rm old}$ & $\Delta\ln Z$ & $N_{\Delta\ln Z>0}$ \\
+\hline
+GAMA & 22 & $0.330\pm0.478$ & $-0.032\pm0.316$ & 9.36 & 3.59 & $+0.03$ & $+0.27$ & 21, 0 & $-25.24$ & 0 \\
+LEGA-C & 36 & $-0.360\pm0.325$ & $-0.573\pm0.304$ & 5.03 & 3.19 & $-0.26$ & $+0.06$ & 32, 4 & $-0.58$ & 17 \\
+JWST & 57 & $0.499\pm0.091$ & $0.361\pm0.066$ & 1.87 & 0.85 & $-0.20$ & $+0.30$ & 41, 2 & $-3.13$ & 9 \\
+\hline
+\end{tabular}
+\end{table*}
+
+The model that better recovers short simulated bursts gives a lower evidence in every GAMA galaxy in this comparison. The NUV flux exceeds its median prediction by more than three observational errors in 13 of 22 objects, against none with the continuity prior. Of the increase of 661 in the sum of squared photometric residuals, 521 comes from NUV alone. The rank correlation of this single band's contribution with the difference in log evidence is $-0.91$. The other data also favour a more flexible history. Using only the statistical errors, the spectral $\chi^2$ per pixel increases in all 22 objects by a median $0.014\pm0.003$.
+
+In the 28 LEGA-C hosts matched to \citet{Cheng2025}, the median signed age discrepancy falls from $+1.99\pm0.28$ to $+0.13\pm0.17$\,Gyr. The median iron discrepancy changes from $-0.270$ to $-0.147$\,dex. Yet the slopes on those same objects are $-0.572\pm0.352$ for the delayed history and $+0.492\pm0.352$ for the published single-population ages. The paired difference is $-1.064\pm0.272$. Agreement in the median age has not resolved the trend.
+
+The JWST slope falls by $0.138\pm0.057$ while its sampling error shrinks (Table~\ref{tab:realhistory}). Relative to the single-population fits of the seven DeepDive galaxies in \citet{Hamadouche2026}, the median absolute age difference falls from 0.31 to 0.10\,Gyr. The median absolute differences in $\feh$ and $\afe$ rise from 0.24 to 0.29 and from 0.18 to 0.30\,dex respectively. Using the analytic age of the delayed history and imposing the upper limit on $A$ as in Section~\ref{sec:response} changes $C$ by $-0.009\pm0.014$ in the reference cosmology. The changes are $-0.011$ and $-0.008$ in the other two cosmologies. All fits retain over 210 effective samples. Imposing an age limit cannot account for the small measured gradient of these fits.
+
+
 \section{A clock from differential spectra}
 \label{sec:difspec}
 
