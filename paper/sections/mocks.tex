@@ -231,7 +231,7 @@ To locate the old mass in the simulations, we measure the time between formation
 
 \begin{table}
 \centering
-\caption{Formation durations in Gyr on the simulated hosts of Table~\ref{tab:recover}. We pool the constant-age and coeval inputs. Entries are medians across fits. The final column counts the true durations inside the central 68 per cent intervals. The JWST rows use 0.5\,Gyr bursts.}
+\caption{Median duration (Gyr) across both inputs of Table~\ref{tab:recover}. The last column counts true values inside the central 68 per cent intervals. JWST uses 0.5\,Gyr bursts.}
 \label{tab:duration}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -653,6 +653,11 @@ Adding the residual increases the absolute age difference in all 20 noisy simula
 On the observed spectra of the same hosts, division by $1+r$ reduces the absolute age difference in 19 of 20 cases, by $4.31\pm0.57$\,Gyr on average over all 20. This tests agreement between windows. The absolute ages of the real galaxies are unknown.
 
 To isolate the part aligned with the library difference, we factor $1+r=LQ$ with $L=1+0.5195(D-PD)$, refitting the coefficient of Section~\ref{sec:wherecorrection} on the 422 training spectra. We add each factor separately and together, averaging the change from each factor over the two orders of application. In the noisy simulations $L$ contributes $-3.18\pm0.17$\,Gyr of the $-5.79\pm0.33$\,Gyr change in signed difference. Dividing the observations by the factors gives $+2.16\pm0.29$\,Gyr from $L$ out of $+5.03\pm0.48$\,Gyr. The shape of the residual is sufficient to produce the discrepancy. The part aligned with the change of library accounts for only part of the effect.
+
+% 20 constant-age hosts. 2 windows times 5 free amplitudes and 3 pairs of fixed-abundance tests per host. PCG64(20261213), 10000 resamples as in Table inject.
+To identify how the residual changes the inferred age we fit $(1+q r)S$ without added noise, retaining the original errors as weights. At $q=0$, 0.25, 0.50, 0.75 and 1 the mean age differences are $-0.03$, $-1.35$, $-2.99$, $-4.73$ and $-7.01$\,Gyr. The corresponding mean iron differences are $0.000$, $+0.063$, $+0.143$, $+0.218$ and $+0.306$\,dex. In every one of the 20 hosts each increment makes the bluer fit both older and poorer in iron relative to the redder fit. At full amplitude 14 ages in the bluer fit reach the 15\,Gyr limit.
+
+We next hold individual abundances at their known input values. We measure the change in signed age difference from $q=0$ to 1, repeating both fits for each constraint. With all four abundances free the change is $-6.98\pm0.28$\,Gyr. Fixing carbon and nitrogen leaves $-4.73\pm0.13$\,Gyr. Fixing only iron reverses the sign, giving $+0.81\pm0.15$\,Gyr. In the latter case the mean absolute age error at full amplitude falls from 6.14 to 0.74\,Gyr in the bluer fit and from 1.12 to 0.60\,Gyr in the redder fit. Fixing all four abundances gives a change of only $-0.14\pm0.01$\,Gyr, yet the absolute errors now average 1.31 and 1.43\,Gyr. The large difference requires freedom to change iron in this experiment. Agreement between windows can still conceal a common age error.
 
 \subsection{Can a small young component change the rate of ageing?}
 \label{sec:frost}
