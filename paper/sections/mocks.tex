@@ -286,3 +286,54 @@ JWST & 10 & $0.46\pm0.18$ & $-0.42\pm0.21$ & $0.44\pm0.29$ \\
 \end{table}
 
 For LEGA-C the 95 per cent interval for $C_{\rm obs}-C_1$ is $-2.53$ to $-0.15$. The observed galaxies have lower fitted $\feh$ and $\afe$ than the simulated coeval galaxies by median differences of 0.27 and 0.11\,dex. The linear adjustment still leaves a negative slope (Table~\ref{tab:matchedsim}). In GAMA the response of 0.50 nearly doubles the uncertainty in the adjusted slope. A calibration on two histories from the same library does not remove the discrepancy between the four samples.
+
+\section{A clock from differential spectra}
+\label{sec:difspec}
+
+Two problems motivate a direct fit of the spectral change with redshift. First, a uniform rescaling of the SDSS spectral errors changes the ages at fixed flux (Section~\ref{sec:noise}). Second, the spectrum can have a common residual in the rest frame, sampled over a different wavelength interval at each redshift (Section~\ref{sec:residuals}). We construct a second estimator with an arbitrary constant fractional residual at each wavelength. It uses no photometry and no individual age posteriors.
+
+\subsection{Response of a reference population}
+
+% scripts/per_galaxy_diagnostics.py, burst_spectral_responses. Source spectra at fixed mass and distance. The overall normalization cancels.
+We use \textsc{Ceridwen} to predict the spectrum of a rectangular burst projected onto each native wavelength grid with the instrumental broadening of that observation. Our first references have the constant ages, durations and abundances of the simulations in Section~\ref{sec:response}. These ages are 8.5\,Gyr in SDSS and GAMA, 4.5\,Gyr in LEGA-C and 0.8\,Gyr for the short JWST bursts. We use the catalogue stellar dispersion in the first three surveys and the same initial value of 250\,\kms\ in JWST. We vary the mean age of the burst by shifting both edges together. We take central differences in the burst age, $\feh$, $\afe$, $\cfe$, $\nfe$ and dispersion. We include an additional response to a small velocity shift from the wavelength derivative of the model. The steps in either direction are 1\,Gyr above 3\,Gyr, 0.5\,Gyr above 1 and up to 3\,Gyr, 0.2\,Gyr at younger ages, 0.1\,dex in each abundance and 20\,\kms\ in dispersion.
+
+We remove the smooth continuum and gas emission by linear projection on each spectrum. The columns are the reference spectrum times the Chebyshev polynomials up to order ten and the gas profiles of the corresponding fit. We use the same line-tail criterion as in Section~\ref{sec:redtest}. We allow both signs in this projection to remove sensitivity to changes in emission. The coefficients have no interpretation as measured line fluxes. The stellar templates have no dust attenuation. A smooth change in shape enters the continuum coefficients.
+
+% src/chronometer.py, project_spectral_response and differential_spectral_gradient.
+We multiply each pixel by the median statistical error in its spectrum divided by its own error. We fit the linear coefficients by least squares in these units. We multiply the stellar derivatives by the fitted polynomial and remove their projections onto the same columns. We divide the fitted stellar signal, residual and projected responses by the root mean square of the weighted fitted stellar signal in that galaxy. Multiplying every statistical error in a spectrum by the same factor therefore has no effect. The same holds for the overall flux scale. These properties do not protect against added noise.
+
+\subsection{Fitting a common gradient}
+
+We average the three quantities in 4\,\AA\ rest-frame bins, giving a signal $A_{ij}$, a residual $R_{ij}$ and one response $G_{ijk}$ per parameter $k$ for galaxy $i$ in bin $j$. Missing entries have zero weight. We retain bins with at least five galaxies and at least 20 per cent of the sample. We subtract the sample mean from the coordinate $x$ of equation~(\ref{eq:freeclock}). In each wavelength bin we remove the component of $A_{ij}x_i$ parallel to $A_{ij}$ across galaxies. We call the remaining vector $p_j$ and normalize it to unit length. A constant fractional error at this wavelength then has zero projection on $p_j$. In a second calculation we remove the dependence on $A_{ij}\log_{10}[\sigma_{\star,i}/(200\,\kms)]$ at the same time.
+
+We fit all seven gradients $\beta_k$ together by minimizing
+\begin{equation}
+ \sum_j\left[\sum_i p_{ij}R_{ij}-
+ \sum_k\beta_k\sum_i p_{ij}x_i G_{ijk}\right]^2 .
+ \label{eq:diffspec}
+\end{equation}
+The age coefficient measures a gradient in Gyr. To measure $C$ we substitute centred reference cosmic time for $x$. Each bootstrap draw resamples the galaxies and recomputes the projection across them, retaining the original set of bins and reference point. We use 500 draws for this test. Changes in composition and age are separated only to the extent that their response spectra are distinct.
+
+\subsection{Recovery and dependence on the assumed age}
+
+\begin{table}
+\centering
+\caption{Differential spectral fits of the same simulated hosts as in Table~\ref{tab:recover}. The last two columns give the response to a unit change of slope with the simulated noise and in its absence.}
+\label{tab:differential}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrr}
+\hline
+Survey & $C_0$ & $C_1$ & $R_{\rm age}$ & Noiseless \\
+\hline
+SDSS & $0.42\pm0.23$ & $1.43\pm0.23$ & $1.013\pm0.029$ & 1.006 \\
+GAMA & $-0.57\pm0.60$ & $0.40\pm0.59$ & $0.969\pm0.075$ & 0.963 \\
+LEGA-C & $-0.09\pm0.22$ & $0.84\pm0.22$ & $0.932\pm0.019$ & 0.929 \\
+JWST & $-0.03\pm0.04$ & $0.25\pm0.07$ & $0.283\pm0.059$ & 0.271 \\
+\hline
+\end{tabular}
+\end{table}
+
+For the first three surveys the paired response is within ten per cent of unity at the reference populations (Table~\ref{tab:differential}). The errors in the individual slopes are much larger. The paired inputs share their noise draws. Without noise the constant-age slopes are 0.016, $-0.006$, 0.016 and 0.008 in table order. This comparison distinguishes the response to a known change from the precision of a slope measured on a single sample.
+
+The absolute age still sets the conversion from spectral change to elapsed time. Moving the SDSS and GAMA references from 8.5 to 6.5 or 10.5\,Gyr changes the paired response to 0.91 or 1.42 in SDSS and 0.88 or 1.35 in GAMA. In LEGA-C, references of 3 and 6\,Gyr give 0.51 and 1.19. In JWST, 1.8 and 2.8\,Gyr give 1.30 and 3.04. A linear expansion around a single young age fails over this interval even without observational noise. Returning to the original ages and setting the reference $\cfe=0.15$ and $\nfe=0.30$ instead of zero gives responses of 0.89, 0.86, 0.85 and 0.29 respectively, with both abundance gradients still free. A differential measurement cannot remove this dependence on the stellar population model.
