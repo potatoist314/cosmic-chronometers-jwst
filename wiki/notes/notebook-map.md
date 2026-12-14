@@ -255,6 +255,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper</code></pre>
 
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
 
+<p><code>python3 scripts/download_sdss_dr17.py --populations</code> matches the <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">FIREFLY DR16</a> and <a href="https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html">Gallazzi DR4</a> catalogues by plate, MJD and fibre. The viewer reads <code>results/chronometer-results/SDSS-literature.csv</code> offline. For simulations the input age in the NPZ supplies the comparison.</p>
+
 <pre><code>ceridwen/.venv/bin/python scripts/clock_report.py results/sdss-noise-clock \
     --arm lowz --arm highz --arm mid1 --arm mid2 \
     --output results/chronometer-results/sdss-windows</code></pre>

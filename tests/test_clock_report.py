@@ -10,6 +10,7 @@ import pytest
 from astropy.cosmology import Planck18
 
 from scripts import clock_report as report
+from scripts import download_sdss_dr17 as sdss
 from scripts import experiment
 
 
@@ -20,6 +21,7 @@ def test_clock_gradient_band_and_reference():
     assert fitted["slope"] == pytest.approx(0.7)
     assert fitted["se"] < 1e-10
     assert fitted["b"] == pytest.approx(0.7 * fitted["expected"])
+    assert report.slope(t, [7.1] * len(t)) == 0
     for sample in fitted["curve"]:
         assert sample["fit"] == pytest.approx(0.7 * sample["universe"] - 1.5)
         assert sample["planck"] == pytest.approx(sample["universe"] - 0.3 * t.mean() - 1.5)
@@ -78,6 +80,28 @@ def test_abundance_and_flags_are_measurements():
     ]
     p.update(age=5, over=0.1, zh=0, bands=[])
     assert report.flags(p, True, -5.1, -5.0) == []
+
+
+def test_catalogue_units_and_invalid_measurements():
+    key = (295, 51985, 1)
+    raw = {
+        "PLATE": "295",
+        "MJD": "51985",
+        "FIBERID": "001",
+        "CLASS_NOQSO": "GALAXY",
+        "Z_NOQSO": "0.1",
+        "Chabrier_MILES_age_massW": "7.5e9",
+        "Chabrier_MILES_metallicity_massW": "2",
+        "Chabrier_ELODIE_age_massW": "-9999",
+        "Chabrier_ELODIE_metallicity_massW": "-9999",
+    }
+    ff = sdss.firefly([raw])[key]
+    assert ff["MILES_age_gyr"] == 7.5
+    assert ff["MILES_log_z_solar"] == pytest.approx(np.log10(2))
+    assert "ELODIE_age_gyr" not in ff
+    assert sdss.gallazzi([b"295 51985 1 9.5 9.9 10"], {key}, age=True)[key] == 10
+    assert sdss.gallazzi([b"295 51985 1 -2 -1.8 -1.699"], {key}, age=False)[key] == pytest.approx(0, abs=1e-4)
+    assert sdss.gallazzi([b"295 51985 1 -99 -99 -99"], {key}, age=False) == {}
 
 
 def save_target(path, arm, target, z, age, number):
@@ -201,7 +225,9 @@ def test_partitions_group_by_settings_and_compare_only_shared_ids(tmp_path):
             c["settings"]["photometry_floor"] = floor
             cells.append(c)
         (folder / "manifest.json").write_text(
-            json.dumps({"source": {"experiment": cells, "commit": "rev"}, "completed_cells": [c["name"] for c in cells]})
+            json.dumps(
+                {"source": {"experiment": cells, "commit": "rev"}, "completed_cells": [c["name"] for c in cells]}
+            )
         )
     data = report.build([tmp_path], tmp_path / "out")
     assert [(s["name"], len(s["points"])) for s in data["series"]] == [(tmp_path.name, 3), ("adjusted", 2)]

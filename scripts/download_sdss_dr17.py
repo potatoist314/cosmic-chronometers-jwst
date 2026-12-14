@@ -32,6 +32,8 @@ targets.csv (CAS rows of the selected spectra) and spectra/spec-PLATE-MJD-FIBER.
 --hunt retrieves only the SDSS and WISE photometry of the GAMA matches.
 It applies the same photometric quality cuts without selecting galaxies by
 age, emission or spectral signal-to-noise a second time.
+--populations matches published FIREFLY and Gallazzi measurements by
+plate, MJD and fibre for the SDSS and GAMA samples in the clock viewer.
 
 Running this twice downloads nothing the second time.
 """
@@ -40,9 +42,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import io
+import math
 import urllib.parse
 import urllib.request
+from itertools import pairwise
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -130,13 +135,89 @@ def hunt_photometry() -> None:
     write_csv(sorted(rows, key=lambda row: int(row["CATAID"])), output)
 
 
+def firefly(rows: list[dict]) -> dict:
+    """DR16 v1_1_1, served in DR17 CAS. Comparat et al. (2017), appendix on the catalogue units."""
+    result = {}
+    for entry in rows:
+        key = tuple(int(entry[k]) for k in ("PLATE", "MJD", "FIBERID"))
+        if entry["CLASS_NOQSO"] != "GALAXY":
+            continue
+        values = {"z_firefly": float(entry["Z_NOQSO"])}
+        for library in ("MILES", "ELODIE"):
+            age = float(entry[f"Chabrier_{library}_age_massW"])
+            z = float(entry[f"Chabrier_{library}_metallicity_massW"])
+            if age > 0 and z > 0:
+                values[f"{library}_age_gyr"] = age / 1e9
+                values[f"{library}_log_z_solar"] = math.log10(z)
+        result[key] = values
+    return result
+
+
+def gallazzi(lines, keys: set, *, age: bool) -> dict:
+    """DR4 column six, https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html."""
+    values = {}
+    for line in lines:
+        fields = line.split()
+        key = tuple(map(int, fields[:3]))
+        if key in keys:
+            median = float(fields[5])
+            if median != -99:
+                values[key] = 10 ** (median - 9) if age else median - math.log10(0.02)
+    return values
+
+
+def population_matches() -> None:
+    """One record per target. The same observed spectrum can occur in both samples."""
+    result = PROJECT_ROOT / "results/chronometer-results/SDSS-literature.csv"
+    if result.exists():
+        return
+    with (PROJECT_ROOT / "results/sdss-500-prep-2026-11-26/sample.csv").open() as handle:
+        lookup = {r["target"]: tuple(map(int, r["target"].split("-"))) for r in csv.DictReader(handle)}
+    with (PROJECT_ROOT / "data/processed/gama_dr4/hunt_summary.csv").open() as handle:
+        hunt = {r["target"] for r in csv.DictReader(handle)}
+    with (PROJECT_ROOT / "data/raw/gama_hunt2026/targets.csv").open() as handle:
+        for r in csv.DictReader(handle):
+            target = "hunt-" + r["CATAID"]
+            if target in hunt:
+                lookup[target] = tuple(int(r[f"sdss_{k}"]) for k in ("plate", "mjd", "fiberID"))
+    keys = sorted(set(lookup.values()))
+    # The official DR16 release warns that SPECOBJID is corrupted.
+    # https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/
+    cols = ["PLATE", "MJD", "FIBERID", "Z_NOQSO", "CLASS_NOQSO"]
+    cols.extend(f"Chabrier_{lib}_{field}_massW" for lib in ("MILES", "ELODIE") for field in ("age", "metallicity"))
+    ff = {}
+    for first in range(0, len(keys), 65):
+        subset = keys[first:first + 65]
+        where = " OR ".join(f"(PLATE={p} and MJD={m} and FIBERID={f})" for p, m, f in subset)
+        ff.update(firefly(cas(f"SELECT {','.join(cols)} FROM sdssEbossFirefly WHERE {where}")))
+    base = "https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/Gallazzi/"
+    dr4 = {}
+    for k, filename in [("r_age_gyr", "all_stat_age.dat.gz"), ("log_z_solar", "all_stat_z_log.dat.gz")]:
+        with urllib.request.urlopen(base + filename, timeout=180) as response, gzip.GzipFile(fileobj=response) as handle:
+            dr4[k] = gallazzi(handle, set(keys), age=k == "r_age_gyr")
+    rows = []
+    for target, key in sorted(lookup.items()):
+        p, m, f = key
+        rows.append({"target": target, "plate": p, "mjd": m, "fibre": f,
+                     **{k: ff.get(key, {}).get(k) for k in ("z_firefly", "MILES_age_gyr", "MILES_log_z_solar",
+                                                           "ELODIE_age_gyr", "ELODIE_log_z_solar")},
+                     **{"dr4_" + k: v.get(key) for k, v in dr4.items()}})
+    result.parent.mkdir(parents=True, exist_ok=True)
+    write_csv(rows, result)
+    print(result)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--per-bin", type=int, default=2, help="spectra per redshift bin")
     parser.add_argument("--sigma250", action="store_true",
                         help="velDisp >= 250 km/s, z from 0.05, without the spectra of targets.csv")
     parser.add_argument("--hunt", action="store_true", help="photometry for the GAMA chronometer matches")
+    parser.add_argument("--populations", action="store_true", help="match literature ages and metallicities")
     args = parser.parse_args()
+    if args.populations:
+        population_matches()
+        return
     if args.hunt:
         hunt_photometry()
         return
@@ -148,7 +229,7 @@ def main() -> None:
         edges, suffix = (0.05, *Z_EDGES[1:]), "_sigma250"
         cut = f"AND s.velDisp >= 250 AND s.specObjID NOT IN ({selected}) "
     counts, targets = [], []
-    for low, high in zip(edges[:-1], edges[1:]):
+    for low, high in pairwise(edges):
         z_cut = f"{cut}AND s.z >= {low} AND s.z < {high}"
         counts.append({"z_low": low, "z_high": high,
                        "galaxies": int(cas(f"SELECT COUNT(*) AS n {FROM_WHERE} {z_cut}")[0]["n"])})

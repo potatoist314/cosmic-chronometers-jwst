@@ -83,6 +83,8 @@ def counts(strings, n):
 
 
 def slope(x, y):
+    y = np.asarray(y, dtype=float)
+    y = y - y[..., :1]
     centred = x - x[..., :1]
     centred = centred - centred.mean(axis=-1, keepdims=True)
     with np.errstate(invalid="ignore"):
@@ -472,8 +474,10 @@ def read_fit(manifest, cell, revision, output):
                     meta["pair"] = int(data["pair"])
                     extras.append(row("Wavelength group", meta["pair"]))
                 if "true_age_gyr" in data:
-                    meta["input"] = "Simulation · " + meta["input"]
-                    extras.append(row("Input age", f"{float(data['true_age_gyr']):.4g} Gyr"))
+                    meta["input"] = "Simulation · " + source.parent.parent.name
+                    meta["truth"] = float(data["true_age_gyr"])
+                    extras.append(row("Input age", f"{meta['truth']:.4g} Gyr"))
+                    extras.append(row("Age error", f"{age - meta['truth']:+.3f} Gyr"))
             extras.append(row("Input file", str(settings["mock_data"])))
     point["parameters"] = [p for p in extras if p["value"] not in ("None", "")]
     point["files"] = [
@@ -642,6 +646,19 @@ def literature(records, source):
                 row("Massive local galaxies", f"Median [α/Fe] {np.median(alpha):+.2f} / Conroy [Mg/Fe] ≈+0.22")
             )
         cite("Conroy et al. (2014)", "10.1088/0004-637X/780/1/33")
+        spec = ROOT / "results/chronometer-results/SDSS-literature.csv"
+        if spec.exists():
+            matched = [(points[r["target"]], r) for r in table(spec) if r["target"] in points]
+            for library, label in [("MILES", "FIREFLY MILES"), ("ELODIE", "FIREFLY ELODIE"), ("dr4", "Gallazzi")]:
+                key = f"{library}_log_z_solar"
+                paired(f"[Z/H] · fit / {label}", [(p["id"], p["zh"], float(r[key])) for p, r in matched if r[key]])
+            if matched:
+                cite("FIREFLY DR16", "https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/")
+                cite("Comparat et al. (2017)", "https://arxiv.org/abs/1711.06575")
+                cite(
+                    "Gallazzi et al. (2005), DR4",
+                    "https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html",
+                )
         path = ROOT / "data/raw/gama_hunt2026/targets.csv"
         if source == "gama_dr4" and path.exists():
             matched = []
@@ -654,6 +671,35 @@ def literature(records, source):
     cite("MIST composition", "10.5281/zenodo.15232687")
     cite("Planck 2018", "10.1051/0004-6361/201833910")
     return rows, refs
+
+
+def published_sdss_ages(points):
+    """Use the same redshifts on both sides of each independent catalogue comparison."""
+    path = ROOT / "results/chronometer-results/SDSS-literature.csv"
+    if not path.is_file():
+        return []
+    ages = {r["target"]: r for r in table(path)}
+    rows = []
+    for field, label in [
+        ("MILES_age_gyr", "FIREFLY MILES · mass"),
+        ("ELODIE_age_gyr", "FIREFLY ELODIE · mass"),
+        ("dr4_r_age_gyr", "Gallazzi · r band"),
+    ]:
+        subset = [p for p in points if p["id"] in ages and ages[p["id"]][field]]
+        if not subset:
+            continue
+        ref_age = [float(ages[p["id"]][field]) for p in subset]
+        for p, a in zip(subset, ref_age, strict=True):
+            p["parameters"].append(row(label, f"{a:.2f} Gyr"))
+        observed = [p["age"] for p in subset]
+        rows.append(row(label, f"{np.median(observed):.2f} / {np.median(ref_age):.2f} Gyr · {len(subset)} matched"))
+        z = [p["z"] for p in subset]
+        if len(subset) > 2 and np.ptp(z) > 0:
+            t = [p["universe"] for p in subset]
+            pairs = [clock(z, a, t) for a in (observed, ref_age)]
+            slopes = " / ".join(f"{c['slope']:.3f} ± {c['se']:.3f}" for c in pairs)
+            rows.append(row(f"C · {label.split(' · ')[0]}", slopes))
+    return rows
 
 
 def describe(records, stats, sample):
@@ -868,8 +914,22 @@ def describe(records, stats, sample):
         if vals:
             summary_rows.append(row(LABELS[k], quantiles(vals, 3)))
     group("Galaxy medians · 16–84% across sample", *summary_rows)
-    lit, refs = literature(records, source)
+    truth = values("truth")
+    lit, refs = literature(records, "" if truth else source)
     group("Literature", *lit)
+    if len(truth) == n:
+        times = np.array([p["universe"] for p in points])
+        error = np.array([p["age"] for p in points]) - truth
+        covered = sum(p["lo"] <= t <= p["hi"] for p, t in zip(points, truth, strict=True))
+        group(
+            "Mock recovery",
+            row("Input C", f"{slope(times, truth):+.3f}" if np.ptp(times) else ""),
+            row("Mean age error", f"{error.mean():+.3f} Gyr"),
+            row("Mean absolute error", f"{np.mean(abs(error)):.3f} Gyr"),
+            row("68% interval contains input", f"{covered} / {n}"),
+        )
+    elif not truth and (source.startswith("sdss") or source == "gama_dr4"):
+        group("Age · fit / catalogue", *published_sdss_ages(points))
     group(
         "Provenance",
         row("Arms", counts(values("arm"), n)),
