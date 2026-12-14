@@ -395,12 +395,53 @@ FUV provides a second check. We exclude nine GalexMain entries where flux and er
 
 There is a separate stellar uncertainty. \citet{Phillipps2020} find a range of NUV colours consistent with an ultraviolet upturn even in a passive GAMA sample at $z<0.05$. This does not establish the source of the ultraviolet light in our galaxies. The limited horizontal branch in the stellar models (Section~\ref{sec:hunt}) means that we cannot identify the inferred 30--100\,Myr component with recent star formation on the NUV flux alone. We therefore also test removal of both ultraviolet bands in the remaining 111 galaxies, regardless of the measured colour.
 
+\subsection{Aperture measurements on the ultraviolet images}
+\label{sec:uvimages}
+
+% Requested 2026-12-14, fits-cutout?ra={RA}&dec={DEC}&layer=galex&pixscale=1.5&size=96, using the 190 rows of targets.csv. Bands n, f.
+As a check on the origin of the flux difference we sum GALEX pixels directly at the GAMA catalogue positions. We use the $96\times96$ pixel GALEX cutouts from the \href{https://www.legacysurvey.org/viewer/urls}{Legacy Surveys viewer} at 1.5 arcsec per pixel.\footnote{The \href{https://github.com/legacysurvey/imagine/blob/4cfb1ef60bbbdaf4f05a41f89ddaaa4419bdcf52/map/views.py\#L5227-L5395}{GALEX layer} uses background-subtracted intensity images. We use the \href{https://galex.stsci.edu/gr6/?page=ddfaq}{GALEX} AB zero points for count rates, 20.08 in NUV and 18.82 in FUV, and the same foreground corrections as above.} We count a pixel if its centre is within the aperture. We subtract the median sum in eight equal apertures at 45-degree intervals on a circle of radius 51 arcsec, rounding the offsets to whole pixels. This removes a local residual background. We keep negative fluxes. The sums have no correction for neighbours or for flux outside the aperture. They provide a check on the reductions of the same imaging, not independent total photometry.
+
+\begin{table}
+\centering
+\caption{Catalogue minus aperture flux in $\mu{\rm Jy}$. We give median paired differences for the global-sky measurement and GalexMain. The last column counts positions at which GalexMain is closer in absolute flux. The global column uses all 190 objects. The last two columns omit nine missing FUV measurements.}
+\label{tab:uvap}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+Band & Radius (arcsec) & Global & GalexMain & Closer \\
+\hline
+NUV & 7.5 & $4.97\pm0.63$ & $+0.59\pm0.10$ & 166/190 \\
+ & 12 & $3.76\pm0.30$ & $-0.28\pm0.16$ & 152/190 \\
+ & 18 & $3.94\pm0.39$ & $-0.78\pm0.27$ & 133/190 \\
+FUV & 7.5 & $6.02\pm0.46$ & $-0.03\pm0.08$ & 175/181 \\
+ & 12 & $5.62\pm0.52$ & $-0.39\pm0.08$ & 166/181 \\
+ & 18 & $5.43\pm0.45$ & $-0.66\pm0.19$ & 152/181 \\
+\hline
+\end{tabular}
+\end{table}
+
+The result depends on aperture (Table~\ref{tab:uvap}). In NUV the 12 arcsec sum is closer to GalexMain in 142 of 190 cases even without the additional background correction. For the 153 objects with catalogue $R_{90}\le12$ arcsec the median excess of the global measurement over the corrected sum is still $3.10\pm0.28\,\mu{\rm Jy}$. The \href{https://www.gama-survey.org/dr4/schema/table.php?id=682}{catalogue} gives $R_{90}$ as the approximate semi-major axis enclosing 90 per cent of the flux. This radius need not trace NUV light. Changing from global to local sky within \textsc{ProFound} alone reduces the absolute discrepancy with the 12 arcsec sums for 124 galaxies in NUV and 159 in FUV. The median paired reductions are $1.02\pm0.19$ and $2.18\pm0.30\,\mu{\rm Jy}$. The rank correlation between the two bands' signed discrepancies falls from 0.66 to $-0.03$.
+
+\subsection{Substitution of the selection flux}
+\label{sec:ugalex}
+
+For the first 79 galaxies the GalexMain NUV fit gives $C=0.833\pm0.175$, a paired increase of $0.226\pm0.097$ over the global-sky fit. Dropping NUV altogether raises it by a further $0.242\pm0.092$. Substitution of the flux and its error changes the mean age by $-0.37$, $-0.87$ and $-0.93$\,Gyr in the three redshift ranges of Section~\ref{sec:uv}. Using the 400 stored draws in both fits, the median of the posterior mean mass fractions between 30 and 100\,Myr falls from 0.124 to 0.013 per cent. Using the statistical errors alone, the spectral $\chi^2$ per pixel increases in 59 cases. The median paired increase is only $0.00088\pm0.00029$.
+
+We compare the predicted FUV flux, withheld in all fits, with the three reductions. The change to GalexMain NUV improves the absolute FUV residual in 59 of 76 GalexMain matches and 61 of 79 LAMBDAR matches, but in only four of 79 global-sky measurements. It improves the prediction of the 12 arcsec FUV aperture sum in 51 of 79 cases. With an 18 arcsec radius the count falls to 40. These checks favour a smaller NUV contribution than in the initial fits. The preferred absolute flux remains sensitive to the aperture.
+
+
 \subsection{Photometric coverage of the ultraviolet}
 \label{sec:uvphot}
 
 The stellar model omits absorption by intergalactic hydrogen \citep[see][section~3.1]{Inoue2014}. In the JWST preparation we exclude bands whose blue half-maximum edge is at or below rest-frame Ly$\alpha$ (1215.67\,\AA\ in vacuum).\footnote{\href{https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm}{NIST, strong lines of hydrogen}.} We check this rule on the fitted bands of all four samples, including the revised JWST redshifts. The only exceptions are 55 LEGA-C measurements in GALEX NUV. The filter has a blue half-maximum edge of 1930\,\AA, or 1029--1201\,\AA\ at the redshifts of these galaxies. Their median signal-to-noise ratio is 0.52. Only three exceed three. This check identifies bands for a sensitivity test. It does not measure their attenuation.
 
 We recompute the NUV flux for every finite-weight draw of these 55 LEGA-C fits. The fitted emission lines have zero response in this band. Dividing the nested weights by its Gaussian likelihood removes the measurement. With the same weighted estimators on both sides, the median absolute change of age is 0.016\,Gyr and the largest is 0.28\,Gyr. The minimum effective sample size is 149.7. In the full sample the paired change of $C$ is $+0.003\pm0.002$. The GAMA result on removing NUV therefore does not generalize to the much weaker LEGA-C measurements.
+
+In the JWST fits with separate stellar and gas velocities (Table~\ref{tab:kinclock}) we test the weight of the rest ultraviolet. We use 3000\,\AA\ as the boundary of the optical range tested by \citet[fig.~2]{Park2026}. Of 179 fitted measurements with effective wavelength below this limit we can change 173 in 51 galaxies by the same procedure. We leave six with non-zero response to the fitted lines unchanged because their likelihood is coupled to that of the spectrum.
+
+Halving the log likelihood of these measurements increases $C$ by $0.002\pm0.006$ from 0.501. Each fit retains more than 947 effective samples. The median absolute change in age among the 51 is 0.018\,Gyr and the largest is 0.132\,Gyr. Removing the measurements entirely leaves fewer than 100 effective samples in 30 galaxies and only 1.2 in the worst case. We cannot infer the effect of complete removal from these draws.
+
 
 \subsection{An optical clock}
 \label{sec:light}
