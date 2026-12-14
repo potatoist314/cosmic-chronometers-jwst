@@ -309,6 +309,17 @@ We check the similarity of the samples using the median of $F_j/(s_j\sqrt{\Delta
 
 In the 124 objects we replace each mean offset in equation~(\ref{eq:transfer}) by a linear regression on the logarithm of this signal-to-noise measure in SDSS. The slope before either transfer is $0.285\pm0.356$. The simple transfer gives $2.392\pm0.373$ and the regression gives $2.531\pm0.364$, a paired change of $+0.139\pm0.153$. We hold the signal-to-noise limits fixed in this calculation. Allowing for spectral quality in this way does not resolve the excess. The window test identifies a bias large enough to reverse the sign of the observed slope. It does not supply a universal correction.
 
+\subsubsection{Which part of the added interval changes the age?}
+\label{sec:hbsplit}
+
+We isolate the extension from 4735 to 4884\,\AA\ at fixed blue limit 3604\,\AA. It adds 129--135 pixels per galaxy. We separate three changes to the likelihood. The first adds the 21--26 pixels in the H$\beta$ feature band of \citet[table~2]{Trager1998}, 4849.23--4877.99\,\AA\ in vacuum. The second adds all other pixels of the extension. The third changes the wavelength limits used to map the Chebyshev polynomial to $[-1,1]$. We keep the same coefficient priors. For each pixel set we reconstruct the emission columns and their contribution to the photometry.
+
+For each ordering of the three changes we use the three successive log likelihood differences as the terms in equation~(\ref{eq:weightage}). We evaluate all eight combinations at 768 equal-weight quantiles of the nested samples of each endpoint. The largest absolute difference between the stored and recomputed endpoint log likelihoods is 0.096. The direct difference of posterior \emph{means} is $-2.489\pm0.107$\,Gyr across the 60 spectra. The sum of the three contributions differs from this by $+0.003\pm0.002$\,Gyr.
+
+Averaging the six orderings gives $-0.604\pm0.030$\,Gyr from the H$\beta$ band, $-1.558\pm0.087$\,Gyr from the remaining pixels and $-0.324\pm0.017$\,Gyr from the polynomial. The corresponding contributions to the change in $\feh$ are $+0.046$, $+0.125$ and $+0.026$\,dex. The decomposition depends on the order. Across the six orderings the mean contribution of the H$\beta$ band ranges from $-1.19$ to $-0.22$\,Gyr and that of the remaining pixels from $-2.14$ to $-1.18$\,Gyr. The latter contribution is negative in all six orderings for every galaxy. The band definition does not isolate all sensitivity to hydrogen.
+
+The polynomial contribution is $-0.97$\,Gyr when the polynomial changes first, but below 0.002\,Gyr in magnitude when it changes last. As a direct check at fixed extended coverage we reweight the extended-window samples to the original polynomial using the likelihood ratio. The mean age increases by $0.0023\pm0.0005$\,Gyr. The largest absolute change is 0.022\,Gyr. The effective count from the new weights is at least 764 of 768, relative to the equal-weight representation. The mean contribution quoted above therefore differs from the effect of changing the polynomial alone on the longer interval.
+
 \subsection{Holding the rest wavelengths fixed across redshift}
 \label{sec:fixedwave}
 
@@ -446,6 +457,15 @@ JWST, revised & 1 & 0.857 & $-0.014\pm0.005$ & 35/57 \\
 \end{table}
 
 The largest improvements occur in the two selections with SDSS spectroscopy (Table~\ref{tab:resterror}). We exclude all five shared spectra from GAMA. For LEGA-C we use the 36 galaxies excluded from the determination of $a$. In JWST we test both the original predictions and those with revised stellar and gas velocities (Table~\ref{tab:kinclock}). Correcting the mean spectrum has a smaller effect there. Equation~(\ref{eq:qtemplate}) tests the repeatability of a residual. The following refits test the response of age and composition.
+
+\subsubsection{Can changes in composition reproduce the residuals?}
+\label{sec:elementtest}
+
+We test a restricted explanation of the SDSS residuals before changing the galaxy fits. We use the same 441 training and 60 test galaxies as in equation~(\ref{eq:residualtemplate}). We exclude native pixels without fitted neighbours on both sides, leaving 562 intervals with at least 50 training galaxies and ten controls. We fit the median training residual with a Chebyshev polynomial of degree ten. We then allow a common velocity shift and a change of Gaussian variance. Their linear responses are $-\widehat F'/\widehat F$ and $\widehat F''/(2\widehat F)$, with derivatives in $c\ln\lambda$ from three adjacent pixels. We average these responses in the same way as the residuals.
+
+We also fit 19 abundance responses from the \textsc{alf} tables of Section~\ref{sec:model}.\footnote{\href{https://github.com/cconroy20/alf/blob/cda32111c721efe586945d7dfcb9f605a9f6a105/src/setup.f90\#L81-L152}{Response columns} and \href{https://github.com/cconroy20/alf/blob/cda32111c721efe586945d7dfcb9f605a9f6a105/src/getmodel.f90\#L255-L330}{abundance steps} for Na, Ca, Fe, C, N, O, Ti, Mg, Si, Cr, Mn, Ba, Ni, Co, Eu, Sr, K, V and Cu.} We use the 9\,Gyr solar table, close to the training medians of 8.98\,Gyr and $\feh=-0.048$. We broaden the templates from 100 to 292\,\kms, the median combined width of the stars and instrument. In each interval we divide half the difference of the positive and negative templates by the solar template. For one-sided tables we use the positive template minus the solar one. We allow one step in either direction, 0.15\,dex for C and 0.3\,dex for the other elements. These coefficients describe a linear change about one spectrum. We do not interpret them as measured abundances.
+
+We minimise the sum of squared differences over training intervals and evaluate it on the median test residual. Relative to zero correction, the polynomial alone reduces the sum by 5.3 per cent. Adding the two velocity terms gives 8.2 per cent and adding all abundance terms as well gives 27.9 per cent. Eight coefficients reach their limits. Removing all coefficient limits gives 30.2 per cent. Direct subtraction of the training residual gives 93.1 per cent. In the two halves of the controls split at their median redshift, the bounded model gives 24 and 28 per cent and direct subtraction gives 92 and 82 per cent. The common residual contains structure beyond these linear responses.
 
 \subsection{Can the two SDSS windows be reconciled?}
 \label{sec:repair}
