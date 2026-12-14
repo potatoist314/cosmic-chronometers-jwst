@@ -62,6 +62,10 @@ def test_mask_and_actual_redshift_coverage():
     a = saved(mask)
     assert a.point == {"wmin": 4050.0, "wmax": 4950.0, "pixels": int(mask.sum())}
     assert a.meta["masks"] == ["Ca I 4227"]
+    assert a.meta["fractions"]["Hβ"] == pytest.approx(1)
+    assert a.meta["fractions"]["Mg b"] == 0
+    assert a.meta["fractions"]["Dₙ4000 blue"] == 0
+    assert 0 < a.meta["fractions"]["Dₙ4000 red"] < 1
     b = saved(mask & ((w < 4600) | (w > 4650)))
     assert "Common endpoints" in report.coverage([a, b])[1]
     assert "Matched 4 Å" in report.coverage([a, a])[1]
@@ -70,6 +74,39 @@ def test_mask_and_actual_redshift_coverage():
     assert "2 redshift groups" in report.coverage([a, a, b, b])[1]
     b.meta["pair"] = 0
     assert not report.matched_groups([a, b])
+
+
+def test_partial_edge_pixels_and_masked_interior(monkeypatch):
+    monkeypatch.setattr(report, "diagnostic_bands", lambda: {"band": (1000.25, 1004.25)})
+    rest = np.array([1000., 1001., 1002., 1003.5, 1005.])
+    mask = np.array([True, False, True, True, False])
+    # Retained pixels overlap 0.25, 1.25 and 1.5 Å of the four-Å interval.
+    assert report.fitted_fractions(rest, mask)["band"] == pytest.approx(.75)
+
+
+def test_dr3_alpha_comparison_uses_catalogue_availability_and_redshift(tmp_path, monkeypatch):
+    from astropy.table import Table
+
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    table = Table({
+        "SPECT_ID": ["M1_1", "M1_2", "M1_3", "M1_4", "M1_5"],
+        "LICK_MGB": [1., 2., np.nan, 1., 1.],
+        "LICK_FE4383": [1., 2., 1., np.nan, 1.],
+    })
+    path = tmp_path / "data/raw/legac_dr3/legac_DR3.fits"
+    path.parent.mkdir(parents=True)
+    table.write(path)
+    report.dr3_abundance_sample.cache_clear()
+    try:
+        records = [
+            SimpleNamespace(point={"id": f"M1_{i}", "z": z, "alpha": alpha})
+            for i, (z, alpha) in enumerate([(.6, .15), (.75, .25), (.7, .45), (.65, .35), (.8, .4)], 1)
+        ]
+        rows, refs = report.literature(records, "legac_dr3")
+        assert rows[0]["value"].startswith("+0.200 (2 with DR3 Mg b and Fe4383)")
+        assert any(c["url"].endswith("stad2403") for c in refs)
+    finally:
+        report.dr3_abundance_sample.cache_clear()
 
 
 def test_matched_slope_and_comparison_use_group_intercepts(tmp_path):

@@ -198,6 +198,32 @@ def mask_windows(lines, features, observed):
     return candidates
 
 
+@lru_cache(None)
+def diagnostic_bands():
+    """Central rest bands in vacuum Å, as in the paper's coverage table."""
+    from ceridwen.observation.absorption_features import feature_windows
+    from ceridwen.observation.filters import air2vac
+    from ceridwen.observation.stellar_indices import LEGAC_DR2_STELLAR_INDEX_DEFINITIONS
+
+    index = next(idx for idx in LEGAC_DR2_STELLAR_INDEX_DEFINITIONS if idx.name == "Dn4000")
+    sides = np.asarray(air2vac(np.r_[index.blue, index.red])).reshape(2, 2)
+    names = ["Dₙ4000 blue", "Dₙ4000 red", "Hδ A", "Hγ A", "Fe4383", "Hβ", "Mg b"]
+    bands = feature_windows(["HdA", "HgA", "Fe4383", "Hbeta", "Mgb"])
+    return dict(zip(names, np.vstack([sides, bands]), strict=True))
+
+
+def fitted_fractions(rest, mask):
+    """Measure pixel overlap before masking so a rejected pixel keeps its own width."""
+    from specutils.spectra import SpectralAxis
+
+    edges = SpectralAxis(rest * u.AA).bin_edges.to_value(u.AA)
+    result = {}
+    for name, (left, right) in diagnostic_bands().items():
+        overlap = np.maximum(0, np.minimum(edges[1:], right) - np.maximum(edges[:-1], left))
+        result[name] = overlap[mask].sum() / (right - left)
+    return result
+
+
 def spectral_use(wave, mask, z, settings):
     """Count only pixels with nonzero weight and exclusions inside those endpoints."""
     rest = np.asarray(wave, dtype=float) / (1 + z)
@@ -223,6 +249,7 @@ def spectral_use(wave, mask, z, settings):
     pixel = np.diff(rest)
     return {"wmin": float(lo), "wmax": float(hi), "pixels": int(mask.sum())}, {
         "masks": masks,
+        "fractions": fitted_fractions(rest, mask),
         "cells": cells,
         "origin": origin,
         "step": max(pixel[0], pixel[-1]),
@@ -469,6 +496,7 @@ def read_fit(manifest, cell, revision, output):
             row("Arm", cell["arm"]),
             row("Fitted bands", ", ".join(b["name"] for b in point["bands"] if b["used"])),
             row("Mask", ", ".join(meta["masks"]) or "Input pixel mask"),
+            row("Band coverage", " · ".join(f"{k} {v:.1%}" for k, v in meta["fractions"].items())),
             row("Fitted pixels", f"{point['pixels']:,}"),
             row("Masked within span", meta["dropped"]),
             row("S/N per fitted pixel", f"{sn:.2f}"),
@@ -678,6 +706,20 @@ PHOTOMETRY = {
 }
 
 
+@lru_cache(None)
+def dr3_abundance_sample():
+    """Spectra with published measurements of both features used by Bevacqua et al."""
+    from astropy.io import fits
+
+    path = ROOT / "data/raw/legac_dr3/legac_DR3.fits"
+    if not path.is_file():
+        return set()
+    with fits.open(path) as hdus:
+        data = hdus[1].data
+        both = np.isfinite(data["LICK_MGB"]) & np.isfinite(data["LICK_FE4383"])
+        return set(data["SPECT_ID"][both].astype(str))
+
+
 def literature(records, source):
     """Match published measurements by spectrum ID or published catalogue key."""
     refs, rows = [], []
@@ -698,6 +740,17 @@ def literature(records, source):
             rows.append(row(label, f"{a:+.3f} / {b:+.3f} · {len(pairs)} matched"))
 
     if source == "legac_dr3":
+        measured = dr3_abundance_sample()
+        alpha = [
+            p["alpha"] for p in points.values()
+            if p["id"] in measured and 0.60 <= p["z"] <= 0.75 and p["alpha"] is not None
+        ]
+        if alpha:
+            rows.append(row(
+                "Mean [α/Fe] at 0.60 ≤ z ≤ 0.75",
+                f"{np.mean(alpha):+.3f} ({len(alpha)} with DR3 Mg b and Fe4383) / Bevacqua +0.24 ± 0.01 (183)",
+            ))
+            cite("Bevacqua et al. (2023)", "10.1093/mnras/stad2403")
         path = ROOT / "results/chronometer-results/Cheng2025-matches.csv"
         if path.exists():
             matches = [
@@ -869,10 +922,15 @@ def describe(records, stats, sample):
     photo = counts([PHOTOMETRY.get(m["photo"], m["photo"]) for m in metadata], n)
     bounds, control = coverage(records)
     masks = counts([label for m in metadata for label in m["masks"]], n)
+    fractions = values("fractions")
+    covered = {"Dₙ4000": sum(min(f["Dₙ4000 blue"], f["Dₙ4000 red"]) >= 0.5 for f in fractions)}
+    for name in ("Hδ A", "Hγ A", "Fe4383", "Hβ", "Mg b"):
+        covered[name] = sum(f[name] >= 0.5 for f in fractions)
     group(
         "Fit settings",
         row("Rest wavelength", bounds),
         row("Wavelength control", control),
+        row("At least 50% fitted", " · ".join(f"{k} {v}/{n}" for k, v in covered.items())),
         row("Mask", masks or "Input pixel mask"),
         row("Spectral correction", unique("adjustment")),
         row("Age", "Formed-mass weighted · median [16%, 84%]"),

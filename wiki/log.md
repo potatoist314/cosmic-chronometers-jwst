@@ -1827,3 +1827,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer accepts additional run paths after an arm filter. The filter applies to every supplied run.
+
+## [2026-12-14] codebase | Absorption-band coverage in the fit viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer reports the fraction of each band fitted per galaxy. The LEGA-C comparison with Bevacqua et al. uses the redshift interval and availability of the two published DR3 measurements.
