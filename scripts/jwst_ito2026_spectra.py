@@ -48,6 +48,8 @@ fit notebook's stellar_redshifts setting. It does not rewrite any FITS file.
 Run with uv run --project ceridwen --no-sync --with ppxf==9.6.2 python
 scripts/jwst_ito2026_spectra.py --stellar-redshifts. See Cappellari (2023)
 and Ito et al. (arXiv:2612.02587, Sect. 3.1) for the kinematic fit.
+--gas-kinematics fits a separate Gaussian to emission and prints a
+gas_kinematics map for the strong-line comparison. Both options are read-only.
 
 Checks in summary.csv: valid fraction and median S/N in the rest range; synthetic flux of the
 dereddened spectrum over the photometry for each band inside the valid spectrum (median);
@@ -57,7 +59,9 @@ median LSF sigma in km/s; number of photometric bands kept.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -164,8 +168,9 @@ def stellar_templates():
         return wave, templates / np.median(templates, axis=0), grid["ssp_resolution"][first:last]
 
 
-def stellar_velocity(spectrum, z, templates, *, resolving_power_scale=1.3, span=(3700., 7200.), degree=10):
-    """Measure c ln[(1 + z_star)/(1 + z)] in km/s from stellar absorption."""
+def measure_kinematics(spectrum, z, templates, *, resolving_power_scale=1.3, span=(3700., 7200.),
+                       degree=10, fit_gas=False):
+    """Return c ln[(1 + z_star)/(1 + z)] in km/s and optional gas measurements."""
     from ppxf import ppxf_util
     from ppxf.ppxf import ppxf
 
@@ -199,21 +204,67 @@ def stellar_velocity(spectrum, z, templates, *, resolving_power_scale=1.3, span=
 
     # Compare all starts on exactly the same pixels, then recenter the gas mask once.
     first = min((fit(v, 0.) for v in (0., -800., 800.)), key=lambda p: p.chi2)
-    return float(fit(first.sol[0], first.sol[0]).sol[0])
+    stars = fit(first.sol[0], first.sol[0]).sol
+    if not fit_gas:
+        return float(stars[0]), None
+
+    # Fit the gas and stellar velocities independently (Conroy et al. 2018,
+    # table 1). Use the stellar-only velocity for the masks and the age fit.
+    rest = np.exp(log_wave - stars[0] / C_KMS)
+    keep = ok & ((rest < 5870.) | (rest > 5920.))
+    keep &= ((rest < 3900.) | (rest > 4000.)) & ((rest < 4200.) | (rest > 4250.))
+
+    def fwhm(lam):
+        return 2.355 * lam * np.interp(lam, wave[valid], inst[valid]) / C_KMS
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        gas, names, lines = ppxf_util.emission_lines(log_template, np.asarray(span), fwhm,
+                                                     pixel=False, vacuum=True)
+    # The nominal window can extend beyond a grating or across a detector gap.
+    # A template with no covered centre can otherwise have a spurious amplitude.
+    centre = lines * np.exp(stars[0] / C_KMS)
+    covered = np.array([np.sum(np.abs(log_wave[keep] - np.log(line)) * C_KMS < 500.) >= 3
+                        for line in centre])
+    names = names[covered]
+    basis = np.column_stack([models, gas[:, covered]])
+    component = np.r_[np.zeros(models.shape[1], int), np.ones(len(names), int)]
+
+    def joint(start):
+        return ppxf(basis, obs[:, 0], noise, dv, [stars, [start, 210.]], goodpixels=np.flatnonzero(keep),
+                    lam=np.exp(log_wave), lam_temp=np.exp(log_template), degree=degree,
+                    moments=[2, 2], component=component, gas_component=component > 0, gas_names=names,
+                    bounds=[[[-2000., 2000.], [10., 600.]], [[-2000., 2000.], [10., 900.]]], quiet=True)
+
+    result = min((joint(v) for v in (0., -800., 800.)), key=lambda p: p.chi2)
+    velocity, width = result.sol[1]
+    # A line-strength diagnostic on native pixels, conditional on the fitted
+    # continuum and other lines. It is not a detection probability.
+    strength = {}
+    for name, profile in zip(names, result.gas_bestfit_templates.T):
+        model = np.interp(wave[valid], np.exp(log_wave), profile, left=0., right=0.)
+        strength[name] = float(np.linalg.norm(scale * model / data["ERROR"][valid]))
+    return float(stars[0]), (float(velocity), float(width), strength)
 
 
-def stellar_redshifts(targets=None):
+def kinematic_settings(targets=None, *, fit_gas=False):
     if targets is None:
         with (PROCESSED / "summary.csv").open() as stream:
             targets = [row["target"] for row in csv.DictReader(stream) if row["selected"] == "True"]
     templates = stellar_templates()
-    redshifts = {}
+    settings = {}
     for target in targets:
         with fits.open(PROCESSED / f"{target}.fits") as hdus:
             z = hdus[0].header["Z"]
-            velocity = stellar_velocity(hdus["SPECTRUM"].data, z, templates)
-            redshifts[target] = (1 + z) * np.exp(velocity / C_KMS) - 1
-    return redshifts
+            velocity, gas = measure_kinematics(hdus["SPECTRUM"].data, z, templates, fit_gas=fit_gas)
+            if not fit_gas:
+                settings[target] = (1 + z) * np.exp(velocity / C_KMS) - 1
+                continue
+            v, width, strength = gas
+            oxygen = strength.get("[OIII]5007_d", 0.)
+            nitrogen = strength.get("[NII]6583_d", 0.)
+            if max(oxygen, nitrogen) > 10 and sum(s > 6 for s in (oxygen, nitrogen, strength.get("Halpha", 0.))) >= 2:
+                settings[target] = {"z": (1 + z) * np.exp(v / C_KMS) - 1, "sigma_kms": width}
+    return settings
 
 
 def main(targets: list[str] | None = None) -> None:
@@ -245,9 +296,11 @@ def main(targets: list[str] | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--targets", nargs="+")
-    parser.add_argument("--stellar-redshifts", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--stellar-redshifts", action="store_true")
+    modes.add_argument("--gas-kinematics", action="store_true")
     args = parser.parse_args()
-    if args.stellar_redshifts:
-        print(json.dumps(stellar_redshifts(args.targets), indent=2))
+    if args.stellar_redshifts or args.gas_kinematics:
+        print(json.dumps(kinematic_settings(args.targets, fit_gas=args.gas_kinematics), indent=2))
     else:
         main(args.targets)

@@ -128,7 +128,7 @@ def test_stellar_velocity_recovers_injected_log_shift():
     import pytest
     pytest.importorskip("ppxf")
     from ppxf.ppxf_util import varsmooth
-    from scripts.jwst_ito2026_spectra import C_KMS, stellar_templates, stellar_velocity
+    from scripts.jwst_ito2026_spectra import C_KMS, measure_kinematics, stellar_templates
 
     templates = stellar_templates()
     wave, flux, library = templates
@@ -145,8 +145,45 @@ def test_stellar_velocity_recovers_injected_log_shift():
         rest = observed / ((1 + z) * np.exp(velocity / C_KMS))
         spectrum["FLUX"] = np.interp(rest, wave, y)
         spectrum["FLUX"][~spectrum["VALID"]] = np.nan
-        actual = stellar_velocity(spectrum, z, templates)
+        actual, _ = measure_kinematics(spectrum, z, templates)
         np.testing.assert_allclose(actual, velocity, atol=10.)
+
+    # Hold the stars at +800 km/s and put two strong doublets at -350 km/s.
+    from ceridwen.likelihood.emission_lines import TIED_RATIOS, read_fsps_line_list
+    wave_rest, names = read_fsps_line_list(str(ROOT / "external/fsps"))
+    line_wave = dict(zip(names, wave_rest))
+    sigma_obs = np.hypot(320., 110.)
+    for pair in (("[N II] 6548", "[N II] 6584"), ("[O III] 4959", "[O III] 5007")):
+        for name, amplitude in zip(pair, (1. / TIED_RATIOS[pair], 1.)):
+            v = C_KMS * np.log(observed / ((1 + z) * line_wave[name]))
+            spectrum["FLUX"] += amplitude * np.exp(-0.5 * ((v + 350.) / sigma_obs)**2)
+    vstar, (vgas, width, strengths) = measure_kinematics(spectrum, z, templates, fit_gas=True)
+    np.testing.assert_allclose([vstar, vgas, width], [800., -350., 320.], atol=20.)
+    assert min(strengths["[NII]6583_d"], strengths["[OIII]5007_d"]) > 10
+
+    # As for Archive-711, the H-alpha and [N II] lines can be outside the grating.
+    _, (_, _, strengths) = measure_kinematics(spectrum[observed < 19200.], z, templates, fit_gas=True)
+    assert "Halpha" not in strengths and "[NII]6583_d" not in strengths
+
+
+def test_independent_gas_does_not_change_stellar_kinematics(monkeypatch, tmp_path):
+    target = "Archive-700"
+    settings = dict(target=target, data_source="jwst_ito2026", sfh_grid_age=5.0,
+                    stellar_redshifts={target: 2.29376015}, rest_range=(3604., 7079.3),
+                    masked_absorption_features=["NaD"])
+    tied = build_model(monkeypatch, tmp_path / "tied", True, **settings)
+    gas = {target: {"z": 2.29432, "sigma_kms": 569.}}
+    free = build_model(monkeypatch, tmp_path / "gas", True, gas_kinematics=gas, **settings)
+    for key in ("spectrum_mask", "z_catalog", "sigma_star", "sigma_star_err", "lookback_template"):
+        np.testing.assert_array_equal(tied[key], free[key])
+    line = free["emission_line_columns"]
+    assert line.zred == gas[target]["z"] and line.sigma_gas_kms == gas[target]["sigma_kms"]
+    assert line.sigma_key is None and tied["emission_line_columns"].sigma_key == "sigma_smooth"
+    assert "sigma_smooth" in free["joint_model"].priors
+    lo, hi = (line.columns({"sigma_smooth": np.array([s])}) for s in (120., 470.))
+    np.testing.assert_array_equal(lo, hi)
+    assert np.isfinite(line.band_matrix).all() and np.any(line.band_matrix > 0.)
+    assert line.with_photometry(free["phot_obs"], "photometry").zred == line.zred
 
 
 def test_pulls_use_the_likelihood_floor_before_calibration():

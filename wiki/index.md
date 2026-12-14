@@ -13,6 +13,7 @@ Meetings: `/wiki/meetings/`. Papers: `/wiki/papers/`, including indexed local PD
 Code, notebooks and guides: `/wiki/code/`, followed by documentation and earlier history.
 Every assumption and setting of the model on one page: `/wiki/model/`.
 The optional `stellar_redshifts` map fixes the fit at absorption-line redshifts from `scripts/jwst_ito2026_spectra.py --stellar-redshifts` (see `notes/model.md`).
+The same script can measure separate emission-line velocities and widths with `--gas-kinematics` for the strong-line test in `notes/model.md`.
 The median spectral noise floor uses the same flux as the likelihood (see `notes/model.md`, `spectrum/noise_floor_q50`).
 The optional list of free emission fluxes in `emission_line_subset` is separate from the line mask (see `notes/model.md` and `notes/spectral-masks.md`).
 The MIST grid support check and the rates in each time bin are in `scripts/per_galaxy_diagnostics.py` (see `notes/model.md` and `notes/notebook-map.md`).
