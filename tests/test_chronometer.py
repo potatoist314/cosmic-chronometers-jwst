@@ -16,6 +16,7 @@ from src.chronometer import (
     hubble_uncertainty_from_age_errors,
     effective_redshift,
     inverse_variance_combine,
+    mass_interval_age_limit_gyr,
     model_gradient_gyr,
 )
 
@@ -27,6 +28,26 @@ NOTEBOOK_PATH = (
     / "ceridwen_cosmic_chronometer.ipynb"
 )
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
+
+
+def test_mass_interval_age_limit_and_units():
+    # A window that covers 80% of the oldest bin permits all the mass there.
+    edges = np.array([0., 1., 6.])
+    assert mass_interval_age_limit_gyr(edges, 4.) == pytest.approx(3.5)
+    assert mass_interval_age_limit_gyr(edges, .7) is None
+    # At one Gyr, the maximum uses 80% in the first bin and 20% in the last.
+    bound = .8 * .5 + .2 * 3.5
+    assert mass_interval_age_limit_gyr(edges, 1.) == pytest.approx(bound)
+    assert mass_interval_age_limit_gyr(edges * 2., 2.) == pytest.approx(2. * bound)
+    assert mass_interval_age_limit_gyr(edges, 1., .2) == pytest.approx(3.5)
+
+
+def test_short_burst_age_limit_on_the_fixed_grid():
+    edges = np.r_[0., 10.**(7.4772 - 9), np.geomspace(.1, 12.75, 12), 15.]
+    assert len(edges) == 15
+    limit = mass_interval_age_limit_gyr(edges, .4)
+    assert limit == pytest.approx(.8 * np.mean(edges[6:8]) + .2 * 13.875)
+    assert limit == pytest.approx(3.37052, abs=1.e-5)
 
 def test_gradient_accepts_paired_samples_and_a_flat_clock():
     z = np.array([0.06, 0.10, 0.12, 0.21, 0.29])

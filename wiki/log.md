@@ -1731,3 +1731,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - The optional `abundance_normals` setting changes the density within the original bounds of each selected abundance. The defaults are unchanged.
+
+## [2026-12-14] codebase | Time resolution of a step history
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The mass interval test bounds the mean age at a specified formation duration using the actual bin edges.

@@ -250,3 +250,37 @@ def model_gradient_gyr(redshift: np.ndarray, cosmology) -> np.ndarray:
     """
     lookback = cosmology.lookback_time(redshift).to_value(u.Gyr)
     return age_gradient_gyr(redshift, -lookback)
+
+
+def mass_interval_age_limit_gyr(
+    edges_gyr: np.ndarray, width_gyr: float, fraction: float = 0.8
+) -> float | None:
+    """Largest mean age with at least fraction of formed mass in any window.
+
+    Rates are constant and non-negative within each lookback bin. For fixed
+    bin masses, the captured mass is piecewise linear in the window position.
+    Its maximum occurs with either end on a bin edge. At each such position
+    the constraint and the mean age are linear in the unknown masses.
+
+    This is an upper bound for a central mass interval of the same width.
+    Return None if the bins cannot concentrate that fraction anywhere.
+    """
+    from scipy.optimize import linprog
+
+    edges = np.asarray(edges_gyr, dtype=float)
+    spans = np.diff(edges)
+    centers = (edges[1:] + edges[:-1]) / 2
+    total = np.ones((1, len(spans)))
+    limits = []
+    for start in np.unique(np.r_[edges, edges - width_gyr]):
+        left = np.maximum(edges[:-1], start)
+        right = np.minimum(edges[1:], start + width_gyr)
+        covered = np.maximum(right - left, 0) / spans
+        fit = linprog(-centers, A_ub=-covered[None, :], b_ub=[-fraction],
+                      A_eq=total, b_eq=[1.], method="highs")
+        if fit.status == 2:  # No feasible mass allocation at this position.
+            continue
+        if not fit.success:
+            raise RuntimeError(fit.message)
+        limits.append(float(-fit.fun))
+    return max(limits, default=None)

@@ -239,3 +239,22 @@ The first function fits age against \(-\ln(1+z)\) with a free intercept. The las
 The second function applies the same regression to negative lookback times in the supplied Astropy cosmology. Both gradients are in Gyr. The common time offset cancels. The comparison uses the redshifts of each sample separately.
 
 </details>
+
+## Time resolution of a step history
+
+`src/chronometer.py` · `mass_interval_age_limit_gyr`
+
+```python
+from src.chronometer import mass_interval_age_limit_gyr
+
+limit = mass_interval_age_limit_gyr(edges_gyr, width_gyr, fraction=0.8)
+```
+
+<details>
+<summary>Can the bins represent a short burst at the input age?</summary>
+
+The function maximizes the mean age over non-negative bin masses. An interval of the specified width must contain at least the requested mass fraction. At fixed masses, the enclosed fraction is linear between positions where a window boundary meets a bin edge.
+
+An input age above the limit rules out simultaneous recovery of that age and the specified duration. A value below the limit does not ensure recovery. The function returns <code>None</code> when no window can enclose the requested fraction.
+
+</details>
