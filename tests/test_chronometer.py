@@ -14,6 +14,7 @@ from src.chronometer import (
     differential_spectral_gradient,
     fit_age_plane,
     fit_common_age_slope,
+    fractional_residuals,
     hubble_from_age_difference,
     hubble_from_age_slope,
     hubble_uncertainty_from_age_errors,
@@ -22,6 +23,8 @@ from src.chronometer import (
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
     project_spectral_response,
+    residual_template,
+    spectral_divisor,
     window_age_iron_response,
 )
 
@@ -33,6 +36,26 @@ NOTEBOOK_PATH = (
     / "ceridwen_cosmic_chronometer.ipynb"
 )
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
+
+
+def test_spectral_adjustment_has_one_vote_per_galaxy_and_preserves_signal_to_noise():
+    edges = np.array([4000., 4004., 4008., 4012.])
+    spectra = [
+        (np.array([4000., 4002., 4004., 4006., 4008.]), [1, 1, 1, 0, 1],
+         np.array([8., 10., 11., 100., 20.]), np.full(5, 10.)),
+        (np.array([4001., 4005., 4012.]), [1, 1, 1],
+         np.array([1., 1.3, 9.]), np.ones(3)),
+    ]
+    residual = fractional_residuals(spectra, edges)
+    np.testing.assert_allclose(residual, [[-.1, .1, 1.], [0., .3, np.nan]])
+    template, count = residual_template(residual, min_count=2)
+    np.testing.assert_array_equal(count, [2, 2, 1])
+    np.testing.assert_allclose(template, [-.05, .2, 0.])
+    wave = np.array([3999., 4000., 4004., 4006., 4008., 4012.])
+    factor = spectral_divisor(wave, edges, template)
+    np.testing.assert_allclose(factor, [1., .95, 1.2, 1.2, 1., 1.])
+    np.testing.assert_allclose(spectral_divisor(wave, edges, template, .5), (1. + factor) / 2)
+    np.testing.assert_allclose((2. / factor) / (.4 / factor), 5.)
 
 
 def test_matched_wavelength_masks_intersect_flags_and_missing_pixels():

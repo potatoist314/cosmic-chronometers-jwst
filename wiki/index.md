@@ -25,6 +25,7 @@ For SDSS and GAMA spectra it matches the FIREFLY and Gallazzi catalogues by plat
 For early LEGA-C DR2 fits it reads the original abundance coordinate and prior strings.
 The same module checks whether the time bins can contain a short burst at a given mean age (`mass_interval_age_limit_gyr`).
 The paired wavelength test estimates a log age response to fitted iron and projects the test ages to a reference abundance (`notes/notebook-map.md`).
+The spectral correction divides flux and error by a factor measured on independent spectra (`src/chronometer.py`, `notes/notebook-map.md`).
 The likelihood calculation in `src/chronometer.py` separates changes in posterior mean age by wavelength interval (`notes/notebook-map.md`).
 The differential fit uses the spectral responses of rectangular bursts to measure the age gradient of a sample (`notes/notebook-map.md`).
 The single-population profile fits the spectrum of each object with a free continuum and non-negative emission (`notes/notebook-map.md`).

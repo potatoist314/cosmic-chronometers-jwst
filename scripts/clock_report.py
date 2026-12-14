@@ -493,6 +493,24 @@ def read_fit(manifest, cell, revision, output):
     if settings.get("mock_data"):
         source = ROOT / settings["mock_data"]
         meta["input"] = source.parent.name
+        # The named interventions in paper §§7.18–19 change observed spectra.
+        location = (
+            source.parent.relative_to(ROOT / "results").as_posix()
+            if source.is_relative_to(ROOT / "results")
+            else ""
+        )
+        if location in {
+            "sdss-noise-clock/correct10",
+            "sdss-noise-clock/correct50",
+            "legac-wide-clock/signed36",
+            "sdss-noise-clock/localpair",
+        }:
+            scale = "0.483569 × " if location == "legac-wide-clock/signed36" else ""
+            local = " at 3900–3912 and 4296–4308 Å" if location == "sdss-noise-clock/localpair" else ""
+            meta["adjustment"] = (
+                f"Flux and error ÷ (1 + {scale}r){local}. Median residual r from 441 SDSS spectra in 4 Å cells."
+            )
+            extras.append(row("Spectral correction", meta["adjustment"]))
         if source.exists():
             files.append(("Fit inputs", source))
             with np.load(source, allow_pickle=False) as data:
@@ -781,6 +799,7 @@ def describe(records, stats, sample):
         row("Rest wavelength", bounds),
         row("Wavelength control", control),
         row("Mask", masks or "Input pixel mask"),
+        row("Spectral correction", unique("adjustment")),
         row("Age", "Formed-mass weighted · median [16%, 84%]"),
         row("Star formation", sfh),
         row("Photometry", photo),

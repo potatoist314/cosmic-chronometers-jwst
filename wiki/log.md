@@ -1784,3 +1784,8 @@
 - The SDSS window comparison groups runs by fit settings and reports mean absolute differences on the common targets.
 - The viewer compares ages and metallicities with independent fits of SDSS spectra and reports age recovery on simulated inputs.
 - The same reader accepts the original LEGA-C DR2 prior format and converts the stored grid coordinate to iron abundance.
+
+## [2026-12-14] codebase | Residuals in the rest frame
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The SDSS correction uses one residual per galaxy in each 4 Å interval. The viewer shows the correction used for each affected fit.

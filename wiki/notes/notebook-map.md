@@ -371,6 +371,16 @@ projected = age_at_reference_iron_gyr(age_test, fe_test, fe_reference, k)
 <details>
 <summary>Paired windows and separate test galaxies</summary>
 
+<p><code>src/chronometer.py</code> measures a signed spectral adjustment on a disjoint training sample. Each entry in <code>training</code> contains rest wavelength in Å, the fitted mask, observed flux and posterior median prediction. The SDSS test excludes all 60 controls from the 501 fits.</p>
+
+<pre><code>edges = np.arange(3604., 6001., 4.)
+residual = fractional_residuals(training, edges)
+r, n = residual_template(residual, min_count=50)
+divisor = spectral_divisor(rest_wave, edges, r)
+flux_fit, error_fit = flux / divisor, error / divisor</code></pre>
+
+<p>The first function averages (flux − prediction) / prediction within each galaxy and cell. The template takes the median across galaxies. The 36 LEGA-C tests use <code>scale=0.4835693217017972</code> from a regression through the origin on 311 separate LEGA-C spectra.</p>
+
 The first function estimates the change in log age per dex of iron abundance when the wavelength interval changes. It pairs the two fits by position on the final axis. Each pair uses the same galaxy. The regression passes through zero.
 
 The second function shifts log age by this coefficient times the difference between a reference and the measured iron abundance. It leaves the spectrum, stellar history and chemical parameters unchanged.

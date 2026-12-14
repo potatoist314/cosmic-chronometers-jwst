@@ -285,6 +285,41 @@ def age_at_reference_iron_gyr(
     return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
+def fractional_residuals(spectra, edges):
+    """Mean (data − prediction)/prediction for each spectrum and rest-frame cell.
+
+    Each spectrum contains rest wavelengths, its fitted-pixel mask, data and
+    posterior median prediction in the same flux units. Cells are left closed.
+    """
+    edges = np.asarray(edges, dtype=float)
+    residual = np.full((len(spectra), len(edges) - 1), np.nan)
+    for row, (wave, mask, data, prediction) in zip(residual, spectra, strict=True):
+        use = np.asarray(mask, dtype=bool) & (wave >= edges[0]) & (wave < edges[-1])
+        index = np.searchsorted(edges, wave[use], side="right") - 1
+        count = np.bincount(index, minlength=row.size)
+        ratio = (data[use] - prediction[use]) / prediction[use]
+        np.divide(np.bincount(index, weights=ratio, minlength=row.size), count, out=row, where=count > 0)
+    return residual
+
+
+def residual_template(residuals, min_count=50):
+    """One vote per training spectrum. No adjustment in unsupported cells."""
+    count = np.isfinite(residuals).sum(axis=0)
+    keep = count >= min_count
+    template = np.zeros(len(count))
+    template[keep] = np.nanmedian(residuals[:, keep], axis=0)
+    return template, count
+
+
+def spectral_divisor(rest_wavelength, edges, template, scale=1.0):
+    """Divide flux and statistical error by the same factor on their native grid."""
+    index = np.searchsorted(edges, rest_wavelength, side="right") - 1
+    used = (index >= 0) & (index < len(template))
+    factor = np.ones(len(index))
+    factor[used] += scale * template[index[used]]
+    return factor
+
+
 def redshift_pairs(redshift) -> np.ndarray:
     """Pair opposite ranks in redshift, keeping a central triple for odd N."""
     order = np.argsort(np.asarray(redshift), kind="stable")
