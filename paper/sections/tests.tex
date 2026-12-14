@@ -701,6 +701,32 @@ For each galaxy let $d_{\rm w}$ be the difference B minus A of $\log_{10}(\tmw/\
 
 We reserve all $347-60=287$ galaxies with a single spectrum for the transfer test. In those with less than half the H$\beta$ band we subtract $\delta$ from the log age and the corresponding offset from $\feh$. We compare this with using $\langle d_{\rm w}\rangle$ alone. These estimates use no external iron reference or fit to an age gradient. We resample the repeat galaxies and the single observations independently, and test the changes in age and composition against \citet{Cheng2025}.
 
+% repeat-overlap, 42 fits. Native wavelengths, fluxes, errors and photometry checked against all four HDF5 files per galaxy. PCG64(20261213), 10000 resamples of repeat galaxies.
+\begin{table}
+\centering
+\caption{Two spectra of each of 21 galaxies. We give the mean of B minus A using all available wavelengths and then using the same rest-frame cells. The last column subtracts the second difference from the first. Errors resample galaxies.}
+\label{tab:overlap}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Quantity & Available & Matched & Change\\
+\hline
+Age (Gyr) & $+2.41\pm0.33$ & $-0.41\pm0.34$ & $+2.82\pm0.30$\\
+Log age & $+0.152\pm0.022$ & $-0.036\pm0.022$ & $+0.188\pm0.020$\\
+$\feh$ & $-0.286\pm0.032$ & $+0.029\pm0.038$ & $-0.315\pm0.031$\\
+$\afe$ & $+0.083\pm0.050$ & $-0.055\pm0.035$ & $+0.138\pm0.035$\\
+\hline
+\end{tabular}
+\end{table}
+
+Matching the fitted wavelengths removes the mean age and iron discrepancies (Table~\ref{tab:overlap}). The age difference shifts in the same direction for all 21 objects. The mean shifts are $2.63\pm0.36$\,Gyr in the first 13 and $3.13\pm0.49$\,Gyr in the other eight. The absolute difference decreases in 16 of 21 cases for age and in 19 for iron. The central 68 per cent intervals are now disjoint in three cases for age and six for iron, down from nine and 20. The difference in the coefficient of the solar residual changes from $-0.288\pm0.047$ to $-0.042\pm0.032$.
+
+The improved agreement comes mainly from an increase of $2.49\pm0.28$\,Gyr in the ages of exposure A. The ages of B decrease by $0.33\pm0.20$\,Gyr. After matching, 15 of the 21 median ages in \emph{each} exposure exceed $\tu$. The matching establishes the effect of the wavelength coverage on the estimates but leaves the absolute ages in doubt.
+
+% PCG64(20261214) for 287 other galaxies and 20261215 for each catalogue comparison.
+Of the 287 single observations, 51 have less than half the H$\beta$ band. Subtracting the unadjusted mean log age difference in these 51 changes the full sample slope from $-0.693\pm0.290$ to $+0.482\pm0.269$. Using $\delta=0.188\pm0.020$\,dex gives $+0.708\pm0.252$, a paired change of $+1.400\pm0.187$. The corresponding $B$ is $6.46\pm2.35$\,Gyr. The iron gradient falls from $+0.200\pm0.030$ to $+0.039\pm0.032$\,dex per Gyr of reference cosmic time. Of the 51 galaxies, 27 have measurements from \citet{Cheng2025}. Their median age excess falls from 4.97 to 2.16\,Gyr and their median iron deficit from 0.574 to 0.259\,dex. The absolute discrepancy decreases for 26 of the 27 ages and all 27 iron abundances.
+
 \subsubsection{The wavelength dependence of the abundance ratios}
 \label{sec:mgpairs}
 
