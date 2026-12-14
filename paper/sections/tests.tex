@@ -724,6 +724,15 @@ We can separate two effects with the same 26 pairs. We call the exposures with m
 
 We also test a prediction from the wide spectra alone. For $y=\log_{10}(\tmw/{\rm Gyr})$, $\feh$ and $\afe$, we measure the mean changes $d_{\rm H}$ and $d_{\rm Mg}$ in the first two rows of Table~\ref{tab:twobands}. Their sum predicts the change in the four pairs that lose both bands. For each of the 287 galaxies observed once we subtract $d_{\rm H}$ if H$\beta$ is less than half covered and $d_{\rm Mg}$ if Mg~$b$ is less than half covered. We use all galaxies irrespective of how the adjusted ages and abundances compare to the published values. We resample the two calibration sets and the test set independently.
 
+% PCG64 seeds 20261213--20261217 in order for H beta, Mg b, both, single spectra, matched catalogues. Resample galaxies independently in the calibration and the test sets, retaining the paired unadjusted results.
+For log age the two shifts are $+0.153\pm0.026$ and $+0.025\pm0.024$\,dex. Their sum is $+0.177\pm0.036$\,dex, compared with $+0.148\pm0.023$ in the four unused pairs. The observed minus predicted differences are $+0.106\pm0.058$\,dex in $\feh$ and $-0.127\pm0.124$\,dex in $\afe$. Four pairs provide only a weak test of additivity.
+
+Among the 287 other galaxies, 110 retain both bands, 126 lack Mg~$b$ alone and 51 lack both at the half-coverage threshold. The adjustment raises $C$ from $-0.693\pm0.290$ to $+0.672\pm0.327$, a paired change of $+1.364\pm0.269$. The adjusted $B$ is $6.08\pm3.04$\,Gyr. Changing the threshold to 25 or 75 per cent for both calibration and application gives $C=0.613$ or 0.729, respectively. The number of ages above $\tu$ falls from 76 to 47. Of these 29 changes, 25 occur in galaxies lacking both bands.
+
+The median $\feh$ increases from $-0.300$ to $-0.174$\,dex and the median $\afe$ from $+0.086$ to $+0.173$\,dex. Their gradients against reference time change from $+0.200$ to $-0.031\pm0.039$ and from $+0.084$ to $+0.009\pm0.035$\,dex per Gyr, respectively. Two iron and three $\alpha$ estimates exceed the upper grid limits. These shifts apply to summary statistics and leave the fitted spectra and histories unchanged.
+
+In the 200 matches with \citet{Cheng2025}, the mean absolute age difference falls from 2.15 to 1.73\,Gyr and the mean absolute iron difference from 0.243 to 0.143\,dex. The paired reductions are $0.415\pm0.140$\,Gyr and $0.100\pm0.013$\,dex. All 69 available $[\mathrm{Mg/Fe}]$ measurements are in the group retaining both bands and hence cannot test the adjustment. In the 86 matches with \citet{Borghi2022a} the mean absolute $\afe$ difference falls from 0.204 to 0.131\,dex, a reduction of $0.073\pm0.017$\,dex. The mean absolute age difference decreases by $0.35\pm0.17$\,Gyr.
+
 \subsubsection{A prediction from the fitted pixels}
 \label{sec:masktransfer}
 
@@ -757,7 +766,7 @@ $\afe$ & 0.214 & 0.149 & $-0.065\pm0.016$ & 37/60\\
 \end{tabular}
 \end{table}
 
-In the 287 single observations the iron gradient falls from $+0.201\pm0.030$ to $+0.033\pm0.028$\,dex per Gyr of reference cosmic time. The median $\feh$ rises from $-0.300$ to $-0.206$\,dex and the median $\afe$ from $+0.086$ to $+0.228$\,dex. In the 200 matches to \citet{Cheng2025}, the median absolute iron difference falls by $0.058\pm0.011$\,dex. The median absolute age difference changes by only $-0.06\pm0.10$\,Gyr. The corresponding change for the 86 matches to \citet{Borghi2022a} is $-0.03\pm0.13$\,Gyr. Six adjusted $\afe$ values and one $\feh$ value fall outside the grid.
+In the 287 single observations the iron gradient falls from $+0.200\pm0.030$ to $+0.033\pm0.028$\,dex per Gyr of reference cosmic time. The median $\feh$ rises from $-0.300$ to $-0.206$\,dex and the median $\afe$ from $+0.086$ to $+0.228$\,dex. In the 200 matches to \citet{Cheng2025}, the median absolute iron difference falls by $0.058\pm0.011$\,dex. The median absolute age difference changes by only $-0.06\pm0.10$\,Gyr. The corresponding change for the 86 matches to \citet{Borghi2022a} is $-0.03\pm0.13$\,Gyr. Six adjusted $\afe$ values and one $\feh$ value fall outside the grid.
 
 The change in $C$ is $+1.027\pm0.125$, from $-0.693\pm0.290$ to $0.335\pm0.237$. The corresponding $B$ increases from $-6.74\pm2.69$ to $2.97\pm2.20$\,Gyr. The pixels alone predict the sign and much of the magnitude of the repeat discrepancy. Mapping every galaxy to the reddest of these four restricted windows still gives a shallow age gradient.
 
