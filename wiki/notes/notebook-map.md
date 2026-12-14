@@ -250,7 +250,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/com
 ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
-<p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filter applies to these extra runs.</p>
+<p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filters apply to all extra runs, even when placed between paths.</p>
 
 <p>LEGA-C DR3 spectra have an observation identifier (<code>SPECT_ID</code>) and a galaxy identifier (<code>OBJECT</code>). The viewer preserves the observation identifier on each point. It uses the galaxy identifier to match observations on different masks, separates the repeat observations from the original clock and compares the occupied rest-frame cells. The paper view includes the repeat series when all 60 observations have completed.</p>
 

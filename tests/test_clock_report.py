@@ -14,6 +14,18 @@ from scripts import download_sdss_dr17 as sdss
 from scripts import experiment
 
 
+def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
+    first, second = tmp_path / "first", tmp_path / "second"
+    calls = []
+    monkeypatch.setattr(report, "build", lambda *args: calls.append(args))
+    monkeypatch.setattr("sys.argv", [
+        "clock_report.py", "--paper", str(first), "--arm", "lowz",
+        str(second), "--arm", "highz", "--output", str(tmp_path),
+    ])
+    report.main()
+    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None)]
+
+
 def test_clock_gradient_band_and_reference():
     z = np.array([0.2, 0.21, 0.5, 0.83, 1.05])
     t = Planck18.age(z).value

@@ -1299,7 +1299,7 @@ def main():
     parser.add_argument("--output", type=Path, help="Destination directory")
     parser.add_argument("--paper", action="store_true", help="Show the paper samples before any additional runs")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     if args.paper and args.sample:
         parser.error("The paper samples have their own selection and aperture details")
     if args.paper and args.arm and not args.runs:

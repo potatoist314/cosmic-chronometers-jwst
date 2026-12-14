@@ -21,7 +21,7 @@ Intrinsic optical light-weighted ages and iron abundances use `optical_light_dra
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The offline fit viewer compares fitted pixels, fluxes, errors and photometric bands between runs and measures slopes within matched wavelength groups (`scripts/clock_report.py`, `notes/notebook-map.md`).
 The notebook map also describes how to compare LEGA-C observations of the same galaxy and pair different galaxies at similar redshift across a coverage threshold.
-The same viewer compares matched galaxy IDs across wavelength windows and reports absolute and signed changes.
+The same viewer accepts arm filters between run paths, compares matched galaxy IDs across wavelength windows and reports absolute and signed changes.
 For SDSS and GAMA spectra it matches the FIREFLY and Gallazzi catalogues by plate, MJD and fibre.
 For early LEGA-C DR2 fits it reads the original abundance coordinate and prior strings.
 The same module checks whether the time bins can contain a short burst at a given mean age (`mass_interval_age_limit_gyr`).

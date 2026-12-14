@@ -1822,3 +1822,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The profile can hold iron alone or any subset of the four chemical abundances fixed and solve for the remaining parameters.
+
+## [2026-12-14] codebase | Run paths in the clock viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer accepts additional run paths after an arm filter. The filter applies to every supplied run.
