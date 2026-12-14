@@ -302,12 +302,15 @@ We repeat the delayed fits on observed galaxies, holding their individual input 
 \hline
 Sample & $N$ & $C_{\rm c}$ & $C_{\rm d}$ & $\tmw{}_{\rm c}$ & $\tmw{}_{\rm d}$ & $\feh_{\rm d}$ & $\afe_{\rm d}$ & $N_{\rm old}$ & $\Delta\ln Z$ & $N_{\Delta\ln Z>0}$ \\
 \hline
+SDSS & 60 & $1.381\pm0.220$ & $0.506\pm0.114$ & 9.07 & 3.75 & $-0.05$ & $+0.34$ & 59, 0 & $-6.45$ & 8 \\
 GAMA & 22 & $0.330\pm0.478$ & $-0.032\pm0.316$ & 9.36 & 3.59 & $+0.03$ & $+0.27$ & 21, 0 & $-25.24$ & 0 \\
 LEGA-C & 36 & $-0.360\pm0.325$ & $-0.573\pm0.304$ & 5.03 & 3.19 & $-0.26$ & $+0.06$ & 32, 4 & $-0.58$ & 17 \\
 JWST & 57 & $0.499\pm0.091$ & $0.361\pm0.066$ & 1.87 & 0.85 & $-0.20$ & $+0.30$ & 41, 2 & $-3.13$ & 9 \\
 \hline
 \end{tabular}
 \end{table*}
+
+In SDSS the median age falls by 5.29\,Gyr and the slope by $0.874\pm0.209$. The median fitted $\tau_{\rm SFH}$ is just 55\,Myr. The delayed model removes the mass above the reference age at the ten per cent threshold in all 59 cases. Its log evidence is lower in 52 of the 60 spectra.
 
 The model that better recovers short simulated bursts gives a lower evidence in every GAMA galaxy in this comparison. The NUV flux exceeds its median prediction by more than three observational errors in 13 of 22 objects, against none with the continuity prior. Of the increase of 661 in the sum of squared photometric residuals, 521 comes from NUV alone. The rank correlation of this single band's contribution with the difference in log evidence is $-0.91$. The other data also favour a more flexible history. Using only the statistical errors, the spectral $\chi^2$ per pixel increases in all 22 objects by a median $0.014\pm0.003$.
 
@@ -400,6 +403,15 @@ JWST & 10 & $+0.007\pm0.022$ & $1.094\pm0.082$ & $1.086\pm0.082$ & 1.010 & 0.18 
 \end{table*}
 
 All four point estimates of $R_{\rm age}$ lie within ten per cent of unity for short bursts (Table~\ref{tab:ssppairs}). Without noise $|C_0|\le0.010$ to the precision shown. With noise, the median recovered $\feh$ and $\afe$ of each coeval sample are within 0.04\,dex of their inputs. In JWST the nonlinear fit removes much of the loss of response seen in the linear approximation about 0.8\,Gyr. Yet the observed spectra still give a much shallower slope. A second discrepancy remains in LEGA-C, where the observed hosts give a negative slope and median $\feh=-0.39$\,dex. Both discrepancies persist with neither photometry nor the continuity prior in the fit. The simulated response describes a restricted family of histories.
+
+\subsubsection{Coverage and chemical composition}
+\label{sec:sspwave}
+
+We repeat the spectral fit with the two restrictions of Section~\ref{sec:fixedwave}, keeping the same continuum order, abundance limits and optimisation procedure. In all 347 LEGA-C spectra the slope within redshift groups is $-0.515\pm0.140$ over the available wavelengths, $1.136\pm0.297$ with fixed wavelength limits and $1.097\pm0.318$ with common cells within each group. The paired change from the fixed limits to common cells is $-0.039\pm0.111$. Most of the change comes from the outer wavelength limits.
+
+The near-unit slope does not restore the abundance scale. For the 246 matches to \citet{Cheng2025}, restricting the full spectra to common cells increases the median absolute iron difference from 0.162 to 0.374\,dex, a paired increase of $0.211\pm0.019$\,dex. The median absolute age difference changes from 1.02 to 0.98\,Gyr. For the 87 magnesium measurements the median absolute difference between the fitted $\afe$ and the published $[\mathrm{Mg/Fe}]$ rises from 0.077 to 0.147\,dex. These fits use no photometry or continuity prior, so the LEGA-C slope reversal also occurs without either of them.
+
+For the 57 JWST spectra the three slopes in the same order are $0.280\pm0.044$, $0.246\pm0.038$ and $0.238\pm0.040$. The paired change between the last two is $-0.007\pm0.007$. Restricting these spectra to the short LEGA-C interval gives $0.487\pm0.100$. In this case the broader common interval retains the shallow gradient.
 
 \subsection{Can a small young component change the rate of ageing?}
 \label{sec:frost}

@@ -1,7 +1,26 @@
 \section{The wide-window clock on a fixed age grid}
 \label{sec:fixed}
 
-For each survey we use the widest of the adopted spectral intervals available for that galaxy (Table~\ref{tab:runs}). We use catalogue redshifts, the 0.3\,dex continuity prior, time-dependent iron abundance and the same age statistic for all four surveys. We keep the full selections, including objects with discrepant abundance estimates. We omit one discrepant photometric measurement in GAMA (Section~\ref{sec:fluxchecks}). We report the results of the kinematic and pixel tests separately.
+% scripts/clock_report.py --paper. First and last retained centres in spectrum/mask.
+\begin{table*}
+\centering
+\caption{Settings and measurements for the fixed grids. The first two intervals give the range across galaxies of the first and last fitted rest-frame pixel centres after masking. The next columns give the oldest bin and the Planck age at the minimum, median and maximum redshift in Gyr. We give the number of inner sampler steps per update, the range and median of the number of updates, and the median effective sample size. The last column counts galaxies with an absolute residual of at least three errors in one or more fitted bands.}
+\label{tab:fitsettings}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Sample & Blue (\AA) & Red (\AA) & Oldest bin & $\tu(z)$ & Inner & Updates & ESS & $N_{3\sigma}$ \\
+\hline
+SDSS   & 3604.0--4029.9 & 6868.6--7079.3 & 12.75--15 & 13.08, 11.55, 10.26 & 33 & 133--248 (179) & 4910 & 3 \\
+GAMA   & 3673.0--3673.8 & 6738.6--6829.0 & 12.75--15 & 13.25, 11.68, 9.37 & 33 & 132--263 (178) & 4733 & 24 \\
+LEGA-C & 3604.0--4074.0 & 4666.9--5590.7 & 12.75--15 & 7.89, 7.14, 5.85 & 65 & 115--351 (176) & 4372 & 107 \\
+JWST   & 3604.0--3896.6 & 6501.0--7079.3 & 4.25--5 & 4.25, 2.87, 1.29 & 33 & 113--197 (141) & 4230 & 2 \\
+\hline
+\end{tabular}
+\end{table*}
+
+For each survey we use the widest of the adopted spectral intervals available for that galaxy (Table~\ref{tab:runs}). We use catalogue redshifts, the 0.3\,dex continuity prior, time-dependent iron abundance and the same age statistic for all four surveys. We keep the full selections, including objects with discrepant abundance estimates. We omit one discrepant photometric measurement in GAMA (Section~\ref{sec:fluxchecks}). Table~\ref{tab:fitsettings} gives the wavelengths retained in the likelihood. The photometric residuals use the observed flux minus the posterior median prediction, divided by the uncertainty including the five per cent floor. Each count includes a galaxy only once. We retain all flagged galaxies in Tables~\ref{tab:gradients} and \ref{tab:widephysical}.
 
 \begin{table*}
 \centering

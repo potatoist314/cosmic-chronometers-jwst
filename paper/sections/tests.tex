@@ -231,7 +231,7 @@ The reduction of the difference between two fits need not equal a contribution f
 
 On these 2\,000\,100 samples from 120 fits the initial change in $C$ between the two error levels is $-0.641\pm0.079$, using the full weighted medians. Correcting the first or second interval alone reduces its magnitude by $0.024\pm0.015$ or $0.042\pm0.011$. Correcting both reduces it by $0.072\pm0.022$ to $-0.569\pm0.088$. With the original errors, 59 of 60 ages fall. The mean change is $-0.392\pm0.022$\,Gyr. With enlarged errors it is $-0.218$\,Gyr. The two intervals affect the ages at \emph{both} levels of spectral weight.
 
-For the joint correction, the smallest effective sample size is 18 for SDSS 0441-51868-0579 at the original errors. The other 119 retain at least 142. Omitting this galaxy gives a reduction of $0.070\pm0.021$.
+For the joint correction, the smallest effective sample size is 18 for SDSS 0441-51868-0579 at the original errors. The other 119 retain at least 142. Omitting this galaxy gives a reduction of $0.070\pm0.021$. We fit it again with both corrections applied before sampling. Its effective sample size is now 5859. The median age is 10.87\,Gyr, compared with 11.36\,Gyr from reweighting. Substituting the direct fit gives a reduction of $0.079\pm0.024$ and a remaining difference of $-0.563\pm0.086$.
 
 \subsection{A cut on recent star formation}
 \label{sec:young}
@@ -249,7 +249,7 @@ We also split each sample into five groups of nearly equal size in redshift and 
 \label{sec:legacwindow}
 
 % legac-wide-clock. 36 hosts from results/legac-full-range-test-2026-11-24/subset36.csv.
-We extend the LEGA-C fits to all usable pixels within 3604.0--7079.3\,\AA. In all 347 galaxies the wide fits give $C=-0.590\pm0.243$ (95 per cent interval $-1.064$ to $-0.112$). Omitting any one object gives slopes from $-0.650$ to $-0.533$. Relative to the original narrow fits on the 15\,Gyr grid, the slope changes by $-1.564\pm0.229$. The median age change is $-2.23$\,Gyr. This comparison also changes the calibration prior.
+We extend the LEGA-C fits to all usable pixels within 3604.0--7079.3\,\AA. In all 347 galaxies the wide fits give $C=-0.590\pm0.243$ (95 per cent interval $-1.066$ to $-0.112$). Omitting any one object gives slopes from $-0.650$ to $-0.533$. Relative to the original narrow fits on the 15\,Gyr grid, the slope changes by $-1.564\pm0.232$. The median age change is $-2.23$\,Gyr. The lower limit on the fractional spectral noise floor also changes from 1 to 0.1 per cent.
 
 The same observed window probes different rest wavelengths at different redshifts. To separate the effect of the blue and red extensions we use a previously selected subset of 36 galaxies, nine in each redshift interval of width 0.1. We fit the original window, 3850--4666.1\,\AA, 3604--4666.1\,\AA\ and the full available window to the same galaxies. Each uses the same calibration prior with lower limit 0.1 per cent. We retain the original narrow fit with its 1 per cent limit as an additional comparison.
 
@@ -293,9 +293,13 @@ For a fitted quantity $y$ we measure the mean offset $d_j=\langle y_{ij}-y_{i,\m
 \end{equation}
 We use the same line outside the two medians and subtract $d(x)$ from each LEGA-C estimate. The change to $B$ is exactly $-(d_4-d_1)/(x_4-x_1)$. No cosmic time, published abundance or desired slope enters this calculation. We resample both sets of galaxies independently, keeping the windows of each SDSS spectrum together. We hold the two reference redshifts fixed.
 
-The test assumes that the effect of truncating an SDSS spectrum transfers to a different population and instrument. We check the interior of the interpolation with the median limits of the middle two LEGA-C bins, 3695--5101 and 3604--4884\,\AA. We use these data to measure departures from equation~(\ref{eq:transfer}). They do not determine the line. A shift of fitted medians cannot repair the underlying star formation histories.
+The test assumes that the effect of truncating an SDSS spectrum transfers to a different population and instrument. We check the interior of the interpolation with the median limits of the middle two LEGA-C bins, 3695--5101 and 3604--4884\,\AA. We use these data to measure departures from equation~(\ref{eq:transfer}). They do not determine the line.
 
 All of the remaining 50 ages decrease in the same test. The mean difference is $-2.86\pm0.17$\,Gyr (95 per cent interval $-3.21$ to $-2.54$). All 50 iron abundances and all 50 $\alpha$ enhancements increase. Their mean changes are $+0.355\pm0.012$ and $+0.204\pm0.012$\,dex. A change in population mix cannot produce these paired differences. Using these 50 pairs in equation~(\ref{eq:transfer}) raises the LEGA-C slope from $-0.590$ to $1.545\pm0.273$.
+
+The interval change has a strongly nonlinear effect. At the two intermediate redshifts the mean ages lie $1.41\pm0.13$ and $1.59\pm0.10$\,Gyr below the interpolation. The corresponding differences in $\feh$ are $+0.060\pm0.005$ and $+0.084\pm0.006$\,dex. The differences in $\afe$ are $-0.272\pm0.007$ and $-0.104\pm0.009$\,dex.
+
+In particular the two highest-redshift intervals start at the same blue limit. Extending only the red limit from 4735 to 4884\,\AA\ lowers the age and raises $\feh$ in all 60 galaxies. The mean changes are $-2.50\pm0.11$\,Gyr and $+0.196\pm0.009$\,dex. The change in $\afe$ is $-0.038\pm0.008$\,dex. This change also alters the domain of the calibration polynomial and the set of emission lines in the likelihood.
 
 Using all 60 controls gives a mean age change of $-2.82\pm0.15$\,Gyr and shifts the LEGA-C estimates to $B=13.85\pm2.51$\,Gyr and $C=1.512\pm0.268$. The shifted slope exceeds the target even though its 95 per cent interval extends down to 0.99. The line extrapolates in redshift for 78 galaxies. After the shift 149 median ages exceed $\tu$ and eight values of $\afe$ exceed the upper grid limit. We do not clip these estimates.
 
@@ -423,6 +427,15 @@ The abundance priors reduce the absolute difference by $2.04\pm0.39$\,Gyr, yet b
 
 
 We therefore test the predictions above 6000\,\AA, where neither of the two windows nor the empirical correction uses any pixels of these objects. We follow Section~\ref{sec:redtest} with 128 draws at equal intervals of cumulative posterior weight and a new polynomial of degree four. The score for the high window falls from 1.410 to 1.209 with the spectral correction and to 1.229 with the abundance priors. For the low window the values are 1.186, 1.176 and 1.182. In the high window the difference between the two remedies is $-0.020\pm0.017$. It changes sign with a polynomial of degree six. Both changes improve prediction in this test. These red pixels alone do not establish which gives better ages.
+
+\subsubsection{Independent test of the spectral correction}
+\label{sec:repair50}
+
+We retain the residuals estimated from the 441 training galaxies. We then fit both windows with the signed correction in the other 50 controls. The mean absolute age difference falls from $2.86\pm0.17$ to $0.84\pm0.09$\,Gyr, a paired reduction of $2.02\pm0.16$\,Gyr. The signed difference is $-0.29\pm0.14$\,Gyr after correction. Twenty-nine of the 50 ages are lower in the low-redshift window, compared with all 50 before correction.
+
+The mean absolute differences fall from 0.355 to 0.058\,dex in $\feh$ and from 0.204 to 0.086\,dex in $\afe$. The respective reductions are $0.297\pm0.012$ and $0.118\pm0.009$\,dex. In the high-redshift window the estimated iron abundance rises by a median 0.353\,dex. The median age decreases by 1.45\,Gyr in that window and increases by 1.03\,Gyr in the low-redshift window. Neither fit uses the redshift dependence of age to set this correction.
+
+Improved agreement between windows does not establish accurate absolute ages. The mean absolute difference from the full SDSS age falls from 2.16 to 1.27\,Gyr for the low-redshift window but rises from 1.35 to 1.39\,Gyr for the high-redshift window. In the corrected fits the median fraction of mass above $\tu$ is 0.23 and 0.26 respectively.
 
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
