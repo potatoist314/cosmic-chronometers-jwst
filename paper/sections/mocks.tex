@@ -192,6 +192,38 @@ At the same upper age of 9\,Gyr the delayed model increases the LEGA-C response 
 
 In the ten short JWST bursts with a common formation time, the delayed model recovers $C_1=0.998\pm0.115$. The mean age is low by 0.24\,Gyr and the median iron abundance is high by 0.13\,dex. The corresponding biases for the second set are $-0.38$\,Gyr and $+0.13$\,dex. Its recovered $C_1$ falls to $0.837\pm0.083$. At fixed age in this second set the recovered slope is consistent with zero, but the mean age is low by 0.15\,Gyr and none of the ten central 68 per cent intervals covers the true age. A good differential age can coexist with biased ages and chemical abundances.
 
+\subsection{Clocks from the growth of formed mass}
+\label{sec:quantclock}
+
+The time at which a fixed fraction of the stellar mass formed also advances at unit rate for a passively translated burst. For each of the 400 stored histories we interpolate the cumulative formed mass linearly inside each bin to find $t_{10}$, $t_{50}$ and $t_{90}$, the lookback times by which 10, 50 and 90 per cent of the mass had formed. We take the median of each over histories. This changes only the age statistic.
+
+\begin{table*}
+\centering
+\caption{Age definitions compared on the same galaxies with the continuity prior and fixed upper ages of 15\,Gyr on the ground and 5\,Gyr with JWST. The observed columns use 501, 190, 347 and 57 galaxies in column order, with the revised stellar and gas velocities for JWST. The mock columns use 20, 22, 36 and 10 hosts respectively on the grids of the short-burst simulations. We resample hosts and retain both simulations of each host in every draw.}
+\label{tab:quantclock}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrr}
+\hline
+Statistic & Age & SDSS & GAMA & LEGA-C & JWST \\
+\hline
+Observed $C$ & $t_{10}$ & $0.590\pm0.054$ & $0.284\pm0.088$ & $-0.782\pm0.320$ & $0.606\pm0.152$ \\
+ & $t_{50}$ & $1.713\pm0.110$ & $0.930\pm0.167$ & $-0.683\pm0.292$ & $0.594\pm0.106$ \\
+ & $t_{90}$ & $1.147\pm0.108$ & $0.264\pm0.127$ & $-0.301\pm0.137$ & $0.275\pm0.046$ \\
+\hline
+Constant $C_0$ & $t_{10}$ & $0.052\pm0.046$ & $0.082\pm0.076$ & $-0.249\pm0.224$ & $0.238\pm0.171$ \\
+ & $t_{50}$ & $0.203\pm0.197$ & $0.207\pm0.283$ & $-0.151\pm0.292$ & $0.115\pm0.020$ \\
+ & $t_{90}$ & $0.260\pm0.157$ & $0.074\pm0.322$ & $0.029\pm0.065$ & $0.017\pm0.025$ \\
+\hline
+Response $R_{\rm age}$ & $t_{10}$ & $0.171\pm0.016$ & $0.139\pm0.027$ & $0.614\pm0.139$ & $0.657\pm0.337$ \\
+ & $t_{50}$ & $0.705\pm0.049$ & $0.634\pm0.097$ & $1.154\pm0.071$ & $0.911\pm0.152$ \\
+ & $t_{90}$ & $0.882\pm0.083$ & $0.831\pm0.099$ & $0.474\pm0.036$ & $0.628\pm0.049$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+In SDSS and GAMA the median $t_{10}$ is 14.0\,Gyr. It exceeds the reference cosmic age in 488 of 501 and 188 of 190 galaxies respectively. In both surveys $t_{10}$ recovers less than a fifth of the input differential age (Table~\ref{tab:quantclock}). In GAMA $t_{50}$ gives an observed slope near unity yet recovers only $0.634\pm0.097$ of a unit change. In LEGA-C all three observed gradients are negative. None of these definitions recovers both the simulated and observed gradients to ten per cent across the four samples.
+
 \subsection{A short burst fitted as extended star formation}
 \label{sec:duration}
 
