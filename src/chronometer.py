@@ -224,3 +224,29 @@ def binned_difference_hubble(
         "pair_error": pair_error,
         "counts": np.array(counts),
     }
+
+
+def age_gradient_gyr(redshift: np.ndarray, age_gyr: np.ndarray) -> np.ndarray:
+    """Fit age = intercept + B log(a), with a = 1/(1+z), in one sample.
+
+    B is a finite-interval measurement in Gyr. The last axis indexes galaxies.
+    Leading axes can contain paired fits or bootstrap samples. A resample
+    with no redshift baseline has an undefined gradient.
+    """
+    x, age = np.broadcast_arrays(-np.log1p(np.asarray(redshift, dtype=float)),
+                                 np.asarray(age_gyr, dtype=float))
+    x = x - x[..., :1]  # identical redshifts give an exact zero baseline
+    x = x - x.mean(axis=-1, keepdims=True)
+    y = age - age.mean(axis=-1, keepdims=True)
+    with np.errstate(invalid="ignore"):
+        return np.sum(x * y, axis=-1) / np.sum(x * x, axis=-1)
+
+
+def model_gradient_gyr(redshift: np.ndarray, cosmology) -> np.ndarray:
+    """Predict B on exactly the observed redshifts for an Astropy cosmology.
+
+    Subtracting lookback times cancels the common integral below min(z).
+    The prediction assumes a constant mean formation time.
+    """
+    lookback = cosmology.lookback_time(redshift).to_value(u.Gyr)
+    return age_gradient_gyr(redshift, -lookback)

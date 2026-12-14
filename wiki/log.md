@@ -1686,3 +1686,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - Optional onset and decay times replace the ratios of adjacent rates. The model integrates the rate in each time bin and uses the same mass fractions for enrichment and age.
+
+## [2026-12-14] codebase | Age gradient
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- `age_gradient_gyr` measures the slope against log scale factor. `model_gradient_gyr` predicts it on the same redshift sample for an input cosmology.

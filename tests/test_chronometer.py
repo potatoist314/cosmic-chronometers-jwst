@@ -7,6 +7,7 @@ import pytest
 
 from src.chronometer import (
     GYR_INV_TO_KM_S_MPC,
+    age_gradient_gyr,
     binned_difference_hubble,
     fit_age_plane,
     fit_common_age_slope,
@@ -15,6 +16,7 @@ from src.chronometer import (
     hubble_uncertainty_from_age_errors,
     effective_redshift,
     inverse_variance_combine,
+    model_gradient_gyr,
 )
 
 
@@ -25,6 +27,32 @@ NOTEBOOK_PATH = (
     / "ceridwen_cosmic_chronometer.ipynb"
 )
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
+
+def test_gradient_accepts_paired_samples_and_a_flat_clock():
+    z = np.array([0.06, 0.10, 0.12, 0.21, 0.29])
+    ages = np.stack([np.full_like(z, 4.5), 11 - 12 * np.log1p(z)])
+    np.testing.assert_allclose(age_gradient_gyr(z, ages), [0.0, 12.0], atol=1e-12)
+    indices = np.array([[4, 2, 4, 3], [0, 1, 3, 1]])
+    np.testing.assert_allclose(age_gradient_gyr(z[indices], (ages[1] - ages[0])[indices]), 12.0)
+    assert np.isnan(age_gradient_gyr([0.2] * 3, [3.0, 3.5, 4.0]))
+
+
+def test_model_gradient_for_constant_expansion_and_w0wa():
+    from astropy import units as u
+    from astropy.cosmology import FlatLambdaCDM, Flatw0waCDM
+    from scipy.integrate import quad
+
+    z = np.array([1.51, 3.4, 2.25, 2.41, 4.62])
+    constant = FlatLambdaCDM(H0=70, Om0=0.0)
+    assert model_gradient_gyr(z, constant) == pytest.approx(GYR_INV_TO_KM_S_MPC / 70)
+    trial = Flatw0waCDM(H0=71, Om0=0.28, w0=-0.9, wa=0.3)
+
+    def integrand(x):
+        return (1 / trial.H(x)).to_value(u.Gyr) / (1 + x)
+
+    elapsed = [quad(integrand, zi, z.max())[0] for zi in z]
+    expected = np.polyfit(-np.log1p(z), elapsed, 1)[0]
+    assert model_gradient_gyr(z, trial) == pytest.approx(expected, rel=1e-10)
 
 
 def test_gyr_inverse_conversion_matches_astronomy_value():

@@ -194,3 +194,23 @@ def hubble_from_age_slope(
 A slope near zero maps to a broad, non-Gaussian \(H(z)\) distribution. The notebook therefore reports quantiles and the positive fraction.
 
 </details>
+
+## Age gradient across a redshift interval
+
+`src/chronometer.py` · `age_gradient_gyr` and `model_gradient_gyr`
+
+```python
+from src.chronometer import age_gradient_gyr, model_gradient_gyr
+
+observed = age_gradient_gyr(z, age_gyr)
+predicted = model_gradient_gyr(z, cosmology)
+```
+
+<details>
+<summary>Observed and predicted gradients</summary>
+
+The first function fits age against \(-\ln(1+z)\) with a free intercept. The last axis indexes galaxies. Each paired bootstrap resample uses the same indices for redshifts and ages.
+
+The second function applies the same regression to negative lookback times in the supplied Astropy cosmology. Both gradients are in Gyr. The common time offset cancels. The comparison uses the redshifts of each sample separately.
+
+</details>
