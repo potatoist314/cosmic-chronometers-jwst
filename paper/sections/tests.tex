@@ -530,6 +530,36 @@ We also compare both windows to the independent fits in Section~\ref{sec:firefly
 
 The age comparison is less consistent. In the high-redshift window the mean absolute difference from MILES increases by $0.49\pm0.22$\,Gyr, whereas that from ELODIE decreases by $0.16\pm0.22$\,Gyr. In the low-redshift window both differences decrease, by $0.74\pm0.14$ and $0.56\pm0.16$\,Gyr respectively. Thus the correction largely removes the metallicity discrepancy in the shorter window without a comparable improvement in the ages.
 
+\subsubsection{Where does the spectral correction act?}
+\label{sec:wherecorrection}
+
+We divide the change of \emph{posterior mean} age between wavelength intervals using equation~(\ref{eq:weightage}). For pixel $k$ in interval $j$ we multiply its flux and statistical error by $(1+r_j)^{-u}$, varying $u$ from zero to one for all pixels together. The derivative with respect to the log multiplier of each pixel now includes changes in both the flux and its error. We use the same quadrature and 768 draws per fit as in Section~\ref{sec:odds}. We take the difference between the low- and high-redshift windows within each galaxy.
+
+In the 50 test galaxies the signed mean difference changes from $-2.855$ to $-0.268$\,Gyr. Direct subtraction gives a change of $2.587\pm0.132$\,Gyr. Summing the contributions gives $2.584\pm0.132$\,Gyr. The paired difference between the estimates is $0.003\pm0.003$\,Gyr. These means differ from the absolute differences of posterior medians in Section~\ref{sec:repair50}.
+
+\begin{table}
+\centering
+\caption{Contributions to the change in the difference between the two SDSS windows on applying the spectral correction. The middle interval contains the same fitted pixels in both windows. Each column has correlated errors.}
+\label{tab:correctionintervals}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\hline
+Rest interval (\AA) & Age (Gyr) & $\feh$ (dex) \\
+\hline
+3604--3809 & $+0.314\pm0.028$ & $-0.083\pm0.003$ \\
+3809--4735 & $+1.794\pm0.097$ & $-0.261\pm0.005$ \\
+4735--5295 & $+0.476\pm0.040$ & $-0.006\pm0.002$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Most of the change comes from pixels present in both fits (Table~\ref{tab:correctionintervals}). These pixels contribute $+0.573\pm0.045$\,Gyr to the low-redshift fit and $-1.221\pm0.089$\,Gyr to the high-redshift fit. The same change of flux thus has different effects in the presence of different neighbouring wavelengths. The original narrow LEGA-C interval alone contributes $+1.179\pm0.074$\,Gyr and $-0.193\pm0.005$\,dex in iron to the difference.
+
+We ranked 12\,\AA\ intervals in the first ten galaxies by the absolute value of their mean contribution, stepping by 4\,\AA\ from 3604\,\AA. The largest contribution to both age and iron came from 4452--4464\,\AA. In the separate set of 50 galaxies this interval contributes $+0.219\pm0.016$\,Gyr and $-0.0356\pm0.0012$\,dex. The respective signs hold in 49 and 50 galaxies. These are contributions along the joint change of all pixels. They do not predict the effect of masking the interval.
+
+In two draws of the high-redshift fit of SDSS 1670-54553-0254 the [O\,\textsc{ii}] pair crosses the probability threshold of Section~\ref{sec:odds}. The largest discrepancy between the integral and direct log likelihood change is 17.57. The separate remainder contributes 0.001\,Gyr in this galaxy. In the corrected low-redshift fit of SDSS 1813-53903-0595 the recalculated log likelihood differs from the stored value by up to 0.87. Reweighting the 768 draws by this difference changes the mean age by $-0.013$\,Gyr. Removing both galaxies for this check changes the contribution of the common interval from 1.794 to 1.792\,Gyr.
+
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
 
