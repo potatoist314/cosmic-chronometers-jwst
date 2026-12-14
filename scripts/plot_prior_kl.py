@@ -46,6 +46,7 @@ LABELS = {
     "dust_ratio": r"$\tau_{\mathrm{bc}}/\tau_{\mathrm{dust}}$",
     "diffuse_tau_noll": r"$\tau_{\mathrm{dust}}$", "diffuse_delta": r"$\delta_{\mathrm{dust}}$",
     "diffuse_Ebump": r"$E_{\mathrm{bump}}$", "zh_beta_unit": r"$u_\beta$",
+    "onset_gyr": r"$t_\mathrm{onset}$", "tau_gyr": r"$\tau_\mathrm{SFH}$",
 }
 N_BOOT = 200
 PRIOR_SAMPLE_MULT = 10  # prior reference sample = this many times the dead points; keeps its own noise near the bootstrap error
@@ -176,12 +177,13 @@ def kl_table(galaxy) -> pd.DataFrame:
         for j in range(x.shape[1]):
             key = name if x.shape[1] == 1 else f"{name}[{j}]"
             columns[key] = (label(name, j, galaxy.sfh_edges_gyr), pgd.prior_unit_values(x[:, j], prior))
-    posterior = log_sfr_bins(np.asarray(galaxy.samples["logmass"], dtype=float),
-                             np.asarray(galaxy.samples["logsfr_ratios"], dtype=float), galaxy.sfh_edges_gyr)
-    reference = prior_log_sfr_bins(galaxy, rng, n=PRIOR_SAMPLE_MULT * len(w))
-    for j in range(posterior.shape[1]):
-        columns[f"log_sfr_bin[{j}]"] = (label("log_sfr_bin", j, galaxy.sfh_edges_gyr),
-                                        empirical_unit_values(posterior[:, j], reference[:, j]))
+    if "logsfr_ratios" in galaxy.samples:
+        posterior = log_sfr_bins(np.asarray(galaxy.samples["logmass"], dtype=float),
+                                 np.asarray(galaxy.samples["logsfr_ratios"], dtype=float), galaxy.sfh_edges_gyr)
+        reference = prior_log_sfr_bins(galaxy, rng, n=PRIOR_SAMPLE_MULT * len(w))
+        for j in range(posterior.shape[1]):
+            columns[f"log_sfr_bin[{j}]"] = (label("log_sfr_bin", j, galaxy.sfh_edges_gyr),
+                                            empirical_unit_values(posterior[:, j], reference[:, j]))
     rows = []
     for key, (text, u) in columns.items():
         boot = [pgd.marginal_kl_bits(u[i], w[i]) for i in picks]

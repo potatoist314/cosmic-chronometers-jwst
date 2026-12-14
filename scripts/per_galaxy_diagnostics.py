@@ -600,12 +600,14 @@ def model_parameter_block(model, ssp, likelihood, settings: dict, seed: int) -> 
     # --- SFH
     nodes_gyr = np.asarray(csp.sfh_times, dtype=float) / 1e9
     sfh_transform = model.transforms.get("sfh")
+    sfh_params = ("onset_gyr, tau_gyr (delayed exponential)" if "onset_gyr" in model.param_names else
+                  f"logsfr_ratios[{len(model.theta_init['logsfr_ratios'])}] = log10(SFR_i / SFR_i+1)")
     lines += [
         "Star-formation history",
         f"  form: piecewise-constant SFR ('{csp.sfh_interp}' interpolation) on {len(nodes_gyr) - 1} lookback bins; "
         f"metallicity history: {'constant Z' if csp.zh_const else 'time-varying zh'}",
-        f"  bin edges (lookback, Gyr): {_fmt_array(nodes_gyr, 4)}  (last edge = universe age at z)",
-        f"  free parameters: logsfr_ratios[{len(nodes_gyr) - 1}] = log10(SFR_i / SFR_i+1), transform "
+        f"  bin edges (lookback, Gyr): {_fmt_array(nodes_gyr, 4)}",
+        f"  free parameters: {sfh_params}, transform "
         f"'{getattr(sfh_transform, '__name__', repr(sfh_transform))}' -> unit-mass SFH (integral 1 Msun); "
         f"logmass scales the total formed mass",
     ]

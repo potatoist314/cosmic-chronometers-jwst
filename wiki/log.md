@@ -1681,3 +1681,8 @@
 
 - Pages include `notes/overview.md` and `index.md`.
 - The two SDSS scripts accept `--hunt`. For 170 matches the paired FITS files preserve the GAMA-calibrated spectral pixels and replace the photometry.
+
+## [2026-12-14] codebase | Delayed exponential histories
+
+- Pages include `notes/model.md` and `index.md`.
+- Optional onset and decay times replace the ratios of adjacent rates. The model integrates the rate in each time bin and uses the same mass fractions for enrichment and age.

@@ -84,3 +84,33 @@ def test_nirspec_resolving_power_scales_instrumental_width_only(monkeypatch, tmp
     np.testing.assert_allclose(scaled["spectrum_instrument"].value, width / 1.3)
     np.testing.assert_allclose(scaled["emission_line_columns"].sigma_inst_kms,
                                nominal["emission_line_columns"].sigma_inst_kms / 1.3)
+
+
+def test_delayed_exponential_normalization_age_and_abundances(monkeypatch, tmp_path):
+    from scipy.integrate import quad
+    from scipy.special import gammainc
+
+    ns = build_model(monkeypatch, tmp_path, True, target="Archive-36",
+                     data_source="jwst_ito2026", rest_range=(3604.0, 7079.3),
+                     sfh_grid_age=5.0, sfh_old_bins=[12, 49], sfh_delayed_tau_max_gyr=2.0)
+    model = ns["joint_model"]
+    assert "logsfr_ratios" not in model.param_names
+    assert {"onset_gyr", "tau_gyr", "cfe", "nfe", "zh_beta_unit"} <= set(model.param_names)
+    edges = ns["lookback_template"]
+    for age, tau in [(0.001, 2.0), (1.4, 0.2), (2.73, 0.5), (4.95, 0.001)]:
+        params = dict(model.theta_init, onset_gyr=np.array([age]), tau_gyr=np.array([tau]))
+        sfh = np.asarray(model.transforms["sfh"](params))
+        mass = sfh * np.diff(edges) * 1e9
+        np.testing.assert_allclose(mass.sum(), 1.0, atol=1e-12)
+        assert (mass >= 0).all() and (mass[edges[:-1] >= age] == 0).all()
+        if tau > 0.01:
+            def rate(t):
+                return (age - t) * np.exp(-(age - t) / tau)
+
+            expected = [quad(rate, min(a, age), min(b, age))[0] for a, b in zip(edges, edges[1:])]
+            np.testing.assert_allclose(mass, expected / np.sum(expected), atol=1e-11)
+        mean_age = age - 2 * tau * gammainc(3, age / tau) / gammainc(2, age / tau)
+        np.testing.assert_allclose(mass @ (edges[1:] + edges[:-1]) / 2, mean_age, atol=0.05)
+        metals = np.asarray(model.transforms["logzsol_bins"](params))
+        np.testing.assert_allclose(mass @ 10**metals, 10**params["logzsol"][0], rtol=1e-7)
+        assert np.isfinite(model.predict_jit(params)["spectrum"]).all()
