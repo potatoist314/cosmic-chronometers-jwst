@@ -1736,3 +1736,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The mass interval test bounds the mean age at a specified formation duration using the actual bin edges.
+
+## [2026-12-14] codebase | Wavelength coverage and iron abundance
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The paired wavelength calculation in `src/chronometer.py` uses ages and iron measurements on two wavelength intervals. It has no redshift or cosmology input.

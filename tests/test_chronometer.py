@@ -7,6 +7,7 @@ import pytest
 
 from src.chronometer import (
     GYR_INV_TO_KM_S_MPC,
+    age_at_reference_iron_gyr,
     age_gradient_gyr,
     binned_difference_hubble,
     fit_age_plane,
@@ -18,6 +19,7 @@ from src.chronometer import (
     inverse_variance_combine,
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
+    window_age_iron_response,
 )
 
 
@@ -28,6 +30,28 @@ NOTEBOOK_PATH = (
     / "ceridwen_cosmic_chronometer.ipynb"
 )
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
+
+
+def test_paired_window_response_reverses_a_known_iron_shift():
+    age = np.array([2., 4., 7., 5.])
+    feh = np.array([-.2, -.5, -.1, .05])
+    change = np.array([.2, .1, -.3, 0.])
+    shifted = age * 10.**(-.7 * change)
+    response = window_age_iron_response(age, shifted, feh, feh + change)
+    assert response == pytest.approx(-.7)
+    assert window_age_iron_response(shifted, age, feh + change, feh) == pytest.approx(response)
+    assert age_at_reference_iron_gyr(shifted, feh + change, feh, response) == pytest.approx(age)
+    np.testing.assert_array_equal(age_at_reference_iron_gyr(age, feh, feh, response), age)
+
+
+def test_window_response_uses_no_intercept_and_pairs_on_last_axis():
+    a = np.ones((2, 3))
+    b = np.array([[2., 3., 4.], [5., 6., 7.]])
+    fe = np.array([[.1, -.2, 0.], [0., 0., 0.]])
+    k = window_age_iron_response(a, b, 0., fe)
+    assert k[0] == pytest.approx((.1 * np.log10(2.) - .2 * np.log10(3.)) / .05)
+    assert np.isnan(k[1])
+    np.testing.assert_allclose(window_age_iron_response(a * 1.e9, b * 1.e9, 0., fe), k)
 
 
 def test_mass_interval_age_limit_and_units():

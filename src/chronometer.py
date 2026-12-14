@@ -252,6 +252,38 @@ def model_gradient_gyr(redshift: np.ndarray, cosmology) -> np.ndarray:
     return age_gradient_gyr(redshift, -lookback)
 
 
+def window_age_iron_response(
+    age_a_gyr: np.ndarray,
+    age_b_gyr: np.ndarray,
+    feh_a: np.ndarray,
+    feh_b: np.ndarray,
+) -> np.ndarray:
+    """Regress paired changes in log10(age) on changes in [Fe/H] in dex.
+
+    The last axis pairs two windows on each spectrum. There is no intercept,
+    redshift or reference clock in the regression. Leading axes can contain
+    bootstrap samples. A sample with no change in iron gives NaN.
+    """
+    delta = np.subtract(feh_b, feh_a)
+    log_ratio = np.log10(np.divide(age_b_gyr, age_a_gyr))
+    power = np.sum(delta**2, axis=-1)
+    return np.sum(delta * log_ratio, axis=-1) / np.where(power > 0, power, np.nan)
+
+
+def age_at_reference_iron_gyr(
+    age_gyr: np.ndarray,
+    feh: np.ndarray,
+    reference_feh: np.ndarray,
+    response: np.ndarray,
+) -> np.ndarray:
+    """Project ages along a measured window response to a reference [Fe/H].
+
+    Both iron abundances are in dex. The result is a scalar age diagnostic.
+    The fitted spectrum, star formation history and abundances are unchanged.
+    """
+    return np.asarray(age_gyr) * 10.0 ** (response * np.subtract(reference_feh, feh))
+
+
 def mass_interval_age_limit_gyr(
     edges_gyr: np.ndarray, width_gyr: float, fraction: float = 0.8
 ) -> float | None:

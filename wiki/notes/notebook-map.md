@@ -240,6 +240,26 @@ The second function applies the same regression to negative lookback times in th
 
 </details>
 
+## Change in age with fitted iron abundance
+
+`src/chronometer.py` · `window_age_iron_response` and `age_at_reference_iron_gyr`
+
+```python
+from src.chronometer import age_at_reference_iron_gyr, window_age_iron_response
+
+k = window_age_iron_response(age_short, age_wide, fe_short, fe_wide)
+projected = age_at_reference_iron_gyr(age_test, fe_test, fe_reference, k)
+```
+
+<details>
+<summary>Paired windows and separate test galaxies</summary>
+
+The first function estimates the change in log age per dex of iron abundance when the wavelength interval changes. It pairs the two fits by position on the final axis. Each pair uses the same galaxy. The regression passes through zero.
+
+The second function shifts log age by this coefficient times the difference between a reference and the measured iron abundance. It leaves the spectrum, stellar history and chemical parameters unchanged.
+
+</details>
+
 ## Time resolution of a step history
 
 `src/chronometer.py` · `mass_interval_age_limit_gyr`
