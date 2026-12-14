@@ -366,3 +366,37 @@ JWST & $-0.03\pm0.04$ & $0.25\pm0.07$ & $0.283\pm0.059$ & 0.271 \\
 For the first three surveys the paired response is within ten per cent of unity at the reference populations (Table~\ref{tab:differential}). The errors in the individual slopes are much larger. The paired inputs share their noise draws. Without noise the constant-age slopes are 0.016, $-0.006$, 0.016 and 0.008 in table order. This comparison distinguishes the response to a known change from the precision of a slope measured on a single sample.
 
 The absolute age still sets the conversion from spectral change to elapsed time. Moving the SDSS and GAMA references from 8.5 to 6.5 or 10.5\,Gyr changes the paired response to 0.91 or 1.42 in SDSS and 0.88 or 1.35 in GAMA. In LEGA-C, references of 3 and 6\,Gyr give 0.51 and 1.19. In JWST, 1.8 and 2.8\,Gyr give 1.30 and 3.04. A linear expansion around a single young age fails over this interval even without observational noise. Returning to the original ages and setting the reference $\cfe=0.15$ and $\nfe=0.30$ instead of zero gives responses of 0.89, 0.86, 0.85 and 0.29 respectively, with both abundance gradients still free. A differential measurement cannot remove this dependence on the stellar population model.
+
+\subsection{Fitting the age of each spectrum}
+\label{sec:sspequiv}
+
+The sensitivity to the reference age suggests a nonlinear test with the age free for each galaxy. We fit a single population, as in the comparison of \citet{Cheng2025}. This gives the age of a single population that approximates the observed spectrum. It can differ from $\tmw$ for an extended history. We retain the same library, carbon and nitrogen responses and spectral masks. For the paired simulation test we use the host observations at the redshifts and resolution used to generate the simulations.
+
+% scripts/per_galaxy_diagnostics.py, single_population_predictor. src/chronometer.py, single_population_profile.
+We interpolate in linear age between adjacent simple stellar populations, from 0.2 to 15\,Gyr in the ground-based samples and to 5\,Gyr in JWST. The upper limit on $\feh$ is $+0.25$\,dex to keep all $\afe$ values clear of the missing grid point (Section~\ref{sec:corner}). The other three abundance intervals are unchanged. We allow stellar dispersions of 50--600\,\kms. We hold the gas profiles fixed as in the differential fit.
+
+We minimise the spectral $\chi^2$ using the measured statistical errors. At each trial the stellar spectrum multiplies a polynomial of order ten. This allows smooth attenuation and calibration errors without trying to distinguish them from the spectrum alone \citep[cf.][]{Cappellari2023}. We project both data and gas templates away from the polynomial columns, solve for non-negative line fluxes, then recover the polynomial. A common rescaling of all the errors multiplies the objective by a constant. There is no photometric term or prior on a formation history.
+
+% Order hosts lexicographically by target ID in each survey before sampling.
+% First two starts (fraction of upper age, Fe, alpha, C, N) = (.25,-.21,.26,.07,.12), (.69,.07,.26,.15,.25). Six more from (.09,.48,.88) times (-.52,.09), with (.19,.05,.07). Dispersion starts at the catalogue value or 250 km/s for JWST.
+A search from two initial ages missed lower minima at 0.2\,Gyr in two of the ten JWST hosts. We therefore retain the lowest $\chi^2$ from eight starts for each observed and simulated spectrum. This choice uses no age gradient.
+
+\begin{table*}
+\centering
+\caption{Single-population ages on the same hosts as Table~\ref{tab:recover}. The mock slopes $C_0$ and $C_1$ include noise. We give the paired response with and without noise and the mean absolute age error in Gyr for noisy coeval spectra. We also give the slope on the observed hosts and its paired difference from $C_1$.}
+\label{tab:ssppairs}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Survey & $N$ & $C_0$ & $C_1$ & $R_{\rm age}$ & $R_{\rm age}$ noiseless & $\langle|\Delta t|\rangle$ & $C_{\rm obs}$ & $C_{\rm obs}-C_1$ \\
+\hline
+SDSS & 20 & $+0.236\pm0.184$ & $1.311\pm0.188$ & $1.074\pm0.087$ & 1.082 & 0.83 & $+0.537\pm0.200$ & $-0.774\pm0.281$ \\
+GAMA & 22 & $-0.370\pm0.469$ & $0.717\pm0.430$ & $1.088\pm0.090$ & 0.983 & 0.83 & $+0.170\pm0.171$ & $-0.547\pm0.492$ \\
+LEGA-C & 36 & $-0.020\pm0.154$ & $0.886\pm0.134$ & $0.906\pm0.043$ & 1.009 & 0.49 & $-0.720\pm0.386$ & $-1.606\pm0.380$ \\
+JWST & 10 & $+0.007\pm0.022$ & $1.094\pm0.082$ & $1.086\pm0.082$ & 1.010 & 0.18 & $+0.355\pm0.104$ & $-0.739\pm0.150$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+All four point estimates of $R_{\rm age}$ lie within ten per cent of unity for short bursts (Table~\ref{tab:ssppairs}). Without noise $|C_0|\le0.010$ to the precision shown. With noise, the median recovered $\feh$ and $\afe$ of each coeval sample are within 0.04\,dex of their inputs. In JWST the nonlinear fit removes much of the loss of response seen in the linear approximation about 0.8\,Gyr. Yet the observed spectra still give a much shallower slope. A second discrepancy remains in LEGA-C, where the observed hosts give a negative slope and median $\feh=-0.39$\,dex. Both discrepancies persist with neither photometry nor the continuity prior in the fit. The simulated response describes a restricted family of histories.
