@@ -1789,3 +1789,9 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The SDSS correction uses one residual per galaxy in each 4 Å interval. The viewer shows the correction used for each affected fit.
+
+## [2026-12-14] codebase | Wavelength groups in the clock viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The paper view includes the two JWST velocity treatments and accepts additional runs.
+- Matched wavelength groups have a common slope and separate intercepts. The bootstrap resamples groups.

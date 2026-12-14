@@ -56,6 +56,48 @@ def test_mask_and_actual_redshift_coverage():
     assert "Individual endpoints" == report.coverage([a, saved(mask & (w < 4800))])[1]
     a.meta["pair"], b.meta["pair"] = 0, 1
     assert "2 redshift groups" in report.coverage([a, a, b, b])[1]
+    b.meta["pair"] = 0
+    assert not report.matched_groups([a, b])
+
+
+def test_matched_slope_and_comparison_use_group_intercepts(tmp_path):
+    path = tmp_path / "source"
+    cells = []
+    for i, z in enumerate([0.1, 0.2, 0.25, 0.4, 0.9]):
+        group = [0, 1, 1, 1, 0][i]
+        age = Planck18.age(z).value
+        for arm, y in [("wide", age * 0.6), ("matched", 0.7 * age + group * 3)]:
+            c = save_target(path, arm, f"id-{i}", z, y, i)
+            if arm == "matched":
+                source = tmp_path / f"mask-{i}.npz"
+                np.savez(source, pair=group)
+                c["settings"]["mock_data"] = str(source)
+            cells.append(c)
+    (path / "manifest.json").write_text(
+        json.dumps({"source": {"experiment": cells, "commit": "rev"}, "completed_cells": [c["name"] for c in cells]})
+    )
+    data = report.build([path], tmp_path / "out")
+    wide, matched = data["series"]
+    assert matched["arm"] == "matched"
+    assert matched["slope"] != pytest.approx(0.7)
+    clock = next(g for g in matched["settings"] if g["title"] == "Clock")
+    assert report.row("Within groups · C", "+0.700 ± 0.000") in clock["rows"]
+    assert report.row("Within groups · ΔC", "+0.100 ± 0.000") in data["comparisons"][0]["rows"]
+    partial = {**wide, "points": wide["points"][1:]}
+    assert not any("Within groups" in r["label"] for r in report.compare(partial, matched)["rows"])
+
+
+def test_revised_jwst_uses_gas_measurements_only_on_matched_targets(tmp_path, monkeypatch):
+    def completed(path):
+        part = path.parent.parent.name
+        ids = range(18) if part == "gas18" else range(20) if part == "stellar1" else []
+        yield from (({"target": i, "arm": part}, "rev") for i in ids)
+
+    monkeypatch.setattr(report, "manifest_cells", completed)
+    cells = report.revised_jwst(tmp_path, set(range(20)))
+    assert [c["arm"] for _, c, _ in cells] == ["gas18"] * 18 + ["stellar1"] * 2
+    with pytest.raises(ValueError, match="Incomplete JWST"):
+        report.revised_jwst(tmp_path, set(range(21)))
 
 
 def test_abundance_and_flags_are_measurements():

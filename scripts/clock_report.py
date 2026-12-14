@@ -3,6 +3,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py results/.../run
     ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
     ceridwen/.venv/bin/python scripts/clock_report.py --paper
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
 
 Give manifest files, run directories or directories of split runs. Repeat --arm
 to select specific arms. The optional --sample JSON records the selection of a
@@ -40,7 +41,7 @@ from scripts.per_galaxy_diagnostics import (
     parse_prior,
     weighted_quantile,
 )
-from src.chronometer import age_gradient_gyr
+from src.chronometer import age_gradient_gyr, within_group_gradient
 
 SEED = 20261213
 DRAWS = 10_000
@@ -198,7 +199,7 @@ def mask_windows(lines, features, observed):
 
 def spectral_use(wave, mask, z, settings):
     """Count only pixels with nonzero weight and exclusions inside those endpoints."""
-    rest = wave / (1 + z)
+    rest = np.asarray(wave, dtype=float) / (1 + z)
     good = rest[mask]
     lo, hi = good.min(), good.max()
     observed = [("Sky", *bounds) for bounds in settings.get("sky_lines_air", [])]
@@ -228,14 +229,8 @@ def spectral_use(wave, mask, z, settings):
     }
 
 
-def coverage(records):
-    lower = [r.point["wmin"] for r in records]
-    upper = [r.point["wmax"] for r in records]
-    if len(records) == 1:
-        return f"{lower[0]:.1f}–{upper[0]:.1f} Å", "One spectrum"
-    bounds = f"{span(lower)} Å blue edge · {span(upper)} Å red edge"
-    step = max(r.meta["step"] for r in records)
-    matching = max(np.ptp(lower), np.ptp(upper)) <= step
+def matched_groups(records):
+    """Only report a matched group when the saved likelihood masks agree."""
     parts = defaultdict(list)
     for r in records:
         parts[r.meta.get("pair")].append(r)
@@ -247,11 +242,48 @@ def coverage(records):
         )
         for group in parts.values()
     )
-    if same and None not in parts:
+    return parts if same else {}
+
+
+def coverage(records):
+    lower = [r.point["wmin"] for r in records]
+    upper = [r.point["wmax"] for r in records]
+    if len(records) == 1:
+        return f"{lower[0]:.1f}–{upper[0]:.1f} Å", "One spectrum"
+    bounds = f"{span(lower)} Å blue edge · {span(upper)} Å red edge"
+    step = max(r.meta["step"] for r in records)
+    matching = max(np.ptp(lower), np.ptp(upper)) <= step
+    parts = matched_groups(records)
+    if parts and None not in parts:
         return bounds, f"Matched 4 Å cells in {len(parts)} redshift groups"
-    if same:
+    if parts:
         return bounds, "Matched 4 Å cells across spectra"
     return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
+
+
+def grouped_clock(points, difference=None):
+    """One intercept per matched wavelength group, resampling whole groups."""
+    z = np.array([p["z"] for p in points])
+    t = np.array([p["universe"] for p in points])
+    groups = np.array([p["wavelength_group"] for p in points])
+    labels = np.unique(groups)
+    if any(np.ptp(z[groups == k]) == 0 for k in labels):
+        return []
+    ages = [p["age"] for p in points] if difference is None else difference
+    values = np.column_stack([ages, t])
+    rows = []
+    for coord, label in [(t, "C"), (-np.log1p(z), "B (Gyr)")]:
+        draws = within_group_gradient(coord, values, groups, draws=DRAWS, seed=SEED)
+        se = f" ± {draws[1:, 0].std():.3f}" if len(labels) > 1 else ""
+        prefix = "Within groups · " if difference is None else "Within groups · Δ"
+        rows.append(row(prefix + label, f"{draws[0, 0]:+.3f}{se}"))
+    if difference is None:
+        rows.append(row("Within groups · Planck18 B", f"{draws[0, 1]:.3f} Gyr"))
+    method = f"Separate intercepts for {len(labels)} wavelength groups"
+    if len(labels) > 1:
+        method += f" · {DRAWS:,} group bootstraps, seed {SEED}"
+    rows.append(row("Group estimator", method))
+    return rows
 
 
 LABELS = {
@@ -817,6 +849,11 @@ def describe(records, stats, sample):
         row("Fitted pixels", span([p["pixels"] for p in points], 0)),
     )
     if stats["slope"] is not None:
+        parts = matched_groups(records)
+        matched = parts and None not in parts
+        if matched:
+            for r in records:
+                r.point["wavelength_group"] = r.meta["pair"]
         group(
             "Clock",
             row("C = dT/dtᵁ", estimate("slope", "se")),
@@ -825,6 +862,7 @@ def describe(records, stats, sample):
             row("Estimator", "Unweighted least squares with an intercept, one posterior median per galaxy"),
             row("Planck18 line", "Unit slope, aligned at the mean stellar age"),
             row("Uncertainty", f"{DRAWS:,} galaxy bootstraps, seed {SEED}, SD of slopes, 16–84% pointwise band"),
+            *(grouped_clock(points) if matched else []),
         )
     zref = np.unique([z.min(), np.median(z), z.max()])
     times = Planck18.age(zref).to_value(u.Gyr)
@@ -1020,6 +1058,19 @@ def setting_key(cell):
     )
 
 
+def revised_jwst(folder, targets):
+    """Table kinclock. Keep the measured gas velocity and width for the 18 line emitters."""
+    stellar, gas = {}, {}
+    for part in ("stellar1", "stellar2", "stellar3", "stellar4", "gas18"):
+        path = folder / part / "run" / "manifest.json"
+        for cell, revision in manifest_cells(path):
+            group = gas if part == "gas18" else stellar
+            group[cell["target"]] = (path, cell, revision)
+    if stellar.keys() != targets or len(gas) != 18 or not gas.keys() <= targets:
+        raise ValueError("Incomplete JWST stellar and gas velocity comparison")
+    return list((stellar | gas).values())
+
+
 def grouped_runs(inputs, arms, paper):
     if paper:
         for root, arm, n in PAPER:
@@ -1039,7 +1090,10 @@ def grouped_runs(inputs, arms, paper):
             if len(cells) != n or len({c["target"] for _, c, _ in cells}) != n:
                 raise ValueError(f"Expected {n} distinct fitted targets for {arm}, found {len(cells)}")
             yield arm, root, cells
-        return
+            if root == "jwst-fixed-clock":
+                yield "Stellar redshifts + gas velocities", root, revised_jwst(
+                    folder, {c["target"] for _, c, _ in cells}
+                )
     for root in inputs:
         groups = defaultdict(list)
         manifests = [root] if root.is_file() else sorted(root.rglob("manifest.json"))
@@ -1082,6 +1136,11 @@ def compare(a, b):
                 if stats[name] is not None:
                     suffix = f" ± {stats[err]:.3f}" if stats[err] is not None else ""
                     rows.append(row(label, f"{stats[name]:+.3f}" + suffix))
+            # Use all members of a verified grouping, never an incomplete intersection.
+            grouped = [d for d in (x, y) if "wavelength_group" in next(iter(d.values()))]
+            layouts = {tuple(d[k]["wavelength_group"] for k in ids) for d in grouped}
+            if len(layouts) == 1 and all(len(d) == len(ids) for d in grouped):
+                rows.extend(grouped_clock([grouped[0][k] for k in ids], delta("age")))
     groups = {"Fit settings", "Selection", "Calibration and kinematics", "Priors", "Sampler", "Spectral model"}
 
     def settings(arm):
@@ -1107,7 +1166,7 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         settings, references = describe(records, stats, sample)
         series.append(
             dict(
-                name=survey if paper else name,
+                name=survey if paper and name in {root for root, _, _ in PAPER} else name,
                 survey=survey,
                 arm=arm,
                 id=f"arm-{len(series) + 1}",
@@ -1146,11 +1205,13 @@ def main():
     parser.add_argument("runs", type=Path, nargs="*")
     parser.add_argument("--arm", action="append", default=[], help="Arm to include. Repeat for multiple arms.")
     parser.add_argument("--output", type=Path, help="Destination directory")
-    parser.add_argument("--paper", action="store_true", help="Rebuild the five primary series in the paper")
+    parser.add_argument("--paper", action="store_true", help="Show the paper samples before any additional runs")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_args()
-    if args.paper and (args.runs or args.arm or args.sample):
-        parser.error("--paper selects the samples, runs and arms")
+    if args.paper and args.sample:
+        parser.error("The paper samples have their own selection and aperture details")
+    if args.paper and args.arm and not args.runs:
+        parser.error("--arm filters additional runs. Supply a run alongside --paper")
     if not args.paper and not args.runs:
         parser.error("Supply a run or --paper")
     if args.output:

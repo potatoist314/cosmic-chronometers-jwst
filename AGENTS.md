@@ -36,8 +36,11 @@ full block and give the result and the settings that changed.
 
 Run `ceridwen/.venv/bin/python scripts/clock_report.py RUN [RUN ...]`
 for the offline `clock.html` viewer and age–redshift SVG. Use `--paper`
-for the four survey samples. The source for each setting is the actual fit,
-its pinned manifest or the sample definition. Leave unrecorded fields out.
+for the four survey samples. Add run paths after `--paper` to compare them
+with those samples. For matched wavelength groups also report the slope
+with one intercept per group and resample whole groups. Take each setting
+from the fit, its pinned manifest or the sample definition. Leave unrecorded
+fields out.
 
 ## Current project focus
 

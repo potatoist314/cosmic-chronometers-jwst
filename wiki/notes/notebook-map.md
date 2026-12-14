@@ -247,13 +247,18 @@ After a successful run, <code>scripts/experiment.py</code> calls <code>scripts/c
 
 <pre><code>ceridwen/.venv/bin/python scripts/clock_report.py RUN
 ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
-ceridwen/.venv/bin/python scripts/clock_report.py --paper</code></pre>
+ceridwen/.venv/bin/python scripts/clock_report.py --paper
+ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
+
+<p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filter applies to these extra runs.</p>
 
 <p>Select a point or galaxy ID for the fitted wavelength limits, spectrum and photometry masks, band residuals, posteriors, sampler records and source files. Selecting a flag filters the table. The regression retains every galaxy in that arm.</p>
 
 <p>Compare runs matches IDs before taking differences. The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs. The change in slope uses the same pairs when their redshifts agree.</p>
 
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
+
+<p>For grouped spectra the reader compares the occupied \(4\,\text{Å}\) cells of the saved masks within each wavelength group. When they match, the Clock section gives a second slope with a separate intercept per group. Uncertainty uses 10,000 resamples of whole groups. Compare runs uses the same regression on the paired age differences when the intersection contains all members of the grouped sample. The plot retains the single-intercept regression.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --populations</code> matches the <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">FIREFLY DR16</a> and <a href="https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html">Gallazzi DR4</a> catalogues by plate, MJD and fibre. The viewer reads <code>results/chronometer-results/SDSS-literature.csv</code> offline. For simulations the input age in the NPZ supplies the comparison.</p>
 
