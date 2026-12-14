@@ -227,6 +227,12 @@ We also sum the contributions over sliding groups of three 4\,\AA\ cells, starti
 The 441 other SDSS spectra of Section~\ref{sec:residuals} give median fractional flux residuals of $+6.8$, $+7.8$ and $+6.4$ per cent in the three cells at 3900--3912\,\AA. At the same wavelengths the 36 LEGA-C controls give $+1.0$, $+1.8$ and $+1.4$ per cent. We do not assign the discrepancy to a specific transition.
 
 
+The reduction of the difference between two fits need not equal a contribution from equation~(\ref{eq:weightage}). To test an intervention we apply the signed correction of Section~\ref{sec:residuals} only over 3900--3912\,\AA, only over 4296--4308\,\AA, then over both. We change the flux and the statistical error together. We recompute the full likelihood at the original and enlarged errors, using every finite nested weight for each respective fit. We multiply the weights by the ratio of corrected to uncorrected likelihoods and renormalise. Both sides of the ratio use the same numerical implementation.
+
+On these 2\,000\,100 samples from 120 fits the initial change in $C$ between the two error levels is $-0.641\pm0.079$, using the full weighted medians. Correcting the first or second interval alone reduces its magnitude by $0.024\pm0.015$ or $0.042\pm0.011$. Correcting both reduces it by $0.072\pm0.022$ to $-0.569\pm0.088$. With the original errors, 59 of 60 ages fall. The mean change is $-0.392\pm0.022$\,Gyr. With enlarged errors it is $-0.218$\,Gyr. The two intervals affect the ages at \emph{both} levels of spectral weight.
+
+For the joint correction, the smallest effective sample size is 18 for SDSS 0441-51868-0579 at the original errors. The other 119 retain at least 142. Omitting this galaxy gives a reduction of $0.070\pm0.021$.
+
 \subsection{A cut on recent star formation}
 \label{sec:young}
 
@@ -374,6 +380,8 @@ The correction to the spectrum moves both estimates towards each other. The age 
 
 The abundance priors reduce the absolute difference by $2.04\pm0.39$\,Gyr, yet both ages now agree less well with the full spectrum (Table~\ref{tab:repair}). The high window gives a lower iron abundance than the low window in every galaxy. The median change of log evidence on replacing the priors is $+4.82$ in the low window and $-6.43$ in the high window. Thus closer agreement between the two restricted fits need not imply closer agreement with the full spectrum.
 
+
+We therefore test the predictions above 6000\,\AA, where neither of the two windows nor the empirical correction uses any pixels of these objects. We follow Section~\ref{sec:redtest} with 128 draws at equal intervals of cumulative posterior weight and a new polynomial of degree four. The score for the high window falls from 1.410 to 1.209 with the spectral correction and to 1.229 with the abundance priors. For the low window the values are 1.186, 1.176 and 1.182. In the high window the difference between the two remedies is $-0.020\pm0.017$. It changes sign with a polynomial of degree six. Both changes improve prediction in this test. These red pixels alone do not establish which gives better ages.
 
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
