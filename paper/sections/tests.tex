@@ -305,6 +305,47 @@ We check the similarity of the samples using the median of $F_j/(s_j\sqrt{\Delta
 
 In the 124 objects we replace each mean offset in equation~(\ref{eq:transfer}) by a linear regression on the logarithm of this signal-to-noise measure in SDSS. The slope before either transfer is $0.285\pm0.356$. The simple transfer gives $2.392\pm0.373$ and the regression gives $2.531\pm0.364$, a paired change of $+0.139\pm0.153$. We hold the signal-to-noise limits fixed in this calculation. Allowing for spectral quality in this way does not resolve the excess. The window test identifies a bias large enough to reverse the sign of the observed slope. It does not supply a universal correction.
 
+\subsection{Holding the rest wavelengths fixed across redshift}
+\label{sec:fixedwave}
+
+A common setting for the outer wavelength limits does not give common coverage. For each galaxy we read the first and last retained rest-frame pixel centres from the wide fit. Within each survey we take the largest of the lower limits and the smallest of the upper limits, rounding inwards to integer \AA. In LEGA-C we use the original, slightly shorter 4074.5--4666.1\,\AA\ interval. For JWST we use the revised redshifts and the separate gas profiles for the 18 strong-line spectra.
+
+The first test uses these fixed limits with the flags of each spectrum. In LEGA-C this cut on the wide masks gives exactly the original narrow masks in all 347 objects. Every retained flux and uncertainty agrees between the two sets of files. With the original noise prior the narrow slope on the fixed grid is $0.973\pm0.220$. The iron comparison of Section~\ref{sec:cheng} shows the cost of restricting the available absorption features.
+
+\begin{table}
+\centering
+\caption{Common rest-frame limits and median numbers of pixels per galaxy before and after applying them. The last columns count 4\,\AA\ cells available to every galaxy and the median number retained per galaxy when matching within groups.}
+\label{tab:commonwave}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrr}
+\hline
+Sample & Limits (\AA) & Wide & Fixed & All & Group \\
+\hline
+SDSS   & 4030--6868     & 2708 & 2186 & 41  & 624 \\
+GAMA   & 3674--6738     & 2473 & 2419 & 133 & 666 \\
+LEGA-C & 4074.5--4666.1 & 3573 & 1460 & 0   & 113 \\
+JWST   & 3898--6500     & 1336 & 1018 & 164 & 533 \\
+\hline
+\end{tabular}
+\end{table}
+
+The second test controls for gaps \emph{inside} the interval. From the fixed blue limit we take successive full 4\,\AA\ cells. A cell is available if it contains at least one native pixel centre and no masked centre. The intersection over the entire LEGA-C sample is empty (Table~\ref{tab:commonwave}). This is also true at widths of 2, 8 and 16\,\AA. A fixed observed-frame exclusion such as the atmospheric band of Section~\ref{sec:model} moves in rest wavelength as redshift changes.
+
+% src/chronometer.py, redshift_pairs, shared_spectral_masks, within_group_gradient. Same redshift and pair membership in all fits of a given selection.
+We pair the lowest redshift with the highest, the second lowest with the second highest, and so on. An odd sample leaves a central group of three. Within each group we retain only cells available to every member. We keep native wavelengths, fluxes, spectral resolution and errors. The cells specify which pixels to fit, without averaging them or filling gaps. Different groups can use different cells.
+
+To restrict the comparison to the same wavelengths we give each group its own intercept. The common slope for coordinate $u$ and fitted age $y$ is
+\begin{equation}
+ \widehat\beta=\frac{\sum_g\sum_{i\in g}(u_i-\bar u_g)(y_i-\bar y_g)}
+ {\sum_g\sum_{i\in g}(u_i-\bar u_g)^2}.
+ \label{eq:pairedclock}
+\end{equation}
+Here $u$ is $\tu$ for $C$ and $-\ln(1+z)$ for $B$. We use the same groups and the same regression on the wide fits. Uncertainties resample whole groups 10\,000 times. This holds coverage fixed within a comparison. It leaves differences in noise, resolution and the stellar populations.
+
+For the 347 LEGA-C galaxies, using this regression with the original narrow and wide fits gives $C=0.979\pm0.197$ and $-0.438\pm0.233$, respectively. The paired change is $-1.417\pm0.230$. The original fits still differ in their lower limit on the spectral noise floor. The 36-object test in Section~\ref{sec:legacwindow} separates that limit from the window.
+
+
 \subsection{Predicting the missing red spectrum}
 \label{sec:redtest}
 
