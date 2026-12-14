@@ -602,6 +602,11 @@ This test holds the stellar population fixed. Several properties of the measurem
 % The remaining 21 are the targets in remaining_repeat/experiment.json. Both mask sets defined from the data before the second fits. All 21 pairs changing coverage are in repeat-overlap/experiment.json.
 The remaining 21 pairs provide a separate test. Eight cross the same threshold, in the same direction as the first 13. We measure the signed age and iron differences in these eight separately. To isolate the effect of coverage we also restrict both observations of each of the $13+8$ galaxies to the common 4\,\AA\ cells of Section~\ref{sec:fixedwave}. The cells start at 3604\,\AA. We keep a median of 192 cells per pair and 2364 native pixels per exposure. We compare the signed and absolute differences before and after matching, keeping all four fits of a galaxy together in the bootstrap.
 
+% The split, thresholds and transfer statistics precede fitting remaining_repeat and repeat-overlap.
+For each galaxy let $d_{\rm w}$ be the difference B minus A of $\log_{10}(\tmw/\mathrm{Gyr})$ using all available wavelengths and $d_{\rm m}$ the same difference using the matched cells. Our estimate of the effect of losing coverage is $\delta=\langle d_{\rm w}-d_{\rm m}\rangle$ on the 21 pairs. We make the same comparison for $\feh$ in dex. Subtracting the matched difference retains the change due to adding different pixels to each exposure. It allows the exposures to have different normalisations and noise. It does not remove an interaction between wavelength coverage and the quality of the exposure.
+
+We reserve all $347-60=287$ galaxies with a single spectrum for the transfer test. In those with less than half the H$\beta$ band we subtract $\delta$ from the log age and the corresponding offset from $\feh$. We compare this with using $\langle d_{\rm w}\rangle$ alone. These estimates use no external iron reference or fit to an age gradient. We resample the repeat galaxies and the single observations independently, and test the changes in age and composition against \citet{Cheng2025}.
+
 \subsection{Spectra and catalogue photometry}
 \label{sec:fluxchecks}
 
