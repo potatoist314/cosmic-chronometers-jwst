@@ -406,6 +406,54 @@ For the first three surveys the paired response is within ten per cent of unity 
 
 The absolute age still sets the conversion from spectral change to elapsed time. Moving the SDSS and GAMA references from 8.5 to 6.5 or 10.5\,Gyr changes the paired response to 0.91 or 1.42 in SDSS and 0.88 or 1.35 in GAMA. In LEGA-C, references of 3 and 6\,Gyr give 0.51 and 1.19. In JWST, 1.8 and 2.8\,Gyr give 1.30 and 3.04. A linear expansion around a single young age fails over this interval even without observational noise. Returning to the original ages and setting the reference $\cfe=0.15$ and $\nfe=0.30$ instead of zero gives responses of 0.89, 0.86, 0.85 and 0.29 respectively, with both abundance gradients still free. A differential measurement cannot remove this dependence on the stellar population model.
 
+\subsection{Differential ages in the GAMA selection}
+\label{sec:gamaspectra}
+
+On the 190 GAMA spectra the reference burst of age 8.5\,Gyr gives $B=14.17\pm2.11$\,Gyr and $C=1.079\pm0.161$. We fit 754 wavelength intervals and resample galaxies 2000 times. The respective 95 per cent intervals are 10.00--18.28\,Gyr and 0.759--1.392. This measurement uses neither the ultraviolet fluxes nor the age bins of the individual fits. The reference prediction for $B$ is 13.03\,Gyr (Table~\ref{tab:gradients}).
+
+Removing the dependence on dispersion gives $C=1.118\pm0.160$. Holding the outer limits at 3674 and 6738\,\AA\ gives $1.071\pm0.159$, a paired change of $-0.008\pm0.025$. Orders six and fourteen for the continuum give $1.111\pm0.188$ and $1.023\pm0.156$. Moving the reference age to 6.5 or 10.5\,Gyr gives $0.994\pm0.144$ or $1.553\pm0.242$. At fixed age 8.5\,Gyr, changing the reference carbon and nitrogen ratios to $+0.15$ and $+0.30$\,dex gives $0.970\pm0.148$. The absolute population properties in this calculation are reference values. Only their gradients are fitted. For example, the original fit gives iron and $\afe$ gradients of $-0.013\pm0.007$ and $+0.007\pm0.005$\,dex per Gyr of reference cosmic time.
+
+A residual that varies with redshift can survive the projection of a constant fractional error. We add a response $A_{ij}r_j$ to equation~(\ref{eq:diffspec}), using the 441 SDSS training galaxies of equation~(\ref{eq:residualtemplate}). We omit the five GAMA spectra shared with the SDSS sample. Fitting a gradient of the residual amplitude reduces $C$ from $1.059\pm0.162$ to $1.010\pm0.164$, a paired change of $-0.049\pm0.011$. This test allows the residual to compete with age and abundance for the same wavelength structure.
+
+\subsubsection{Sensitivity to a small recent component}
+
+We add a fraction $f$ of the formed mass at a constant rate between 6.3\,Myr and 2\,Gyr, following the model tested in Section~\ref{sec:frost}. We take $f_0=0.005$ as a reference \citep[cf.][]{Salvador2020} and use a step of 0.001 in each direction to measure the spectral response. Both components have the same composition. For a burst of age $T_0$ and recent mean age $T_{\rm y}=1.00315$\,Gyr the gradient of the mean age at the reference point is
+\begin{equation}
+ B=(1-f_0)B_{\rm burst}+(T_{\rm y}-T_0)B_f .
+ \label{eq:younggradient}
+\end{equation}
+Here $B_f$ is the gradient of $f$ against $x=-\ln(1+z)$. The same formula holds for a gradient against reference cosmic time.
+
+% Noiseless predictions on all 190 GAMA masks and errors. C/N zero. No template error or gas added.
+\begin{table}
+\centering
+\caption{Recovery of $B$ in Gyr from noiseless spectra at the GAMA redshifts. The old burst has age $8.5+b(x-\bar x)$ in Gyr. The recent fraction is either constant or $0.005+0.02(x-\bar x)$ (variable). The input column uses the exact slope of the total mean age. We fit the burst alone, a mixture with $f$ fixed at 0.005, or the same mixture with a free gradient of $f$.}
+\label{tab:gamagrad}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+$f$ & $b$ & Input & Burst & Fixed & Free\\
+\hline
+0 & 0 & 0.00 & 0.00 & 0.02 & $-0.07$\\
+0 & 8 & 8.00 & 7.55 & 10.11 & 8.24\\
+0 & 16 & 16.00 & 16.04 & 21.06 & 16.79\\
+0.005 & 0 & 0.00 & $-0.07$ & 0.00 & 0.00\\
+0.005 & 8 & 7.96 & 4.26 & 7.66 & 7.73\\
+0.005 & 16 & 15.92 & 9.58 & 16.25 & 15.77\\
+Variable & 0 & $-0.15$ & $-9.10$ & $-6.07$ & $-0.13$\\
+Variable & 16 & 15.78 & 1.55 & 11.04 & 15.89\\
+\hline
+\end{tabular}
+\end{table}
+
+A change in the recent mass fraction between 0.15 and 0.75 per cent can nearly erase the recovered age gradient of an old population (Table~\ref{tab:gamagrad}). Fitting the recent fraction gradient recovers the input to within six per cent in the five cases with $B>7$\,Gyr. It also limits the error to 0.07\,Gyr in the three cases with a stationary old component.
+
+On the data, holding $f=0.005$ gives $C=1.491\pm0.250$. Allowing the gradient gives $B_f=-0.0094\pm0.0029$, $B=16.76\pm3.53$\,Gyr and $C=1.284\pm0.268$. The corresponding recent fractions at the lowest and highest redshifts are 0.38 and 0.67 per cent. The change of $C$ from freeing the gradient is $-0.207\pm0.065$. At the enhanced reference carbon and nitrogen ratios we find $1.035\pm0.231$ with this gradient free. This dependence on the reference spectrum limits the interpretation of an individual slope near unity.
+
+\subsubsection{A comparison in the published redshift intervals}
+
+We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 
