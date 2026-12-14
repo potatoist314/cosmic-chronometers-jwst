@@ -10,6 +10,8 @@ With --hunt, use the matched SDSS DR17 COADD (scripts/sdss_spectra.py),
 its own redshift and velocity dispersion, and GAMA gkv EBV and photometry.
 The Hunt reconstruction in data/raw/gama_hunt2026/ has a separate
 hunt_summary.csv and hunt-<CATAID>.fits files in the same output folder.
+For the paired controls, hunt_control reads those FITS files and one row
+of matched_photometry.csv from scripts/download_gama_dr4.py --hunt.
 
 Spectrum (SpecAllv27 FITS file; header ROW1-ROW5)
 - Row 1: flux-calibrated spectrum in 1E-17 erg/s/cm^2/A; row 2: 1 sigma error. Linear
@@ -91,6 +93,34 @@ def gkv_maggies(row: dict) -> tuple[list, list, list, list]:
         bands.append(band), filters.append(name)
         maggies.append(flux / JY_PER_MAGGIE), maggie_errors.append(error / JY_PER_MAGGIE)
     return bands, filters, maggies, maggie_errors
+
+
+def hunt_control(row: dict, *, photometry: str) -> dict[str, np.ndarray]:
+    """Observed arrays for the notebook's NPZ input, with the original spectral aperture scale."""
+    with fits.open(PROCESSED / f"hunt-{row['CATAID']}.fits") as hdul:
+        spec = hdul["SPECTRUM"].data
+        bands = hdul["PHOTOMETRY"].data
+        flux = bands["FLUX_MAGGIES"].astype(float)
+        error = bands["ERROR_MAGGIES"].astype(float)
+        if photometry == "galex":
+            # GalexPhotometry v02 (DMU 38) gives observed microJy. Correct flux and error once.
+            nuv = bands["BAND"].tolist().index("NUV")
+            scale = 1e-6 * 10 ** (0.4 * float(row["A_NUV"])) / JY_PER_MAGGIE
+            flux[nuv] = float(row["BEST_FLUX_NUV"]) * scale
+            error[nuv] = float(row["BEST_FLUXERR_NUV"]) * scale
+        elif photometry == "preferred":
+            names, _, values, errors = gkv_maggies(row)
+            if names != bands["BAND"].tolist():
+                raise ValueError("Preferred photometry has different bands from the fitted spectrum")
+            flux, error = np.asarray(values), np.asarray(errors)
+        else:
+            raise ValueError(f"Unknown Hunt photometry: {photometry}")
+        density = u.spectral_density(spec["WAVE"] * u.AA)
+        factor = (1e-17 * u.erg / u.s / u.cm**2 / u.AA).to_value(
+            u.erg / u.s / u.cm**2 / u.Hz, equivalencies=density)
+        return dict(photometry_flux=flux, photometry_uncertainty=error,
+                    spectrum_flux=spec["FLUX"] * factor, spectrum_uncertainty=spec["ERROR"] * factor,
+                    native_valid=spec["VALID"].copy())
 
 
 def aaomega(row: dict):

@@ -62,3 +62,29 @@ def test_hunt_sdss_spectrum_and_gkv_photometry(tmp_path, monkeypatch):
     synthetic = gama.synthetic_maggies(wave, spec["FLUX"].astype(float) * 1e-17, valid, filters)
     assert synthetic[0] == pytest.approx(r, rel=1e-6)
     assert header["APERSCL"] == result["aperture_scale"]
+
+
+def test_hunt_nuv_and_preferred_match_controls():
+    from astropy.io import fits
+
+    rows = gama.read_csv(gama.RAW.parent / "gama_hunt2026/matched_photometry.csv", "CATAID")
+    row = rows["23905"]
+    assert row["uberID"] == "184011074802759"
+    path = gama.PROCESSED / "hunt-23905.fits"
+    p = fits.getdata(path, "PHOTOMETRY")
+    s = fits.getdata(path, "SPECTRUM")
+    galex = gama.hunt_control(row, photometry="galex")
+    preferred = gama.hunt_control(row, photometry="preferred")
+    keep = p["BAND"] != "NUV"
+    for name, col in [("photometry_flux", "FLUX_MAGGIES"), ("photometry_uncertainty", "ERROR_MAGGIES")]:
+        np.testing.assert_array_equal(galex[name][keep], p[col][keep])
+    np.testing.assert_allclose(galex["photometry_flux"][~keep] * 3631e6,
+                               float(row["BEST_FLUX_NUV"]) * 10 ** (0.4 * float(row["A_NUV"])))
+    np.testing.assert_allclose(galex["photometry_uncertainty"][~keep] / galex["photometry_flux"][~keep],
+                               float(row["BEST_FLUXERR_NUV"]) / float(row["BEST_FLUX_NUV"]))
+    np.testing.assert_allclose(preferred["photometry_flux"][~keep] * 3631, float(row["flux_NUVt"]))
+    np.testing.assert_array_equal(galex["native_valid"], s["VALID"])
+    for key in ("spectrum_flux", "spectrum_uncertainty"):
+        np.testing.assert_array_equal(galex[key], preferred[key])
+    np.testing.assert_allclose(galex["spectrum_flux"],
+                               s["FLUX"] * 1e-17 * s["WAVE"]**2 / gama.C_LIGHT.to_value(u.AA / u.s))

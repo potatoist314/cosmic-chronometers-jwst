@@ -1721,3 +1721,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The optical diagnostic integrates the stellar luminosity and its first time moment over the overlap of each stellar age cell and history bin.
+
+## [2026-12-14] codebase | GAMA photometry matches
+
+- Pages include `notes/overview.md` and `index.md`.
+- The GAMA controls use the preferred survey match or replace only the NUV measurement. Both keep the original spectral aperture scale.

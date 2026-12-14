@@ -32,6 +32,11 @@ Output in data/raw/gama_dr4/: counts.csv (galaxies passing the cuts per bin), ta
 (SQL rows of the selected spectra), spectra/<SPECID>.fit (SpecAllv27 URL) and filters/.
 
 Running this twice downloads nothing the second time.
+
+--hunt retrieves alternative photometry for the processed Hunt selection.
+Join by the release's preferred GAMA III identifier (gkvGamaIIMatchesv01).
+Rows from overlapping tiles can share a CATAID. The GALEX best fluxes and
+errors are in microJy before the Galactic extinction correction.
 """
 
 from __future__ import annotations
@@ -107,10 +112,38 @@ def write_csv(rows: list[dict], path: Path) -> None:
         writer.writerows(rows)
 
 
+def hunt_photometry():
+    """DR4 tables 683 (preferred match), 682 (ProFound), 189 (GALEX) and 519 (LAMBDAR)."""
+    path = RAW.parent / "gama_hunt2026/matched_photometry.csv"
+    if path.exists():
+        return
+    with (PROJECT_ROOT / "data/processed/gama_dr4/hunt_summary.csv").open() as stream:
+        ids = [int(row["cataid"]) for row in csv.DictReader(stream)]
+    bands = ", ".join(f"k.flux_{b}t, k.flux_err_{b}t" for b in GKV_BANDS)
+    rows = gama_sql(f"""
+SELECT m.CATAID, k.uberID, m.nmatch, k.duplicate, k.starmask, k.uberclass,
+       k.flux_NUVl, k.flux_FUVl, {bands}, a.A_NUV, u.BEST_FLUX_NUV, u.BEST_FLUXERR_NUV,
+       l.NUV_flux, l.NUV_fluxerr, l.FUV_flux, l.FUV_fluxerr
+FROM gkvGamaIIMatchesv01 m
+JOIN gkvInputCatv02 k ON k.uberID = m.uberID
+JOIN GalexMainv02 u ON u.CATAID = m.CATAID
+JOIN GalacticExtinctionv03 a ON a.CATAID = m.CATAID
+LEFT JOIN LambdarCatv01 l ON l.CATAID = m.CATAID
+WHERE m.CATAID IN ({",".join(map(str, ids))}) ORDER BY m.CATAID
+""")
+    if [int(row["CATAID"]) for row in rows] != sorted(ids):
+        raise ValueError("Expected one preferred photometry match per Hunt galaxy")
+    write_csv(rows, path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--per-bin", type=int, default=2, help="spectra per redshift bin")
+    parser.add_argument("--hunt", action="store_true", help="alternative photometry of the Hunt selection")
     args = parser.parse_args()
+    if args.hunt:
+        hunt_photometry()
+        return
 
     for band in OMEGACAM:
         fetch(f"{SVO}?format=ascii&id=Paranal/OmegaCAM.{band}_SDSS", RAW / "filters" / f"omegacam_{band}.par")

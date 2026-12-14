@@ -37,6 +37,10 @@ The GAMA pilot uses AAOmega spectra. For the Hunt selection, `ceridwen/.venv/bin
 
 The matched photometry test uses `python3 scripts/download_sdss_dr17.py --hunt` and `ceridwen/.venv/bin/python scripts/sdss_spectra.py --hunt`. It requires clean SDSS photometry and detections above five times the error in both WISE bands. For 170 matches, `data/processed/sdss_dr17_model/hunt-<CATAID>.fits` has the same spectral data as its GAMA counterpart, including the GAMA aperture scale. The photometry table contains SDSS model \(ugriz\) and forced WISE W1 and W2 fluxes.
 
+`python3 scripts/download_gama_dr4.py --hunt` reads the 190 catalogue identifiers in `hunt_summary.csv`. It joins the [preferred GAMA III matches](https://www.gama-survey.org/dr4/schema/table.php?id=683) to [ProFound](https://www.gama-survey.org/dr4/schema/table.php?id=682) by `uberID`. Multiple tiles can share a `CATAID`. The same query includes [GalexMain](https://www.gama-survey.org/dr4/schema/table.php?id=189) and [LAMBDAR](https://www.gama-survey.org/dr4/schema/table.php?id=519). The result is `data/raw/gama_hunt2026/matched_photometry.csv`.
+
+`gama_spectra.hunt_control(row, photometry="preferred")` takes the photometry of that match. With `photometry="galex"` only the NUV band changes. The [GALEX release](https://www.gama-survey.org/dr4/schema/dmu.php?id=38) gives flux and error in µJy before foreground extinction correction. Multiply both by \(10^{0.4 A_{\rm NUV}}\) and divide by \(3631\times10^6\) for maggies. Both controls retain the original spectrum, aperture scale and uncertainties. Both use `mock_data` for observed arrays.
+
 The current workflow has these boundaries:
 
 - Ceridwen infers stellar-population parameters from spectra and photometry.
