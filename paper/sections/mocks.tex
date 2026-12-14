@@ -1,7 +1,7 @@
 \section{Tests on simulated galaxies}
 \label{sec:mocks}
 
-The tests in this section fit simulated spectra whose star formation histories are known. They check the method and say nothing directly about the real galaxies. Each simulated galaxy takes the wavelength grid, the uncertainties and the photometric bands of one LEGA-C galaxy, and its flux is scaled to that galaxy's spectrum and photometry. Noise is drawn from the real uncertainties. Unless stated otherwise, the simulated galaxies were fitted with carbon and nitrogen fixed at solar values, unlike the real galaxies in Sections~\ref{sec:results} and~\ref{sec:tests}; we mark this where each test is introduced.
+The tests in this section fit simulated spectra whose star formation histories are known. They check the method and say nothing directly about the real galaxies. Each simulated galaxy takes the wavelength grid, the uncertainties and the photometric bands of one observed galaxy, and its flux is scaled to that galaxy's spectrum and photometry. Noise is drawn from the real uncertainties. Unless stated otherwise, the simulated galaxies were fitted with carbon and nitrogen fixed at solar values, unlike the real galaxies in Sections~\ref{sec:results} and~\ref{sec:tests}; we mark this where each test is introduced.
 
 \subsection{Recovery of the age--redshift slope}
 
@@ -31,12 +31,12 @@ The third test asks how well each bin set recovers a known age. Twelve simulated
 % source: results/sandro-deck-2026-11-26/plot_deck2.py (figure 5), reading results/legac-fixed-grid-mock-2026-11-24/run/fits/{p18,g15}_a{30,45,60}_s{1,2}/208622-M1_208622/ceridwen_derived_outputs.h5
 \end{figure*}
 
-On the Planck bins the mean error of the mass-weighted age is $+0.03$\,Gyr and the median half-width of the 68 per cent interval is 0.52\,Gyr; the truth lies inside the interval for 5 of the 12. The fitted ages are drawn together: a true age of 3\,Gyr gives a mean of 3.87\,Gyr and a true age of 6\,Gyr gives 5.17\,Gyr. On the cosmology-independent bins all 12 fitted ages lie above the truth. The mean error is $+2.29$\,Gyr, the median half-width 1.36\,Gyr, and the truth lies inside the interval for 1 of the 12. These fits put between 0.19 and 0.61 of the mass in bins older than the Universe, and 5 of the 12 fitted ages exceed the age of the Universe. The cosmology-independent age is above the Planck age for every galaxy, by 1.33 to 3.67\,Gyr with a median of 2.23\,Gyr. The fits on the two bin sets match the spectra equally well: the median $\chi^2$ per pixel differs by 0.0002, and the evidence $\ln Z$ is lower on the cosmology-independent bins by a median of 0.91.
+On the Planck bins the mean error of the mass-weighted age is $+0.03$\,Gyr and the median half-width of the 68 per cent interval is 0.52\,Gyr; the truth lies inside the interval for 5 of the 12. The fitted ages are drawn together: a true age of 3\,Gyr gives a mean of 3.87\,Gyr and a true age of 6\,Gyr gives 5.17\,Gyr. On the cosmology-independent bins all 12 fitted ages lie above the truth. The mean error is $+2.29$\,Gyr, the median half-width 1.36\,Gyr, and the truth lies inside the interval for 1 of the 12. These fits put between 0.19 and 0.61 of the mass in bins older than the Universe, and 5 of the 12 fitted ages exceed the age of the Universe. The cosmology-independent age is above the Planck age for every galaxy, by 1.33 to 3.67\,Gyr with a median of 2.23\,Gyr. Recomputing the fractional noise term from the stored posteriors gives a median $\chi^2$ per pixel of 1.0007 on the Planck grid and 1.0006 on the fixed grid. The evidence $\ln Z$ is lower on the fixed grid by a median of 0.91.
 
 % source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md (summary and section 3)
 The same pattern appears in 60 real LEGA-C galaxies fitted on both bin sets with carbon and nitrogen fixed. The median half-width of the age interval grows from 0.50 to 1.33\,Gyr, close to the 0.52 and 1.36\,Gyr of the simulated galaxies, and the change in age of each galaxy follows the mass that its Planck fit put in the oldest bin, with a Spearman coefficient of $+0.89$. The Planck and cosmology-independent fits of these 60 galaxies were made with different versions of the code.
 
-\subsection{$t_{90}$ and the end of star formation}
+\subsection{\texorpdfstring{$t_{90}$}{t90} and the end of star formation}
 \label{sec:quench}
 
 % source: results/quenching-age-2026-11-26/simulated/quench_mock.py (docstring), quench-mock.csv (24 rows)
@@ -51,3 +51,222 @@ The same 24 fits were used to test $t_{90}$ and a second measure of when star fo
 \end{figure*}
 
 Both measures come out too small. The mean error of $t_{90}$ is $-1.73$\,Gyr on the Planck bins and $-1.85$\,Gyr on the cosmology-independent bins, and that of the SFR drop is $-2.44$ and $-3.17$\,Gyr. The fitted $t_{90}$ is below the truth for all 24 fits, and the 84th percentile is below it for 23. The fitted values do increase with the true value: for true $t_{90}$ of 2.8, 4.3 and 5.8\,Gyr the medians span 1.29--2.23, 1.81--3.27 and 2.28--4.32\,Gyr. Part of the shortfall is set by the bins. Placed on the Planck bins of M1\_208622, the true history itself has a $t_{90}$ of 2.24, 3.43 and 4.63\,Gyr instead of 2.8, 4.3 and 5.8\,Gyr.
+
+\subsection{A null test for redshift-dependent age errors}
+\label{sec:null}
+
+% results/jwst-fixed-clock/{flat,coeval}/{truths,mocks,experiment.json}.
+% Noise PCG64([20261213, ITOID]), fit 20261120. Targets from pilot/experiment.json.
+% Based on results/mock-chronometer-window-2026-11-13/mocks.py, shape short, metal fractions constant.
+A coeval population tests whether the fitted ages grow at the correct rate. It cannot establish whether the fit creates a trend when none is present. We generated two spectra at each of ten JWST redshifts spanning the observed range. Each population forms stars at a constant rate for 0.5\,Gyr with $\feh=-0.2$ and $\afe=+0.2$. The first set always has a mass-weighted age of 0.8\,Gyr. The second forms at a mean cosmic time of 0.8\,Gyr in the reference cosmology. Their input slopes are zero and one, respectively.
+
+We use 0.01\,Gyr steps within the burst, independent of the inference grid. We take dust and dispersion from the host fit, match the observed flux levels and use the same standardized Gaussian noise draws for both histories. The two grid fits of a given mock use identical data. Carbon and nitrogen are free in the fits. The generator and the fits share a stellar library, so this experiment cannot detect errors common to that library.
+
+% Posterior mean, not median, for the additive split. For each bin integrate over the part above 1.05 Gyr.
+The Planck bins give a slope of $0.232\pm0.042$ for the constant-age mocks (95 per cent interval 0.152--0.309). Dropping any one object gives 0.208--0.273. To locate the bias, we use the posterior mean age for this calculation only. We split the first moment about 0.8\,Gyr at 1.05\,Gyr, the oldest star in the input. We integrate the constant rate over each part of a bin that crosses the boundary. Of the spurious slope of 0.240, the mass assigned above 1.05\,Gyr supplies 0.223 and the remaining mass supplies 0.017. Thus 93 per cent of the trend comes from an old component absent from the input. The boundary uses the known truth and cannot serve as an age cut on observed galaxies.
+
+% Same 10 hosts as the null input. Paired slopes, sorted by target, PCG64(20261213).
+Keeping the final edge at 5\,Gyr reduces the false slope by $0.103\pm0.045$ (paired 95 per cent interval for the reduction 0.011--0.186). It also increases the mean age error from $+0.316$ to $+0.688$\,Gyr. None of the ten central 68 per cent age intervals then covers the input, although the mean spectral $\chi^2$ per fitted pixel is 0.990 on both grids. Moving the grid contributes to the false trend, but fixing the grid alone leaves the old component in the solutions.
+
+% t10 is the look-back time at cumulative young fraction 0.9. Median over the stored 400 draws for each object.
+A different choice of age would appear to solve the problem. For the 57 observed JWST galaxies, the look-back time by which 10 per cent of the mass formed, $t_{10}$, gives $C=0.930\pm0.061$ on the Planck bins. On the constant-age simulations the same statistic gives $0.595\pm0.113$. The input $t_{10}$ is constant at 1.0\,Gyr. The oldest part of the inferred history follows the moving upper age limit too closely for this to be an independent clock.
+
+\subsection{Changing the penalty on rapid star formation}
+\label{sec:bursttest}
+
+% results/jwst-fixed-clock/{flat,coeval,flat-wide,coeval-wide}/run/fits.
+% All runs fit the same two sets of ten mock observations with C and N free.
+Increasing the scale of the Student-$t$ distribution makes a sudden change in star formation less costly. We compare the 0.3 and 1.0\,dex scales of the continuity priors in \citet{Tacchella2022}. We treat the latter as a test of rapid changes in the rate. Its use in high-redshift galaxies does not establish that it describes our passive samples. We choose the common 5\,Gyr upper edge to exceed the largest reference age in this sample (4.25\,Gyr) without extending the histories to 15\,Gyr.
+
+\begin{table*}
+\centering
+\caption{Recovery of the two input slopes for 0.5\,Gyr bursts on ten JWST wavelength grids. Each row uses the same noise realisations within a given input history. $\Delta t$ is the mean fitted minus true mass-weighted age in Gyr. The abundance differences are the median fitted values minus the input in dex. Coverage counts the true ages within the central 68 per cent intervals. The final column gives the spectral $\chi^2$ per fitted pixel, averaged over galaxies.}
+\label{tab:bursttest}
+\begin{tabular}{llrrrrrrr}
+\hline
+Input $C$ & Grid & Scale (dex) & Fitted $C$ & $\Delta t$ & $\Delta\feh$ & $\Delta\afe$ & Coverage & $\langle\chi^2/N_{\rm pix}\rangle$ \\
+\hline
+0 & Planck & 0.3 & $0.232\pm0.042$ & $+0.316$ & $+0.006$ & $+0.010$ & 3/10 & 0.990 \\
+0 & Planck & 1.0 & $0.074\pm0.015$ & $+0.043$ & $+0.008$ & $+0.039$ & 7/10 & 0.991 \\
+0 & 5 Gyr & 0.3 & $0.128\pm0.036$ & $+0.688$ & $+0.042$ & $+0.044$ & 0/10 & 0.990 \\
+0 & 5 Gyr & 1.0 & $0.091\pm0.033$ & $+0.136$ & $+0.014$ & $+0.054$ & 8/10 & 0.992 \\
+\hline
+1 & Planck & 0.3 & $0.891\pm0.027$ & $-0.124$ & $+0.120$ & $+0.004$ & 8/10 & 0.992 \\
+1 & Planck & 1.0 & $0.951\pm0.067$ & $-0.137$ & $+0.115$ & $+0.005$ & 8/10 & 0.990 \\
+1 & 5 Gyr & 0.3 & $0.882\pm0.142$ & $+0.484$ & $+0.121$ & $+0.002$ & 4/10 & 0.990 \\
+1 & 5 Gyr & 1.0 & $1.034\pm0.076$ & $+0.069$ & $+0.099$ & $+0.032$ & 9/10 & 0.991 \\
+\hline
+\end{tabular}
+\end{table*}
+
+On the fixed grid the wider prior reduces the mean age bias for both histories (Table~\ref{tab:bursttest}). For the constant-age population the change in slope is $-0.037\pm0.051$, whereas the mean age changes by $-0.55$\,Gyr. The improvement is clearest in the absolute ages and coverage. The coeval population still has a median iron bias of $+0.10$\,dex. Spectral goodness of fit alone barely distinguishes these solutions.
+
+% test-flat and test-coeval. Exclude pilot targets, require t_U>1.3, round ten equally spaced ranks in increasing z. Both seeds 20261214.
+For an independent test we doubled the burst duration to 1\,Gyr and selected ten other hosts at evenly spaced ranks in redshift. We required $\tu>1.3$\,Gyr to contain both input histories. The input mean ages and abundances were unchanged. We changed the noise and sampling seeds and compared the two prior widths on the fixed 5\,Gyr grid.
+
+The wider prior again improves the absolute ages. It reduces the mean error from 0.60 to 0.29\,Gyr at constant age and from 0.56 to 0.10\,Gyr at common formation time. Coverage rises from 2 to 9 and from 4 to 8 out of ten, respectively. The recovered slopes at constant age are $-0.012\pm0.110$ and $-0.032\pm0.129$. For the coeval population they are $0.644\pm0.227$ and $0.660\pm0.204$. In the latter fit the 95 per cent interval extends from 0.284 to 1.023 and the median iron abundance is high by 0.13\,dex. The mean age improves without a corresponding improvement in the differential age. Since the hosts and noise also changed, we cannot attribute the change in slope to the duration alone.
+
+\subsection{Response to a known age difference in SDSS}
+\label{sec:sdssmock}
+
+% results/sdss-noise-clock/{flat,coeval}/{truths,mocks,experiment.json}.
+% validation.csv, part = run. Sort on target. Sample 10 per end independently with pandas random_state=20261213.
+% Paired standardized noise PCG64([20261213, OBJID]), sampler 20260832.
+We repeated the two-history test at the ends of the SDSS redshift distribution. We drew ten hosts at $z<0.10$ and ten at $z>0.25$ from the 491 galaxies outside the original ten-object test run. In each host we simulated a 0.5\,Gyr burst with $\feh=0$ and $\afe=+0.3$. The first history has the same age of 8.5\,Gyr at every redshift. In the second, the burst is centred 3\,Gyr after the big bang. We used the wide SDSS window, the 15\,Gyr grid, free carbon and nitrogen, and the original 0.3\,dex continuity prior. Within each pair the two spectra share the host, dust, dispersion and standardized noise draws.
+
+The fitted slopes are $0.179\pm0.141$ and $0.795\pm0.135$ for inputs of zero and one. Subtracting the two recovered ages in each host before fitting the slope gives $0.616\pm0.028$ (95 per cent interval 0.560--0.668) for a true change of one. The paired error is small because the same noise enters both fits. It measures the response to this change of history, not the uncertainty for two independent galaxy samples.
+
+The mean age errors are $+1.65$ and $+1.59$\,Gyr. The central 68 per cent intervals cover two and four true ages out of twenty, respectively. Assigning the inputs to the stellar library's discrete ages shifts their means by only $+0.068$ and $+0.056$\,Gyr. The inferred median $\feh$ is $+0.08$ for both histories and the median $\afe$ is $+0.26$. The compression of the age difference would by itself flatten the observed slope. It cannot explain a slope above unity without an additional effect.
+
+\subsection{Separating binning, enrichment and emission}
+\label{sec:ablate}
+
+% SDSS flat/coeval inputs. Bin assignment is proportional to the overlap of each bin with the known half-Gyr burst.
+A useful test is to put the true mass into the fitted time bins without fitting a spectrum. The constant-age burst runs from 8.25 to 8.75\,Gyr. It fits entirely inside a single bin spanning 8.205 to 12.750\,Gyr. Its mean age on this grid is 10.478\,Gyr. For the coeval bursts the binned ages have mean error $+0.010$\,Gyr but slope 1.612. These are representation errors for the exact bin masses. A fit can move mass across bin boundaries and give a different answer. In particular, the inferred coeval slope is much shallower than the slope obtained by binning the truth.
+
+We test the eight equal old bins of Section~\ref{sec:tests} without changing the input spectra. They give a mean age of 8.318\,Gyr for the binned constant-age burst and a slope of 1.016 for the binned coeval population. We separately test constant iron abundance, with its value free, and a model with zero emission. These two assumptions are true of the simulated spectra. Both tests retain the original wavelength masks, catalogue redshifts, carbon and nitrogen responses and 14 age bins.
+
+For a single isolated emission line, let $\hat f$ denote the unconstrained line-flux estimate at a given stellar spectrum and $s_f$ its Gaussian uncertainty. Integrating over $f\geq0$ instead of all real $f$ multiplies the integral by $\Phi(\hat f/s_f)$, where $\Phi$ is the standard normal cumulative distribution. A deeper stellar absorption line can increase $\hat f$ even if the true emission is zero. This effect depends on the noise. The zero-emission simulation tests the combined effect of fitting all lines. We do not set emission to zero in real galaxies.
+
+% SDSS 20 identical hosts per input, flat-zero1/2, coeval-zero1/2. Emission off and zred_half_width = 0.
+At constant input age, turning off the free emission fluxes changes the slope by $-0.178\pm0.053$ to $0.001\pm0.121$. For the coeval population it changes the slope by $-0.158\pm0.049$ to $0.637\pm0.122$. These are paired changes at identical fluxes, masks, errors and redshifts. Thus fitting the lines contributes a positive gradient in this test even with zero true emission. It does little to change the response to a known age difference. Removing the lines raises the mean age by $0.572\pm0.073$ and $0.557\pm0.068$\,Gyr respectively. For the coeval population none of the 20 central intervals then contains the true age.
+
+Holding the iron abundance constant in time reduces the mean ages by $0.401\pm0.046$ and $0.461\pm0.048$\,Gyr. The slope changes are only $-0.055\pm0.041$ and $-0.013\pm0.046$. A wider continuity prior gives a coeval slope of 1.098 but a constant-age slope of 0.341. Neither the coeval result nor the spectral residuals alone would reveal the latter error.
+
+Restricting the fit to the 13 optical transitions of Section~\ref{sec:model} reduces the false slope by $0.085\pm0.030$, about half the change on removing all the lines. The coeval slope also falls, by $0.064\pm0.034$. The two treatments give virtually the same response to a change in true age (Table~\ref{tab:recover}). The large age bias and the weak response therefore persist when we remove most of the emission parameters.
+
+\subsection{A common recovery test for the four surveys}
+\label{sec:response}
+
+For each pair of histories we fit the same estimator to the same host spectra. We denote by $C_0$ the recovered slope at constant input age and by $C_1$ the slope for a common formation time. We estimate the response $R_{\rm age}=C_1-C_0$ from the paired age differences. An unbiased linear clock has $C_0=0$ and $R_{\rm age}=1$. A result near unity for $C_1$ alone can follow from a false trend that compensates for a weak response.
+
+We use the 36 LEGA-C hosts of Section~\ref{sec:legacwindow} with 1\,Gyr bursts centred at a fixed age of 4.5\,Gyr or a formation time of 2.5\,Gyr. We use $\feh=-0.2$ and $\afe=+0.2$. For GAMA we take the first two fit batches of 10 and 12 galaxies, use the corresponding spectra and photometry, and adopt the SDSS histories and abundances of Section~\ref{sec:sdssmock}. For both surveys the input noises of each pair have the same standard normal deviates. The simulated emission is zero. Each fit uses the masks and redshift of its host.
+
+We fit the delayed exponential of Section~\ref{sec:delayed} to the same simulated data. This test changes the permitted histories and their prior together. We check the age in each stored draw against the analytic first moment
+\begin{equation}
+  \tmw=A-\tau_{\rm SFH}\,
+  \frac{\gamma(3,A/\tau_{\rm SFH})}{\gamma(2,A/\tau_{\rm SFH})},
+\end{equation}
+where $\gamma$ is the lower incomplete gamma function. The error from assigning each mass interval to its midpoint is bounded by 0.05\,Gyr per draw.
+
+\begin{table*}
+\centering
+\caption{Response to the change between a constant-age and a coeval population. We use the same galaxies and standard normal deviates within each pair. Subscripts 0 and 1 refer to the two input slopes. $\Delta t$ is the mean age error in Gyr. Coverage counts the true ages inside the central 68 per cent intervals for each input. The last two columns give median abundance errors in dex for the coeval input. The two JWST rows give burst durations. Each input has 20 SDSS, 36 LEGA-C, 22 GAMA and 10 JWST spectra per row.}
+\label{tab:recover}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llrrrrrrrr}
+\hline
+Sample & Fit & $C_0$ & $C_1$ & $R_{\rm age}$ & $\Delta t_0$ & $\Delta t_1$ & Coverage & $\Delta\feh_1$ & $\Delta\afe_1$ \\
+\hline
+SDSS & 15 Gyr, 14 bins & $0.179\pm0.141$ & $0.795\pm0.135$ & $0.616\pm0.028$ & $+1.65$ & $+1.59$ & 2, 4 & $+0.08$ & $-0.04$ \\
+ & Eight old bins & $0.131\pm0.161$ & $0.868\pm0.146$ & $0.737\pm0.055$ & $+1.94$ & $+1.72$ & 3, 4 & $+0.08$ & $-0.04$ \\
+ & Scale 1 dex & $0.341\pm0.208$ & $1.098\pm0.201$ & $0.757\pm0.058$ & $+1.15$ & $+0.98$ & 10, 10 & $+0.07$ & $-0.04$ \\
+ & Constant iron & $0.124\pm0.111$ & $0.782\pm0.113$ & $0.658\pm0.039$ & $+1.25$ & $+1.13$ & 4, 5 & $+0.08$ & $-0.04$ \\
+ & 13 transitions & $0.094\pm0.138$ & $0.731\pm0.133$ & $0.636\pm0.029$ & $+2.00$ & $+1.92$ & 1, 2 & $+0.05$ & $-0.03$ \\
+ & No emission & $0.001\pm0.121$ & $0.637\pm0.122$ & $0.636\pm0.022$ & $+2.22$ & $+2.15$ & 1, 0 & $+0.03$ & $-0.02$ \\
+ & Delayed & $0.212\pm0.185$ & $1.287\pm0.189$ & $1.075\pm0.051$ & $-0.38$ & $-0.44$ & 13, 12 & $+0.09$ & $-0.03$ \\
+\hline
+LEGA-C & 15 Gyr & $-0.132\pm0.224$ & $0.734\pm0.235$ & $0.865\pm0.046$ & $+2.19$ & $+2.20$ & 2, 5 & $+0.01$ & $-0.03$ \\
+ & 9 Gyr & $-0.031\pm0.102$ & $0.612\pm0.098$ & $0.643\pm0.029$ & $+0.78$ & $+0.86$ & 13, 12 & $+0.05$ & $-0.03$ \\
+ & Delayed, 9 Gyr & $0.010\pm0.104$ & $0.852\pm0.097$ & $0.842\pm0.033$ & $-0.53$ & $-0.48$ & 23, 22 & $+0.08$ & $-0.03$ \\
+\hline
+GAMA & 15 Gyr & $0.168\pm0.222$ & $0.663\pm0.246$ & $0.495\pm0.055$ & $+1.61$ & $+1.51$ & 5, 4 & $+0.07$ & $-0.04$ \\
+\hline
+JWST & Delayed, 0.5\,Gyr & $0.033\pm0.016$ & $0.998\pm0.115$ & $0.965\pm0.104$ & $-0.08$ & $-0.24$ & 6, 6 & $+0.13$ & $+0.01$ \\
+ & Delayed, 1\,Gyr & $0.004\pm0.025$ & $0.837\pm0.083$ & $0.833\pm0.079$ & $-0.15$ & $-0.38$ & 0, 4 & $+0.13$ & $-0.02$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+The delayed model recovers a change of $1.075\pm0.051$ in the SDSS clock for a true change of one, compared with $0.616\pm0.028$ for the default history. The paired gain is $0.459\pm0.049$. It also brings the mean errors within 0.45\,Gyr for both histories and increases the number of true ages inside the central 68 per cent intervals from 6 to 25 out of 40. The fitted coeval slope of $1.287\pm0.189$ still includes a positive contribution from the constant-age test.
+
+We can impose a cosmic age limit on the delayed model without changing its time resolution. For each galaxy we discard only the draws with $A>\tu(z)$ and renormalize. For this test we use the analytic age and all nested samples, retaining at least 800 effective samples in each simulated SDSS fit for each of the three cosmologies in Table~\ref{tab:gradients}. On the full posterior the constant-age input gives $0.220\pm0.179$. Applying the reference age limit increases this by $0.132\pm0.057$. The other two age limits increase the slope against their respective cosmic times by $0.165\pm0.067$ and $0.110\pm0.051$. Although all input stars obey the reference age limit, removing the old tail of an uncertain posterior has a different effect at different redshifts.
+
+The LEGA-C mocks separate the effect of the upper age from the effect of wavelength coverage. With a 15\,Gyr upper age both input populations are recovered over 2\,Gyr too old. Reducing the upper age to 9\,Gyr brings the mean errors below 0.9\,Gyr. Yet the response to a unit change of slope falls from $0.865\pm0.046$ to $0.643\pm0.029$. In these same-library simulations the varying rest-frame coverage leaves a positive coeval slope on both grids. Thus the redshift sampling, errors and wavelength coverage by themselves do not reproduce the sign of the observed wide-window result.
+
+At the same upper age of 9\,Gyr the delayed model increases the LEGA-C response by $0.199\pm0.048$. The mean absolute age error of the coeval population falls from 0.86 to 0.49\,Gyr and the central intervals cover 22 of 36 true ages. The sign of the mean error reverses. For the constant-age population the mean error is also negative. The response still falls short of unity (95 per cent interval 0.776--0.907).
+
+In the ten short JWST bursts with a common formation time, the delayed model recovers $C_1=0.998\pm0.115$. The mean age is low by 0.24\,Gyr and the median iron abundance is high by 0.13\,dex. The corresponding biases for the second set are $-0.38$\,Gyr and $+0.13$\,dex. Its recovered $C_1$ falls to $0.837\pm0.083$. At fixed age in this second set the recovered slope is consistent with zero, but the mean age is low by 0.15\,Gyr and none of the ten central 68 per cent intervals covers the true age. A good differential age can coexist with biased ages and chemical abundances.
+
+\subsection{A short burst fitted as extended star formation}
+\label{sec:duration}
+
+To locate the old mass in the simulations, we measure the time between formation of the first ten and first ninety per cent of the mass, $D=t_{10}-t_{90}$. We integrate the constant rates within the bins. For a rectangular burst of duration $w$ the true value is $0.8w$. Even perfect knowledge of the mass in each fitted bin would give a longer duration if that burst lay inside one wide bin. We therefore calculate $D_{\rm bin}$ by allocating the true mass to bins according to overlap with the burst. We compare both durations with the posterior median $\hat D$.
+
+\begin{table}
+\centering
+\caption{Formation durations in Gyr on the simulated hosts of Table~\ref{tab:recover}. We pool the constant-age and coeval inputs. Entries are medians across fits. The final column counts the true durations inside the central 68 per cent intervals. The JWST rows use 0.5\,Gyr bursts.}
+\label{tab:duration}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\hline
+Sample & History & $D$ & $D_{\rm bin}$ & $\hat D$ & Inside \\
+\hline
+SDSS & 14 bins & 0.40 & 3.64 & 8.35 & 0/40 \\
+ & Eight old bins & 0.40 & 0.97 & 7.52 & 0/40 \\
+ & Delayed & 0.40 & 0.40 & 0.62 & 39/40 \\
+GAMA & 14 bins & 0.40 & 3.64 & 8.32 & 0/44 \\
+LEGA-C & 15 Gyr & 0.80 & 1.51 & 9.78 & 0/72 \\
+ & 9 Gyr & 0.80 & 1.34 & 5.31 & 0/72 \\
+ & Delayed & 0.80 & 0.80 & 0.45 & 58/72 \\
+JWST & 5 Gyr & 0.40 & 0.43 & 3.04 & 1/20 \\
+ & Delayed & 0.40 & 0.40 & 0.17 & 6/20 \\
+\hline
+\end{tabular}
+\end{table}
+
+The age and the duration can be incompatible on the chosen grid, irrespective of the data. Let $h_i(s,w)$ be the fraction of bin $i$ covered by the interval $[s,s+w]$ and let $m_i$ be its fraction of the formed mass. A history with $D\leq w$ must place at least 80 per cent of its mass in some interval of width $w$. An upper bound on its mean age, over all $m_i\ge0$ with $\sum_i m_i=1$, is
+\begin{equation}
+ t_{\max}(w)=\max_{s,\{m_i\}}\sum_i m_i\bar t_i,
+ \qquad \sum_i m_i h_i(s,w)\ge0.8 .
+ \label{eq:durationbound}
+\end{equation}
+For fixed masses the enclosed fraction is piecewise linear in $s$. A maximum occurs when either end of the interval meets a bin edge. We solve the resulting linear programme at each of these positions. Allowing any 80 per cent interval makes this a necessary condition for the central 80 per cent interval.
+
+% src/chronometer.py, mass_interval_age_limit_gyr. Edges from sfh/lookback_time_gyr of each mock fit.
+For $w=0.40$\,Gyr the 14 bins ending at 15\,Gyr permit a mean age of at most 3.37\,Gyr. The maximum puts 80 per cent in the bin from 0.583 to 0.906\,Gyr and the rest in the oldest bin. Replacing the three oldest bins by eight raises the bound to only 3.47\,Gyr. All 84 SDSS and GAMA input ages exceed 6.36\,Gyr. Neither time grid can reproduce both their ages and their durations, even with perfect spectra.
+
+For $w=0.80$\,Gyr the upper bound is 4.21\,Gyr on the 15\,Gyr grid and 3.23\,Gyr on the 9\,Gyr grid. This excludes 54 and 72 of the 72 LEGA-C inputs respectively. The 5\,Gyr grid excludes six of the 20 short JWST inputs. The 0.1\,Gyr integration intervals used with the delayed history exclude none by this test. A failure to represent the duration can force the fit to redistribute stellar mass. It does not mathematically require an error in the mean age or its slope.
+
+In 39 of the 40 original SDSS simulations the 16th percentile of $D$ exceeds even $D_{\rm bin}$. The corresponding counts for GAMA, LEGA-C and JWST are 43 of 44, 71 of 72 and 19 of 20. Finer old bins reduce the median SDSS value of $D_{\rm bin}$ by 2.66\,Gyr, but the inferred duration still exceeds 7\,Gyr (Table~\ref{tab:duration}). With constant iron the median is 7.95\,Gyr. With the wider continuity prior it is 6.80\,Gyr. Neither the finite resolution of the time grid nor the enrichment law accounts for the full extension. The delayed history reduces the inferred duration in all three samples with this comparison. It can also yield bursts that are too short, particularly at the JWST redshifts.
+
+\subsection{Learning the distribution of durations}
+\label{sec:durprior}
+
+We test whether the data favour short histories without prescribing a burst shape or using the redshifts to set a duration. The original continuity prior already favours a wide range of formation times. In two million prior draws the median $D$ is 9.45, 5.49 and 2.91\,Gyr on the 15, 9 and 5\,Gyr grids. These draws include young populations. The short end of this distribution need not be accessible at old ages, by equation~(\ref{eq:durationbound}).
+
+% PCG64(20261214). Compute masses by normalizing log rates plus log widths with logsumexp. Solve with one object left out each time.
+For each survey in Table~\ref{tab:gradients} we partition $D$ into $K=5$ intervals of equal prior probability. Write $q_{ij}$ for the posterior probability of interval $j$ in galaxy $i$. Replacing the original interval probabilities by $p_j$ changes its evidence by a factor $K\sum_j p_jq_{ij}$, by the same identity as in Section~\ref{sec:pop}. We maximize the sum of log evidences with a symmetric Dirichlet prior of concentration two per interval. This adds $\sum_j\ln p_j$ to the objective. We leave each galaxy out in turn and multiply its nested weights in interval $j$ by $Kp_j$ from the remaining galaxies. We renormalize within each galaxy. The distribution of histories within an interval stays unchanged.
+
+The summed changes in log predictive density are $+169$, $+83$, $+83$ and $+4$ for SDSS, GAMA, LEGA-C and JWST, respectively. With the full SDSS training sample, 92 per cent of the inferred probability lies between 8.40 and 11.80\,Gyr. The corresponding GAMA fraction is 94 per cent. The resulting slopes from the omitted galaxies are 1.170, 0.552, $-0.565$ and 0.499 in the same survey order. Splitting into ten intervals instead gives 1.172, 0.564, $-0.604$ and 0.494. The reweighting still favours long histories in the low-redshift samples. In particular, applying the SDSS distribution to the short SDSS bursts gives $R_{\rm age}=0.541\pm0.023$. Improved prediction of the selected galaxies gives no assurance of recovering a short burst.
+
+\subsection{Observed and simulated spectra on identical grids}
+\label{sec:matchedsim}
+
+We compare the observations with the simulated spectra for exactly the galaxies used as hosts. Could an additive false trend and a multiplicative loss of sensitivity explain the observations? If the response were linear and transferable from the two simulated histories to the observed galaxies, the corrected value would be
+\begin{equation}
+ C_{\rm lin}=(C_{\rm obs}-C_0)/(C_1-C_0).
+\end{equation}
+This test uses a simulated formation time in the reference cosmology. It is a check of that hypothesis, not a cosmology-independent calibration. We resample the hosts, keeping each observation and its two simulations together.
+
+\begin{table}
+\centering
+\caption{Clock on the observed hosts, its difference from the coeval simulation, and the result of assuming a linear response. All rows use the wide windows, the fixed grids of Table~\ref{tab:gradients} and the continuity prior.}
+\label{tab:matchedsim}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrr}
+\hline
+Sample & $N$ & $C_{\rm obs}$ & $C_{\rm obs}-C_1$ & $C_{\rm lin}$ \\
+\hline
+SDSS & 20 & $1.06\pm0.36$ & $+0.27\pm0.39$ & $1.43\pm0.64$ \\
+GAMA & 22 & $0.33\pm0.48$ & $-0.33\pm0.55$ & $0.33\pm1.05$ \\
+LEGA-C & 36 & $-0.57\pm0.59$ & $-1.30\pm0.61$ & $-0.51\pm0.71$ \\
+JWST & 10 & $0.46\pm0.18$ & $-0.42\pm0.21$ & $0.44\pm0.29$ \\
+\hline
+\end{tabular}
+\end{table}
+
+For LEGA-C the 95 per cent interval for $C_{\rm obs}-C_1$ is $-2.53$ to $-0.15$. The observed galaxies have lower fitted $\feh$ and $\afe$ than the simulated coeval galaxies by median differences of 0.27 and 0.11\,dex. The linear adjustment still leaves a negative slope (Table~\ref{tab:matchedsim}). In GAMA the response of 0.50 nearly doubles the uncertainty in the adjusted slope. A calibration on two histories from the same library does not remove the discrepancy between the four samples.

@@ -1,7 +1,7 @@
 \section{Dependence on the settings of the fit}
 \label{sec:tests}
 
-Each test in this section refits the same galaxies and changes one setting. Table~\ref{tab:tests} gives the clock values of all galaxies in each test.
+We compare refits of the same galaxies. The LEGA-C comparison also changes the parametrization of the bin rates. Table~\ref{tab:tests} gives the clock values for the original tests. The new comparisons use paired measurements within each sample.
 
 \input{sections/tab_tests}
 
@@ -13,12 +13,18 @@ For the 347 LEGA-C galaxies the two bin sets give almost the same clock value, $
 % source: paper/sections/tab_tests.tex (SDSS 50, 3604.0-7079.3 A)
 For the 50 SDSS galaxies fitted over 3604.0--7079.3\,\AA, the clock value falls from $1.46\pm0.23$ (mass weighted, Planck) to $1.03\pm0.29$ (mass weighted, cosmology independent), while the $t_{90}$ values, $1.77\pm0.47$ and $1.55\pm0.51$, agree within their errors.
 
+% sdss-wide-range-2026-11-24/run -> sdss-wide-fixed-age-2026-11-24/run.
+% Same 84dff70b, grid SHA, seed 20260832, targets, priors, masks and sampler. Paired PCG64 seed 20261213, 10000 draws.
+The change in slope is better constrained than either slope alone. For each SDSS galaxy we subtracted its Planck age estimate from its fixed-grid estimate and regressed the difference on $\tu$. Holding the spectra, photometry, masks and priors on the rate ratios fixed, we find $\Delta C=-0.424\pm0.085$ (95 per cent paired bootstrap interval $-0.593$ to $-0.261$). The grid extension adds more time at higher redshift. The median increase in inferred age per Gyr added to the grid is 0.41. The mean age increases by 1.47\,Gyr. The near-unit slope on the fixed grid thus accompanies a substantial shift in absolute age.
+
+For comparison, the paired change on widening the Planck window is $+0.397$ (95 per cent interval $-0.079$ to $+0.830$). Masking Na\,D on the fixed grid changes the slope by $-0.159$ ($-0.367$ to $+0.064$). Neither change is resolved at this confidence level.
+
 \subsection{The Hubble constant of the bins}
 
 % source: paper/sections/tab_tests.tex; JWST planck_plus30: scripts/run_register.py --json (arm planck_plus30, n 10)
-Changing the Hubble constant that sets the oldest bin edge moves the clock value in the same direction for LEGA-C and SDSS. For 10 LEGA-C galaxies the mass-weighted value is $1.57\pm0.91$ with $H_0=50$\,\Hu, $1.25\pm0.63$ with the Planck value and $0.87\pm0.42$ with $H_0=90$\,\Hu. For the 50 SDSS galaxies the same three settings give $1.60\pm0.30$, $1.46\pm0.23$ and $1.10\pm0.16$. Ten JWST galaxies fitted with 1.3 times the Planck Hubble constant give $0.50\pm0.20$ (mass weighted) and $0.19\pm0.06$ (t90).
+Changing the Hubble constant that sets the oldest bin edge moves the clock value in the same direction for LEGA-C and SDSS. For 10 LEGA-C galaxies the mass-weighted value is $1.57\pm0.91$ with $H_0=50$\,\Hu, $1.25\pm0.63$ with the Planck value and $0.87\pm0.42$ with $H_0=90$\,\Hu. For the 50 SDSS galaxies the same three settings give $1.60\pm0.30$, $1.46\pm0.23$ and $1.10\pm0.16$. Ten JWST galaxies fitted with $H_0=52.05$\,\Hu\ (approximately 1.3 times the Planck age at each redshift) give $0.50\pm0.20$ (mass weighted) and $0.19\pm0.06$ (t90).
 
-\subsection{Mass-weighted age and $t_{90}$}
+\subsection{Mass-weighted age and \texorpdfstring{$t_{90}$}{t90}}
 
 % source: paper/sections/tab_clock.tex
 The two measures of age give clock values that differ by more than their errors in some samples. For all JWST galaxies the value is $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). For LEGA-C it is $0.96\pm0.09$ (mass weighted, Planck) and $0.75\pm0.12$ (t90, Planck). For SDSS the $t_{90}$ value is the larger one in the oldest galaxies, $1.14\pm0.10$ (mass weighted, cosmology independent) against $2.31\pm0.29$ (t90, cosmology independent) for the oldest tenth per redshift bin. Section~\ref{sec:quench} tests how well each measure is recovered from simulated spectra.
@@ -26,7 +32,7 @@ The two measures of age give clock values that differ by more than their errors 
 \subsection{Carbon and nitrogen}
 
 % source: results/dr3-trends-2026-11-18/per-galaxy.csv, arms cn_free and plain, 347 galaxies in both (paired median of q50 differences)
-The LEGA-C galaxies were also fitted on the Planck bins without the carbon and nitrogen responses. For the 347 galaxies fitted both ways, the median change per galaxy when carbon and nitrogen are freed is $-0.009$\,dex in \feh\ and $+0.016$\,Gyr in the mass-weighted age. All other fits in this paper have carbon and nitrogen free.
+The LEGA-C galaxies were also fitted on the Planck bins without the carbon and nitrogen responses. For the 347 galaxies fitted both ways, the median change per galaxy when carbon and nitrogen are freed is $-0.009$\,dex in \feh\ and $+0.016$\,Gyr in the mass-weighted age.
 
 \subsection{Masks}
 
@@ -62,3 +68,343 @@ $\tau$ & 0.56 & 0.39 & $-0.17$ \\
 
 % source: paper/sections/tab_tests.tex (LEGA-C 10, bins14/20/28); results/sdss-fine-old-bins-2026-11-27/comparison.csv (10 galaxies)
 For 10 LEGA-C galaxies on the Planck bins, 14, 20 and 28 bins give $1.09\pm0.59$, $1.26\pm0.74$ and $1.19\pm0.73$ (mass weighted, Planck). In a second test we replaced the three oldest of the 14 cosmology-independent bins, which span 5.28--15\,Gyr, by eight bins of equal width, and refitted 10 SDSS galaxies over 3604.0--7079.3\,\AA. The median change of the mass-weighted age is $+0.33$\,Gyr and that of $t_{90}$ is $+0.46$\,Gyr. The mean fraction of the stellar mass older than 12.75\,Gyr falls from 0.672 to 0.633.
+
+\subsection{Sensitivity to the continuity prior}
+\label{sec:reweight}
+
+% results/cross-survey-2026-12-03/galaxies.csv supplies target paths. Reconstruct ages from model/sfh_times_yr and samples/logsfr_ratios. Weights from samples/log_weights.
+We varied the width of the continuity prior without changing the spectra, masks or ages of the bins. For each nested sample with ratios $r_j$ in dex, we multiplied its posterior weight by $\prod_j p_s(r_j)/p_{0.3}(r_j)$, where $p_s$ is the Student-$t$ density with two degrees of freedom and scale $s$. We normalized the weights within each galaxy before computing its median age. Using all weighted samples instead of the 400 resampled draws changes the three original headline slopes by less than 0.005.
+
+\begin{table}
+\centering
+\caption{Mass-weighted clock values at three prior widths. The last column gives the minimum effective number of samples, $1/\sum_i w_i^2$, across all three widths and all galaxies in the row.}
+\label{tab:priorwidth}
+\begin{tabular}{lrrrr}
+\hline
+Sample & 0.2 dex & 0.3 dex & 0.5 dex & Minimum \\
+\hline
+SDSS, 15 Gyr & 1.120 & 1.258 & 1.446 & 117 \\
+LEGA-C, 15 Gyr & 0.839 & 0.970 & 1.144 & 140 \\
+JWST, Planck & 0.610 & 0.594 & 0.568 & 160 \\
+\hline
+\end{tabular}
+\end{table}
+
+A broader prior steepens both fixed-grid slopes and slightly flattens the JWST slope (Table~\ref{tab:priorwidth}). Changing just the last three ratios from 0.3 to 0.5\,dex shifts the LEGA-C slope by $+0.142\pm0.039$. Changing the other ten alone shifts it by $+0.027\pm0.024$. The oldest bins therefore account for most of the LEGA-C response. We use these changes to measure sensitivity and retain the original 0.3\,dex scale for the reference fits.
+
+% PCG64(20261214), standard_t(2) x 0.3, 40 x 50000 draws of 13 ratios. Uniform over the interval between first and last bin centres.
+We also replace the marginal prior on $\tmw$ by a uniform distribution, retaining the conditional distribution of histories at each age. We simulate two million histories from the 0.3\,dex prior for each fixed grid, estimate the prior mass in 1000 equal age intervals, and divide each nested sample weight by the prior mass of its interval \citep[cf. equation~9 of][]{Hogg2010}. The slope increases from 0.970 to 1.156 for narrow-window LEGA-C and from 1.258 to 1.333 for SDSS. The fixed-grid JWST result changes from 0.492 to 0.499. Halving or doubling the number of intervals changes these estimates by less than 0.001. Each galaxy retains at least 1800 effective samples.
+
+For the constant-age SDSS simulations of Section~\ref{sec:sdssmock}, the uniform age prior increases the mean age error from 1.64 to 2.04\,Gyr. A uniform prior on the mean age still allows histories with both very old and very young stars.
+
+\subsection{Fitting the age distribution}
+\label{sec:pop}
+
+A slope of individual posterior medians need not give the gradient of the population mean. To check this distinction we fit a population density $g(t\mid x)$ for the mass-weighted ages. We use a Gaussian truncated to the range of the bin centres, with location linear in $x=-\ln(1+z)$ and constant intrinsic dispersion. The location at each endpoint is free within the same age interval. We allow dispersions from 0.1\,Gyr to the length of the interval. We fit each survey separately.
+
+Let $w_{ij}$ be the normalized posterior weight of sample $j$ of galaxy $i$, and $p(t)$ the age density induced by the original continuity prior. The population log likelihood up to a constant is \citep{Hogg2010}
+\begin{equation}
+ \ln{\cal L}=\sum_i\ln\left[\sum_j w_{ij}\,
+ \frac{g(t_{ij}\mid x_i)}{p(t_{ij})}\right].
+\end{equation}
+The conditional distribution of histories given age stays fixed. The density describes the selected sample. We impose no common formation time across surveys. We use 400 equal age intervals, check 800, and maximize the likelihood from three starting points. We evaluate $B$ for the \emph{mean} of the truncated distribution at the observed redshifts. We give sampling errors from 500 bootstrap refits for this test.
+
+With catalogue redshifts the estimates of $B$ are $18.00\pm1.23$\,Gyr in SDSS, $8.39\pm2.10$\,Gyr in GAMA, $-6.60\pm2.57$\,Gyr in LEGA-C and $1.84\pm0.33$\,Gyr in JWST. Doubling the number of intervals changes each estimate by less than 0.002\,Gyr. Each galaxy retains over 200 effective samples at the optimum. The corresponding values of $C$ are 1.357, 0.644, $-0.709$ and 0.477. Fitting a distribution preserves both the sign of the LEGA-C gradient and the difference between SDSS and GAMA.
+
+
+\subsection{JWST with a common upper age}
+\label{sec:jfixed}
+
+% results/jwst-fixed-clock/{pilot,part1,part2,part3}, 57 unique targets. Reference results/jwst-t90-bins-2026-11-26/{run,run-47}, arm planck.
+We refitted all 57 JWST galaxies with the same 5\,Gyr grid at every redshift. We kept the original spectral limits, photometry, masks and free abundances. The mass-weighted slope falls from $0.593$ to $0.496\pm0.088$. The paired change is $-0.098\pm0.041$ (95 per cent interval $-0.181$ to $-0.021$). The median age increase is 0.35\,Gyr. Four median ages exceed the reference cosmic age, and 43 galaxies have more than ten per cent of their mass beyond that age. The extension increases the ages of the highest-redshift systems most strongly. The moving limit therefore concealed part of the disagreement with a unit slope.
+
+% Covariates one at a time, OLS with constant. stellar_mass_bg from the two Ito et al. catalogue FITS files, matched by programme and id.
+The coefficient of $\tu$ is 0.499 when we include the logarithm of the catalogue stellar mass \citep{Ito2026} as a second predictor. It is 0.505 when the second predictor is the median signal-to-noise ratio of the fitted pixels. These linear adjustments do not explain the shallow slope. Neither comparison establishes a common formation epoch.
+
+% results/jwst-fixed-clock/burst-{pilot,part1,part2,part3}. Same target and seed in each pair.
+We also repeated all 57 fixed-grid fits with the 1.0\,dex scale of Section~\ref{sec:bursttest}. The median paired change is $-0.396\pm0.048$\,Gyr in age, $+0.008\pm0.007$\,dex in $\feh$ and $-0.002\pm0.006$\,dex in $\afe$. The median fraction of mass older than $\tu$ falls from 0.212 to 0.024, and the number with more than ten per cent falls from 43 to 16. The log evidence increases for 47 galaxies, with a median change of $+1.69$ over all 57. Yet the slope is $0.491\pm0.103$, a paired change of $-0.005\pm0.053$. The wider prior mainly changes the age offset.
+
+% Dn4000 in Archive_QG.fits and DeepDive_QG.fits. Ranks use the full precision of the catalogue.
+The observed spectra also change across the sample. We use the catalogue $D_n4000$ values and the two boundaries 1.35 and 1.50 of \citet[section~4.4]{Ito2026}. Fourteen of the 19 galaxies at $z<2$ have $D_n4000>1.50$, compared with two of 14 at $z>3$. The three groups, in order of increasing break strength, have median ages of 1.17, 1.73 and 2.33\,Gyr. Replacing each fitted age by its group mean gives $C=0.272\pm0.085$. The deviations from these means contribute the remaining $0.224\pm0.075$. Thus part of the measured gradient follows a change in the distribution of a directly observed spectral feature. This decomposition cannot distinguish passive ageing of individual galaxies from changes in membership.
+
+\subsection{The weight of the SDSS spectrum}
+\label{sec:noise}
+
+% results/sdss-500-2026-11-26/validation.csv, sdss-noise-clock/pilot. PCG64(20261213 + row index).
+The SDSS catalogue signal-to-noise ratio in $r$ and $\tu$ have a Pearson correlation of 0.962 in the 501 galaxies. Its median falls from 35.7 below $z=0.10$ to 13.7 above $z=0.25$. An age trend with signal-to-noise ratio could therefore enter the clock even on a fixed grid. A regression on the two quantities is poorly conditioned. Instead we change the errors within each galaxy.
+
+For a spectrum with measured flux $F_j$ and statistical error $s_j$ in pixel $j$ we simulate a lower signal-to-noise ratio with
+\begin{equation}
+  F'_j=F_j+s_j\sqrt{q^2-1}\,\epsilon_j,\qquad s'_j=q s_j,
+  \label{eq:degrade}
+\end{equation}
+where $q>1$ is common to the pixels of a galaxy and the $\epsilon_j$ are independent unit normal deviates. We retain the photometry, redshift, masks, dispersion prior and calibration model. This perturbs the statistical noise only. It does not duplicate a change of aperture, a redshift shift or a new observation of the sky.
+
+We first chose ten galaxies randomly below $z=0.10$ and set $q$ to the catalogue signal-to-noise ratio in $r$ divided by 13.5. For each galaxy we repeated the fit with opposite signs of the same added noise. The mean of the two median ages fell in all ten galaxies. The average fall is $1.63\pm0.20$\,Gyr (95 per cent interval 1.23--2.02\,Gyr).
+
+% match1--6 and weights1--6. Exclude the pilot, sort by target, pandas groupby.sample 12 per 0.05 in z, random_state 20261214.
+% PCG64(20261214 + zero-based validation.csv row). The 5 per cent photometric floor is added once in the notebook.
+For the slope test we selected 60 other galaxies at random, 12 per redshift interval of width 0.05. We set $q$ to the median of $F_j/s_j$ in the original fitted pixels divided by 14. We compared equation~(\ref{eq:degrade}) with a control in which only the reported errors were multiplied by $q$. The second fit changes the likelihood weight of the spectrum while preserving every flux. It deliberately overstates the statistical errors and serves only to identify the effect of the weights.
+
+% All 60 hosts. Original, weights and matched use 84dff70b, 33 steps, seed 20260832. Verified pixel-by-pixel.
+The slope falls from $1.381\pm0.223$ to $0.738\pm0.189$ with the error change alone and to $0.604\pm0.231$ with added noise. The paired changes are $-0.643\pm0.086$ and $-0.777\pm0.158$, respectively. The difference between interventions is $-0.134\pm0.135$ (95 per cent interval $-0.401$ to $+0.132$). Omitting any one galaxy gives changes between $-0.668$ and $-0.600$ for the first intervention and between $-0.842$ and $-0.728$ for the second. The means in Table~\ref{tab:sdnoise} show why the slope changes. The nearby galaxies have the largest change in spectral weight and in age. Their fitted ages fall by more than a Gyr. The most distant galaxies change little.
+
+\begin{table}
+\centering
+\caption{Mean changes in SDSS mass-weighted ages (Gyr) at lower spectral weight. The two final columns give changes relative to the original age. Each row contains 12 galaxies. The original signal-to-noise ratio is the mean of the per-galaxy median ratios in the fitted pixels.}
+\label{tab:sdnoise}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+$z$ & S/N & Original & Errors only & With noise \\
+\hline
+0.05--0.10 & 36.1 & 10.38 & $-1.51$ & $-1.30$ \\
+0.10--0.15 & 31.2 & 9.62 & $-1.16$ & $-1.44$ \\
+0.15--0.20 & 25.3 & 8.85 & $-0.61$ & $-0.75$ \\
+0.20--0.25 & 21.7 & 8.47 & $-0.46$ & $-0.10$ \\
+0.25--0.30 & 17.2 & 7.31 & $-0.14$ & $+0.03$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The error change alone lowers the mean age by $0.776\pm0.104$\,Gyr. The mean changes in $\feh$ and $\afe$ are $+0.014\pm0.002$ and $+0.003\pm0.002$\,dex. We verified that the observed fluxes, pixel masks, photometry, redshifts and priors match the original fits. The new noise realisation is unnecessary to produce most of the change.
+
+% Average each bin's mass fraction over the 400 draws before splitting the age. The old bin runs from 12.75 to 15 Gyr.
+To locate this change, we use posterior means of the bin masses. Let $m$ be the fraction in the oldest bin, $a=13.875$\,Gyr its centre and $u$ the mean age of the remaining mass. The posterior mean age is $ma+(1-m)u$. Between two fits the exact change is
+\begin{equation}
+ \Delta t=(a-\bar u)\Delta m+(1-\bar m)\Delta u,
+\end{equation}
+where bars denote averages of the two fits. For the change of errors alone the two terms contribute $-0.452\pm0.110$ and $-0.211\pm0.065$ to the slope. Redistribution into or out of the oldest bin accounts for 68 per cent of the change of $-0.662$ in this mean-age statistic. With added noise the two terms contribute $-0.454$ and $-0.333$. Matching the signal-to-noise ratio exposes this dependence. It does not tell us which of the two ages is correct.
+
+\subsection{A cut on recent star formation}
+\label{sec:young}
+
+% For each posterior draw integrate the piecewise constant mass density out to 1 Gyr, then take the median. No selection used in primary results.
+Young stars can change chronometer estimates \citep{Moresco2018}. As a sensitivity test we compute the posterior median fraction of formed mass in the last Gyr. Keeping the 428 SDSS galaxies with at most one per cent gives an apparently attractive $C=1.083\pm0.088$. The thresholds 0.5, 2 and 5 per cent give 1.144, 1.189 and 1.219. These are exploratory cuts.
+
+The one per cent cut removes none of the 199 galaxies below $z=0.15$ and 45 of the 101 above $z=0.25$. Among the 60 galaxies in the noise test, 7 fail initially, 19 fail after changing only the errors and 27 fail after adding noise. Fourteen change classification with identical fluxes. All 40 original simulated SDSS fits pass this cut despite the bias measured in Section~\ref{sec:sdssmock}. The cut would also leave no JWST galaxy. We therefore keep the uncut sample as the reference.
+
+The same one per cent threshold retains 151 of the 347 wide-window LEGA-C fits and 158 of the 190 GAMA fits. Their slopes become $-1.050\pm0.353$ and $0.342\pm0.135$. A cut on the catalogue dispersion alone at 250\,\kms\ leaves 58 LEGA-C galaxies with $C=-1.710\pm0.465$. All SDSS and GAMA galaxies in Table~\ref{tab:gradients} already meet this threshold. The centre of the JWST velocity prior is common to all objects and cannot define such a cut.
+
+We also split each sample into five groups of nearly equal size in redshift and take only the oldest galaxy in each. Fitting the individual redshifts gives slopes of 1.14, 0.57, $-0.59$ and 0.61 for SDSS, GAMA, LEGA-C and JWST, respectively. Four, four, five and one of the five chosen ages exceed $\tu$ in these samples. Taking the second oldest gives 1.13, 0.53, $-0.54$ and 0.50. These extremes are sensitive to individual measurement errors. We do not use them to measure the expansion rate.
+
+\subsection{LEGA-C wavelength and pixel tests}
+\label{sec:legacwindow}
+
+% legac-wide-clock. 36 hosts from results/legac-full-range-test-2026-11-24/subset36.csv.
+We extend the LEGA-C fits to all usable pixels within 3604.0--7079.3\,\AA. In all 347 galaxies the wide fits give $C=-0.590\pm0.243$ (95 per cent interval $-1.064$ to $-0.112$). Omitting any one object gives slopes from $-0.650$ to $-0.533$. Relative to the original narrow fits on the 15\,Gyr grid, the slope changes by $-1.564\pm0.229$. The median age change is $-2.23$\,Gyr. This comparison also changes the calibration prior.
+
+The same observed window probes different rest wavelengths at different redshifts. To separate the effect of the blue and red extensions we use a previously selected subset of 36 galaxies, nine in each redshift interval of width 0.1. We fit the original window, 3850--4666.1\,\AA, 3604--4666.1\,\AA\ and the full available window to the same galaxies. Each uses the same calibration prior with lower limit 0.1 per cent. We retain the original narrow fit with its 1 per cent limit as an additional comparison.
+
+\begin{table}
+\centering
+\caption{Paired LEGA-C refits of 36 galaxies. The entries are the medians of the mass-weighted ages (Gyr), iron abundances and $\alpha$ enhancements (dex), and the fitted slope. The first four rows use 15\,Gyr grids. The two wide rows have identical input pixels.}
+\label{tab:lewindows}
+\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{lrrrr}
+\hline
+Window (\AA) & $\tmw$ & $\feh$ & $\afe$ & $C$ \\
+\hline
+4074.5--4666.1 & 8.27 & $-0.41$ & 0.13 & $0.325\pm0.559$ \\
+3850--4666.1   & 7.43 & $-0.42$ & 0.12 & $0.498\pm0.521$ \\
+3604--4666.1   & 8.07 & $-0.61$ & 0.10 & $0.372\pm0.527$ \\
+Wide           & 6.39 & $-0.43$ & 0.08 & $-0.571\pm0.583$ \\
+Wide, 9 Gyr    & 5.03 & $-0.40$ & 0.07 & $-0.360\pm0.324$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Every extension preserves the fluxes and errors of the pixels in the shorter interval. The lower bound on the noise floor has little effect on the slope in this comparison. Reducing it from 1 to 0.1 per cent in the original window changes $C$ by $+0.002\pm0.056$. Extending the blue limit from 3850 to 3604\,\AA\ then reduces the mean $\feh$ by $0.159\pm0.021$\,dex and increases the mean age by $0.85\pm0.15$\,Gyr (Table~\ref{tab:lewindows}). The mean iron change grows from $-0.071$\,dex in the lowest redshift bin to $-0.235$\,dex in the highest.
+
+Extending the red limit beyond 4666.1\,\AA\ has the opposite effect. The mean $\feh$ rises by $0.154\pm0.022$\,dex and the mean age falls by $1.65\pm0.26$\,Gyr. Thirty of 36 ages decrease. The changes in iron and age have a rank correlation of $-0.89$. The lowest redshift bin gains an average of 1537 fitted pixels and its ages fall by 2.41\,Gyr. The highest gains 307 pixels and its ages fall by 0.64\,Gyr. The age changes in the two intermediate bins are $-1.36$ and $-2.19$\,Gyr. The paired change of slope is $-0.943\pm0.366$ (95 per cent interval $-1.646$ to $-0.219$). The change includes the new features and the rescaling of the calibration polynomial to the fitted interval.
+
+At fixed wide coverage, shortening the oldest age from 15 to 9\,Gyr lowers the mean age by $1.40\pm0.17$\,Gyr. The number of median ages above $\tu$ falls from 14 to five. The paired change of slope, $+0.211\pm0.272$, is unresolved.
+
+\subsection{Moving the wavelength limits on unchanged galaxies}
+\label{sec:transfer}
+
+% First ten pairs inspected before the transfer calculation. Subsequent pairs use the same selection and spectral limits. No slope enters the definition of a correction.
+We test the effect of coverage on the 60 SDSS galaxies of Section~\ref{sec:noise}. In four LEGA-C redshift intervals of width 0.1 we measure the median first and last fitted rest wavelengths. At the two extremes these are 3809--5295 and 3604--4735\,\AA, rounded to the nearest \AA. The median redshifts are 0.670 and 0.929. We fit the \emph{same} SDSS galaxies over both intervals. Their redshifts, photometry, native pixels and errors are unchanged. A galaxy thus has the same true age in the two fits. Only the fitted interval and quantities defined on that interval change. We do not shift, rescale or degrade any galaxy.
+
+In the first ten pairs, all ten ages decrease on moving from the high-redshift coverage to the low-redshift coverage. The mean difference is $-2.59\pm0.34$\,Gyr. This motivated a test of whether the measured change of window can account for the size of the LEGA-C discrepancy. We report these ten and the other fifty separately.
+
+For a fitted quantity $y$ we measure the mean offset $d_j=\langle y_{ij}-y_{i,\mathrm{wide}}\rangle_i$ between the restricted and full SDSS fits, at each of the two limits $j$. Let $x_j$ be the median $-\ln(1+z)$ of the corresponding LEGA-C bin. We test the interpolation
+\begin{equation}
+ d(x)=d_1+(d_4-d_1)\frac{x-x_1}{x_4-x_1}.
+ \label{eq:transfer}
+\end{equation}
+We use the same line outside the two medians and subtract $d(x)$ from each LEGA-C estimate. The change to $B$ is exactly $-(d_4-d_1)/(x_4-x_1)$. No cosmic time, published abundance or desired slope enters this calculation. We resample both sets of galaxies independently, keeping the windows of each SDSS spectrum together. We hold the two reference redshifts fixed.
+
+The test assumes that the effect of truncating an SDSS spectrum transfers to a different population and instrument. We check the interior of the interpolation with the median limits of the middle two LEGA-C bins, 3695--5101 and 3604--4884\,\AA. We use these data to measure departures from equation~(\ref{eq:transfer}). They do not determine the line. A shift of fitted medians cannot repair the underlying star formation histories.
+
+All of the remaining 50 ages decrease in the same test. The mean difference is $-2.86\pm0.17$\,Gyr (95 per cent interval $-3.21$ to $-2.54$). All 50 iron abundances and all 50 $\alpha$ enhancements increase. Their mean changes are $+0.355\pm0.012$ and $+0.204\pm0.012$\,dex. A change in population mix cannot produce these paired differences. Using these 50 pairs in equation~(\ref{eq:transfer}) raises the LEGA-C slope from $-0.590$ to $1.545\pm0.273$.
+
+Using all 60 controls gives a mean age change of $-2.82\pm0.15$\,Gyr and shifts the LEGA-C estimates to $B=13.85\pm2.51$\,Gyr and $C=1.512\pm0.268$. The shifted slope exceeds the target even though its 95 per cent interval extends down to 0.99. The line extrapolates in redshift for 78 galaxies. After the shift 149 median ages exceed $\tu$ and eight values of $\afe$ exceed the upper grid limit. We do not clip these estimates.
+
+We can assess this transfer independently of a cosmological model using the same-galaxy comparisons in Section~\ref{sec:cross}. The iron differences from \citet{Cheng2025} in the lowest and highest redshift bins change from $-0.16$ and $-0.56$ to $-0.22$ and $-0.20$\,dex. The redshift dependence is much smaller, but 220 of 246 iron estimates still lie below the comparison value. The median age excess grows from $1.53\pm0.16$ to $2.77\pm0.25$\,Gyr. For the mass-weighted ages from BaStA the excess grows from $1.93\pm0.26$ to $3.91\pm0.35$\,Gyr. These errors include sampling variation in both the controls and the matched objects.
+
+We check the similarity of the samples using the median of $F_j/(s_j\sqrt{\Delta\lambda_j})$ in their common interval 4074.5--4666.1\,\AA, with rest-frame pixel widths in \AA. This measure of signal-to-noise per \AA\ ignores correlations between pixels. It has medians of 19.8 and 39.3 in SDSS and LEGA-C. The mean age changes in the lower and upper halves of the SDSS distribution are $-2.54$ and $-3.10$\,Gyr. Of 347 LEGA-C galaxies, 124 lie within the control range and only six also lie within the control range of velocity dispersion.
+
+In the 124 objects we replace each mean offset in equation~(\ref{eq:transfer}) by a linear regression on the logarithm of this signal-to-noise measure in SDSS. The slope before either transfer is $0.285\pm0.356$. The simple transfer gives $2.392\pm0.373$ and the regression gives $2.531\pm0.364$, a paired change of $+0.139\pm0.153$. We hold the signal-to-noise limits fixed in this calculation. Allowing for spectral quality in this way does not resolve the excess. The window test identifies a bias large enough to reverse the sign of the observed slope. It does not supply a universal correction.
+
+\subsection{Predicting the missing red spectrum}
+\label{sec:redtest}
+
+The two restricted fits in Section~\ref{sec:transfer} disagree on both age and abundance. We can test their predictions on the SDSS spectrum redward of 5295\,\AA. Neither fit used these pixels. Both used the same broad-band fluxes, which include light from this region. We refer to the two windows by the LEGA-C redshift they represent, low or high. Both fits use the original SDSS redshift.
+
+% Re-evaluate on the full grid. PCG64(20261214) permutation for the exchanges.
+For each fit we recompute the stellar spectrum on the full SDSS grid. We use the pointwise median of 128 predictions at evenly spaced midpoints of the cumulative nested weights. In each test interval we refit only a multiplicative Chebyshev polynomial and non-negative emission fluxes. The gas lines use the catalogue redshift and dispersion for both predictions. We keep line templates whose maximum in the interval exceeds $10^{-4}$ of their maximum on the full grid. We minimize the sum of squared residuals in units of the statistical errors by bounded linear least squares. We divide by the number of tested pixels, without using the fitted noise term. This tests the shape of the stellar spectrum conditional on a new continuum and emission fit.
+
+With a quadratic polynomial, the mean score in 3604--3809\,\AA\ favours the high window by $0.037\pm0.004$ per pixel. In 4735--5295\,\AA\ it favours the low window by $0.352\pm0.030$. Each test favours the fit that included the pixels. The common interval 3809--4735\,\AA\ gives a difference of $0.000\pm0.005$ with this polynomial. In that interval the sign of the difference changes between orders one and four.
+
+\begin{table}
+\centering
+\caption{Test on 964--1238 pixels per SDSS galaxy beyond both fitted windows. The change is the mean reduction in squared residual per pixel relative to the high window. The last column counts individual improvements out of 60. Each row uses a sixth-order polynomial.}
+\label{tab:redtest}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\hline
+Parameters taken from low window & Change & $N$ \\
+\hline
+All & $+0.169\pm0.017$ & 60 \\
+Iron and enrichment rate & $+0.094\pm0.011$ & 59 \\
+$\afe$, $\cfe$, $\nfe$ & $+0.105\pm0.012$ & 59 \\
+All five abundance parameters & $+0.182\pm0.019$ & 60 \\
+Star formation rate ratios & $-0.044\pm0.005$ & 4 \\
+Remaining parameters & $+0.002\pm0.003$ & 30 \\
+\hline
+\end{tabular}
+\end{table}
+
+The independent red interval favours the low window in all 60 objects (Table~\ref{tab:redtest}). The mean scores are 1.054 and 1.223 for the low and high windows. With a tenth-order polynomial the difference is $0.088\pm0.009$, with the same sign in 59 objects. Dividing this region at 5890 and 6485\,\AA\ and fitting a quadratic to each part gives a difference of $0.130\pm0.013$ over all three parts. Each part favours the low window on average.
+
+To isolate the source of this difference we pair the two sets of predictions in random order within each galaxy. Starting from the high-window parameters we replace one group at a time with its low-window values. We recompute the enrichment history and spectrum in every case. The five abundance parameters set the mean iron abundance, its variation with formed mass, and the ratios of $\alpha$ elements, carbon and nitrogen to iron. Changing these parameters alone recovers the improvement. Changing only the rate ratios makes the prediction worse in 56 galaxies. The effects do not add linearly. The exchanges break posterior correlations and do not constitute new fits. They identify the abundance difference as the main cause of the failure to predict the red spectrum. They cannot establish the absolute age of the population.
+
+Repeating the exchange with 256 predictions and an independent pairing changes the mean improvement for all five abundance parameters to $0.184\pm0.018$. It is positive in 59 objects. Replacing only the rate ratios again makes 56 predictions worse.
+
+\subsection{Residuals at the same rest wavelengths}
+\label{sec:residuals}
+
+As a check for common spectral errors, we average residuals over 4\,\AA\ rest-frame intervals within each galaxy. We then take the median across galaxies. We retain intervals between 3604 and 5300\,\AA\ with at least 50 contributors in each of SDSS and LEGA-C. Across these 395 intervals the two median spectra of $(F-\hat F)/\hat F$ have a Pearson correlation of 0.773. Using $(F-\hat F)/s$ with the statistical errors gives 0.790. Neighbouring intervals are correlated.
+
+The largest absolute median residual in units of the statistical error occurs in the same interval in both surveys, centred on 4646\,\AA. The fractional residuals there are $-5.08$ and $-3.68$ per cent in SDSS and LEGA-C. The root mean square of the median LEGA-C residuals in units of the statistical error is 0.37 over 4074--4666\,\AA, 0.45 over 4666--4728\,\AA\ and 0.26 over 4728--5300\,\AA. \citet[fig.~11]{Conroy2014} also report structure in residuals near 4500 and 4675\,\AA\ with a different model. The correspondence across surveys is consistent with a common error in the fitted spectra. It does not identify a particular absorber or establish the accuracy of the library beyond 4728\,\AA.
+
+We test an additional wavelength-dependent error term, motivated by the photometric template error method of \citet[section~2.3]{Brammer2008}. We use the absolute median fractional SDSS residual in each 4\,\AA\ interval between 3604 and 6000\,\AA, setting it to zero where fewer than 50 SDSS galaxies contribute. For the 36 LEGA-C spectra we multiply this fraction by the original predicted flux and add the result in quadrature to the statistical error before refitting. This changes the weights without subtracting a signed correction from the data. The diagonal term cannot describe correlations between neighbouring pixels.
+
+We also test a correction to the mean predicted spectrum, following the use of a training set to correct spectral templates \citep[cf. section~3.2 of][]{Feldmann2006}. We leave out all 60 SDSS controls. The remaining 441 galaxies define a signed median fractional residual $r(\lambda)$ in 563 intervals with at least 50 contributors. Dividing the flux and its statistical error by $1+r$ in the 60 controls reduces the root mean square of their median fractional residuals against the original predictions from 2.17 to 0.57 per cent. This comparison holds the original model fixed. It tests reproducibility of the residual, without fitting any age trend.
+
+The full correction is too large for LEGA-C. We reserve the 36 test galaxies and use the other 311 to regress the median LEGA-C residual on $r$, with zero intercept. The coefficient is 0.484 over 413 intervals. In the 358 intervals with at least ten test spectra, the original root mean square of 1.62 per cent becomes 1.26 per cent with this coefficient and 1.91 per cent with coefficient one. The scale of a common residual need not be the same in two surveys.
+
+\subsection{Defective pixels and repeat observations}
+\label{sec:repeat}
+
+% See data/raw/legac_dr3/ESO_DR3_release_description.pdf, p. 5. No rejection based on age or spectral residuals.
+We test the sensitivity to the spectral quality flags. The LEGA-C release uses a large second derivative as a sign of a defective pixel.\footnote{\url{https://www.eso.org/rm/api/v1/public/releaseDescriptions/185}, p.~5.} Some pixels with zero quality flag and positive quoted error still show extreme excursions. For example, at one such pixel in M2\_210716 the flux is negative by 132 quoted errors. In a separate fit we exclude pixels with $F_i<-5s_i$ or
+\begin{equation}
+ |F_{i-1}-2F_i+F_{i+1}| >
+ 8\sqrt{s_{i-1}^2+4s_i^2+s_{i+1}^2}.
+\end{equation}
+Here $F_i$ and $s_i$ are the native flux density and error per unit wavelength. The second condition requires three adjacent valid pixels. These thresholds are specific to this test. They flag 292 pixels in 58 spectra before the wavelength masks. We leave all other fluxes, errors and galaxies unchanged. Of these pixels 270 enter the wide fit across 53 spectra. In the 58 refits the median absolute age change is 0.20\,Gyr. Seven changes exceed 1\,Gyr. Replacing all 58 results in the full sample gives $C=-0.623\pm0.242$, a paired change of $-0.033\pm0.062$. These defects explain individual failures but have little effect on the sample slope.
+
+% Cross-check observed flux, error, wavelength and photometry arrays on the intersection of masks.
+Eight pixels out of 3602 in M11\_215711 pass the survey flags but fail the additional test. One has $F_i/s_i=-108$. Removing just these eight changes the median age from 11.44 to 5.11\,Gyr. The inferred mass fraction in the last bin falls from 0.62 to 0.04. The fitted noise floor falls from 10.0 to 3.5 per cent, and the photometric $\chi^2$ per band falls from 14.5 to 1.7 with the photometry unchanged. In M11\_245864 the rejection of 21 pixels out of 3643 changes $\afe$ from 0.55 to 0.20 and the photometric $\chi^2$ per band from 48.0 to 0.79. The median age increases from 7.71 to 8.84\,Gyr in this case. A poor photometric fit can originate in the spectrum, and cleaning defective pixels does not move all ages in one direction.
+
+
+\subsection{Spectra and catalogue photometry}
+\label{sec:fluxchecks}
+
+% LEGA-C DR3 air to vacuum. Flux per Angstrom times 1e-19. Interpolate over invalid pixels, convolve with hsc_i as in scripts/manga_aperture_spectra.py.
+For each LEGA-C galaxy we compare the HSC $i$ flux in the adopted catalogue to a synthetic measurement from the spectrum. The full filter lies inside the valid wavelength limits for 343 of 347 galaxies. The median ratio of synthetic to measured flux across all galaxies is 1.02 for the 163 objects with Classic photometry and 0.88 for the 184 with COSMOS2025 photometry. For four objects the ratio lies outside 0.5--2. All four cover the filter. In M20\_84014 the spectrum gives $0.58\,\mu{\rm Jy}$, whereas the Classic and Farmer measurements are 10.07 and $10.32\,\mu{\rm Jy}$. In M4\_120661 the spectrum gives $5.49\,\mu{\rm Jy}$, whereas COSMOS2025 and Classic give 1.12 and $9.99\,\mu{\rm Jy}$. These are conflicts in the input fluxes before any stellar fit.
+
+% GAMA DR4 gkv flux_gt and flux_err_gt in Jy. results/gama-hunt-clock/{part11,g-band-check}.
+For these four galaxies we rescale the spectral flux and its statistical error by the same constant to match the adopted $i$ measurement. We retain every pixel mask and photometric measurement. Three ages change by at most 0.16\,Gyr. In M20\_84014 the scale factor is 17.48. The fitted fractional noise term rises by the same factor, from 0.276 to 4.82 per cent. This is expected because the term multiplies the uncalibrated model flux, whereas the polynomial multiplies the prediction.
+
+For M4\_120661 the scale factor is 0.204. The original fit reaches the 10 per cent upper limit on the fractional noise term. The new value of 5.20 per cent would require 25.5 per cent in the original units at fixed stellar model. The new age rises from 7.80 to 11.63\,Gyr. The photometric $\chi^2$ per band remains high at 14.1. A scalar correction cannot resolve the conflict between the catalogues. The calibration coefficient priors also change their effect under this rescaling. Substituting these four ages in the full sample changes $C$ by $+0.002\pm0.005$.
+
+The largest such conflict in GAMA is the $g$ measurement for CATAID 143600 at $z=0.144$. Its flux is $0.0136\pm0.0142\,\mu{\rm Jy}$. Convolving the $r$-normalized spectrum with the same $g$ response gives 19\,488 times this value. The corresponding ratio in $i$ is 1.04. In the other 189 galaxies the $g$ ratio ranges from 0.68 to 1.13. We omit just this $g$ measurement and retain the galaxy. Other low-significance fluxes remain in the fit.
+
+With the discrepant band included, the mean $\chi^2$ per photometric band for this galaxy is 74\,786 and the median calibration multiplier across fitted pixels is 18.29. Omitting the band reduces these to 0.61 and 1.01. The estimates of $(\feh,\afe)$ change from $(-0.58,+0.60)$ to $(+0.01,+0.24)$ and the mass-weighted age changes from 11.61 to 10.83\,Gyr. The full-sample slope changes from 0.592 to 0.590. The photometric discrepancy accounts for an extreme abundance estimate but has little effect on the clock.
+
+\subsection{Changing photometry at fixed spectrum}
+\label{sec:swap}
+
+In the 170 GAMA galaxies with both sets of photometry (Section~\ref{sec:hunt}), we verify equality of every spectral flux, uncertainty, wavelength and fit mask within each pair. Switching to SDSS and forced WISE photometry raises $C$ from $0.653\pm0.120$ to $1.244\pm0.123$. The paired change is $+0.590\pm0.088$ (95 per cent interval 0.424--0.766). The gradient $B$ increases by $7.61\pm1.17$\,Gyr. The remaining 20 galaxies have a very uncertain slope of $0.01\pm0.60$ with GAMA photometry. They enter the 190-object result but cannot enter this test.
+
+The age change depends on redshift. For the 40 galaxies at $z<0.12$ the mean change is $+0.10$\,Gyr. In the 91 galaxies at $0.12\le z\le0.24$ and the 39 above this redshift it is $-0.79$ and $-1.36$\,Gyr respectively. The rank correlation of the change in age with the change in mass fraction in the oldest bin is 0.83. The median paired changes in $\feh$ and $\afe$ are only $-0.003\pm0.001$ and $+0.010\pm0.003$\,dex. The median fraction of mass above the reference cosmic age falls from 0.33 to 0.28.
+
+We repeat the age decomposition of Section~\ref{sec:noise}. For posterior mean ages the increase in $C$ is $0.596\pm0.088$. The change in the mass fraction of the last bin contributes $0.207\pm0.039$ and the change in mean age of all remaining mass contributes $0.389\pm0.058$. Thus redistribution of mass below the oldest bin supplies about two thirds of the photometric effect.
+
+We remove the five shared spectra from the SDSS comparison sample. Its remaining 496 galaxies give $C=1.251\pm0.082$. The difference between the matched GAMA slope and this value changes from $-0.597\pm0.145$ to $-0.007\pm0.148$ on changing photometry. Restricting GAMA to the SDSS redshift range leaves 150 galaxies. The corresponding differences are $-0.533\pm0.201$ and $+0.221\pm0.199$. These errors resample the two disjoint selections separately. The photometry can account for most of the observed difference in the full samples. Agreement after this change still leaves both slopes above unity.
+
+\subsection{The near-ultraviolet measurement}
+\label{sec:uv}
+
+% Six groups 3, 5, 6, 8, 10, 12. All fits of a galaxy share the GAMA spectral normalization.
+Table~\ref{tab:guv} resolves the difference into three changes on the same 79 galaxies. Removing a single band, NUV, accounts for $0.468$ of the total change of $0.683$. Removing the four near-infrared bands produces a further, smaller change. Replacing the seven remaining bands gives a change consistent with zero. These increments refer to this particular order of removal. They need not be additive in another order.
+
+\begin{table}
+\centering
+\caption{Photometry changes at fixed SDSS spectrum. The 79 GAMA galaxies are common to every row. Each $\Delta C$ is measured relative to the preceding row. The final column is the median fraction of formed mass above the reference cosmic age.}
+\label{tab:guv}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\hline
+Photometry & $C$ & $\Delta C$ & $f_{>\tu}$ \\
+\hline
+GAMA, 12 bands & $0.607\pm0.190$ & & 0.32 \\
+Remove NUV & $1.075\pm0.212$ & $+0.468\pm0.136$ & 0.28 \\
+Remove $YJHK_{\rm s}$ & $1.198\pm0.206$ & $+0.124\pm0.047$ & 0.27 \\
+SDSS and WISE & $1.290\pm0.185$ & $+0.092\pm0.073$ & 0.27 \\
+\hline
+\end{tabular}
+\end{table}
+
+The difference arises mainly at higher redshift. Adding NUV back to the eleven-band fit changes the mean age by $-0.06$\,Gyr at $z<0.12$, by $+1.02$\,Gyr at $0.12\le z\le0.24$ and by $+0.93$\,Gyr above that range. These groups contain 18, 43 and 18 objects. We compare the NUV measurement to its posterior median prediction from the eleven-band fit. The rank correlation between the age change and the flux residual divided by its observational error is 0.87. The median residual in those units rises from $-1.35$ to $+8.80$ and $+9.23$ in the three groups. This normalization omits predictive uncertainty.
+
+% galex_NUV has zero response to the fitted gas lines for all 79 spectra. Stratified resampling at 256 posterior CDF midpoints.
+To see how a higher ultraviolet flux can favour an older population, we project the stellar spectrum of each group of age bins through the NUV filter, retaining the abundances and dust attenuation of each draw. We use 256 equally spaced quantiles of the cumulative nested weights in sample order. The fitted emission lines contribute zero to this filter. The sum over groups reproduces the complete NUV prediction to within $2\times10^{-6}$ in relative flux in every draw.
+
+With NUV included, the median of the posterior mean mass fractions between 30 and 100\,Myr is only 0.125 per cent, yet these stars supply a median of 75 per cent of the model NUV flux. Without NUV the corresponding numbers are 0.024 and 23 per cent. Summed over stars younger than 100\,Myr the two light fractions are 77 and 38 per cent. The mean fraction of mass between 0.906 and 5.281\,Gyr falls by 0.089 when NUV is included. The mean fraction above 5.281\,Gyr rises by the same amount to the quoted precision. The shift towards older ages therefore comes from redistribution among the older bins, even though a small young component supplies the ultraviolet light.
+
+% Integrate the Gaussian likelihood of the omitted measurement over each eleven-band posterior. Same 10^-30 weight tolerance as the gas test.
+We check the direct refits by multiplying the nested weights of the eleven-band fits by the NUV likelihood. We recompute the continuum for every draw with normalized weight above $10^{-30}$. The effective sample size $1/\sum_i w_i^2$ after normalization falls below 100 for 39 of the 79 galaxies and below ten for 21. The median absolute age difference between reweighting and refitting is 0.17\,Gyr in the 40 best supported objects and 0.69\,Gyr in the other 39. We use direct refits for Table~\ref{tab:guv}.
+
+\subsection{Two reductions of the same ultraviolet images}
+\label{sec:uvcat}
+
+% data/raw/gama_hunt2026/matched_photometry.csv (SHA256 9808fc25c489265f0167f3a5cf218c8d593f177e4f8e77bbd3bc7d29fdcd182d).
+The NUV selection and the original fits use different flux estimates. The selection uses the best magnitude in \href{https://www.gama-survey.org/dr4/schema/table.php?id=189}{GalexMainv02}. The fits use the total flux in \href{https://www.gama-survey.org/dr4/schema/table.php?id=682}{gkvInputCatv02}, measured by \textsc{ProFound} with a global sky estimate. We multiply the \href{https://www.gama-survey.org/dr4/schema/dmu.php?id=38}{GALEX flux and error} in $\mu{\rm Jy}$ by $10^{0.4 A_{\rm NUV}}$, using the survey foreground extinction for each galaxy. The \textsc{ProFound} values in Jy already include this correction.
+
+For the 190 galaxies the median ratio of the global-sky NUV flux to the selection flux is $2.23\pm0.12$. It exceeds one in 169 objects. The median paired excess is $4.32\pm0.52\,\mu{\rm Jy}$. In 123 galaxies the absolute difference exceeds three times the quadrature sum of the two errors, even after adding a five per cent floor to each. The measurements share imaging, so these ratios are descriptive. With the local sky estimate in the same catalogue the median ratio falls to $1.36\pm0.09$. \citet{Bellstedt2020} favour the global estimate for extended haloes and the local estimate for very faint objects near noisy regions. A low NUV flux alone does not distinguish these cases. The independently deblended \href{https://www.gama-survey.org/dr4/schema/table.php?id=519}{LAMBDAR} fluxes give $1.21\pm0.04$ in 189 matches. The median quoted errors before adding the floor are 0.40, 0.75 and $2.71\,\mu{\rm Jy}$ for the global-sky, selection and LAMBDAR fluxes respectively.
+
+One catalogue identifier can have several entries where tiles overlap. Taking the first row for each identifier gave 26 different matches from those specified by \href{https://www.gama-survey.org/dr4/schema/table.php?id=683}{gkvGamaIIMatchesv01}. Using the preferred match for all 190 still gives a median NUV ratio of 2.23. The choice of sky background accounts for part of the discrepancy. Neither the ordering of duplicate rows nor the conversion between Jy and $\mu{\rm Jy}$ explains it.
+
+% gkvInputCatv02 joined by the original uberID rather than CATAID. N100 is the detection segment size.
+The absolute NUV excess falls from a median $11.58\,\mu{\rm Jy}$ below $z=0.12$ to $1.93\,\mu{\rm Jy}$ above $z=0.24$. It correlates with the number of pixels in the detection segment ($r_{\rm S}=0.48$). The flux \emph{ratio} has little rank correlation with redshift ($r_{\rm S}=-0.08$). The strong redshift dependence of the age change in Section~\ref{sec:uv} therefore cannot be inferred from a trend of increasing flux ratios. Replacing global by local sky subtraction reduces the flux in 144 objects, by a median of $1.84\pm0.40\,\mu{\rm Jy}$ over all 190.
+
+We test the selection flux and its uncertainty in place of the original NUV measurement. We keep the eleven other measurements, every spectral pixel and the aperture scale fixed, with the same exception for the $g$ band of 143600 as in Section~\ref{sec:fluxchecks}. We distinguish the 79 galaxies used to identify the NUV effect from the other 111. Selecting the sample on the alternative measurement makes this a test of consistency between reductions. The selection does not provide a true NUV flux.
+
+We compare all three NUV measurements with the same eleven-band predictions for the 79 galaxies. The median predicted-to-measured flux ratios are 0.38, 0.90 and 0.85 for the global-sky, selection and LAMBDAR measurements. For each measurement $F$ with error $s$ we calculate the posterior mean of $\Phi[(F-\hat F)/s]$ over the predicted fluxes $\hat F$ of the omitted band. In a calibrated Gaussian measurement model this gives the quantile of the observation in its predictive distribution. The central 95 per cent intervals cover 39, 56 and 61 of the 79 measurements, respectively. The larger LAMBDAR errors contribute to the wider predictive intervals. All three reductions show discrepancies.
+
+% GalexMainv02 BEST_FLUX_FUV and BEST_FLUXERR_FUV, GalacticExtinctionv03 A_FUV. No cut on signal-to-noise. FUV excluded from the likelihood throughout.
+FUV provides a second check. We exclude nine GalexMain entries where flux and error are both $+99$ or both $-99$ in the original units. Of the remaining 181, the global-sky FUV flux exceeds the GalexMain estimate in 179. It also exceeds the LAMBDAR estimate in all 189 matches. The respective median fluxes in the three catalogues are 7.61, 1.32 and $0.86\,\mu{\rm Jy}$. On the 79 test galaxies the median FUV prediction falls from 4.12 to $0.58\,\mu{\rm Jy}$ on removing NUV. The median prediction minus measurement for the 76 GalexMain matches changes from $+2.26$ to $-0.03\,\mu{\rm Jy}$. Against the original global-sky FUV measurements it changes from $-3.53$ to $-4.60\,\mu{\rm Jy}$. An apparent improvement in predicting the omitted ultraviolet band thus depends on the reduction used to test it.
+
+There is a separate stellar uncertainty. \citet{Phillipps2020} find a range of NUV colours consistent with an ultraviolet upturn even in a passive GAMA sample at $z<0.05$. This does not establish the source of the ultraviolet light in our galaxies. The limited horizontal branch in the stellar models (Section~\ref{sec:hunt}) means that we cannot identify the inferred 30--100\,Myr component with recent star formation on the NUV flux alone. We therefore also test removal of both ultraviolet bands in the remaining 111 galaxies, regardless of the measured colour.
+
+\subsection{An optical clock}
+\label{sec:light}
+
+% scripts/per_galaxy_diagnostics.py optical_light_draws. The first moment is integrated before summing over the SSP grid.
+The mass-weighted age is sensitive to a faint old component. We also measure the age using intrinsic stellar light in the common interval 4074.5--4666.1\,\AA\ (Section~\ref{sec:cheng}). All fitted spectral pixels and photometry still constrain each history. The interval defines the weights only. For a constant rate $\psi_i$ in bin $i$, let $[a_{ij},b_{ij}]$ be its non-empty overlap with stellar age cell $j$. The light in this interval is
+\begin{equation}
+ L_{ij}=\psi_i(b_{ij}-a_{ij})\int_{\nu_1}^{\nu_2} \ell_{\nu,ij}\,{\rm d}\nu,
+\end{equation}
+where $\ell_{\nu,ij}$ is the intrinsic luminosity density per unit formed mass at the abundance of bin $i$. We weight the interval midpoint by $L_{ij}$ and take the posterior median of the resulting age.
+
+The 501 SDSS galaxies give $C=0.978\pm0.067$. This is a reduction of $0.276\pm0.030$ relative to the mass-weighted clock. The same prescription gives $0.428\pm0.097$ in GAMA, $-0.548\pm0.198$ in wide-window LEGA-C and $0.415\pm0.052$ for the fixed-grid catalogue-redshift JWST sample. It therefore does not reconcile the surveys.
+
+The SDSS value passes the numerical slope criterion but fails two controls. In the 60 galaxies of Section~\ref{sec:noise} the light-weighted slope is $1.097\pm0.169$ at the original signal-to-noise ratio. Changing only the errors lowers it by $0.518\pm0.073$. With added noise it falls by $0.569\pm0.134$. In the simulated SDSS data of Section~\ref{sec:sdssmock} the constant-age input gives $0.288\pm0.146$ and the coeval input gives $1.079\pm0.147$. The paired response is $0.791\pm0.041$, compared with 1.000 for the corresponding input light-weighted ages. Agreement of either the observed slope or the coeval slope with unity would overlook this loss of sensitivity.

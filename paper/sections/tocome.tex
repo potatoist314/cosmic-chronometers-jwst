@@ -1,14 +1,68 @@
-\section{Fits in preparation}
-\label{sec:tocome}
+\section{The wide-window clock on a fixed age grid}
+\label{sec:fixed}
 
-\subsection{A solar lower bound on the iron abundance}
-% to come: LEGA-C and SDSS refits with [Fe/H] >= 0 in the prior; configurations in results/feh-lower-bound-2026-12-03/legac/experiment.json and results/feh-lower-bound-2026-12-03/sdss/experiment.json, prepared, plan waiting for Liu Hao's review, not run (notes/weekly/2026-12-03.md, Open).
+For each survey we use the widest of the adopted spectral intervals available for that galaxy (Table~\ref{tab:runs}). We use catalogue redshifts, the 0.3\,dex continuity prior, time-dependent iron abundance and the same age statistic for all four surveys. We keep the full selections, including objects with discrepant abundance estimates. We omit one discrepant photometric measurement in GAMA (Section~\ref{sec:fluxchecks}). We report the results of the kinematic and pixel tests separately.
 
-\subsection{The Hunt et al. GAMA chronometers}
-% to come: Ceridwen fits of the 192 rebuilt Hunt, Pimbblet & Benoit (2026) galaxies, data in data/raw/gama_hunt2026/. Settings discussed, nothing fitted: [Fe/H] 0 to +0.5, C and N free, metallicity evolution, cosmology-independent bins, widest common window over z 0.02-0.30 (notes/weekly/2026-12-10.md, Open).
+\begin{table*}
+\centering
+\caption{Age gradients of the four samples. $C$ compares the fitted ages with reference cosmic times. $B$ is the gradient against $-\ln(1+z)$ from equation~(\ref{eq:freeclock}). The three predictions of $B$ assume passive ageing and a common mean formation time within each sample. The first uses the reference model and the others vary the dark energy parameters $(w_0,w_a)$. All gradients $B$ are in Gyr. Errors are galaxy bootstrap standard deviations.}
+\label{tab:gradients}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+Sample & $N$ & $C$ & Measured $B$ & Reference $B$ & $(-0.9,+0.3)$ & $(-1.1,-0.3)$ \\
+\hline
+SDSS   & 501 & $1.254\pm0.082$ & $16.60\pm1.08$ & 13.25 & 13.03 & 13.47 \\
+GAMA   & 190 & $0.590\pm0.125$ & $7.67\pm1.62$  & 13.03 & 12.79 & 13.28 \\
+LEGA-C & 347 & $-0.590\pm0.243$ & $-5.70\pm2.26$ & 9.29 & 8.87 & 9.65 \\
+JWST   &  57 & $0.496\pm0.088$ & $1.90\pm0.33$  & 3.79 & 3.66 & 3.85 \\
+\hline
+\end{tabular}
+\end{table*}
 
-\subsection{JWST on the cosmology-independent bins}
-% to come: JWST 57 on the cosmology-independent bins, and the H0 scan through the bin edges; planned, not run (notes/weekly/2026-12-03.md and 2026-12-10.md, Open).
+\begin{table*}
+\centering
+\caption{Checks on the same fits. Columns give the median age, median half-width of the central 68 per cent age interval, abundances in dex, median fraction $f_{\rm old}$ of formed mass older than the reference Universe (Section~\ref{sec:physical}), number of galaxies with $f_{\rm old} > 0.1$, number with $\tmw>\tu$, median count of fitted pixels and median $\chi^2$ per pixel or band. Ages are in Gyr. A large fraction of mass at implausible ages can coexist with a small formal uncertainty or a good spectral fit.}
+\label{tab:widephysical}
+\small
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+Sample & $\tmw$ & $\delta t$ & $\feh$ & $\afe$ & $f_{\rm old}$ & $N_{>10\%}$ & $N_{\tmw>\tu}$ & $N_{\rm pix}$ & $\chi^2_{\rm spec}/N_{\rm pix}$ & $\chi^2_{\rm phot}/N_{\rm band}$ \\
+\hline
+SDSS & 8.99 & 1.03 & $-0.05$ & $+0.29$ & 0.32 & 488 & 19 & 2708 & 1.02 & 0.37 \\
+GAMA & 9.10 & 1.09 & $-0.03$ & $+0.25$ & 0.33 & 188 & 8 & 2473 & 0.97 & 0.61 \\
+LEGA-C & 5.52 & 1.11 & $-0.31$ & $+0.10$ & 0.28 & 290 & 91 & 3573 & 1.10 & 1.23 \\
+JWST & 1.80 & 0.41 & $-0.18$ & $+0.27$ & 0.21 & 43 & 4 & 1335 & 0.91 & 0.76 \\
+\hline
+\end{tabular}
+\end{table*}
 
-\subsection{The expansion rate}
-% to come: H(z) from the age-redshift relation. Estimator not chosen; candidate estimators compared in results/sigma-split-2026-11-16/more-galaxies-2026-11-17/estimators.csv.
+None of the four point estimates lies between 0.90 and 1.10 (Table~\ref{tab:gradients}). The SDSS and GAMA galaxies have similar redshifts and all use SDSS spectra. The fitted SDSS ages grow too rapidly and the GAMA ages too slowly relative to the reference times. In LEGA-C the fitted ages decrease with increasing cosmic time. The fitted JWST gradient is about half the reference value. The abundance and age checks in Table~\ref{tab:widephysical} give additional reasons to question the absolute ages.
+
+We compare two illustrative flat $w_0w_a$ models with the reference in Table~\ref{tab:gradients}. We retain $H_0=67.66$\,\Hu, $\Omega_{\rm m}=0.30966$ and the photon and neutrino settings of the \textsc{astropy} reference \citep{Planck2020,Astropy2022}. The largest absolute shift in the inferred log mass from the change of distance is 0.032\,dex. No stored sample crosses the mass prior limits under either change. The changes to the predicted gradients are smaller than the discrepancies between prediction and measurement. This comparison is conditional on the sample selection and does not constrain $w_0$ or $w_a$.
+
+\subsection{Which features constrain the fits?}
+\label{sec:coverage}
+
+We compute the fraction of each rest-frame bandpass covered by unmasked pixels, counting partial pixels by their overlap. For $D_n4000$ we use both bands of \citet{Balogh1999}. For H$\beta$, H$\delta_{\rm A}$, H$\gamma_{\rm A}$ and Mg~$b$ we use the central intervals of \citet{Trager1998,Worthey1997}. A band counts when at least half its width is available. This measures coverage only. The fits use the spectrum directly. In particular the calcium masks remove part of the blue $D_n4000$ band.
+
+\begin{table}
+\centering
+\caption{Number of fits covering at least half of each band. The first column of counts requires both sides of the break.}
+\label{tab:bands}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\hline
+Sample & $D_n4000$ & H$\beta$ & H$\delta_{\rm A}$ & H$\gamma_{\rm A}$ & Mg~$b$ \\
+\hline
+SDSS & 498 & 501 & 501 & 501 & 501 \\
+GAMA & 190 & 190 & 190 & 190 & 190 \\
+LEGA-C & 278 & 287 & 342 & 330 & 137 \\
+JWST & 54 & 53 & 57 & 57 & 49 \\
+\hline
+\end{tabular}
+\end{table}
+
+The LEGA-C data have the most fitted pixels per object, yet the usable rest interval changes substantially across this sample. Between $0.60<z<0.70$ and $0.90<z<1.00$ the mean coverage of the H$\beta$ interval falls from 98 to 15 per cent and that of Mg~$b$ falls from 69 per cent to zero. H$\delta_{\rm A}$ and H$\gamma_{\rm A}$ remain accessible to most galaxies (Table~\ref{tab:bands}). Section~\ref{sec:transfer} tests whether the changing coverage itself can produce an age gradient.

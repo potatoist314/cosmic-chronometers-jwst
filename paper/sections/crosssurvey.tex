@@ -71,4 +71,265 @@ To see how firmly the fits exclude solar iron abundance, we took the posterior s
 
 % source: results/cross-survey-2026-12-03/tables.md, table 7 (bound +0.0; galaxies with 30 or more effective samples above the bound)
 Re-weighting the stored SDSS posteriors to keep only samples with $\feh\ge0$ moves the clock value little for the 50 wide-window fits on the Planck bins, from $1.45\pm0.25$ to $1.49\pm0.25$ (mass weighted, Planck). For the 383 of the 501 cosmology-independent fits that have at least 30 effective samples above the bound, it moves from $1.43\pm0.09$ to $1.61\pm0.10$ (mass weighted, cosmology independent) and from $1.34\pm0.13$ to $1.24\pm0.13$ (t90, cosmology independent). These are re-weighted posteriors, not new fits with the bound in the prior.
-% to come: refits with [Fe/H] >= 0 in the prior, results/feh-lower-bound-2026-12-03 (legac, sdss experiment.json prepared, not run); see Section sec:tocome
+
+\subsection{Absolute ages and abundance checks}
+\label{sec:physical}
+
+% For each draw and bin [a,b], mass fraction times clip((b-t_U)/(b-a),0,1).
+% Median of 400 draws, then the median of those medians. Native redshift attribute and astropy Planck18.
+An acceptable mean age can hide an implausible star formation history. For each posterior draw we compute the fraction of mass formed at look-back times greater than the reference $\tu(z)$. In a bin $[a,b]$ that straddles $\tu$, we count the fraction $(b-\tu)/(b-a)$ of its mass. We take the median over draws and then over galaxies. We use this as a diagnostic only, without removing or reweighting draws.
+
+In the SDSS sample only 19 of 501 median ages exceed $\tu$, yet the median fraction of mass above this limit is 0.32. In 488 galaxies it exceeds 0.10. For the narrow LEGA-C fits on the same 15\,Gyr grid the corresponding median is 0.60, and 345 of 347 exceed 0.10. Agreement of the latter slope with unity therefore gives little assurance about the inferred early star formation.
+
+% Beverage et al. 2025, section 4.1. Restrict comparison to the overlapping redshift range, without using this cut for the clock.
+For the 43 JWST galaxies at $z<3$ the Planck fits give median $\feh=-0.15$ and $\afe=+0.29$. \citet{Beverage2025} find a typical $\feh=-0.22$ in their sample of 15 quiescent galaxies at $1<z<3$. For massive local galaxies \citet{Conroy2014} find $[\mathrm{Mg/Fe}]\simeq+0.22$, compared with our median $\afe=+0.29$ in the SDSS sample. These are checks of scale. The samples differ in mass and selection, and a common $\alpha$ enhancement in the grid is not an individual magnesium abundance. A universal solar floor on iron would exclude part of the measured distribution.
+
+% ceridwen/ceridwen/ssps/grid_metadata.py X_ALPHA_MIST25. 85 input_XYZ files in 00095M_dir.
+% Rechecked against rotating_workdirs.tgz md5 8c63c7e2f1859c8d1773aaad348fe1d9.
+We check the conversion to total abundance against the composition used in the evolutionary tracks. For the MIST mixture, with $x_\alpha=0.68749037712$, the corresponding ratio is
+\begin{equation}
+ \zh_{\rm MIST}=\feh+\log_{10}(1-x_\alpha+x_\alpha\,10^{\afe}).
+ \label{eq:mist}
+\end{equation}
+Here total abundance means the logarithm of $Z/X$ relative to the solar composition in the tracks, where $X$ is the hydrogen mass fraction. This expression reproduces the initial $Z/X$ ratios relative to solar for all 85 input compositions of \citet{Dotter2026} to within $2\times10^{-11}$\,dex.\footnote{\href{https://doi.org/10.5281/zenodo.15232687}{MIST model inputs}, \texttt{input\_XYZ} in each \texttt{00095M\_dir} of the rotating models.} The check concerns the input chemical mixture, irrespective of which isochrones are available in the spectral grid. The carbon and nitrogen corrections to the spectrum do not alter these compositions.
+
+For each nested sample we apply equation~(\ref{eq:mist}) and the linear conversion of \citet{Thomas2003} to the same fitted abundances. The medians of the posterior medians in SDSS are $+0.165$ and $+0.217$\,dex, respectively. The corresponding pairs are $+0.164$ and $+0.212$ in GAMA, $-0.276$ and $-0.280$ in wide-window LEGA-C, and $+0.042$ and $+0.098$ in the fixed-grid catalogue-redshift JWST fit. The two conversions differ by about 0.05\,dex for SDSS, GAMA and JWST and by less than 0.01\,dex for LEGA-C. It cannot explain a difference in \feh\ itself.
+
+
+\subsection{A missing point in the stellar grid}
+\label{sec:corner}
+
+% ceridwen/ceridwen/ssps/grid_metadata.py, chash-v1:3b386b55 (parent), 46cb4109 (nebular).
+% FSPS 05b5e550ddd7ffb1e71102b75cfbfdf057c211fd. The two tree entries share blob 4f54baed9c58.
+\citet[section~2.1]{Dotter2026} exclude the combination $\feh=+0.5$, $\afe=+0.6$ from the MIST models. In the FSPS source tree the isochrones at $\afe=+0.4$ and $+0.6$ at this iron abundance are identical files.\footnote{\url{https://github.com/cconroy20/fsps/tree/05b5e55/ISOCHRONES/MIST}, entries with names starting with \texttt{isoc\_feh\_p050\_afe\_p4} and \texttt{p6}.} The stellar grid has an exclusion for this corner in the \textsc{Ceridwen} metadata. The addition of nebular emission changes the grid's content hash. The new hash has no such entry, and the derived file does not carry the exclusion. All 60 stellar age planes above the nebular age limit are identical to those of the parent grid.
+
+We check the fitted histories using the original weights of the nested samples. For each draw we reconstruct the iron abundance in each bin from its mass and enrichment history. We set the weight to zero if any occupied bin has $\feh>+0.25$ and $\afe>+0.4$, since interpolation then uses the missing point. We renormalize the weights separately for each galaxy and compare weighted medians before and after this restriction. A limit on the mean iron abundance alone would miss such bins.
+
+The excluded probability exceeds ten per cent in no SDSS or GAMA galaxy, one wide-window LEGA-C galaxy and three catalogue-redshift JWST galaxies. The largest change is in M11\_245864. Excluding unsupported draws reduces the weighted median age from 7.64 to 6.73\,Gyr. The affected probability of 80.2 per cent falls to 0.024 per cent on removing the defective pixels of Section~\ref{sec:repeat}. In all four samples, the change in $C$ from imposing the restriction is below 0.003. We use the full nested weights on both sides of this comparison. The small change in the gradient does not justify using unsupported abundances for individual galaxies.
+
+\subsection{Comparisons for individual galaxies}
+\label{sec:overlaps}
+
+% J/ApJ/927/164/table4 (VizieR), one row per Muzzin ID, joined to DR3 OBJECT. Coordinates checked in both catalogues.
+We match 95 of the 347 LEGA-C galaxies to \citet[table~4]{Borghi2022a} by object identifier. All positions agree within 0.026 arcsec. We use the DR3 redshift for both fits of each object. For the published ages the slope on this subset is $0.736\pm0.289$. The original narrow-window Planck fit gives $1.018\pm0.235$. Their difference of $0.282\pm0.290$ is unresolved. The mass-weighted ages exceed the published single-population ages by a median of 2.04\,Gyr. These age definitions weight a composite population differently.
+
+For the same galaxies the median paired differences in the estimated $\zh$ and $\afe$, in the sense of \textsc{Ceridwen} minus \citet{Borghi2022a}, are $-0.241\pm0.035$ and $-0.017\pm0.025$\,dex. On the narrow 15\,Gyr grid these differences are $-0.334\pm0.029$ and $-0.019\pm0.024$\,dex. The metallicity discrepancy survives the use of identical galaxies. The conversion of $\feh$ to $\zh$ is an additional model assumption.
+
+% arXiv:2505.08858 source age_met_cat.dat SHA256 ea7655105a6bb40a825a3887ebdbc1f5723ae9e886eb0c7d38f6821f2d1dabd6.
+% Join by SPECT_ID and OBJECT. All 683 positions agree to 1e-6 arcsec. No filter on fitted abundances.
+In the wide-window LEGA-C fits the corresponding offsets are $-0.270\pm0.048$ and $-0.093\pm0.039$\,dex. The median age exceeds the single-population age by $1.47\pm0.22$\,Gyr. The rank correlations with the published metallicities and $\alpha$ enhancements are 0.06 and $-0.13$. Similar medians would therefore provide a weak test of these fits.
+
+\subsection{Iron abundances on the same spectra}
+\label{sec:cheng}
+
+The \textsc{alf} catalogue of \citet{Cheng2025} allows a direct comparison of $\feh$ without converting to total metallicity. We match 246 of our 347 LEGA-C observations by mask and object number. All positions and redshifts agree within the precision of the catalogue. Of these observations, 87 also have a published $[\mathrm{Mg/Fe}]$. The \textsc{alf} fits use a single stellar population, allow ages up to the age of the Universe plus 2\,Gyr and reject fits at several prior limits. Their ages are a useful comparison on the same spectra but depend on a reference cosmology.
+
+On these 246 galaxies the \textsc{alf} ages give $C=0.898\pm0.180$. Our narrow fits give $0.982\pm0.122$ on the Planck grid and $1.066\pm0.288$ on the fixed grid. The paired differences in $\feh$ are $-0.271\pm0.007$ and $-0.357\pm0.012$\,dex respectively. In the latter case 242 of the 246 measurements lie below those of \citet{Cheng2025}. The Spearman correlation of the age and iron differences is $-0.61$. For the 87 measurements of magnesium, the median difference between our common $\afe$ and their $[\mathrm{Mg/Fe}]$ is $-0.114\pm0.020$\,dex on the fixed grid.
+
+% Parent stellar grid, integrate L_nu over frequency in 4074.5--4666.1 A. Check summed light against CSPBasis_afe.get_spectrum.
+To check the importance of weighting by formed mass, we reconstruct the intrinsic stellar luminosity of each time bin over 4074.5--4666.1\,\AA\ for every posterior draw. We use the parent stellar grid without dust, gas or differential carbon and nitrogen responses. We replace the mass fractions by the fractions of light in this interval, averaging the iron ratios in linear units before taking the logarithm. We integrate the first moment over the intersection of each stellar age cell with each bin in the fitted history. Within each such interval we use the same stellar spectrum as the synthesis code. For the narrow fixed grid this reduces the median age excess from $4.56\pm0.15$ to $2.52\pm0.14$\,Gyr and the iron deficit from 0.357 to $0.282\pm0.010$\,dex. A luminosity-weighted age need not equal a single-population age. The test shows how much of the offset this particular change in weighting removes.
+
+Widening the interval reduces the median age excess to $1.53\pm0.16$\,Gyr by mass and $0.42\pm0.09$\,Gyr by optical light. The corresponding iron offsets are $-0.189\pm0.013$ and $-0.107\pm0.014$\,dex. For the 87 objects with magnesium measurements the offset in $\afe$ relative to $[\mathrm{Mg/Fe}]$ falls to $-0.052\pm0.010$\,dex. The improvement in the overall age and abundance scale comes with a large change in the differential ages. For these same 246 spectra the wide fit gives $C=-0.464\pm0.312$, a paired difference of $-1.362\pm0.280$ from \textsc{alf}.
+
+\begin{table}
+\centering
+\caption{Comparison with \citet{Cheng2025} on identical LEGA-C observations. Medians of the last fitted rest wavelength (\AA), paired age difference (Gyr) and iron difference (dex) use the wide 15\,Gyr fits minus \textsc{alf}. The last column counts overlapping iron intervals.}
+\label{tab:chengz}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrr}
+\hline
+$z$ & $N$ & $\lambda_{\rm last}$ & $\Delta t$ & $\Delta\feh$ & Overlap \\
+\hline
+0.60--0.70 & 102 & 5295 & $+1.77$ & $-0.16$ & 27 \\
+0.70--0.80 & 92  & 5099 & $+1.17$ & $-0.18$ & 24 \\
+0.80--0.90 & 41  & 4911 & $+2.76$ & $-0.38$ & 6 \\
+0.90--1.00 & 11  & 4735 & $+4.72$ & $-0.56$ & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+We compare our central 68 per cent intervals for $\feh$ to the published value plus or minus the mean of its two quoted errors. The number of overlapping intervals increases from 22 in the narrow fits to 57 in the wide fits. Among the latter, 231 of the 246 median iron abundances still lie below the corresponding \textsc{alf} estimate. The largest discrepancy occurs where the spectra have the least red coverage (Table~\ref{tab:chengz}). The rank correlation of the age and iron differences is $-0.71$. The two fits share data, so these counts do not have the interpretation of independent coverage tests.
+
+\subsection{Mass-weighted ages and metallicities}
+
+% stelpop.fits SHA256 a1026a885f99ad2c631f8360f3d54c1e02bb40b8971f775cac7ebace14d897b3.
+% LEGACID indexes the one-based DR3 row. Use FLAG_SILVER = 1, match to our catalogue on OBJECT.
+% BASTA_LOGAGEWM_P50 and BASTA_LOGZWM_P50. These are the catalogued mass-weighted quantities.
+We also use the \href{https://www.basta.inaf.it/lega-c-catalogs/}{BaStA stellar population catalogue} of \citet{Gallazzi2026,Gallazzi2026II}, based on LEGA-C DR3 \citep{vanderWel2016,vanderWel2021}. We restrict this comparison to their silver sample, which requires coverage of at least one composite index sensitive to metallicity. Of 552 such galaxies, 115 occur in our sample at $0.603\le z\le0.787$. We identify individual observations by the DR3 row number, then join the catalogues by object, as BaStA combines duplicate measurements. The same spectrum identifies the galaxy in both catalogues for 98 matches.
+
+For these 115 galaxies the median mass-weighted age in BaStA is 3.50\,Gyr. Our narrow fit on the fixed grid gives 8.39\,Gyr, a paired median excess of $4.77\pm0.24$\,Gyr. The median difference between our estimated $\zh$ and their mass-weighted log metallicity is $-0.55\pm0.03$\,dex. It is $-0.58\pm0.05$\,dex in the 80 galaxies also in their higher signal-to-noise golden sample. We compare each scale relative to its own solar reference. BaStA fits indices and photometry with different stellar models and allows an upper age 0.2\,dex above the cosmic age at each redshift \citep[table~1]{Gallazzi2026}. We therefore use these comparisons to assess the size of model differences.
+
+For the wide fits the age excess falls to $1.93\pm0.26$\,Gyr in the silver sample. The median difference in $\zh$ becomes $-0.342\pm0.016$\,dex in the silver sample and $-0.333\pm0.022$\,dex in the golden sample. Equation~(\ref{eq:mist}) gives $-0.380\pm0.016$\,dex in the silver sample. The two methods give a rank correlation of 0.60 in estimated total metallicity and only 0.03 in mass-weighted age. This comparison covers the lower half of our redshift interval, where the fitted spectra generally extend further to the red.
+
+\subsection{Abundances and dispersions at high redshift}
+
+% Hamadouche et al. arXiv:2602.02485v1, table 4. DD-IDs 196, 179, 170, 134, 106, 96 and 80.
+Seven DeepDive galaxies also appear in \citet[table~4]{Hamadouche2026}. Their fits use single stellar populations from a different library over 3700--6400\,\AA, and their conversion to iron abundance is quadratic in $\afe$. For these seven the median absolute differences from our fixed 5\,Gyr fits are 0.26\,dex in $\feh$, 0.15\,dex in $\afe$ and 35\,\kms\ in dispersion. For DeepDive-134 we obtain $\afe=-0.16$ (central 68 per cent interval $-0.19$ to $-0.08$), whereas \citet{Hamadouche2026} obtain $+0.50^{+0.07}_{-0.10}$. Agreement in a population median does not ensure accurate individual abundances.
+
+% Ito et al. arXiv:2612.02587, Sections 3.1 and 4, Eq. 7, Table C.1. Input mass is stellar_mass_bg in solar masses.
+For the 55 JWST galaxies above the catalogue mass limit $\log_{10}(M_\star/\mathrm{M_\odot})=10.26$ of the relation in \citet[equation~7]{ItoDynamics2026}, the median of $\log_{10}(1.03\sig/\sigma_{\star,\mathrm{pred}})$ is $-0.012$\,dex. We use their mean aperture correction of 1.03 for this comparison only. Five of the 57 fitted dispersions are within 20\,\kms\ of the upper prior limit of 490\,\kms. We retain these objects.
+
+\subsection{A redshift check on the NIRSpec spectra}
+\label{sec:stellarshift}
+
+% Independent velocities from scripts/jwst_ito2026_spectra.py. FSPS v3.2 comparison templates SHA256 ba91a316c75a1725831edbc3700725abe9e4f51111a55d3860253844be8d7ff5.
+For comparison we use the same absorption fit on all three ground-based samples. We extend the eight template ages to cover 0.3--12\,Gyr, retain the tabulated resolution, and use 3700--7079\,\AA\ where available. In LEGA-C we apply the pixel check of Section~\ref{sec:repeat}. Four LEGA-C fits require the alternative bounded least-squares solver in \textsc{pPXF}. The median absolute velocity offsets are 10.5, 8.9 and 35.0\,\kms\ in SDSS, GAMA and LEGA-C respectively. None exceeds 150\,\kms. In LEGA-C the rank correlations of the absolute offset with age and $\feh$ are both $-0.003$. Large velocity offsets are thus unlikely to explain the LEGA-C discrepancy.
+
+
+The five objects nearest the dispersion limit are exactly the five with $|v|>250$\,\kms\ in the absorption fit of Section~\ref{sec:jwst}. For archival IDs 176, 700, 1125, 1198 and 1250 the shifts are $-794$, $-540$, $-939$, $-729$ and $-1350$\,\kms, respectively. Their catalogue redshifts place the model features too far to the red. Replacing the templates with the public \textsc{pPXF} set of \textsc{FSPS} spectra \citep{Conroy2009,Conroy2010,Cappellari2023} changes the velocities by a median absolute 9.5\,\kms\ and at most 30\,\kms\ over all 57 objects. At the nominal instrumental resolution the shifts change by at most 3\,\kms.
+
+The intervals 3700--4600 and 4600--7200\,\AA, fitted separately, give the same sign for each of these five shifts. For ID 700 the two estimates differ by about 300\,\kms. A single shift may therefore leave a wavelength-dependent residual. The spectra alone do not identify the origin of the discrepancy in the catalogue redshift.
+
+% jwst-fixed-clock/{pilot,part1,part2,part3} versus stellar1 and gas18. Spectra use the same tabulated instrumental resolution.
+\begin{table*}
+\centering
+\caption{Effect of replacing the catalogue redshift with the absorption redshift in the five spectra with $|v|>250$\,\kms. Each pair gives catalogue then stellar redshift results at nominal resolving power, with gas tied to the stars. The residual is the root mean square of $(F-\hat F)/s$ on the intersection of the two masks, using the same statistical error before adding a noise floor. Ages are in Gyr, dispersions in \kms\ and abundances in dex.}
+\label{tab:zstar}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrccccc}
+\hline
+Archive ID & $z_{\rm cat}$ & $z_\star$ & $\sig$ & $\tmw$ & $\feh$ & $\afe$ & Residual \\
+\hline
+176  & 3.4858 & 3.4739 & 476, 299 & 0.95, 0.56 & $-0.44,-0.06$ & $+0.23,+0.37$ & 1.07, 0.98 \\
+700  & 2.2997 & 2.2938 & 489, 488 & 2.17, 3.01 & $+0.35,+0.27$ & $+0.52,+0.49$ & 1.27, 0.99 \\
+1125 & 1.7674 & 1.7587 & 487, 182 & 2.77, 1.75 & $-0.70,-0.18$ & $+0.50,+0.34$ & 1.36, 0.68 \\
+1198 & 1.6722 & 1.6657 & 486, 376 & 2.71, 2.68 & $-0.17, 0.00$ & $+0.39,+0.33$ & 0.91, 0.77 \\
+1250 & 1.5963 & 1.5846 & 482, 216 & 2.44, 2.32 & $-0.47,-0.16$ & $-0.10,+0.35$ & 1.08, 0.96 \\
+\hline
+\end{tabular}
+\end{table*}
+
+On identical pixels the residual decreases in all five cases (Table~\ref{tab:zstar}). In four, the inferred dispersion moves away from the upper limit. In ID 1125 the age changes by 1.02\,Gyr and the median mass fraction above the reference cosmic age falls from 0.30 to 0.04.
+
+ID 700 still gives $\sig=488$\,\kms\ at the stellar redshift. Fitting the emission lines with a separate gas profile gives $\sigma_{\rm gas}=569$\,\kms\ and $z_{\rm gas}=2.29432$. Inserting this profile in the same \textsc{Ceridwen} fit reduces $\sig$ to 244\,\kms, reduces $\feh$ from $+0.27$ to $-0.21$ and changes the age from 3.01 to 2.75\,Gyr. The posterior probability of requiring the missing MIST point falls from 63.1 to 0.9 per cent. The photometric $\chi^2$ per band rises from 2.12 to 4.35 and the inferred mass fraction above $\tu$ is still 0.52. The improved kinematics therefore do not establish an accurate history for this object.
+
+
+\subsection{Effect of the kinematics on the JWST clock}
+
+The absorption redshifts reduce the residual on the common pixels in 42 of the 57 spectra. Fitting a separate gas profile in the 18 strong-line objects reduces that residual further in 17 of them. In ID 1302 the residual rises from 0.96 to 1.50 on changing the stellar redshift with the gas still tied. It falls to 0.81 with a separate gas profile. The corresponding ages are 1.96, 3.52 and 2.08\,Gyr. Using the independent gas width while fixing its velocity to that of the stars leaves a residual of 1.52.
+
+The improvement in ID 1302 is concentrated at the emission lines. At fixed gas width, allowing the measured offset of $+168$\,\kms\ reduces the sum of squared residuals in units of the statistical errors from 2969 to 843 on the same 1278 pixels. Two rest intervals contribute 83 per cent of this reduction, 4900--5030\,\AA\ around [O\,\textsc{iii}] and 6500--6650\,\AA\ around H$\alpha$ and [N\,\textsc{ii}].\footnote{Line identifications from the \href{https://github.com/cconroy20/fsps/blob/82a8735/data/emlines_info.dat}{FSPS vacuum line list} used for the fit.} The fitted $\feh$ changes from $-0.41$ to $-0.04$\,dex and $\afe$ from $-0.18$ to $+0.38$\,dex.
+
+\begin{table}
+\centering
+% All three fits have 1278 usable pixels and 31 independent line columns.
+\caption{JWST fits of the same 57 galaxies. The last three rows use the absorption redshifts. Width and velocity changes to the gas are made only for the 18 strong-line galaxies. $N_{\rm edge}$ counts stellar dispersions within 20\,\kms\ of the upper limit.}
+\label{tab:kinclock}
+\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{lrrr}
+\hline
+Fit & $N_{\rm edge}$ & $C$ & $B$ (Gyr) \\
+\hline
+Catalogue, nominal $R$ & 5 & $0.496\pm0.088$ & $1.90\pm0.33$ \\
+Catalogue, $1.3R$ & 5 & $0.522\pm0.089$ & $2.00\pm0.32$ \\
+Stellar, tied gas & 1 & $0.529\pm0.090$ & $2.02\pm0.34$ \\
+Gas width only & 0 & $0.582\pm0.095$ & $2.22\pm0.35$ \\
+Gas width and velocity & 0 & $0.499\pm0.090$ & $1.93\pm0.33$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Changing the instrumental resolution alone leaves the same five outliers (Table~\ref{tab:kinclock}). The fit with absorption redshifts and separate gas profiles has no such outliers. At the original redshifts the paired change in $C$ for these revised ages is $+0.004\pm0.030$. The median mass fraction above the reference cosmic age remains 0.19 and 41 galaxies have more than ten per cent above it. The median $\feh$ and $\afe$ are $-0.15$ and $+0.27$\,dex. The median absolute differences from \citet{Hamadouche2026} for the seven DeepDive galaxies remain 0.24\,dex in iron and 0.18\,dex in $\afe$. The improved kinematics have little effect on the shallow age gradient.
+
+
+\subsection{Independent fits to the archival galaxies}
+\label{sec:archivecheck}
+
+% Archive_QG_master.csv, programme and source in file1--file8. SUSPENSE 129149,128041,127700,128913. EXCELS 52467,55410,57000,65915,109760.
+We identify the programme and source number in the filenames of the input spectra. Four galaxies match \citet[tables~1 and 3]{Beverage2025} in SUSPENSE. With the absorption redshifts and separate gas profiles, the median absolute differences are 0.30\,Gyr between our mass-weighted and their single-population ages and 40\,\kms\ in dispersion. For the three objects with measured abundances, our $\feh$ differs by $-0.06$, $-0.14$ and $+0.26$\,dex in order of increasing redshift. Our $\cfe$ is higher in all three, by a median 0.19\,dex. Only one has a magnesium measurement. For this object, 128041, we find $\afe=+0.40$ compared with $[\mathrm{Mg/Fe}]=+0.44\pm0.07$.
+
+Five more galaxies match EXCELS \citep[table~2]{Leung2026}. We compare the look-back time at which half of the mass was in place. We subtract their published formation times from the cosmic age at their redshifts in their flat model with $\Omega_{\rm m}=0.3$ and $H_0=70$\,\Hu. Our ages use the same interpolation within each bin as $t_{90}$. The median absolute difference in $t_{50}$ is 0.26\,Gyr. The median difference between equation~(\ref{eq:mist}) and their $\log_{10}(Z_\star/Z_\odot)$ is $-0.01$\,dex, but the median absolute difference is 0.26\,dex. The two quantities use different abundance conventions.
+
+For EXCELS 55410 at $z=3.195$ we infer $t_{50}=2.76$\,Gyr against 1.69\,Gyr from \citet{Leung2026}. In our fit 70 per cent of the stellar mass is older than the reference cosmic age of 2.00\,Gyr. The nearby object in redshift, 57000, has $t_{50}=0.49$ against 0.30\,Gyr. This is archival ID 270, one of the six galaxies near the limit of the dust prior. \citet{Leung2026} also find evidence of ongoing star formation in 57000. A common age offset would leave the relative ages of these two galaxies discrepant.
+
+\subsection{A sampling failure in ID 700}
+\label{sec:modes}
+
+% jwst-fixed-clock/{width18,gas18,repeat700,confirm700}. Two fixed centres of the same 37 line columns.
+At the measured gas width, shifting the gas from the stellar velocity to the measured velocity of ID 700 changes the line positions by only 51\,\kms. The first fits give ages of 1.77 and 2.75\,Gyr. We test whether the likelihood actually requires this change. Both fits have identical pixels, photometry, stellar redshift, priors and 37 line amplitudes. We evaluate both likelihoods on the nested samples of each fit, including the line and calibration integrals.
+
+Write $\ell_1$ and $\ell_2$ for the log likelihoods with the two velocities. With the normalized posterior weights of the first fit, the exact change of evidence in the limit of adequate sampling is
+\begin{equation}
+ \ln Z_2-\ln Z_1 =
+ \ln\langle\exp(\ell_2-\ell_1)\rangle_1 .
+\end{equation}
+The reverse calculation interchanges the indices and changes the sign. The line priors have the same normalization in this comparison. We use nested samples with original normalized weights above $10^{-30}$ and recompute both likelihoods in the same numerical environment.
+
+For the first pair the two calculations give 2.84 and 2.85 for the change in log evidence. The separate runs give 6.52. Reweighting the two fits retains over 4000 effective samples in each, yet the ages move by less than 0.04\,Gyr. Repeating the fit at the stellar gas velocity with a different seed changes the age from 1.77 to 3.15\,Gyr and $\feh$ from $-0.82$ to $+0.01$\,dex. The best log likelihood increases by 9.90. The first run missed a region of high likelihood. The large change of age between the two original fits cannot be assigned to the gas velocity.
+
+The stopping check measures the contribution of the remaining live points to the estimated evidence. It cannot test for a missed solution. We also reconstructed the ranks of newly inserted live points \citep[cf.][]{Fowlie2020}. Each update replaces 100 of 500 live points. In the first two runs the mean insertion ranks, counted from zero, differ from the uniform mean of 249.5 by less than one rank. This summary also fails to flag the discrepancy.
+
+\begin{table}
+\centering
+\caption{Repeat fits to ID 700 with gas width fixed at 569\,\kms. Each pair gives the result with the gas at the stellar velocity followed by the result with the measured gas velocity. $K$ is the number of live points and $s$ the number of inner steps. Each update replaces $K/5$ points. Seeds A and B are 20261120 and 20261214. $\Delta\ln Z$ is the second log evidence minus the first.}
+\label{tab:700}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{crrccc}
+\hline
+Seed & $K$ & $s$ & $\tmw$ (Gyr) & $\feh$ (dex) & $\Delta\ln Z$ \\
+\hline
+A & 500 & 33 & 1.77, 2.75 & $-0.82,-0.21$ & 6.52 \\
+B & 500 & 33 & 3.15, 3.01 & $+0.01,-0.04$ & 2.00 \\
+A & 500 & 99 & 3.21, 3.42 & $+0.04,-0.01$ & 4.43 \\
+A & 1500 & 33 & 3.21, 3.25 & $+0.08,+0.10$ & 3.95 \\
+A & 1500 & 99 & 3.35, 3.38 & $+0.10,+0.10$ & 3.25 \\
+B & 1500 & 99 & 3.31, 3.22 & $+0.11,+0.07$ & 3.06 \\
+\hline
+\end{tabular}
+\end{table}
+
+Increasing either the number of live points or the length of the slice chains recovers the older solution at the original seed (Table~\ref{tab:700}). With 1500 points and 99 steps the two seeds differ by 0.04 and 0.15\,Gyr for the respective velocities. For seed B the two reweighting estimates of $\Delta\ln Z$ are 3.11 and 3.15, close to the directly measured 3.06. The absolute log evidences still differ between seeds by 0.67 and 0.86, larger than their quoted sampling errors of 0.09--0.14. The two checks test different aspects of convergence.
+
+The more reproducible solution still has 70--74 per cent of its mass above the reference cosmic age and requires the missing stellar grid point in 20--24 per cent of the posterior draws. The large dispersions in the original tied fit and the numerical failure in the width test are separate problems. Replacing the original age of ID 700 with either longer-chain 1500-point estimate changes the corresponding 57-galaxy slope by less than 0.002. ID 700 lies close to the centre of the sample in reference cosmic time.
+
+
+\subsection{The dust prior at high redshift}
+\label{sec:jdust}
+
+Six of the 57 fixed-grid fits with the revised kinematics have more than half their posterior probability in the upper tenth of the diffuse optical depth prior. These are archive IDs 270, 375, 616, 700, 924 and 1288. All six have independent gas profiles. We repeat their fits with 1500 live points and 99 steps, with the original upper limit of one and with a limit of $\ln 10$. The latter corresponds to an attenuation amplitude of 2.5 mag before the small contribution from the wing of the ultraviolet bump. We use the range of \citet{Siegel2025} for a sensitivity test, retaining our original attenuation curve and birth-cloud model. A third fit extends the amplitude to 4 mag, with $\tau<1.6\ln 10$, to cover the range of the photometric fits of \citet[table~D.1]{Ito2026}. Their attenuation law differs from ours. The test selects on the dust parameter alone.
+
+
+\subsection{An external check on SDSS and GAMA}
+\label{sec:bastas}
+
+% BaStA SDSS-2025. SHA256 of basic_info.fits 3c732737ea1a98be5125e9794d46d1ffef368a657611e5d96b4edef19d65b1c1.
+% physpar.fits fd5384bcaec4eaff3a04dd9494daea3200dcea4465ba8e3bf093c2a36ff1b0c4.
+% physpar_apcorr.fits dd7d2a60214e1903e3e510f5935da5d1ffba70c43ba6988edf8a3440fbfb778d.
+We use the \href{https://www.basta.inaf.it/sdss-galaxy-catalogs/}{BaStA SDSS-2025 catalogues} of \citet{Mattolini2025,Zibetti2026}, based on the SDSS DR7 spectra and photometry \citep{Brinchmann2004,Blanton2005,Gallazzi2005}. These catalogues combine repeat observations. We match the DR17 spectroscopic positions within one arcsec and require $|\Delta z|<0.001$. We find all 501 SDSS galaxies and 150 of the 190 GAMA galaxies. No match has a second candidate within one arcsec. The largest separation is 0.29 arcsec and the largest $|\Delta z|$ is 0.00015. For each match we use the same DR17 redshift for the two age estimates.
+
+We compare the catalogue medians of mass-weighted age and metallicity, using $\log_{10}(Z/0.02)$ for BaStA \citep{Mattolini2025}. We apply the catalogue quality and main-sample flags \texttt{SNR10\_CUT} for age and \texttt{SNR20\_CUT} for metallicity. This restricts the age comparisons to $z<0.219$. Table~\ref{tab:sdba} compares the results using the measured fibre indices and the same indices corrected to an integrated aperture. The difference of these two rows measures how much the external comparison depends on the aperture convention.
+
+\begin{table}
+\centering
+\caption{Paired median differences from BaStA in mass-weighted age (Gyr) and estimated total metallicity (dex), in the sense of \textsc{Ceridwen} minus BaStA. $N_t$ and $N_Z$ count the galaxies after the respective quality cuts. The two aperture choices are those of BaStA.}
+\label{tab:sdba}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\hline
+Sample & Aperture & $N_t$ & $\Delta\tmw$ & $N_Z$ & $\Delta\zh$ \\
+\hline
+SDSS & fibre & 252 & $+2.70\pm0.10$ & 223 & $-0.110\pm0.004$ \\
+ & corrected & 252 & $+3.10\pm0.16$ & 223 & $-0.093\pm0.005$ \\
+GAMA & fibre & 87 & $+2.27\pm0.18$ & 45 & $-0.130\pm0.010$ \\
+ & corrected & 87 & $+2.95\pm0.25$ & 45 & $-0.110\pm0.008$ \\
+\hline
+\end{tabular}
+\end{table}
+
+In the 252 SDSS galaxies selected for age, $C=1.039\pm0.179$ for \textsc{Ceridwen}. BaStA gives $1.206\pm0.177$ from fibre indices and $0.730\pm0.208$ with the aperture correction. In the corresponding 87 GAMA galaxies the three values are $0.734\pm0.305$, $0.599\pm0.334$ and $-0.354\pm0.350$. Aperture treatment matters for the slope, but neither choice removes the absolute age offset. The numerical errors in Table~\ref{tab:sdba} describe the precision of the comparison and exclude uncertainties in the abundance conversion and stellar libraries.
+
+\subsection{The rebuilt GAMA selection}
+\label{sec:magphys}
+
+% GAMA 190 after the single-band correction in Section fluxchecks. Overlap with 189 finite catalogue ages.
+On the 189 objects with finite \textsc{Magphys} ages, the wide-window fit gives $C=0.633\pm0.116$ compared to $1.059\pm0.076$ for the catalogue. The paired difference is $-0.426\pm0.141$ with a 95 per cent interval from $-0.712$ to $-0.161$. The median paired age difference is $+2.74$\,Gyr. The Spearman correlation of the ages is 0.31. These methods disagree on the ranking of galaxies as well as the absolute scale.
+
+% Hunt et al., bins 0.03, 0.133, 0.236 and 0.339. Median DR17 dispersion on the paired sample before binning.
+We also compare differential ages in the first and third of the three redshift bins of \citet{Hunt2026}, with edges at 0.030, 0.133, 0.236 and 0.339. We split the matched sample at its median dispersion of $270.1$\,\kms. Nine galaxies lie outside the bins. We resample within each bin and dispersion group, retaining each pair of age estimates together.
+
+Below or at the median dispersion the first and third bins contain 33 and 18 galaxies. The difference of their median ages is $0.71\pm0.60$\,Gyr for \textsc{Ceridwen} and $2.41\pm0.35$\,Gyr for the catalogue, compared with a reference interval of 2.07\,Gyr. Above the median the two bins contain 23 and 16 galaxies. The corresponding differences are $1.64\pm0.70$ and $2.19\pm0.40$\,Gyr over a reference interval of 1.93\,Gyr. In the lower dispersion group the first difference is non-positive in 12 per cent of the resamples. Inverting that difference would give an unstable expansion rate.
