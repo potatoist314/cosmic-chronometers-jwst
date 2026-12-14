@@ -585,13 +585,34 @@ All four point estimates of $R_{\rm age}$ lie within ten per cent of unity for s
 \subsubsection{Coverage and chemical composition}
 \label{sec:sspwave}
 
-We repeat the spectral fit with the two restrictions of Section~\ref{sec:fixedwave}, keeping the same continuum order, abundance limits and optimisation procedure. In all 347 LEGA-C spectra the slope within redshift groups is $-0.515\pm0.140$ over the available wavelengths, $1.136\pm0.297$ with fixed wavelength limits and $1.097\pm0.318$ with common cells within each group. The paired change from the fixed limits to common cells is $-0.039\pm0.111$. Most of the change comes from the outer wavelength limits.
+We apply the two wavelength restrictions of Section~\ref{sec:fixedwave} to all 1095 spectra. We use the absorption redshifts and separate gas profiles for JWST. For each spectrum we keep the same continuum order, abundance limits and starting points. We compare galaxies within the same redshift groups in all three fits.
+% The retained fixed-limits solution for SDSS 2609-54476-0118 took 62 evaluations after raising the cap from 60 to 480. The age changed by less than 0.00001 Gyr. All selected solutions converged with positive continua.
 
-The near-unit slope does not restore the abundance scale. For the 246 matches to \citet{Cheng2025}, restricting the full spectra to common cells increases the median absolute iron difference from 0.162 to 0.374\,dex, a paired increase of $0.211\pm0.019$\,dex. The median absolute age difference changes from 1.02 to 0.98\,Gyr. For the 87 magnesium measurements the median absolute difference between the fitted $\afe$ and the published $[\mathrm{Mg/Fe}]$ rises from 0.077 to 0.147\,dex. These fits use no photometry or continuity prior, so the LEGA-C slope reversal also occurs without either of them.
+\begin{table*}
+\centering
+\caption{Single-population ages fitted to the spectra alone. Each sample has $N$ galaxies in $N_{\rm g}$ groups. We compare the wide spectra, common outer limits and common 4\,\AA\ cells. $\Delta C$ is the paired difference between common cells and common outer limits. We give $B$ and the reference prediction $B_{\rm ref}$ in Gyr for the grouped comparison, followed by median fitted abundances in dex on the common cells. Errors resample whole groups.}
+\label{tab:sspwave}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\hline
+Sample & $N$ & $N_{\rm g}$ & $C_{\rm wide}$ & $C_{\rm limits}$ & $C_{\rm cells}$ & $\Delta C$ & $B_{\rm cells}$ & $B_{\rm ref}$ & $\feh$ & $\afe$\\
+\hline
+SDSS & 501 & 250 & $+0.492\pm0.052$ & $0.362\pm0.050$ & $0.260\pm0.050$ & $-0.102\pm0.017$ & $3.44\pm0.67$ & 13.25 & $-0.02$ & $+0.35$\\
+GAMA & 190 & 95 & $+0.277\pm0.053$ & $0.272\pm0.050$ & $0.235\pm0.042$ & $-0.037\pm0.021$ & $3.08\pm0.55$ & 13.09 & $-0.08$ & $+0.35$\\
+LEGA-C & 347 & 173 & $-0.515\pm0.140$ & $1.136\pm0.297$ & $1.097\pm0.318$ & $-0.039\pm0.111$ & $10.22\pm2.98$ & 9.34 & $-0.44$ & $+0.19$\\
+JWST & 57 & 28 & $+0.280\pm0.044$ & $0.246\pm0.038$ & $0.238\pm0.040$ & $-0.007\pm0.007$ & $0.93\pm0.16$ & 3.91 & $-0.13$ & $+0.33$\\
+\hline
+\end{tabular}
+\end{table*}
 
-For the 57 JWST spectra the three slopes in the same order are $0.280\pm0.044$, $0.246\pm0.038$ and $0.238\pm0.040$. The paired change between the last two is $-0.007\pm0.007$. Restricting these spectra to the short LEGA-C interval gives $0.487\pm0.100$. In this case the broader common interval retains the shallow gradient.
+Matching the outer limits reverses the sign of the LEGA-C slope (Table~\ref{tab:sspwave}). Removing the remaining differences in coverage has a smaller effect. In SDSS the internal gaps matter almost as much as the endpoints. The change from the wide interval to common limits is $-0.130\pm0.038$ and the extra change from matching cells is $-0.102\pm0.017$.
 
-For the 190 GAMA galaxies the corresponding slopes are $0.277\pm0.053$, $0.272\pm0.050$ and $0.235\pm0.042$. The last change is $-0.037\pm0.021$ across 95 pairs. The median $\feh$ is $-0.08$\,dex in each fit. Restricting the same spectra to 4074.5--4666.1\,\AA\ gives a slope of $1.764\pm0.317$, with median $\feh=-0.51$\,dex. The median age rises from 3.09 to 10.14\,Gyr and 41 fits reach the 15\,Gyr limit. No age reaches this limit in any of the three broader fits. Using the short LEGA-C interval for another survey can therefore introduce large errors even at fixed coverage.
+The SDSS abundance and age checks give different results. Across the 499 matches to \textsc{Firefly} with MILES (Section~\ref{sec:firefly}), the mean absolute difference in $\zh_{\rm MIST}$ falls from 0.089 to 0.061\,dex between the wide spectrum and the matched cells. The mean absolute difference in age increases from 5.80 to 6.16\,Gyr. With ELODIE the corresponding differences change from 0.059 to 0.057\,dex and from 5.02 to 5.40\,Gyr. The single-population age and the published mass-weighted age need not agree even for a perfect spectral model.
+
+For LEGA-C the near-unit slope does not restore the abundance scale. In the 246 matches to \citet{Cheng2025}, restricting the full spectra to common cells increases the median absolute iron difference from 0.162 to 0.374\,dex, a paired increase of $0.211\pm0.019$\,dex. The median absolute age difference changes from 1.02 to 0.98\,Gyr. For the 87 magnesium measurements the median absolute difference between the fitted $\afe$ and the published $[\mathrm{Mg/Fe}]$ rises from 0.077 to 0.147\,dex.
+
+We also fit the other three surveys over the short LEGA-C interval of 4074.5--4666.1\,\AA. In SDSS and GAMA the slopes rise to $1.516\pm0.179$ and $1.764\pm0.317$. The median $\feh$ falls to $-0.53$ and $-0.51$\,dex respectively. The median ages rise from 3.97 to 10.40\,Gyr in SDSS and from 3.09 to 10.14\,Gyr in GAMA. The fits reach the 15\,Gyr limit in 116 and 41 galaxies, compared to none over the three broader intervals. For JWST the same short interval gives $0.487\pm0.100$. A common interval across surveys can remove information needed to separate the age and composition.
 
 \subsection{Can the measured spectral residual cause the age difference?}
 \label{sec:injection}
