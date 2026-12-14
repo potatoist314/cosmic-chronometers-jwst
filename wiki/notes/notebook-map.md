@@ -240,6 +240,25 @@ The second function applies the same regression to negative lookback times in th
 
 </details>
 
+<details>
+<summary>Age–redshift viewer and settings for each fit</summary>
+
+After a successful run, <code>scripts/experiment.py</code> calls <code>scripts/clock_report.py</code>. The run directory contains <code>clock.html</code> and one SVG per arm. The viewer works offline.
+
+<pre><code>ceridwen/.venv/bin/python scripts/clock_report.py RUN
+ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
+ceridwen/.venv/bin/python scripts/clock_report.py --paper</code></pre>
+
+<p>Select a point or galaxy ID for the fitted wavelength limits, spectrum and photometry masks, band residuals, posteriors, sampler records and source files. Selecting a flag filters the table. The regression retains every galaxy in that arm.</p>
+
+<p>The sample definition follows <code>paper/sections/data.tex</code> for objects in the saved selection lists. For a new selection, <code>--sample PATH</code> reads a JSON object with string fields <code>source</code>, <code>cuts</code>, <code>quiescence</code> and <code>aperture</code>.</p>
+
+<p>The solid curve regresses median formed-mass age against Planck18 age. The dashed curve has unit slope and the same mean. The band shows the 16th and 84th percentiles of 10,000 galaxy resamples. The separate gradient in Gyr uses the logarithm of the scale factor.</p>
+
+<p>The paper view in <code>results/chronometer-results/clock.html</code> reads the two LEGA-C windows and the SDSS, GAMA and JWST samples. GAMA uses the fit without the affected g band for hunt-143600. The optional <code>Cheng2025-matches.csv</code> in that directory supplies the matched spectrum ID, redshift, iron and magnesium from <a href="https://doi.org/10.1093/mnras/staf806">Cheng et al. (2025)</a> in columns <code>target,z,feh,mgfe</code>.</p>
+
+</details>
+
 ## Differential spectral fit
 
 <details>

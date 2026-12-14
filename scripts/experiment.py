@@ -243,6 +243,17 @@ def notebook_has_figures(path):
                for cell in document.get('cells', []) for output in cell.get('outputs', []))
 
 
+def build_clock_report(output):
+    """Render the offline report after teardown without changing any retrieved fits."""
+    try:
+        subprocess.run([str(ROOT / 'ceridwen/.venv/bin/python'), 'scripts/clock_report.py',
+                        str(output.resolve())], cwd=ROOT, check=True, capture_output=True, text=True)
+        engine.log(f"age–redshift viewer: {output / 'clock.html'}")
+    except (subprocess.SubprocessError, OSError) as error:
+        detail = getattr(error, 'stderr', None) or str(error)
+        engine.log(f'could not build clock report: {detail.strip()[-600:]}')
+
+
 def regenerate_figures(output):
     """Rebuild figures locally for retrieved fits; best-effort, never fails the run.
 
@@ -790,6 +801,7 @@ def main(argv=None):
             code = (ModalRun if args.backend == 'modal' else Run)(args, source).execute()
         # After teardown, while nothing bills: restore the standard figures locally.
         if code == 0:
+            build_clock_report(args.output)
             regenerate_figures(args.output)
         return code
 

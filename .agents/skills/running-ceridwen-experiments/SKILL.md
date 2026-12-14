@@ -5,6 +5,10 @@ description: Configure and run Ceridwen fits on Colab while compute units remain
 
 # Run one Ceridwen experiment
 
+Follow [Reporting Ceridwen fits and clocks](../../../AGENTS.md#reporting-ceridwen-fits-and-clocks).
+Check the local `clock.html` and age–redshift SVG after retrieval. To compare
+several runs, use `ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2`.
+
 ## Workflow update: Modal is the default
 
 Liu Hao, 2026-10-14: "switch gpus to initalincrease@gmail.com on modal instead of vast".

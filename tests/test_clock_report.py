@@ -1,0 +1,191 @@
+"""Offline reports use the observations passed to the likelihood."""
+
+import json
+from types import SimpleNamespace
+from xml.etree import ElementTree
+
+import h5py
+import numpy as np
+import pytest
+from astropy.cosmology import Planck18
+
+from scripts import clock_report as report
+from scripts import experiment
+
+
+def test_clock_gradient_band_and_reference():
+    z = np.array([0.2, 0.21, 0.5, 0.83, 1.05])
+    t = Planck18.age(z).value
+    fitted = report.clock(z, 0.7 * t - 1.5, t)
+    assert fitted["slope"] == pytest.approx(0.7)
+    assert fitted["se"] < 1e-10
+    assert fitted["b"] == pytest.approx(0.7 * fitted["expected"])
+    for sample in fitted["curve"]:
+        assert sample["fit"] == pytest.approx(0.7 * sample["universe"] - 1.5)
+        assert sample["planck"] == pytest.approx(sample["universe"] - 0.3 * t.mean() - 1.5)
+        assert sample["low"] == pytest.approx(sample["high"])
+    ages = [0.4, 1.3, 2, 3, 3.1]
+    assert report.clock(z, ages, t) == report.clock(z, ages, t)
+    assert report.clock(z, ages, t)["slope"] < 0
+    assert report.clock(z[:2], ages[:2], t[:2])["se"] is None
+    assert report.clock([0.2, 0.2], [1, 2], [6, 6])["curve"] == []
+
+
+def test_mask_and_actual_redshift_coverage():
+    cfg = {
+        "emission_lines": [4227.92],
+        "rest_range": [4000.0, 6900.0],
+        "masked_absorption_features": ["NaD"],
+        "telluric_air": [7590.0, 7660.0],
+    }
+    w = np.arange(4000.0, 5000.0)
+    mask = ((w < 4206) | (w > 4250)) & (w >= 4050) & (w < 4951)
+
+    def saved(m):
+        pt, meta = report.spectral_use(w * 1.5, m, 0.5, cfg)
+        return SimpleNamespace(point=pt, meta=meta)
+
+    a = saved(mask)
+    assert a.point == {"wmin": 4050.0, "wmax": 4950.0, "pixels": int(mask.sum())}
+    assert a.meta["masks"] == ["Ca I 4227"]
+    b = saved(mask & ((w < 4600) | (w > 4650)))
+    assert "Common endpoints" in report.coverage([a, b])[1]
+    assert "Matched 4 Å" in report.coverage([a, a])[1]
+    assert "Individual endpoints" == report.coverage([a, saved(mask & (w < 4800))])[1]
+    a.meta["pair"], b.meta["pair"] = 0, 1
+    assert "2 redshift groups" in report.coverage([a, a, b, b])[1]
+
+
+def test_abundance_and_flags_are_measurements():
+    assert report.mist_metallicity(-0.25, 0.0) == pytest.approx(-0.25)
+    assert report.mist_metallicity(-0.2, 0.4) == pytest.approx(0.10950399, abs=1e-7)
+    p = {
+        "age": 7.0,
+        "universe": 6.0,
+        "over": 0.11,
+        "zh": -0.1,
+        "bands": [{"name": "NUV", "used": True, "pull": -3.0}, {"name": "FUV", "used": False, "pull": 15.0}],
+    }
+    warnings = report.flags(p, False, -4.9, -5.0)
+    assert warnings[0] == {"type": "Photometry", "text": "NUV -3.00σ"}
+    assert [a["type"] for a in warnings] == [
+        "Photometry",
+        "Metallicity",
+        "Age",
+        "Old mass",
+        "Diagnostics",
+        "Sampling",
+    ]
+    p.update(age=5, over=0.1, zh=0, bands=[])
+    assert report.flags(p, True, -5.1, -5.0) == []
+
+
+def save_target(path, arm, target, z, age, number):
+    folder = path / "fits" / arm / f"{number}-{target}"
+    folder.mkdir(parents=True)
+    with h5py.File(folder / report.DERIVED, "w") as f:
+        f.attrs.update(
+            target_id=target,
+            redshift=z,
+            photometry_source="catalogue",
+            random_seed=17,
+            num_live=100,
+            num_inner_steps=12,
+            num_delete=10,
+            logZ_tol=-5.0,
+            n_likelihood_calls=155,
+        )
+        f.create_group("diagnostics").attrs.update(passed=True, posterior_weight_ess=820.0)
+        f["sfh/mass_weighted_age_gyr"] = np.float32([age - 0.1, age, age + 0.1])
+        f["sfh/mass_fraction_draws"] = [[0.5, 0.5]] * 3
+        f["sfh/lookback_time_gyr"] = [0.0, 5.0, 15.0]
+        f["spectrum/wavelength"] = np.arange(4000.0, 4004.0) * (1 + z)
+        f["spectrum/mask"] = [0, 1, 1, 1]
+        f["spectrum/observed"] = [50.0, 5.0, 5.0, 5.0]
+        f["spectrum/uncertainty"] = np.ones(4)
+        f["photometry/filters"] = [b"NUV", b"FUV"]
+        f["photometry/wavelength"] = [2200.0, 1500.0]
+        f["photometry/observed"] = [2.0e-9, np.nan]
+        f["photometry/uncertainty"] = [1.0e-10, 0.0]
+        f["photometry/posterior_q50"] = [2.5e-9, 1.0e-8]
+        f["photometry/mask"] = [1, 0]
+    with h5py.File(folder / report.POSTERIOR, "w") as f:
+        f["model/param_names"] = [b"logzsol", b"afe", b"cfe", b"nfe"]
+        f["model"].attrs["metallicity_axis_meaning"] = "feh"
+        f.create_group("model/priors").attrs["afe"] = '{"type":"Uniform","low":-0.2,"high":0.6}'
+        f["samples/log_weights"] = np.log([0.3, 0.7])
+        for key, value in {"afe": 0.35, "logzsol": -0.12, "cfe": 0.18, "nfe": 0.40}.items():
+            f["samples/" + key] = [value, value]
+        f.create_group("obs/spectrum")
+    (folder / "ns_progress.jsonl").write_text('{"iteration": 7, "delta_logZ": -5.1}\n')
+    return {
+        "target": target,
+        "arm": arm,
+        "name": f"{arm}/{target}",
+        "priors": {},
+        "seed": 17,
+        "settings": {"data_source": "test", "rest_range": [3700, 7000]},
+        "target_metadata": {"object_id": number},
+    }
+
+
+def test_manifest_to_self_contained_viewer(tmp_path):
+    path = tmp_path / "source"
+    cells = [
+        save_target(path, arm, f"id-{i}", z, 7.0 - 2 * z + offset, i)
+        for arm, offset in (("first", 0), ("second", 1))
+        for i, z in enumerate((0.2, 0.4, 0.7))
+    ]
+    manifest = path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "source": {"experiment": cells, "commit": "version"},
+                "completed_cells": [c["name"] for c in cells[:-1]],
+            }
+        )
+    )
+    out = tmp_path / "report"
+    report.build([path], out, sample={"cuts": "σ > 250 < 450 </script><script>bad()</script>"})
+    html = (out / "clock.html").read_text()
+    assert "__CLOCK_JSON__" not in html and "<script>bad()" not in html
+    data = json.loads(html.split('id="clock-data">')[1].split("</script>")[0])
+    first, second = data["series"]
+    assert [len(s["points"]) for s in (first, second)] == [3, 2]
+    assert first["slope"] > 0 and second["se"] is None
+    point = first["points"][0]
+    assert point["age"] == pytest.approx(6.6)
+    assert point["sn"] == 5.0
+    assert point["cfe"] == pytest.approx(0.18)
+    assert point["bands"][0]["obs"] == pytest.approx(7.262)
+    assert point["bands"][0]["pull"] == pytest.approx(-5.0)
+    assert point["bands"][1]["pull"] is None
+    assert all((out / item["href"]).is_file() for item in point["files"])
+    assert not any(f["type"] == "Metallicity" for f in point["flags"])
+    assert data["comparisons"][0]["rows"][:2] == [
+        report.row("Matched IDs", 2),
+        report.row("Median ΔT (Gyr)", "+1.000"),
+    ]
+    assert len(list(out.glob("*.svg"))) == 2
+    for svg in out.glob("*.svg"):
+        ElementTree.parse(svg)
+    single = tmp_path / "single"
+    report.build([manifest], single, arms=["first"])
+    ElementTree.parse(single / "age-vs-redshift.svg")
+
+
+def test_build_after_success(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(experiment, "preflight", lambda *a, **kw: {"commit": "test"})
+    monkeypatch.setattr(experiment, "regenerate_figures", lambda *_: None)
+    monkeypatch.setattr(experiment, "rebuild_run_register", lambda: None, raising=False)
+    monkeypatch.setattr(experiment, "build_clock_report", lambda path: calls.append(path))
+    for code in (1, 0):
+        monkeypatch.setattr(experiment, "Run", lambda *_, status=code: SimpleNamespace(execute=lambda: status))
+        assert (
+            experiment.main(
+                ["run", "example.json", "--gpu", "RTX 5090", "--backend", "vast", "--output", str(tmp_path)]
+            )
+            == code
+        )
+        assert calls == ([] if code else [tmp_path])

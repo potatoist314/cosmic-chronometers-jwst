@@ -1,5 +1,44 @@
 The user's contribution will be focused on overall research direction and methodology, yours is implementation.
 
+## Reporting Ceridwen fits and clocks
+
+Every fit result uses the fields below, in the viewer, paper, wiki and handoffs.
+Use one block per arm. For a comparison give the common settings once, then
+the changes, matched IDs or count, and paired differences. In chat link the
+full block and give the result and the settings that changed.
+
+- **Data and cuts** — survey, release, spectrum and catalogue, actual N and z range,
+  parent sample, quality, S/N, resolution, mass and velocity-dispersion cuts,
+  duplicate policy and the exact quiescence criteria with a source.
+- **Wavelength control and masks** — read the retained pixels from the saved
+  spectrum mask at each fitted redshift. Give actual rest-frame Å, whether
+  endpoints or pixel sets match, and masks in the fitted range. Give the
+  observed frame for telluric and sky masks. Omit requested bounds, unused
+  masks and boilerplate warnings. Put each galaxy's values in the viewer.
+- **Photometry and apertures** — bands used, catalogue, aperture, spectral
+  rescaling, attenuation correction, error floors and calibration.
+- **Age, SFH and priors** — age definition and statistic, SFH family, bin
+  edges, bounds, priors, stellar grid, IMF, enrichment, abundances, dust,
+  redshift, velocity dispersion, gas, free, fixed and marginalised terms.
+- **Cosmology** — oldest bin and distance prescription, Planck18 age at
+  the sample redshifts, any imposed age limit and its redshift dependence.
+- **Sampler and provenance** — algorithm, live points, deletions, inner
+  steps, evidence tolerance, actual iterations and stopping values, ESS,
+  seeds, revisions and a link to the manifest and saved posteriors.
+- **Clock and other posteriors** — T against z with uncertainties, slope
+  estimator, Planck18 comparison and resampling unit. Show [Fe/H], [α/Fe],
+  [C/Fe], [N/Fe], total metallicity with conversion, dispersion and dust.
+  Compare like quantities with cited measurements and give the overlap.
+- **Unusual behaviour** — give the ID, measurement and threshold, e.g.
+  signed band residuals, subsolar total metallicity, prior boundaries,
+  ages above the reference age, bad fits or sampling diagnostics. Show
+  flags separately and keep the galaxies in the reported sample.
+
+Run `ceridwen/.venv/bin/python scripts/clock_report.py RUN [RUN ...]`
+for the offline `clock.html` viewer and age–redshift SVG. Use `--paper`
+for the four survey samples. The source for each setting is the actual fit,
+its pinned manifest or the sample definition. Leave unrecorded fields out.
+
 ## Current project focus
 
 - Ceridwen is the primary stellar-population model and inference path.

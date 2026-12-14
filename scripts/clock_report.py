@@ -1,0 +1,1050 @@
+"""Build the offline Ceridwen viewer and T(z) plots from retrieved fit files.
+
+    ceridwen/.venv/bin/python scripts/clock_report.py results/.../run
+    ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper
+
+Give manifest files, run directories or directories of split runs. Repeat --arm
+to select specific arms. The optional --sample JSON records the selection of a
+new sample, with string fields "cuts", "quiescence", "aperture" and "source".
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations
+from pathlib import Path
+from urllib.parse import quote
+
+import h5py
+import numpy as np
+from astropy import units as u
+from astropy.cosmology import Planck18
+from scipy.special import softmax
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from ceridwen.ssps.grid_metadata import logzsol_total
+
+from scripts.clock_plot import render_svg
+from scripts.per_galaxy_diagnostics import weighted_quantile
+from src.chronometer import age_gradient_gyr
+
+SEED = 20261213
+DRAWS = 10_000
+CELL_WIDTH = 4.0
+DERIVED = "ceridwen_derived_outputs.h5"
+POSTERIOR = "ceridwen_result.h5"
+SURVEYS = {
+    "legac_dr2": "LEGA-C DR2",
+    "legac_dr3": "LEGA-C DR3",
+    "sdss_dr17": "SDSS DR17",
+    "sdss_dr17_model": "SDSS DR17",
+    "gama_dr4": "GAMA DR4",
+    "jwst_ito2026": "JWST/NIRSpec",
+}
+NARROW = "legac-dr3-cn-free-age15-2026-11-29"
+PAPER = [
+    ("legac-wide-clock", "wide15", 347),
+    (NARROW, "dr3_cn_free_age15", 347),
+    ("sdss-500-2026-11-26", "age15_nad", 501),
+    ("gama-hunt-clock", "hunt15", 190),
+    ("jwst-fixed-clock", "fixed5", 57),
+]
+
+
+def row(label, value):
+    return {"label": label, "value": str(value)}
+
+
+def finite(value):
+    return float(value) if value is not None and np.isfinite(value) else None
+
+
+def span(values, digits=1):
+    lo, hi = (f"{op(values):.{digits}f}" for op in (min, max))
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
+def quantiles(values, digits=2):
+    lo, mid, hi = np.percentile(values, [16, 50, 84])
+    return f"{mid:.{digits}f} [{lo:.{digits}f}, {hi:.{digits}f}]"
+
+
+def counts(strings, n):
+    return ", ".join(f"{label} ({k}/{n})" if k != n else label for label, k in Counter(strings).most_common())
+
+
+def slope(x, y):
+    centred = x - x[..., :1]
+    centred = centred - centred.mean(axis=-1, keepdims=True)
+    with np.errstate(invalid="ignore"):
+        return (centred * y).sum(axis=-1) / (centred**2).sum(axis=-1)
+
+
+def clock(z, age, universe):
+    """Unweighted galaxy bootstrap with the two coordinates paired in every draw."""
+    z, age, universe = map(np.asarray, (z, age, universe))
+    if np.ptp(z) == 0:
+        return {"slope": None, "se": None, "b": None, "bse": None, "expected": None, "curve": []}
+    c, b = slope(universe, age), age_gradient_gyr(z, age)
+    rng = np.random.default_rng(SEED)
+    samples = []
+    for first in range(0, DRAWS, 256):
+        ix = rng.integers(len(z), size=(min(256, DRAWS - first), len(z)))
+        x, y = universe[ix], age[ix]
+        cs = slope(x, y)
+        samples.append(np.column_stack([cs, y.mean(1) - cs * x.mean(1), age_gradient_gyr(z[ix], y)]))
+    boot = np.concatenate(samples)
+    cs, intercepts, bs = boot[np.isfinite(boot).all(axis=1)].T
+    grid = np.linspace(z.min(), z.max(), 121)
+    t = Planck18.age(grid).to_value(u.Gyr)
+    low, high = np.percentile(cs[:, None] * t + intercepts[:, None], [16, 84], axis=0)
+    fit = age.mean() + c * (t - universe.mean())
+    aligned = t + (age - universe).mean()
+    curve = [
+        {"z": a, "planck": p, "fit": f, "low": l, "high": h, "universe": u0}
+        for a, p, f, l, h, u0 in zip(grid, aligned, fit, low, high, t, strict=True)
+    ]
+    # With two redshifts the bootstrap can reproduce only the one measured slope.
+    return {
+        "slope": c,
+        "se": cs.std() if len(z) > 2 else None,
+        "b": b,
+        "bse": bs.std() if len(z) > 2 else None,
+        "expected": age_gradient_gyr(z, universe),
+        "curve": curve,
+    }
+
+
+def mist_metallicity(feh, alpha):
+    """MIST log(Z/X) relative to solar, doi:10.5281/zenodo.15232687."""
+    return np.asarray(logzsol_total(feh, alpha))
+
+
+def band_data(group):
+    # The notebook stores flux densities in maggies and effective wavelengths in Å.
+    obs, model, err = (group[k][:] * 3.631e9 for k in ("observed", "posterior_q50", "uncertainty"))
+    names = group["filters"].asstr()[:]
+    return [
+        {
+            "name": label,
+            "used": bool(used),
+            "wave": finite(wave),
+            "obs": finite(y),
+            "model": finite(mu),
+            "error": finite(e),
+            "pull": finite((y - mu) / e) if e > 0 else None,
+        }
+        for label, used, wave, y, mu, e in zip(
+            names, group["mask"][:], group["wavelength"][:], obs, model, err, strict=True
+        )
+    ]
+
+
+def flags(point, passed, delta, tol):
+    entries = []
+
+    def add(kind, text):
+        entries.append({"type": kind, "text": text})
+
+    for band in point["bands"]:
+        if band["used"] and band["pull"] is not None and abs(band["pull"]) >= 3:
+            add("Photometry", f"{band['name']} {band['pull']:+.2f}σ")
+    if point["zh"] is not None and point["zh"] < 0:
+        add("Metallicity", f"[Z/H] {point['zh']:+.3g} dex < solar")
+    if point["age"] > point["universe"]:
+        add("Age", f"T exceeds Planck18 by {point['age'] - point['universe']:.2f} Gyr")
+    if point["over"] > 0.10:
+        add("Old mass", f"{point['over']:.1%} of formed mass above the Planck18 age (>10%)")
+    if not passed:
+        add("Diagnostics", "Fit diagnostics failed")
+    if delta is not None and tol is not None and delta > tol:
+        add("Sampling", f"Last Δln Z {delta:.3f} > tolerance {tol:g}")
+    return entries
+
+
+@lru_cache(None)
+def mask_windows(lines, features, observed):
+    from ceridwen.observation.absorption_features import feature_windows
+    from specutils.utils.wcs_utils import air_to_vac
+
+    # Same dv and c as the fitting notebook and Spectrum.mask_lines.
+    names = {3934.77: "Ca II K", 3966.6: "Ca II H", 3973.3: "3973.3 Å", 4227.92: "Ca I 4227"}
+    widths = 1500 / 2.998e5
+    candidates = [(names.get(a, f"{a:g} Å"), a * (1 - widths), a * (1 + widths), False) for a in lines]
+    if features:
+        for feature, (a, b) in zip(features, feature_windows(features, zred=0.0), strict=True):
+            candidates.append(("Na D" if feature == "NaD" else feature, a, b, False))
+    for label, a, b in observed:
+        lo, hi = air_to_vac([a, b] * u.AA).to_value(u.AA)
+        candidates.append((f"{label} {a:g}–{b:g} Å observed air", lo, hi, True))
+    return candidates
+
+
+def spectral_use(wave, mask, z, settings):
+    """Count only pixels with nonzero weight and exclusions inside those endpoints."""
+    rest = wave / (1 + z)
+    good = rest[mask]
+    lo, hi = good.min(), good.max()
+    observed = [("Sky", *bounds) for bounds in settings.get("sky_lines_air", [])]
+    if settings.get("telluric_air"):
+        observed.insert(0, ("Telluric", *settings["telluric_air"]))
+    masks = []
+    windows = mask_windows(
+        tuple(settings.get("emission_lines", [])),
+        tuple(settings.get("masked_absorption_features", [])),
+        tuple(observed),
+    )
+    for label, a, b, obs in windows:
+        grid = wave if obs else rest
+        inside = (grid >= a) & (grid <= b) & (rest > lo) & (rest < hi)
+        if inside.any() and not mask[inside].any():
+            masks.append(label)
+    # Cell origin follows the input used by shared_spectral_masks for paired runs.
+    origin = (settings.get("rest_range") or [0])[0]
+    cells = np.unique(np.floor((good - origin) / CELL_WIDTH).astype(int))
+    pixel = np.diff(rest)
+    return {"wmin": float(lo), "wmax": float(hi), "pixels": int(mask.sum())}, {
+        "masks": masks,
+        "cells": cells,
+        "origin": origin,
+        "step": max(pixel[0], pixel[-1]),
+        "dropped": int(((rest >= lo) & (rest <= hi) & ~mask).sum()),
+    }
+
+
+def coverage(records):
+    lower = [r.point["wmin"] for r in records]
+    upper = [r.point["wmax"] for r in records]
+    if len(records) == 1:
+        return f"{lower[0]:.1f}–{upper[0]:.1f} Å", "One spectrum"
+    bounds = f"{span(lower)} Å blue edge · {span(upper)} Å red edge"
+    step = max(r.meta["step"] for r in records)
+    matching = max(np.ptp(lower), np.ptp(upper)) <= step
+    parts = defaultdict(list)
+    for r in records:
+        parts[r.meta.get("pair")].append(r)
+    same = all(
+        len(group) > 1
+        and all(
+            r.meta["origin"] == group[0].meta["origin"] and np.array_equal(r.meta["cells"], group[0].meta["cells"])
+            for r in group
+        )
+        for group in parts.values()
+    )
+    if same and None not in parts:
+        return bounds, f"Matched 4 Å cells in {len(parts)} redshift groups"
+    if same:
+        return bounds, "Matched 4 Å cells across spectra"
+    return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
+
+
+LABELS = {
+    "logzsol": "[Fe/H]",
+    "afe": "[α/Fe]",
+    "cfe": "[C/Fe]",
+    "nfe": "[N/Fe]",
+    "logmass": "log₁₀ formed mass (M☉)",
+    "sigma_smooth": "σ★ (km/s)",
+    "diffuse_tau_noll": "Diffuse τ",
+    "diffuse_delta": "Dust slope δ",
+    "diffuse_Ebump": "UV bump",
+    "dust_ratio": "Birth-cloud ratio",
+    "log_f_calib": "ln spectral floor",
+    "logsfr_ratios": "log₁₀ SFR ratios",
+    "zh_beta_unit": "Enrichment parameter",
+    "tau_gyr": "SFH τ (Gyr)",
+    "onset_gyr": "SFH onset (Gyr)",
+    "log_recent_fraction": "log₁₀ recent fraction",
+}
+
+
+def prior_text(prior):
+    parts = [
+        f"{key}={v:g}" if isinstance(v, (int, float)) else f"{key}={v}"
+        for key, v in prior.items()
+        if key not in {"type", "name"}
+    ]
+    return f"{prior['type']}({', '.join(parts)})"
+
+
+@dataclass
+class Fit:
+    point: dict
+    meta: dict
+    settings: dict
+    manifest: Path
+
+
+def posterior(path, mask, config):
+    with h5py.File(path) as file:
+        model, samples = file["model"], file["samples"]
+        pars = model["param_names"].asstr()[:]
+        priors = {k: json.loads(v) for k, v in model["priors"].attrs.items() if k in pars}
+        weights = softmax(samples["log_weights"][:].ravel())
+        draws = {k: samples[k][:].ravel() for k in pars if k in samples and samples[k].size == weights.size}
+        med = {k: weighted_quantile(values, weights, 0.5) for k, values in draws.items()}
+        alpha = draws.get("afe", config.get("fix_afe"))
+        iron = model.attrs.get("metallicity_axis_meaning") == "feh"
+        if iron and alpha is not None and "logzsol" in draws:
+            med["zh"] = weighted_quantile(mist_metallicity(draws["logzsol"], alpha), weights, 0.5)
+        if alpha is not None and "afe" not in med:
+            med["afe"] = float(alpha)
+        spec = file["obs/spectrum"]
+        resolution = None
+        if "instrument_value" in spec:
+            values = np.atleast_1d(spec["instrument_value"][()]) * spec.attrs.get("instrument_scale", 1.0)
+            if values.size == mask.size:
+                values = values[mask]
+            unit = {"sigma_aa": "σ (Å)", "R_fwhm": "R (FWHM)"}.get(
+                spec.attrs["instrument_kind"], spec.attrs["instrument_kind"]
+            )
+            resolution = f"{unit} {span(values, 2)}"
+        m = model.attrs
+        line_names = list(m.get("emission_line_names", []))
+        library = next(
+            (
+                s.strip()[9:]
+                for s in str(m.get("parameter_block", "")).splitlines()
+                if s.strip().startswith("library: ")
+            ),
+            "",
+        )
+        data = {
+            "priors": priors,
+            "library": library.split("; schema")[0].replace(";", ","),
+            "grid": m.get("grid_chash", ""),
+            "resolution": resolution,
+            "iron": iron,
+            "emission": bool(m.get("emission_line_marginalisation")),
+            "lines": line_names,
+            "distance": finite(m.get("lumdist_mpc")),
+            "h0": finite(m.get("cosmo_H0")),
+            "free_z": bool(m.get("zred_free")),
+            "calib": bool(m.get("calibration_marginalized")),
+            "evolving": not json.loads(m.get("csp_config", "{}")).get("zh_const", True),
+        }
+    return med, data
+
+
+def read_fit(manifest, cell, revision, output):
+    target, settings = cell["target"], cell["settings"]
+    folder = manifest.parent / "fits" / cell["arm"] / f"{cell['target_metadata']['object_id']}-{target}"
+    log = folder / "ns_progress.jsonl"
+    stop = json.loads(log.read_text().strip().splitlines()[-1]) if log.exists() else {}
+    with h5py.File(folder / DERIVED) as f:
+        attrs = f.attrs
+        if str(attrs["target_id"]) != target:
+            raise ValueError(f"Wrong target in {folder}")
+        z = float(attrs["redshift"])
+        age_ref = Planck18.age(z).to_value(u.Gyr)
+        draws = f["sfh/mass_weighted_age_gyr"][:]
+        low, age, high = np.percentile(draws, [16, 50, 84])
+        edges = f["sfh/lookback_time_gyr"][:]
+        over = np.median(f["sfh/mass_fraction_draws"][:] @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
+        spec = f["spectrum"]
+        mask = spec["mask"][:].astype(bool)
+        measured, meta = spectral_use(spec["wavelength"][:], mask, z, settings)
+        sn = np.median(spec["observed"][:][mask] / spec["uncertainty"][:][mask])
+        diagnostics = f["diagnostics"].attrs
+        values, model = posterior(folder / POSTERIOR, mask, settings)
+        # The paper uses the stored equal-weight summaries for these quantities.
+        # C, N and joint conversions use the full nested weights.
+        if "summary/parameter" in f:
+            saved = dict(zip(f["summary/parameter"].asstr()[:], f["summary/q50"][:], strict=True))
+            values.update({k: float(saved[k]) for k in values.keys() & saved.keys()})
+        meta.update(
+            model,
+            arm=cell["arm"],
+            revision=revision,
+            edges=edges,
+            pars=values,
+            photo=str(attrs["photometry_source"]),
+            seed=int(attrs["random_seed"]),
+            live=int(attrs["num_live"]),
+            inner=int(attrs["num_inner_steps"]),
+            deleted=int(attrs["num_delete"]),
+            tol=float(attrs["logZ_tol"]),
+            order=attrs.get("calibration_order"),
+            widths=np.atleast_1d(attrs.get("calibration_prior_sigma", [])),
+            steps=stop.get("iteration"),
+            delta=stop.get("delta_logZ"),
+            calls=int(attrs["n_likelihood_calls"]),
+            ess=finite(diagnostics["posterior_weight_ess"]),
+        )
+        point = dict(
+            id=target,
+            z=z,
+            age=age,
+            lo=low,
+            hi=high,
+            universe=age_ref,
+            over=over,
+            feh=values.get("logzsol") if model["iron"] else None,
+            alpha=values.get("afe"),
+            zh=values.get("zh"),
+            cfe=values.get("cfe"),
+            nfe=values.get("nfe"),
+            sigma=values.get("sigma_smooth", finite(attrs.get("sigma_star_kms"))),
+            mass=values.get("logmass"),
+            sn=finite(sn),
+            bands=band_data(f["photometry"]),
+            **measured,
+        )
+        point["flags"] = flags(point, diagnostics["passed"], meta["delta"], meta["tol"])
+        extras = [
+            row("Arm", cell["arm"]),
+            row("Photometry", meta["photo"]),
+            row("Fitted bands", ", ".join(b["name"] for b in point["bands"] if b["used"])),
+            row("Mask", ", ".join(meta["masks"]) or "Input pixel mask"),
+            row("Fitted pixels", f"{point['pixels']:,}"),
+            row("Masked within span", meta["dropped"]),
+            row("S/N per fitted pixel", f"{sn:.2f}"),
+            row("Resolution", meta["resolution"]),
+            row("SFH edges (Gyr)", ", ".join(f"{x:.5g}" for x in edges)),
+            row("Mass above Planck18 age", f"{over:.1%}"),
+            row("Iterations", meta["steps"]),
+            row("Seed", meta["seed"]),
+            row("Likelihood calls", f"{meta['calls']:,}"),
+            row("Posterior ESS", f"{meta['ess']:.0f}"),
+            row("Source", revision),
+        ]
+        for name in ("spectrum", "photometry"):
+            dof = diagnostics.get(f"{name}_ndof")
+            if dof and dof > 0:
+                chi = diagnostics[f"{name}_chi2"]
+                extras.append(row(f"{name.title()} χ² / dof", f"{chi:.1f} / {dof}"))
+        sample = survey_properties(settings["data_source"]).get(target)
+        if sample:
+            if sample.get("aperture_scale"):
+                meta["scale"] = float(sample["aperture_scale"])
+                extras.append(row("Spectral aperture scale", f"{meta['scale']:.4f}"))
+            if sample.get("ebvgal"):
+                extras.append(row("Galactic E(B−V)", sample["ebvgal"]))
+        if meta["delta"] is not None:
+            extras.append(row("Final ln(Zlive/Z)", f"{meta['delta']:.4f}"))
+        if meta["lines"]:
+            extras.append(row("Marginalised lines", ", ".join(meta["lines"])))
+        if meta["distance"]:
+            extras.append(row("Luminosity distance", f"{meta['distance']:.2f} Mpc"))
+        if meta["h0"]:
+            extras.append(row("SFH grid H₀", f"{meta['h0']:.4f} km/s/Mpc"))
+        for key, prior in meta["priors"].items():
+            label = LABELS.get(key, key) if key != "logzsol" or model["iron"] else "logzsol"
+            if key in values:
+                value = values[key]
+                extras.append(row(label, f"{value:.4g}"))
+                if key in {"logzsol", "cfe", "nfe", "afe", "diffuse_tau_noll", "sigma_smooth", "log_f_calib"}:
+                    a, b = prior["low"], prior["high"]
+                    if min(value - a, b - value) <= 0.02 * (b - a):
+                        point["flags"].append(
+                            {
+                                "type": "Prior edge",
+                                "text": f"{label} {value:.3g} within 2% of a bound [{a:g}, {b:g}]",
+                            }
+                        )
+            if key in {"sigma_smooth", "zred"}:
+                extras.append(row(f"{label} prior", prior_text(prior)))
+    files = [
+        ("Posterior", folder / POSTERIOR),
+        ("Derived data", folder / DERIVED),
+        ("Manifest", manifest),
+        ("Sampler", log),
+        ("Fit log", folder / "execution.log"),
+    ]
+    files += [("Notebook", f) for f in folder.glob("*_executed.ipynb")]
+    meta["input"] = settings["data_source"]
+    if settings.get("mock_data"):
+        source = ROOT / settings["mock_data"]
+        meta["input"] = source.parent.name
+        if source.exists():
+            files.append(("Fit inputs", source))
+            with np.load(source, allow_pickle=False) as data:
+                if "pair" in data:
+                    meta["pair"] = int(data["pair"])
+                    extras.append(row("Wavelength group", meta["pair"]))
+                if "true_age_gyr" in data:
+                    meta["input"] = "Simulation · " + meta["input"]
+                    extras.append(row("Input age", f"{float(data['true_age_gyr']):.4g} Gyr"))
+            extras.append(row("Input file", str(settings["mock_data"])))
+    point["parameters"] = [p for p in extras if p["value"] not in ("None", "")]
+    point["files"] = [
+        {"label": label, "href": quote(os.path.relpath(path, output))} for label, path in files if path.exists()
+    ]
+    return Fit(point, meta, settings, manifest)
+
+
+def table(path, delimiter=","):
+    with path.open() as f:
+        return list(csv.DictReader((line for line in f if not line.startswith("#")), delimiter=delimiter))
+
+
+@lru_cache(None)
+def survey_properties(source):
+    path = ROOT / "data/processed" / source / ("hunt_summary.csv" if source == "gama_dr4" else "summary.csv")
+    if source in {"gama_dr4", "sdss_dr17", "sdss_dr17_model", "jwst_ito2026"} and path.exists():
+        return {r["target"]: r for r in table(path)}
+    return {}
+
+
+@lru_cache(None)
+def members(source):
+    """Look up the actual selection lists. A survey name alone does not define cuts."""
+    if source == "legac_dr3":
+        path = ROOT / "results" / NARROW / "targets.json"
+        if path.exists():
+            data = json.loads(path.read_text())
+            return set(data["pilot"] + data["rest"])
+    if source == "sdss_dr17_model":
+        path = ROOT / "results/sdss-500-prep-2026-11-26/sample.csv"
+        if path.exists():
+            return {r["target"] for r in table(path)}
+    if source in ("jwst_ito2026", "gama_dr4"):
+        return {k for k, r in survey_properties(source).items() if r.get("selected", "True") == "True"}
+    return set()
+
+
+# Selection definitions and primary citations in paper/sections/data.tex.
+SELECTION = {
+    "legac_dr3": {
+        "source": "LEGA-C DR3 × COSMOS2015, 1″ match",
+        "cuts": "Primary, clean spectral and morphology flags, 0.6 ≤ z < 1, measured σ★, S/N > 0, "
+        "valid colours and photometry, 4074.5–4666.1 Å coverage, highest S/N per ID, total width ≥100 km/s",
+        "quiescence": "NUV−r > 3(r−J)+1 and >3.1, EW([O II]) <5 Å or absent, |EW| <3σ for [O II] and [O III] 5007",
+    },
+    "sdss_dr17_model": {
+        "source": "SDSS DR17 × MPA-JHU × WISE, 501-object selection",
+        "cuts": "Galaxy, ZWARNING=0, reliable MPA-JHU, clean photometry, W1 and W2 S/N >5. "
+        "σ★ ≥250 km/s, upper cut 420 km/s on additions to the original 50. Ranked by r S/N in Δz=0.01 bins",
+        "quiescence": "EW([O II]) >−5 Å, no [O II], [O III] 5007 or Hα emission at 3σ",
+    },
+    "gama_dr4": {
+        "source": "GAMA DR4 × SDSS spectra, reconstructed Hunt et al. selection",
+        "cuts": "log₁₀(M★/M☉) >10.75, σ★ >250 km/s, NUV and matched spectrum",
+        "quiescence": "NUV−r > 3(r−J)+1 and >3.1, HδA <4 Å, EW([O II]) <5 Å, Hα S/N <3, Ca II H/K <1",
+    },
+    "jwst_ito2026": {
+        "source": "Ito et al. (2026), 57 of 136 NIRSpec galaxies",
+        "cuts": "No X-ray detection, ≥90% valid over 4074.5–4666.1 Å, top 57 by median S/N per pixel (≥6.90)",
+        "quiescence": "All three Ito flags. Dₙ4000 >1.2 with <20% uncertainty, UVJ, sSFR >1 dex below main sequence",
+    },
+}
+APERTURE = {
+    "legac_dr3": "LEGA-C slit spectrum and COSMOS total photometry",
+    "sdss_dr17_model": "3″ fibre, dereddened spectrum and error scaled to SDSS model r, WISE forced fluxes",
+    "sdss_dr17": "3″ fibre, dereddened spectrum and error scaled to SDSS cModel r, WISE forced fluxes",
+    "gama_dr4": "SDSS fibre, dereddened spectrum and error scaled to GAMA GKV total r",
+    "jwst_ito2026": "NIRSpec anchored to DJA SEP total photometry with polynomial order 0–2, NIRCam and HST",
+}
+PHOTOMETRY = {
+    "cosmos2025": "COSMOS2025 total",
+    "cosmos2020": "COSMOS2020 total",
+    "cosmos2020_classic": "COSMOS2020 Classic total",
+    "sdss_model_wise": "SDSS model + WISE",
+    "sdss_cmodel_wise": "SDSS cModel + WISE",
+    "gkv_total": "GAMA GKV total",
+    "dja_sep_total": "DJA SEP total",
+}
+
+
+def literature(records, source):
+    """Match published measurements by spectrum ID or published catalogue key."""
+    refs, rows = [], []
+    points = {r.point["id"]: r.point for r in records}
+
+    def cite(label, url):
+        refs.append({"label": label, "url": url if url.startswith("https:") else "https://doi.org/" + url})
+
+    def paired(label, triples):
+        pairs = []
+        for key, mine, theirs in triples:
+            if mine is None or theirs is None or not np.isfinite(theirs):
+                continue
+            pairs.append((mine, theirs))
+            points[key]["parameters"].append(row(label, f"{mine:+.3f} / {theirs:+.3f}"))
+        if pairs:
+            a, b = np.median(pairs, axis=0)
+            rows.append(row(label, f"{a:+.3f} / {b:+.3f} · {len(pairs)} matched"))
+
+    if source == "legac_dr3":
+        path = ROOT / "results/chronometer-results/Cheng2025-matches.csv"
+        if path.exists():
+            matches = [
+                (p, r)
+                for r in table(path)
+                if (p := points.get(r["target"])) is not None and abs(float(r["z"]) - p["z"]) < 1e-6
+            ]
+            paired("[Fe/H] · fit / Cheng", [(p["id"], p["feh"], float(r["feh"])) for p, r in matches])
+            paired(
+                "[α/Fe] / Cheng [Mg/Fe]", [(p["id"], p["alpha"], float(r["mgfe"])) for p, r in matches if r["mgfe"]]
+            )
+            cite("Cheng et al. (2025)", "10.1093/mnras/staf806")
+        path = next((ROOT / "data/processed/borghi2022_legac_dr2").glob("*copy.tsv"), None)
+        if path:
+            catalogue = {int(r["mms2013_id"]): r for r in table(path, "\t")}
+            matches = [
+                (p, r) for p in points.values() if (r := catalogue.get(int(p["id"].split("_")[-1]))) is not None
+            ]
+            paired(
+                "[α/Fe] · fit / Borghi",
+                [(p["id"], p["alpha"], float(r["borghi_alpha_over_fe_dex"])) for p, r in matches],
+            )
+            paired(
+                "[Z/H] · Thomas / Borghi",
+                [
+                    (p["id"], p["feh"] + 0.94 * p["alpha"], float(r["borghi_z_over_h_dex"]))
+                    for p, r in matches
+                    if p["feh"] is not None and p["alpha"] is not None
+                ],
+            )
+            cite("Borghi et al. (2022)", "10.3847/1538-4357/ac3240")
+            cite("Thomas et al. (2003)", "10.1046/j.1365-8711.2003.06248.x")
+        cite("van der Wel et al. (2021)", "10.3847/1538-4365/ac1356")
+    elif source == "jwst_ito2026":
+        # Table 4. Use the published element ratios directly.
+        ref = {
+            196: (0.04, 0.11),
+            179: (0.05, 0.11),
+            170: (-0.49, 0.44),
+            134: (-0.20, 0.50),
+            115: (0.10, 0.04),
+            106: (-0.07, 0.32),
+            96: (-0.09, 0.01),
+            80: (-0.10, 0.42),
+        }
+        for k, (name, quantity) in enumerate([("[Fe/H]", "feh"), ("[α/Fe]", "alpha")]):
+            paired(
+                name + " · fit / Hamadouche",
+                [
+                    (p["id"], p[quantity], ab[k])
+                    for num, ab in ref.items()
+                    if (p := points.get("DeepDive-" + str(num))) is not None
+                ],
+            )
+        fe = [p["feh"] for p in points.values() if 1 < p["z"] < 3 and p["feh"] is not None]
+        if fe:
+            rows.append(row("[Fe/H] at 1 < z < 3", f"{np.median(fe):+.2f} ({len(fe)}) / Beverage −0.22 (15)"))
+        cite("Hamadouche et al. (2026), table 4", "https://arxiv.org/abs/2602.02485")
+        cite("Beverage et al. (2025)", "10.3847/1538-4357/ad96b6")
+        cite("Ito et al. (2026)", "10.1051/0004-6361/202556137")
+    elif source.startswith("sdss") or source == "gama_dr4":
+        alpha = [p["alpha"] for p in points.values() if p["alpha"] is not None]
+        if alpha:
+            rows.append(
+                row("Massive local galaxies", f"Median [α/Fe] {np.median(alpha):+.2f} / Conroy [Mg/Fe] ≈+0.22")
+            )
+        cite("Conroy et al. (2014)", "10.1088/0004-637X/780/1/33")
+        path = ROOT / "data/raw/gama_hunt2026/targets.csv"
+        if source == "gama_dr4" and path.exists():
+            matched = []
+            for r in table(path):
+                p = points.get("hunt-" + r["CATAID"])
+                if p and r["agem_percentile50"]:
+                    matched.append((p["id"], p["age"], 10 ** (float(r["agem_percentile50"]) - 9)))
+            paired("T (Gyr) · fit / MAGPHYS", matched)
+            cite("Hunt et al. (2026)", "10.1093/mnras/stag1736")
+    cite("MIST composition", "10.5281/zenodo.15232687")
+    cite("Planck 2018", "10.1051/0004-6361/201833910")
+    return rows, refs
+
+
+def describe(records, stats, sample):
+    settings = records[0].settings
+    source = settings["data_source"]
+    points = [r.point for r in records]
+    n = len(records)
+    z = np.array([p["z"] for p in points])
+    metadata = [r.meta for r in records]
+    known = {p["id"] for p in points} <= members(source)
+    selection = sample or (SELECTION[source] if known else {})
+    aperture = selection.get("aperture", APERTURE.get(source))
+    if source == "gama_dr4" and not all(p["id"].startswith("hunt-") for p in points):
+        aperture = selection.get("aperture")
+    groups = []
+
+    def group(title, *rows):
+        used = [r for r in rows if r and r["value"]]
+        if used:
+            groups.append({"title": title, "rows": used})
+
+    def values(key):
+        return [r[key] for r in metadata if r.get(key) is not None]
+
+    def unique(key):
+        return ", ".join(dict.fromkeys(map(str, values(key))))
+
+    def summary(key, digits=0):
+        vals = values(key)
+        if not vals:
+            return ""
+        if min(vals) == max(vals):
+            return f"{vals[0]:g}"
+        return f"{span(vals, digits)} · median {np.median(vals):.{digits}f}"
+
+    def estimate(key, se):
+        error = stats[se]
+        return f"{stats[key]:+.3f}" + ("" if error is None else f" ± {error:.3f}")
+
+    edges = values("edges")
+    end = [e[-1] for e in edges]
+    priors = metadata[0]["priors"]
+    if "tau_gyr" in priors:
+        sfh = "Delayed exponential" + (" + recent constant rate" if "log_recent_fraction" in priors else "")
+    else:
+        sfh = f"{len(edges[0]) - 1} bins" + (" · continuity" if "logsfr_ratios" in priors else "")
+    sfh += f" · {span(end, 2)} Gyr limit"
+    photo = counts([PHOTOMETRY.get(m["photo"], m["photo"]) for m in metadata], n)
+    bounds, control = coverage(records)
+    masks = counts([label for m in metadata for label in m["masks"]], n)
+    group(
+        "Fit settings",
+        row("Rest wavelength", bounds),
+        row("Wavelength control", control),
+        row("Mask", masks or "Input pixel mask"),
+        row("Age", "Formed-mass weighted · median [16%, 84%]"),
+        row("Star formation", sfh),
+        row("Photometry", photo),
+    )
+    group(
+        "Selection",
+        row("Sample", selection.get("source", source)),
+        row("Galaxies", f"{n} · z = {span(z, 4)}"),
+        row("Input", unique("input")),
+        row("Cuts", selection.get("cuts", "")),
+        row("Quiescence", selection.get("quiescence", "")),
+        row("Apertures", aperture or ""),
+        row("Aperture scale", summary("scale", 3)),
+        row("S/N per fitted pixel", quantiles([p["sn"] for p in points])),
+        row("Fitted pixels", span([p["pixels"] for p in points], 0)),
+    )
+    if stats["slope"] is not None:
+        group(
+            "Clock",
+            row("C = dT/dtᵁ", estimate("slope", "se")),
+            row("B = dT/d ln a", estimate("b", "bse") + " Gyr"),
+            row("Planck18 B", f"{stats['expected']:.3f} Gyr at these redshifts"),
+            row("Estimator", "Unweighted least squares with an intercept, one posterior median per galaxy"),
+            row("Planck18 line", "Unit slope, aligned at the mean stellar age"),
+            row("Uncertainty", f"{DRAWS:,} galaxy bootstraps, seed {SEED}, SD of slopes, 16–84% pointwise band"),
+        )
+    zref = np.unique([z.min(), np.median(z), z.max()])
+    times = Planck18.age(zref).to_value(u.Gyr)
+    distance = values("distance")
+    if len(distance) == n and np.allclose(Planck18.luminosity_distance(z).to_value(u.Mpc), distance, rtol=2e-5):
+        distance_text = "Planck18"
+    else:
+        distance_text = f"{span(distance)} Mpc" if distance else ""
+    group(
+        "Cosmology",
+        row("Oldest bin", f"{span([e[-2] for e in edges], 2)} to {span(end, 2)} Gyr"),
+        row(
+            "Grid",
+            "Fixed ages"
+            if settings.get("sfh_grid_age")
+            else f"H₀ = {summary('h0', 2)} km/s/Mpc"
+            if values("h0")
+            else "",
+        ),
+        row("Planck18 age", " · ".join(f"{t:.2f} Gyr at z={a:.4f}" for a, t in zip(zref, times, strict=True))),
+        row("Luminosity distance", distance_text),
+        row("Mass above Planck18 age", f"Median {np.median([p['over'] for p in points]):.1%}"),
+    )
+    if any(m["iron"] for m in metadata):
+        conversion = "MIST · [Fe/H] + log₁₀(1 − x + x × 10^[α/Fe]), x = 0.68749037712"
+    else:
+        conversion = ""
+    group(
+        "Spectral model",
+        row("Library and IMF", unique("library")),
+        row("Chemical history", "Evolving" if metadata[0]["evolving"] else "Constant"),
+        row("Total [Z/H]", conversion),
+        row(
+            "Dust",
+            "Noll + birth clouds" if "dust_ratio" in priors else "Noll" if "diffuse_tau_noll" in priors else "",
+        ),
+        row("Carbon and nitrogen", "Free" if {"cfe", "nfe"} <= priors.keys() else "Fixed"),
+        row(
+            "Abundance response",
+            Path(settings["abundance_response"]).name[:12] if settings.get("abundance_response") else "",
+        ),
+        row(
+            "Spectral masks",
+            "±1500 km/s around line centres"
+            if settings.get("emission_lines") and any(k in masks for k in ("Ca I", "3973.3"))
+            else "",
+        ),
+        row("Bandpass masks", "Na D · 5878.50–5911.01 Å vacuum" if "Na D" in masks else ""),
+    )
+    calibration = metadata[0]
+    widths = calibration["widths"]
+    line_counts = [len(m["lines"]) for m in metadata]
+    independent = sum(r.point["id"] in (r.settings.get("gas_kinematics") or {}) for r in records)
+    gas = f"{independent} separate, {n - independent} tied to stars" if independent else "Tied to stars"
+    group(
+        "Calibration and kinematics",
+        row(
+            "Redshift",
+            "Free"
+            if calibration["free_z"]
+            else "Fixed stellar"
+            if settings.get("stellar_redshifts")
+            else "Fixed catalogue",
+        ),
+        row("Gas kinematics", gas if max(line_counts) else ""),
+        row(
+            "Emission",
+            f"{span(line_counts, 0)} marginalised line amplitudes per object" if calibration["emission"] else "Off",
+        ),
+        row("Continuum", f"Chebyshev degree {calibration['order']}, marginalised" if calibration["calib"] else ""),
+        row("Coefficient σ", ", ".join(f"{v:g}" for v in widths)),
+        row(
+            "Spectral floor",
+            f"Fraction of {settings['spectrum_floor_anchor']}" if "spectrum_floor_anchor" in settings else "",
+        ),
+        row("Photometric floor", f"{settings['photometry_floor']:.1%}" if "photometry_floor" in settings else ""),
+        row(
+            "Resolution",
+            unique("resolution") if len(set(values("resolution"))) <= 2 else "Wavelength-dependent σ per galaxy",
+        ),
+    )
+    bands = [b["name"] for p in points for b in p["bands"] if b["used"]]
+    group(
+        "Fitted photometry",
+        row("Bands per object", span([sum(b["used"] for b in p["bands"]) for p in points], 0)),
+        row("Filters", counts(bands, n)),
+        row("Residual", "(Observed − posterior median) / fitted uncertainty"),
+    )
+    prior_rows = []
+    for key in sorted(set().union(*(p.keys() for p in values("priors")))):
+        vals = {prior_text(p[key]) for p in values("priors") if key in p}
+        if len(vals) > 1 and key == "sigma_smooth":
+            vals = {
+                f"Clipped normal per galaxy, catalogue σ★ and error, ±{settings['sigma_clip']:g}σ"
+                if "sigma_clip" in settings
+                else "Per-galaxy dispersion prior"
+            }
+        prior_rows.append(row(LABELS.get(key, key), " · ".join(sorted(vals))))
+    group("Priors", *prior_rows)
+    group(
+        "Sampler",
+        row("Algorithm", "Nested slice sampling"),
+        row("Live points", unique("live")),
+        row("Deletions", unique("deleted")),
+        row("Inner steps", unique("inner")),
+        row("Stop", f"ln(Zlive / Z) < {unique('tol')}"),
+        row("Seed", unique("seed")),
+    )
+    group(
+        "Convergence",
+        row("Iterations", summary("steps")),
+        row("Final ln(Zlive / Z)", summary("delta", 3)),
+        row("Likelihood calls", summary("calls")),
+        row("Effective posterior samples", summary("ess")),
+    )
+    summary_rows = []
+    for k, label in [
+        ("age", "Age (Gyr)"),
+        ("feh", "[Fe/H]"),
+        ("alpha", "[α/Fe]"),
+        ("zh", "MIST [Z/H]"),
+        ("cfe", "[C/Fe]"),
+        ("nfe", "[N/Fe]"),
+        ("sigma", "σ★ (km/s)"),
+        ("mass", "log₁₀ formed mass (M☉)"),
+    ]:
+        vals = [p[k] for p in points if p[k] is not None]
+        if vals:
+            summary_rows.append(row(label, quantiles(vals, 3)))
+    for k in ("diffuse_tau_noll", "diffuse_delta", "log_f_calib", "onset_gyr", "tau_gyr", "log_recent_fraction"):
+        vals = [m["pars"][k] for m in metadata if k in m["pars"]]
+        if vals:
+            summary_rows.append(row(LABELS[k], quantiles(vals, 3)))
+    group("Galaxy medians · 16–84% across sample", *summary_rows)
+    lit, refs = literature(records, source)
+    group("Literature", *lit)
+    group(
+        "Provenance",
+        row("Arms", counts(values("arm"), n)),
+        row("Manifests", len({r.manifest for r in records})),
+        row("Source revisions", ", ".join(dict.fromkeys(v[:12] for v in values("revision")))),
+        row("Grid hashes", ", ".join(dict.fromkeys(v.removeprefix("chash-v1:")[:16] for v in values("grid")))),
+    )
+    return groups, refs
+
+
+def manifest_cells(path):
+    data = json.loads(path.read_text())
+    source = data["source"]
+    done = set(data.get("completed_cells", ()))
+    # One DR3 retrieval (M8_111975) was validated locally after the driver's last save.
+    if NARROW in path.parts:
+        ledger = ROOT / "results" / NARROW / "ages.csv"
+        if ledger.exists():
+            with ledger.open() as handle:
+                done.update(
+                    "dr3_cn_free_age15/" + entry["target"]
+                    for entry in csv.DictReader(handle)
+                    if entry["part"] == path.parent.parent.name and entry["valid"] == "True"
+                )
+    for cell in source["experiment"]:
+        if cell["name"] in done:
+            yield cell, source["commit"]
+
+
+def setting_key(cell):
+    """Only combine parts of the same arm with a common setup."""
+    cfg = dict(cell["settings"])
+    cfg.pop("sampler_quick", None)
+    if cfg.get("data_source") != "jwst_ito2026":
+        cfg.pop("jwst_resolving_power_scale", None)
+    if cfg.get("mock_data"):
+        cfg["mock_data"] = str(Path(cfg["mock_data"]).parent)
+    return json.dumps(
+        [cell["arm"], cell["priors"], cell["seed"], {k: v for k, v in cfg.items() if v is not None}], sort_keys=True
+    )
+
+
+def grouped_runs(inputs, arms, paper):
+    if paper:
+        for root, arm, n in PAPER:
+            folder = ROOT / "results" / root
+            cells = []
+            for path in sorted(folder.glob("*/run*/manifest.json")) + list(folder.glob("*/manifest.json")):
+                part = path.relative_to(folder).parts[0]
+                if part not in {"pilot", "run", "g-band-check"} and not part.startswith("part"):
+                    continue
+                for cell, revision in manifest_cells(path):
+                    if root == "gama-hunt-clock" and cell["target"] == "hunt-143600":
+                        if cell["arm"] != "omit_g":
+                            continue
+                    elif cell["arm"] != arm:
+                        continue
+                    cells.append((path, cell, revision))
+            if len(cells) != n or len({c["target"] for _, c, _ in cells}) != n:
+                raise ValueError(f"Expected {n} distinct fitted targets for {arm}, found {len(cells)}")
+            yield arm, root, cells
+        return
+    for root in inputs:
+        groups = defaultdict(list)
+        manifests = [root] if root.is_file() else sorted(root.rglob("manifest.json"))
+        for path in manifests:
+            for cell, revision in manifest_cells(path):
+                if not arms or cell["arm"] in arms:
+                    groups[setting_key(cell)].append((path, cell, revision))
+        for group in groups.values():
+            arm = group[0][1]["arm"]
+            if len({c["target"] for _, c, _ in group}) != len(group):
+                raise ValueError(f"Duplicate targets in {root}, arm {arm}. Supply each run as a separate argument.")
+            yield arm, root.name if root.name != "run" else root.parent.name, group
+
+
+def compare(a, b):
+    x = {p["id"]: p for p in a["points"]}
+    y = {p["id"]: p for p in b["points"]}
+    ids = sorted(x.keys() & y.keys(), key=lambda k: (x[k]["z"], k))
+    rows = [row("Matched IDs", len(ids))]
+
+    def delta(key):
+        return [y[k][key] - x[k][key] for k in ids if None not in (x[k][key], y[k][key])]
+
+    if ids:
+        for key, label in [("age", "T (Gyr)"), ("feh", "[Fe/H]"), ("alpha", "[α/Fe]"), ("zh", "[Z/H]")]:
+            diffs = delta(key)
+            if diffs:
+                rows.append(row(f"Median Δ{label}", f"{np.median(diffs):+.3f}"))
+        if len(ids) > 1 and not any(delta("z")):
+            stats = clock([x[k]["z"] for k in ids], delta("age"), [x[k]["universe"] for k in ids])
+            for name, err, label in [("slope", "se", "Paired ΔC"), ("b", "bse", "Paired ΔB (Gyr)")]:
+                if stats[name] is not None:
+                    suffix = f" ± {stats[err]:.3f}" if stats[err] is not None else ""
+                    rows.append(row(label, f"{stats[name]:+.3f}" + suffix))
+    groups = {"Fit settings", "Selection", "Calibration and kinematics", "Priors", "Sampler", "Spectral model"}
+
+    def settings(arm):
+        return {v["label"]: v["value"] for g in arm["settings"] if g["title"] in groups for v in g["rows"]}
+
+    left, right = settings(a), settings(b)
+    for key in dict.fromkeys([*left, *right]):
+        if left.get(key) != right.get(key):
+            rows.append(row(key, f"{left.get(key, '—')} → {right.get(key, '—')}"))
+    return {"a": a["id"], "b": b["id"], "rows": rows}
+
+
+def build(inputs, output, arms=(), paper=False, sample=None):
+    series = []
+    for arm, name, cells in grouped_runs(inputs, arms, paper):
+        print(f"Reading {arm} · {len(cells)} fits", flush=True)
+        records = [read_fit(*cell, output) for cell in cells]
+        records.sort(key=lambda r: (r.point["z"], r.point["id"]))
+        points = [r.point for r in records]
+        source = records[0].settings["data_source"]
+        survey = SURVEYS.get(source, source)
+        stats = clock(*([p[key] for p in points] for key in ("z", "age", "universe")))
+        settings, references = describe(records, stats, sample)
+        series.append(
+            dict(
+                name=survey if paper else name,
+                survey=survey,
+                arm=arm,
+                id=f"arm-{len(series) + 1}",
+                points=points,
+                settings=settings,
+                references=references,
+                **stats,
+                origin=name,
+            )
+        )
+    if not series:
+        raise ValueError("No completed Ceridwen fits in the selected run(s) and arm(s)")
+    labels = Counter((s["name"], s["arm"]) for s in series)
+    output.mkdir(parents=True, exist_ok=True)
+    for i, run in enumerate(series, 1):
+        if labels[(run["name"], run["arm"])] > 1:
+            run["arm"] += f" · {run['origin']} ({i})"
+            run["name"] = run["survey"]
+        run["svg"] = render_svg(run)
+        filename = "age-vs-redshift" + ("" if len(series) == 1 else f"-{i:02}") + ".svg"
+        (output / filename).write_text(run["svg"], encoding="utf-8")
+    comparisons = [compare(a, b) for a, b in combinations(series, 2)]
+    data = {"title": "Ceridwen stellar ages", "series": series, "comparisons": comparisons}
+    template = (ROOT / "scripts/clock_viewer.html").read_text(encoding="utf-8")
+    payload = json.dumps(
+        data, default=np.generic.item, allow_nan=False, separators=(",", ":"), ensure_ascii=False
+    ).replace("<", r"\u003c")
+    viewer = output / "clock.html"
+    viewer.write_text(template.replace("__CLOCK_JSON__", payload), encoding="utf-8")
+    print(viewer)
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("runs", type=Path, nargs="*")
+    parser.add_argument("--arm", action="append", default=[], help="Arm to include. Repeat for multiple arms.")
+    parser.add_argument("--output", type=Path, help="Destination directory")
+    parser.add_argument("--paper", action="store_true", help="Rebuild the five primary series in the paper")
+    parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
+    args = parser.parse_args()
+    if args.paper and (args.runs or args.arm or args.sample):
+        parser.error("--paper selects the samples, runs and arms")
+    if not args.paper and not args.runs:
+        parser.error("Supply a run or --paper")
+    if args.output:
+        output = args.output
+    elif args.paper or len(args.runs) > 1:
+        output = ROOT / "results" / ("chronometer-results" if args.paper else "clock-comparison")
+    else:
+        output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
+    build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None)
+
+
+if __name__ == "__main__":
+    main()

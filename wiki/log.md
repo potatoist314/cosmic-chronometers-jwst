@@ -1776,3 +1776,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The spectral profile can separate the age of the main population and the mass formed at a constant recent rate.
+
+## [2026-12-14] codebase | Chronometer results viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- `scripts/clock_report.py` builds the offline viewer from completed fits, with actual wavelength coverage, settings, galaxy flags and a Planck18 comparison.

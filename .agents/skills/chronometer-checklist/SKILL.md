@@ -5,6 +5,10 @@ description: Use before you plan, run, check or report a cosmic-chronometer fit,
 
 # Chronometer checklist
 
+Use [Reporting Ceridwen fits and clocks](../../../AGENTS.md#reporting-ceridwen-fits-and-clocks)
+for every arm. Quote the rest wavelengths, masks and bands used in the saved
+likelihood. Keep diagnostic flags separate from selection.
+
 Liu Hao, 2026-11-24: "i think we need a full chronometer checklist, maybe make this a skill."
 
 Liu Hao, 2026-11-24, on its use: "not a gate. just knowledge the model should have to ensure we are on the same page."
