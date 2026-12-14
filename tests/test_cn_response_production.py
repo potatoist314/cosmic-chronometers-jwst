@@ -104,6 +104,38 @@ def test_nirspec_resolving_power_scales_instrumental_width_only(monkeypatch, tmp
                                nominal["emission_line_columns"].sigma_inst_kms / 1.3)
 
 
+def test_pulls_use_the_likelihood_floor_before_calibration():
+    from types import SimpleNamespace
+    import jax
+
+    cells = ["".join(c["source"]) for c in
+             json.loads((ROOT / "notebooks/ceridwen_integrated_photometry_spectra.ipynb").read_text())["cells"]]
+    model = np.array([[10., 20.], [20., 10.], [40., 30.]])
+    observed = np.array([1.0, 2.0])
+    errors = np.array([0.1, 0.1])
+    fraction = np.array([0.01, 0.02, 0.03])
+    batch = {"log_f_calib": np.log(fraction)}
+    ns = dict(np=np, jax=jax, SEED=7, spectrum_mask=np.ones(2, dtype=bool),
+              spectrum_flux=observed, spectrum_uncertainty=errors, emission_line_columns=None,
+              joint_model=SimpleNamespace(predict_vmap=lambda b: {"photometry": None, "spectrum": model}),
+              joint_posterior=batch)
+    for data in (False, True):
+        expected = fraction[:, None] * (observed if data else model)
+
+        def calibrate(y, mu, sigma, mask, key):
+            np.testing.assert_allclose(sigma, np.hypot(errors, expected))
+            return np.zeros((3, 1)), np.full_like(model, 0.05)
+
+        ns.update(FLOOR_ON_DATA=data, calibration_polynomial=SimpleNamespace(posterior_draws=calibrate))
+        exec(cells[10][cells[10].index("def predictive_draws("):cells[10].index("def predictive_draws_after_kernel")], ns)
+        _, calibrated, _, _, floor = ns["predictive_draws"](batch)
+        ns.update(noise_floor_draws=floor, spec_q50=np.median(calibrated, axis=0))
+        exec(cells[14][cells[14].index("calibration_fraction ="):cells[14].index("# Spectrum in microJy")], ns)
+        sigma = np.hypot(errors, np.median(expected, axis=0))
+        np.testing.assert_allclose(ns["effective_spec_uncertainty"], sigma)
+        np.testing.assert_allclose(ns["spectrum_plot_pull"], (observed - ns["spec_q50"]) / sigma)
+
+
 def test_delayed_exponential_normalization_age_and_abundances(monkeypatch, tmp_path):
     from scipy.integrate import quad
     from scipy.special import gammainc

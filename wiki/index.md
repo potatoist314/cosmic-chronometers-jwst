@@ -12,6 +12,7 @@ other experiment records and earlier analyses/boards remain accessible below.
 Meetings: `/wiki/meetings/`. Papers: `/wiki/papers/`, including indexed local PDFs.
 Code, notebooks and guides: `/wiki/code/`, followed by documentation and earlier history.
 Every assumption and setting of the model on one page: `/wiki/model/`.
+The median spectral noise floor uses the same flux as the likelihood (see `notes/model.md`, `spectrum/noise_floor_q50`).
 The optional list of free emission fluxes in `emission_line_subset` is separate from the line mask (see `notes/model.md` and `notes/spectral-masks.md`).
 The MIST grid support check and the rates in each time bin are in `scripts/per_galaxy_diagnostics.py` (see `notes/model.md` and `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).

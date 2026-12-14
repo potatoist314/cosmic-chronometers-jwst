@@ -1701,3 +1701,8 @@
 
 - Pages include `notes/model.md`, `notes/spectral-masks.md` and `index.md`.
 - The fit notebook can select line templates by their FSPS names. The default still uses every eligible line.
+
+## [2026-12-14] codebase | Spectral residuals
+
+- Pages include `notes/model.md` and `index.md`.
+- The spectral pulls and chi-squared use the median noise floor across 200 predictions, with the flux anchor used by the sampler. The likelihood, calibration draws and ages are unchanged.

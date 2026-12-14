@@ -9,8 +9,10 @@ Method notes
 
   * *stored*: the fitting notebook's value, ``pull = (y - q50) / sigma_eff`` with
     ``q50`` the pointwise posterior-median prediction over 200 draws and
-    ``sigma_eff = sqrt(sigma_obs^2 + (f_med |q50|)^2)``, ``f_med`` the posterior
-    median calibration floor. ``q50`` is not a single model realisation.
+    with the median per-pixel noise floor added in quadrature to the
+    observation errors. The model floor uses the uncalibrated prediction
+    in each draw. Older files used the median calibration fraction times
+    the absolute calibrated median prediction.
   * *at theta_ML*: the model is rebuilt from the stored file and Ceridwen's own
     ``DiagonalGaussianLikelihood`` is evaluated at the dead point with the highest
     stored log-likelihood. ``LikelihoodOutput.chi`` is the per-datum normalised
@@ -220,6 +222,8 @@ def load_galaxy(folder: Path) -> GalaxyResult:
         dp, ds, sfh = d["photometry"], d["spectrum"], d["sfh"]
         derived_phot = {k: np.asarray(dp[k]) for k in ("observed", "uncertainty", "mask", "posterior_q16", "posterior_q50", "posterior_q84", "pull", "wavelength")}
         derived_spec = {k: np.asarray(ds[k]) for k in ("observed", "uncertainty", "effective_uncertainty", "mask", "posterior_q16", "posterior_q50", "posterior_q84", "pull")}
+        if "noise_floor_q50" in ds:
+            derived_spec["noise_floor_q50"] = np.asarray(ds["noise_floor_q50"], dtype=float)
         edges = np.asarray(sfh["lookback_time_gyr"], dtype=float)
         fracs = np.asarray(sfh["mass_fraction_draws"], dtype=float)
         mwage = np.asarray(sfh["mass_weighted_age_gyr"], dtype=float)
@@ -957,7 +961,7 @@ def plot_spectral_chi2(galaxy: GalaxyResult, like_ml: dict | None = None, stamp:
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     n = stored["n"]
     text = (f"stored: $\\chi^2_{{\\rm spec}}$ = {stored['total']:.1f}, N = {n}, $\\chi^2/N$ = {stored['total'] / n:.3f}\n"
-            f"$\\sigma_{{\\rm eff}}^2 = \\sigma_{{\\rm obs}}^2 + (f_{{\\rm calib}}|q_{{50}}|)^2$, median $f_{{\\rm calib}}$ = {100 * f_med:.2f}% "
+            f"Stored effective errors, median $f_{{\\rm calib}}$ = {100 * f_med:.2f}% "
             f"(prior $\\leq$ {100 * f_hi:.0f}%){'  SATURATED' if saturated else ''}")
     if like_ml is not None:
         c = like_ml["spectrum"]["chi2"]
@@ -1229,7 +1233,8 @@ def analyse_galaxy(galaxy: GalaxyResult, ssp, figure_dir: Path | None, with_like
     row["sigma_match"] = bool(np.array_equal(ds["uncertainty"], galaxy.spec["uncertainty"])
                               and np.array_equal(dp["uncertainty"], galaxy.phot["uncertainty"]))
     f_med = posterior_median_f_calib(galaxy)
-    eff = np.hypot(ds["uncertainty"], f_med * np.abs(ds["posterior_q50"]))
+    floor = ds.get("noise_floor_q50", f_med * np.abs(ds["posterior_q50"]))
+    eff = np.hypot(ds["uncertainty"], floor)
     row["eff_sigma_max_rel_diff"] = float(np.max(np.abs(eff[smask] - ds["effective_uncertainty"][smask]) / ds["effective_uncertainty"][smask]))
     pull_recomputed = (ds["observed"] - ds["posterior_q50"]) / ds["effective_uncertainty"]
     row["pull_recompute_max_abs_diff"] = float(np.nanmax(np.abs(pull_recomputed[smask] - ds["pull"][smask])))
