@@ -516,6 +516,38 @@ We next omit successive 64\,\AA\ blocks when estimating the coefficient in each 
 
 We apply the blue coefficient to the original predictions in 4080--4728\,\AA\ using equation~(\ref{eq:qtemplate}). The mean change in $Q$ is $-0.077\pm0.007$ in the SDSS controls, $-0.058\pm0.004$ in the 185 independent GAMA spectra and $-0.034\pm0.006$ in all 347 LEGA-C spectra. In the 57 JWST spectra with revised velocities $Q$ increases by $0.010\pm0.003$. The solar comparison identifies a component of the discrepancy already present for a single star. It neither isolates the atomic transitions involved nor gives a correction common to all four samples.
 
+\subsubsection{How much of the stellar residual remains after fitting?}
+\label{sec:solaramplitude}
+
+We measure the amplitude of the solar to C3K difference over the same 152 blue intervals. We first adjust the width of both stellar spectra at each wavelength to the quadrature sum of the instrumental dispersion and the posterior median stellar dispersion. We interpolate the resulting fractional differences $D_{\odot,ij}$ in dispersion at 10\,\kms\ intervals from 90 to 450\,\kms, also including 292\,\kms.
+
+With the galaxy predictions fixed, we replace $a r_{j(k)}$ in equation~(\ref{eq:qtemplate}) by $b D_{\odot,ij(k)}$. We determine $b$ by minimizing the mean $Q_i$ over galaxies. This weights the amplitude by the precision of the spectral measurements. As a separate test we predict each spectrum using the coefficient fitted to all the others in its survey. In a bootstrap sample we exclude every copy of the test galaxy when estimating its coefficient.
+
+% Blue cells 4080--4728 with at least 50 SDSS training galaxies. PCG64(20261213), 10000 resamples. The lower half is strictly below the sample median z.
+\begin{table}
+\centering
+\caption{Solar residual on the wide spectra. We give the fitted coefficient, its difference above or at the median redshift minus below it, and the mean change in $Q$ on excluding each galaxy in turn from the calibration. The final column counts galaxies with lower $Q$. The redshift split is used only in column three.}
+\label{tab:solaramplitude}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Sample & $b$ & $\Delta b$ & $\Delta Q$ & $N_-/N$\\
+\hline
+SDSS & $0.630\pm0.012$ & $-0.062\pm0.028$ & $-0.078\pm0.007$ & 59/60\\
+GAMA & $0.627\pm0.010$ & $-0.063\pm0.020$ & $-0.058\pm0.004$ & 176/185\\
+LEGA-C & $0.344\pm0.016$ & $-0.065\pm0.031$ & $-0.047\pm0.005$ & 284/347\\
+JWST & $0.195\pm0.027$ & $-0.126\pm0.054$ & $-0.004\pm0.001$ & 35/57\\
+\hline
+\end{tabular}
+\end{table}
+
+Matching the widths alone changes the mean $Q$ in JWST by less than 0.001. Reducing the amplitude improves the mean score (Table~\ref{tab:solaramplitude}). When the coefficient estimated below the median redshift is applied above it, the improvement in JWST disappears, with $\Delta Q=+0.0002\pm0.0018$. In each sample the coefficient is smaller at higher redshift.
+
+The fitted wavelength range can itself produce a change in amplitude. For this test we fit the coefficient separately for each SDSS spectrum at a common width of 292\,\kms. We measure it on the same pixels in 4080--4728\,\AA\ after each of the four fits in Section~\ref{sec:transfer}. In order of increasing LEGA-C redshift the means are 0.639, 0.564, 0.463 and 0.192. All 60 galaxies show this ordering. The mean difference between the extreme windows is $0.447\pm0.009$. Changing the errors alone in the wide fit of Section~\ref{sec:noise} changes the mean by $+0.017\pm0.003$.
+
+Thus the shorter-wavelength fit leaves less of this pattern in its residual even though the observed flux in the test interval is unchanged. It assigns more of the pattern to the fitted spectrum. This couples the residual to the inferred populations and prevents us from interpreting $\Delta b$ as a direct measurement of stellar evolution.
+
 \subsection{Can the two SDSS windows be reconciled?}
 \label{sec:repair}
 
@@ -561,6 +593,8 @@ We also compare both windows to the independent fits in Section~\ref{sec:firefly
 The age comparison is less consistent. In the high-redshift window the mean absolute difference from MILES increases by $0.49\pm0.22$\,Gyr, whereas that from ELODIE decreases by $0.16\pm0.22$\,Gyr. In the low-redshift window both differences decrease, by $0.74\pm0.14$ and $0.56\pm0.16$\,Gyr respectively. Thus the correction largely removes the metallicity discrepancy in the shorter window without a comparable improvement in the ages.
 
 We reserve the spectrum above 6000\,\AA\ for the same prediction test as in the first ten galaxies. With a fourth-order polynomial the mean squared residual per pixel for the high-redshift window decreases from 1.415 to 1.209. The reduction is $0.206\pm0.024$ and all 50 objects improve. For the low-redshift window it decreases from 1.190 to 1.177, a reduction of $0.013\pm0.004$ with 37 improvements. The difference in the two prediction scores falls by $0.193\pm0.024$. The low-redshift window retains an advantage of $0.032\pm0.009$. With polynomials of order two and six, 49 and 48 high-redshift predictions improve. The change therefore improves the prediction of spectral structure outside the fitted interval even though the comparison of absolute ages depends on the reference catalogue.
+
+After applying the correction in both windows, the mean solar residual coefficients of Section~\ref{sec:solaramplitude} are 0.029 and $-0.002$ over all 60 controls. The difference falls from $0.447\pm0.009$ to $0.031\pm0.008$.
 
 \subsubsection{Where does the spectral correction act?}
 \label{sec:wherecorrection}
