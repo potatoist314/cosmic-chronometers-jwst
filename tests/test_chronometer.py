@@ -8,6 +8,7 @@ import pytest
 from src.chronometer import (
     GYR_INV_TO_KM_S_MPC,
     age_at_reference_iron_gyr,
+    age_change_by_likelihood_term_gyr,
     age_gradient_gyr,
     binned_difference_hubble,
     fit_age_plane,
@@ -64,6 +65,33 @@ def test_window_response_pairs_catalogue_columns_by_position():
     assert response == pytest.approx(-10 * np.log10(2.))
     predicted = age_at_reference_iron_gyr(ages, fe, .1, response)
     np.testing.assert_allclose(predicted, new)
+
+
+def test_age_shift_from_two_exact_discrete_posteriors():
+    # Ages 2, 8 Gyr. Equal odds become 3:1 in favour of the older age.
+    ages_a = np.array([2, 8])
+    ages_b = np.array([2, 8, 8, 8])
+    # Likelihood terms have opposite signs. The second is twice the first in magnitude.
+    a = np.log(3) * np.array([[0, 0], [-1, 2]])
+    b = a[[0, 1, 1, 1]]
+    parts = age_change_by_likelihood_term_gyr(ages_a, ages_b, a, b)
+    np.testing.assert_allclose(parts, [-1.5, 3.0])
+    assert parts.sum() == pytest.approx(ages_b.mean() - ages_a.mean())
+    reverse = age_change_by_likelihood_term_gyr(ages_b, ages_a, -b, -a)
+    np.testing.assert_allclose(reverse, -parts)
+    offset = np.array([10.0, -50.0])
+    np.testing.assert_allclose(
+        age_change_by_likelihood_term_gyr(ages_a, ages_b, a + offset, b + offset), parts
+    )
+
+
+def test_cancelling_likelihood_terms_at_equal_odds():
+    ages = np.array([1.0, 5.0])
+    terms = np.array([[0, 0], [1, -1]])
+    parts = age_change_by_likelihood_term_gyr(ages, ages, terms, terms)
+    np.testing.assert_allclose(parts, [1, -1])
+    exact = age_change_by_likelihood_term_gyr([1.0], [5.0], [[0]], [[1e4]])
+    np.testing.assert_allclose(exact, [4.0])
 
 
 def test_mass_interval_age_limit_and_units():

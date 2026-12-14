@@ -1746,3 +1746,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - The optional constant component enters the total formed mass, enrichment, ages and stellar grid support check.
+
+## [2026-12-14] codebase | Spectral weights and mean ages
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The age contribution of each likelihood term uses paired draws from the two fits of the same galaxy.

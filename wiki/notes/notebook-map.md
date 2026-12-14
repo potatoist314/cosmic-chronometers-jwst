@@ -260,6 +260,25 @@ The second function shifts log age by this coefficient times the difference betw
 
 </details>
 
+## Contributions to a change in mean age
+
+`src/chronometer.py` · `age_change_by_likelihood_term_gyr`
+
+```python
+from src.chronometer import age_change_by_likelihood_term_gyr
+
+shift = age_change_by_likelihood_term_gyr(ages_a, ages_b, terms_a, terms_b)
+```
+
+<details>
+<summary>Paired likelihood evaluations</summary>
+
+The two fits use the same parameters and prior. Each row holds the contributions to \(\log L_B-\log L_A\) at one equally weighted posterior draw. Both likelihoods are evaluated at each draw. Each column represents the same wavelength interval in both arrays.
+
+The sum estimates the change in posterior mean age in Gyr. The division by wavelength depends on the specified change of the errors. Any difference between the integrated derivative and the direct log likelihood difference enters as a separate column.
+
+</details>
+
 ## Time resolution of a step history
 
 `src/chronometer.py` · `mass_interval_age_limit_gyr`

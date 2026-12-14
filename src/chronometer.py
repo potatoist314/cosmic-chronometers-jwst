@@ -285,6 +285,35 @@ def age_at_reference_iron_gyr(
     return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
+def age_change_by_likelihood_term_gyr(
+    age_a_gyr: np.ndarray,
+    age_b_gyr: np.ndarray,
+    terms_a: np.ndarray,
+    terms_b: np.ndarray,
+) -> np.ndarray:
+    """Attribute the change of posterior mean age to additive log likelihood terms.
+
+    The two fits have a common prior. Each row is an equally weighted draw
+    from the indicated posterior. In BOTH arrays the row sum is log L_b
+    minus log L_a at that draw. The columns can be integrated derivatives
+    along a specified change in the pixel uncertainties. Include any
+    residual as a separate column. The split depends on this path.
+
+    For draws x from A and y from B, d is the log odds of (x,y) versus
+    (y,x). Antisymmetry of the age difference lets us multiply it by
+    tanh(d/2) without changing its expectation. Split this factor in
+    proportion to the terms in d, with the continuous limit at zero.
+    The sum estimates the mean shift, up to finite sampling error.
+    """
+    a, b = np.asarray(terms_a, dtype=float), np.asarray(terms_b, dtype=float)
+    d = b.sum(axis=1)[:, None] - a.sum(axis=1)[None, :]
+    scale = np.divide(np.tanh(d / 2), d, out=np.full_like(d, 0.5), where=d != 0)
+    delta = np.asarray(age_b_gyr)[:, None] - np.asarray(age_a_gyr)[None, :]
+    # Sum over the opposite draw before multiplying by each pixel column.
+    weight = delta * scale / d.size
+    return weight.sum(axis=1) @ b - weight.sum(axis=0) @ a
+
+
 def mass_interval_age_limit_gyr(
     edges_gyr: np.ndarray, width_gyr: float, fraction: float = 0.8
 ) -> float | None:
