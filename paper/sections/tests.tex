@@ -676,6 +676,21 @@ For each galaxy let $d_{\rm w}$ be the difference B minus A of $\log_{10}(\tmw/\
 
 We reserve all $347-60=287$ galaxies with a single spectrum for the transfer test. In those with less than half the H$\beta$ band we subtract $\delta$ from the log age and the corresponding offset from $\feh$. We compare this with using $\langle d_{\rm w}\rangle$ alone. These estimates use no external iron reference or fit to an age gradient. We resample the repeat galaxies and the single observations independently, and test the changes in age and composition against \citet{Cheng2025}.
 
+\subsubsection{A prediction from the fitted pixels}
+\label{sec:masktransfer}
+
+The interpolation in equation~(\ref{eq:transfer}) predicts nearly the same offset for two observations of the same object. The actual fitted pixels can differ substantially. We test a prediction based on the four SDSS windows alone, without using a redshift or a calibration on LEGA-C ages.
+
+We order the windows by increasing red limit, 4735, 4884, 5101 and 5295\,\AA. For each step $j$ between adjacent windows, let $d_j$ be the mean paired change among the 60 SDSS galaxies in $\log_{10}(\tmw/{\rm Gyr})$, $\feh$ or $\afe$. We count full 4\,\AA\ cells starting at 3604\,\AA\ within the parts added or removed in that step. The availability rule is the one in Section~\ref{sec:fixedwave}. Each changed cell $h$ receives weight $w_{jh}$ equal to its number of contributing SDSS galaxies in the window containing it. Let $u_{ih}=1$ for an available cell of LEGA-C spectrum $i$ and zero otherwise. We define
+\begin{equation}
+ p_{ij}=
+ \frac{\sum_{\rm added}w_{jh}u_{ih}
+       +\sum_{\rm removed}w_{jh}(1-u_{ih})}
+      {\sum_{\rm changed}w_{jh}} .
+ \label{eq:maskfraction}
+\end{equation}
+This linear interpolation within each step assumes equal contributions from cells of equal weight. For two exposures of a galaxy the predicted difference is $\sum_j(p_{{\rm B}j}-p_{{\rm A}j})d_j$. We compare it to the actual difference in all 60 pairs. In the other 287 galaxies we estimate the effect of transferring to the fourth window by adding $\sum_j(1-p_{ij})d_j$ to each fitted quantity. We resample the SDSS galaxies and the LEGA-C galaxies independently, keeping each galaxy's observations together. The three quantities are checks of the coverage model. We leave the original posteriors unchanged.
+
 \subsection{Spectra and catalogue photometry}
 \label{sec:fluxchecks}
 
