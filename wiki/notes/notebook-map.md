@@ -258,6 +258,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
 
+<p>For common targets, Compare runs counts identical observed wavelength grids after masking. It compares the fluxes and statistical errors on those grids to a relative tolerance of \(10^{-12}\) and zero absolute tolerance. The band list records additions, removals and changes in fitted flux or error. In the GAMA <code>sdssphot</code> fits only the photometry comes from the SDSS model and forced WISE measurements. The GAMA selection and spectral aperture scale stay fixed.</p>
+
 <p>For grouped spectra the reader compares the occupied \(4\,\text{Å}\) cells of the saved masks within each wavelength group. When they match, the Clock section gives a second slope with a separate intercept per group. Uncertainty uses 10,000 resamples of whole groups. Compare runs uses the same regression on the paired age differences when the intersection contains all members of the grouped sample. The plot retains the single-intercept regression.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --populations</code> matches the <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">FIREFLY DR16</a> and <a href="https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html">Gallazzi DR4</a> catalogues by plate, MJD and fibre. The viewer reads <code>results/chronometer-results/SDSS-literature.csv</code> offline. For simulations the input age in the NPZ supplies the comparison.</p>

@@ -202,6 +202,13 @@ def test_manifest_to_self_contained_viewer(tmp_path):
         for arm, offset in (("first", 0), ("second", 1))
         for i, z in enumerate((0.2, 0.4, 0.7))
     ]
+    with h5py.File(path / "fits/second/0-id-0" / report.DERIVED, "r+") as saved:
+        saved["spectrum/observed"][0] = 1.0  # masked pixel
+        saved["spectrum/observed"][1] = np.nextafter(5.0, 6.0)
+        saved["spectrum/uncertainty"][2] = 2.0
+        saved["photometry/observed"][0] = 2.1e-9
+    with h5py.File(path / "fits/second/1-id-1" / report.DERIVED, "r+") as saved:
+        saved["spectrum/mask"][2] = 0
     manifest = path / "manifest.json"
     manifest.write_text(
         json.dumps(
@@ -233,6 +240,11 @@ def test_manifest_to_self_contained_viewer(tmp_path):
         report.row("Median ΔT (Gyr)", "+1.000"),
     ]
     assert data["comparisons"][0]["rows"][3] == report.row("Mean |ΔT| (Gyr)", "1.000 ± 0.000")
+    checks = {r["label"]: r["value"] for r in data["comparisons"][0]["rows"]}
+    assert checks["Identical fitted wavelengths · observed"] == "1/2"
+    assert checks["Same flux on those grids"] == "1/1"
+    assert checks["Same statistical errors on those grids"] == "0/1"
+    assert checks["Bands · + added, − removed, Δ flux or error"] == "ΔNUV (1/2)"
     assert len(list(out.glob("*.svg"))) == 2
     for svg in out.glob("*.svg"):
         ElementTree.parse(svg)
@@ -276,6 +288,21 @@ def test_build_after_success(tmp_path, monkeypatch):
             == code
         )
         assert calls == ([] if code else [tmp_path])
+
+
+def test_photometry_swap_keeps_gama_selection_and_spectral_scale(tmp_path, monkeypatch):
+    target = "hunt-101"
+    cell = save_target(tmp_path, "sdssphot", target, 0.18, 8.5, 101)
+    cell["settings"]["data_source"] = "sdss_dr17_model"
+    with h5py.File(next(tmp_path.glob("fits/*/*/ceridwen_derived_outputs.h5")), "r+") as saved:
+        saved.attrs["photometry_source"] = "sdss_model_wise"
+    monkeypatch.setattr(report, "members", lambda source: {target} if source == "gama_dr4" else set())
+    monkeypatch.setattr(report, "survey_properties", lambda source: {target: {"aperture_scale": "2.9"}}
+                        if source == "gama_dr4" else {})
+    fit = report.read_fit(tmp_path / "manifest.json", cell, "rev", tmp_path)
+    assert fit.meta["selection_source"] == "gama_dr4"
+    assert fit.meta["scale"] == 2.9
+    assert fit.meta["photo"] == "sdss_model_wise"
 
 
 def test_partitions_group_by_settings_and_compare_only_shared_ids(tmp_path):

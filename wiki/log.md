@@ -1795,3 +1795,4 @@
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The paper view includes the two JWST velocity treatments and accepts additional runs.
 - Matched wavelength groups have a common slope and separate intercepts. The bootstrap resamples groups.
+- Pairwise comparisons count identical fitted pixels, fluxes and statistical errors. The GAMA photometry tests keep their original sample and spectral aperture labels.

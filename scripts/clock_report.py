@@ -16,6 +16,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -410,8 +411,11 @@ def read_fit(manifest, cell, revision, output):
         over = np.median(f["sfh/mass_fraction_draws"][:] @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
         spec = f["spectrum"]
         mask = spec["mask"][:].astype(bool)
-        measured, meta = spectral_use(spec["wavelength"][:], mask, z, settings)
-        sn = np.median(spec["observed"][:][mask] / spec["uncertainty"][:][mask])
+        wave = spec["wavelength"][:]
+        measured, meta = spectral_use(wave, mask, z, settings)
+        flux, error = spec["observed"][:][mask], spec["uncertainty"][:][mask]
+        meta["fitted_spectrum"] = (wave[mask], flux, error)
+        sn = np.median(flux / error)
         diagnostics = f["diagnostics"].attrs
         values, model = posterior(folder / POSTERIOR, mask, settings)
         # The paper uses the stored equal-weight summaries for these quantities.
@@ -462,7 +466,6 @@ def read_fit(manifest, cell, revision, output):
         point["flags"] = flags(point, diagnostics["passed"], meta["delta"], meta["tol"])
         extras = [
             row("Arm", cell["arm"]),
-            row("Photometry", meta["photo"]),
             row("Fitted bands", ", ".join(b["name"] for b in point["bands"] if b["used"])),
             row("Mask", ", ".join(meta["masks"]) or "Input pixel mask"),
             row("Fitted pixels", f"{point['pixels']:,}"),
@@ -482,7 +485,12 @@ def read_fit(manifest, cell, revision, output):
             if dof and dof > 0:
                 chi = diagnostics[f"{name}_chi2"]
                 extras.append(row(f"{name.title()} χ² / dof", f"{chi:.1f} / {dof}"))
-        sample = survey_properties(settings["data_source"]).get(target)
+        # sdssphot swaps the seven bands while retaining the GAMA sample and spectral aperture.
+        source = settings["data_source"]
+        if source == "sdss_dr17_model" and cell["arm"] == "sdssphot" and target in members("gama_dr4"):
+            source = "gama_dr4"
+        meta["selection_source"] = source
+        sample = survey_properties(source).get(target)
         if sample:
             if sample.get("aperture_scale"):
                 meta["scale"] = float(sample["aperture_scale"])
@@ -542,10 +550,29 @@ def read_fit(manifest, cell, revision, output):
             meta["adjustment"] = (
                 f"Flux and error ÷ (1 + {scale}r){local}. Median residual r from 441 SDSS spectra in 4 Å cells."
             )
-            extras.append(row("Spectral correction", meta["adjustment"]))
+        if location in {"gama-hunt-clock/galex", "gama-hunt-clock/replication", "gama-hunt-clock/badg"}:
+            meta["photo"] = "GAMA GKV total with GalexMainv02 NUV flux and uncertainty"
+        elif location == "gama-hunt-clock/preferred":
+            meta["photo"] = "GAMA GKV total · preferred gkvGamaIIMatchesv01 tile"
+        elif location == "legac-wide-clock/aperture":
+            meta["adjustment"] = "Flux and error scaled to the adopted HSC i flux"
+        elif re.fullmatch(r"legac-wide-clock/defects[1-5]", location):
+            meta["adjustment"] = "Exclude flux below −5σ or an absolute second difference above 8σ"
+        elif re.fullmatch(r"legac-wide-clock/(tfloor[1-3]|remaining_floor)", location):
+            meta["adjustment"] = "SDSS residual × model flux added in quadrature to the statistical error"
+        elif re.fullmatch(r"sdss-noise-clock/(weights[1-6]|remaining_weights)", location):
+            meta["adjustment"] = "Statistical errors rescaled to median S/N 14 at fixed flux"
+        elif re.fullmatch(r"sdss-noise-clock/match[1-6]", location):
+            meta["adjustment"] = "Statistical errors rescaled to median S/N 14 with added Gaussian noise"
         if source.exists():
             files.append(("Fit inputs", source))
             with np.load(source, allow_pickle=False) as data:
+                if "residual_template" in data:
+                    meta["adjustment"] = (
+                        "Simulated signal × (1 + r) before adding the original noise. "
+                        f"Median residual r from {len(data['training_targets'])} SDSS spectra in "
+                        f"{np.diff(data['residual_edges'])[0]:g} Å cells."
+                    )
                 if "pair" in data:
                     meta["pair"] = int(data["pair"])
                     extras.append(row("Wavelength group", meta["pair"]))
@@ -555,6 +582,9 @@ def read_fit(manifest, cell, revision, output):
                     extras.append(row("Input age", f"{meta['truth']:.4g} Gyr"))
                     extras.append(row("Age error", f"{age - meta['truth']:+.3f} Gyr"))
             extras.append(row("Input file", str(settings["mock_data"])))
+        if "adjustment" in meta:
+            extras.append(row("Spectral correction", meta["adjustment"]))
+    extras.insert(1, row("Photometry", meta["photo"]))
     point["parameters"] = [p for p in extras if p["value"] not in ("None", "")]
     point["files"] = [
         {"label": label, "href": quote(os.path.relpath(path, output))} for label, path in files if path.exists()
@@ -780,7 +810,7 @@ def published_sdss_ages(points):
 
 def describe(records, stats, sample):
     settings = records[0].settings
-    source = settings["data_source"]
+    source = records[0].meta["selection_source"]
     points = [r.point for r in records]
     n = len(records)
     z = np.array([p["z"] for p in points])
@@ -1109,7 +1139,7 @@ def grouped_runs(inputs, arms, paper):
             yield arm, run.parent.name if run.name == "run" else run.name, group
 
 
-def compare(a, b):
+def compare(a, b, spectra=None):
     x = {p["id"]: p for p in a["points"]}
     y = {p["id"]: p for p in b["points"]}
     ids = sorted(x.keys() & y.keys(), key=lambda k: (x[k]["z"], k))
@@ -1141,6 +1171,31 @@ def compare(a, b):
             layouts = {tuple(d[k]["wavelength_group"] for k in ids) for d in grouped}
             if len(layouts) == 1 and all(len(d) == len(ids) for d in grouped):
                 rows.extend(grouped_clock([grouped[0][k] for k in ids], delta("age")))
+        if spectra is not None:
+            left, right = spectra[a["id"]], spectra[b["id"]]
+            same = [k for k in ids if np.array_equal(left[k][0], right[k][0])]
+            rows.append(row("Identical fitted wavelengths · observed", f"{len(same)}/{len(ids)}"))
+            if same:
+                # The GAMA NUV substitution round-trips spectral units to 3.2e-16 relative.
+                for i, label in [(1, "flux"), (2, "statistical errors")]:
+                    equal = sum(np.allclose(left[k][i], right[k][i], rtol=1e-12, atol=0) for k in same)
+                    rows.append(row(f"Same {label} on those grids", f"{equal}/{len(same)}"))
+
+        def fitted(p):
+            return {b["name"]: (b["obs"], b["error"]) for b in p["bands"] if b["used"]}
+
+        changes = Counter()
+        for k in ids:
+            first, second = fitted(x[k]), fitted(y[k])
+            for band in sorted(first.keys() | second.keys()):
+                if band not in first:
+                    changes[f"+{band}"] += 1
+                elif band not in second:
+                    changes[f"−{band}"] += 1
+                elif not np.allclose(first[band], second[band], rtol=1e-9, atol=0):
+                    changes[f"Δ{band}"] += 1
+        if changes:
+            rows.append(row("Bands · + added, − removed, Δ flux or error", counts(changes.elements(), len(ids))))
     groups = {"Fit settings", "Selection", "Calibration and kinematics", "Priors", "Sampler", "Spectral model"}
 
     def settings(arm):
@@ -1155,21 +1210,24 @@ def compare(a, b):
 
 def build(inputs, output, arms=(), paper=False, sample=None):
     series = []
+    spectra = {}
     for arm, name, cells in grouped_runs(inputs, arms, paper):
         print(f"Reading {arm} · {len(cells)} fits", flush=True)
         records = [read_fit(*cell, output) for cell in cells]
         records.sort(key=lambda r: (r.point["z"], r.point["id"]))
         points = [r.point for r in records]
-        source = records[0].settings["data_source"]
+        source = records[0].meta["selection_source"]
         survey = SURVEYS.get(source, source)
         stats = clock(*([p[key] for p in points] for key in ("z", "age", "universe")))
         settings, references = describe(records, stats, sample)
+        key = f"arm-{len(series) + 1}"
+        spectra[key] = {r.point["id"]: r.meta["fitted_spectrum"] for r in records}
         series.append(
             dict(
                 name=survey if paper and name in {root for root, _, _ in PAPER} else name,
                 survey=survey,
                 arm=arm,
-                id=f"arm-{len(series) + 1}",
+                id=key,
                 points=points,
                 settings=settings,
                 references=references,
@@ -1188,7 +1246,7 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         run["svg"] = render_svg(run)
         filename = "age-vs-redshift" + ("" if len(series) == 1 else f"-{i:02}") + ".svg"
         (output / filename).write_text(run["svg"], encoding="utf-8")
-    comparisons = [compare(a, b) for a, b in combinations(series, 2)]
+    comparisons = [compare(a, b, spectra) for a, b in combinations(series, 2)]
     data = {"title": "Ceridwen stellar ages", "series": series, "comparisons": comparisons}
     template = (ROOT / "scripts/clock_viewer.html").read_text(encoding="utf-8")
     payload = json.dumps(
