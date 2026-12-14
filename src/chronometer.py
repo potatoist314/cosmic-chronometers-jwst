@@ -264,8 +264,8 @@ def window_age_iron_response(
     redshift or reference clock in the regression. Leading axes can contain
     bootstrap samples. A sample with no change in iron gives NaN.
     """
-    delta = np.subtract(feh_b, feh_a)
-    log_ratio = np.log10(np.divide(age_b_gyr, age_a_gyr))
+    delta = np.asarray(feh_b, dtype=float) - np.asarray(feh_a, dtype=float)
+    log_ratio = np.log10(np.asarray(age_b_gyr, dtype=float) / np.asarray(age_a_gyr, dtype=float))
     power = np.sum(delta**2, axis=-1)
     return np.sum(delta * log_ratio, axis=-1) / np.where(power > 0, power, np.nan)
 
@@ -281,7 +281,8 @@ def age_at_reference_iron_gyr(
     Both iron abundances are in dex. The result is a scalar age diagnostic.
     The fitted spectrum, star formation history and abundances are unchanged.
     """
-    return np.asarray(age_gyr) * 10.0 ** (response * np.subtract(reference_feh, feh))
+    shift = np.asarray(reference_feh, dtype=float) - np.asarray(feh, dtype=float)
+    return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
 def mass_interval_age_limit_gyr(

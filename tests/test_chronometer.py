@@ -54,6 +54,18 @@ def test_window_response_uses_no_intercept_and_pairs_on_last_axis():
     np.testing.assert_allclose(window_age_iron_response(a * 1.e9, b * 1.e9, 0., fe), k)
 
 
+def test_window_response_pairs_catalogue_columns_by_position():
+    import pandas as pd
+
+    ages = pd.Series([2., 3.], index=[3, 4])
+    new = pd.Series([4., 6.], index=[9, 5])
+    fe = pd.Series([.2, .2], index=[3, 4])
+    response = window_age_iron_response(ages, new, fe, fe - .1)
+    assert response == pytest.approx(-10 * np.log10(2.))
+    predicted = age_at_reference_iron_gyr(ages, fe, .1, response)
+    np.testing.assert_allclose(predicted, new)
+
+
 def test_mass_interval_age_limit_and_units():
     # A window that covers 80% of the oldest bin permits all the mass there.
     edges = np.array([0., 1., 6.])
