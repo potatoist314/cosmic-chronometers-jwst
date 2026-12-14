@@ -1706,3 +1706,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - The spectral pulls and chi-squared use the median noise floor across 200 predictions, with the flux anchor used by the sampler. The likelihood, calibration draws and ages are unchanged.
+
+## [2026-12-14] codebase | Stellar redshifts
+
+- Pages include `notes/model.md` and `index.md`.
+- The JWST preparation script can measure absorption-line redshifts with pPXF. The model takes an optional redshift per target before it builds the wavelength masks, distance, stellar spectra and line profiles. The catalogue remains the default.

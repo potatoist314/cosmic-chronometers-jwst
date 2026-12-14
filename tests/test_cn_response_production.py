@@ -104,6 +104,51 @@ def test_nirspec_resolving_power_scales_instrumental_width_only(monkeypatch, tmp
                                nominal["emission_line_columns"].sigma_inst_kms / 1.3)
 
 
+def test_stellar_redshift_sets_lines_rest_window_and_distance(monkeypatch, tmp_path):
+    from ceridwen.cosmology import Cosmology, luminosity_distance_mpc
+
+    target, z = "Archive-1125", 1.7587425162707846
+    settings = dict(target=target, data_source="jwst_ito2026", sfh_grid_age=5.0,
+                    rest_range=(3604., 7079.3), masked_absorption_features=["NaD"])
+    cat = build_model(monkeypatch, tmp_path / "catalogue", True, **settings)
+    stars = build_model(monkeypatch, tmp_path / "stellar", True, stellar_redshifts={target: z}, **settings)
+    assert cat["z_catalog"] == 1.7674
+    assert stars["z_catalog"] == stars["emission_line_columns"].zred == z
+    for key in ("spectrum_wave", "spectrum_flux", "spectrum_uncertainty",
+                "phot_flux", "phot_uncertainty", "lookback_template"):
+        np.testing.assert_array_equal(cat[key], stars[key])
+    assert not np.array_equal(cat["spectrum_mask"], stars["spectrum_mask"])
+    wave = stars["spectrum_wave"][stars["spectrum_mask"]] / (1 + z)
+    assert 3604. <= wave.min() < wave.max() <= 7079.3
+    np.testing.assert_allclose(stars["joint_model"].lumdist_mpc,
+                               luminosity_distance_mpc(z, Cosmology.planck18()))
+
+
+def test_stellar_velocity_recovers_injected_log_shift():
+    import pytest
+    pytest.importorskip("ppxf")
+    from ppxf.ppxf_util import varsmooth
+    from scripts.jwst_ito2026_spectra import C_KMS, stellar_templates, stellar_velocity
+
+    templates = stellar_templates()
+    wave, flux, library = templates
+    sigma = np.sqrt(210.**2 + 110.**2 - library**2)
+    y = varsmooth(wave, flux[:, 21], wave * sigma / C_KMS)
+    z = 2.0
+    observed = np.arange(11000., 21700., 6.)
+    spectrum = np.empty(observed.size, dtype=[("WAVE", float), ("FLUX", float),
+                         ("ERROR", float), ("LSF_SIGMA", float), ("VALID", bool)])
+    spectrum["WAVE"], spectrum["ERROR"], spectrum["VALID"] = observed, 0.02, True
+    spectrum["VALID"][320:420] = False
+    spectrum["LSF_SIGMA"] = observed * 110. * 1.3 / C_KMS
+    for velocity in (-1300., 0., 800.):
+        rest = observed / ((1 + z) * np.exp(velocity / C_KMS))
+        spectrum["FLUX"] = np.interp(rest, wave, y)
+        spectrum["FLUX"][~spectrum["VALID"]] = np.nan
+        actual = stellar_velocity(spectrum, z, templates)
+        np.testing.assert_allclose(actual, velocity, atol=10.)
+
+
 def test_pulls_use_the_likelihood_floor_before_calibration():
     from types import SimpleNamespace
     import jax

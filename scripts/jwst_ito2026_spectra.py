@@ -43,6 +43,12 @@ detection, valid pixels on >= 90% of the rest range of the SDSS pilot configurat
 (results/sdss-pilot-2026-11-20/experiment.json), then the highest median S/N per pixel there.
 --targets <target> ... writes the listed targets instead.
 
+--stellar-redshifts reads the processed files and prints a mapping for the
+fit notebook's stellar_redshifts setting. It does not rewrite any FITS file.
+Run with uv run --project ceridwen --no-sync --with ppxf==9.6.2 python
+scripts/jwst_ito2026_spectra.py --stellar-redshifts. See Cappellari (2023)
+and Ito et al. (arXiv:2612.02587, Sect. 3.1) for the kinematic fit.
+
 Checks in summary.csv: valid fraction and median S/N in the rest range; synthetic flux of the
 dereddened spectrum over the photometry for each band inside the valid spectrum (median);
 median LSF sigma in km/s; number of photometric bands kept.
@@ -52,6 +58,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -138,6 +145,77 @@ def process(sample: str, galaxy, ebv: float) -> tuple[dict, fits.HDUList]:
     return record, fits.HDUList([primary, fits.table_to_hdu(spectrum), fits.table_to_hdu(photometry)])
 
 
+def stellar_templates():
+    """Optical alpha-MC templates for kinematics, independent of the SFH fit."""
+    import h5py
+    from ceridwen.ssps import fetch_grid
+
+    with h5py.File(fetch_grid("amist_c3k_hr_krou_afe")) as grid:
+        wave = grid["ssp_wave"][:]
+        first, last = wave.searchsorted([3500., 7500.])
+        wave = wave[first:last]
+        ages = grid["ssp_lg_age_gyr"][:]
+        indices = [np.abs(ages - np.log10(t)).argmin() for t in (0.15, 0.3, 0.6, 1., 1.5, 2., 3., 5.)]
+        # [alpha/Fe] = 0, 0.4 and [Fe/H] = -0.75, -0.25, 0, 0.25. Convert F_nu to relative F_lambda.
+        templates = np.column_stack([
+            grid["ssp_flux"][alpha, fe, age, first:last]
+            for alpha in (1, 3) for fe in (7, 9, 10, 11) for age in indices
+        ]) / wave[:, None]**2
+        return wave, templates / np.median(templates, axis=0), grid["ssp_resolution"][first:last]
+
+
+def stellar_velocity(spectrum, z, templates, *, resolving_power_scale=1.3, span=(3700., 7200.), degree=10):
+    """Measure c ln[(1 + z_star)/(1 + z)] in km/s from stellar absorption."""
+    from ppxf import ppxf_util
+    from ppxf.ppxf import ppxf
+
+    wave = spectrum["WAVE"] / (1 + z)
+    use = (wave >= span[0]) & (wave <= span[1])
+    wave, data = wave[use], spectrum[use]
+    valid = data["VALID"].astype(bool) & (data["ERROR"] > 0)
+    scale = np.median(data["FLUX"][valid])
+    # The rebinned errors are relative weights. Adjacent rebinned pixels are correlated.
+    vectors = np.column_stack([np.where(valid, data[name] / scale, 0.) for name in ("FLUX", "ERROR")]
+                              + [valid.astype(float)])
+    obs, log_wave, dv = ppxf_util.log_rebin(wave, vectors, velscale=90.)
+    ok = (obs[:, 2] > 0.9999) & (obs[:, 1] > 0)
+    noise = np.where(ok, obs[:, 1], 1.)
+
+    twave, flux, library = templates
+    inst = C_KMS * data["LSF_SIGMA"] / data["WAVE"] / resolving_power_scale
+    sigma = np.interp(twave, wave[valid], inst[valid])
+    extra = np.sqrt(np.maximum(sigma**2 - library**2, 0.)) * twave / C_KMS
+    smoothed = ppxf_util.varsmooth(twave, flux, extra)
+    models, log_template, _ = ppxf_util.log_rebin(twave, smoothed, velscale=dv)
+
+    def fit(start, mask_velocity):
+        rest = np.exp(log_wave - mask_velocity / C_KMS)
+        # pPXF's gas list is in air. Both flux grids use vacuum wavelengths.
+        no_gas = ppxf_util.determine_mask(np.log(ppxf_util.vac_to_air(rest)), [3500., 7500.], width=800.)
+        pixels = np.flatnonzero(ok & no_gas & ((rest < 5870.) | (rest > 5920.)))
+        return ppxf(models, obs[:, 0], noise, dv, [start, SIGMA], goodpixels=pixels,
+                    lam=np.exp(log_wave), lam_temp=np.exp(log_template), degree=degree,
+                    moments=2, bounds=[[-1800., 1800.], [10., 600.]], quiet=True)
+
+    # Compare all starts on exactly the same pixels, then recenter the gas mask once.
+    first = min((fit(v, 0.) for v in (0., -800., 800.)), key=lambda p: p.chi2)
+    return float(fit(first.sol[0], first.sol[0]).sol[0])
+
+
+def stellar_redshifts(targets=None):
+    if targets is None:
+        with (PROCESSED / "summary.csv").open() as stream:
+            targets = [row["target"] for row in csv.DictReader(stream) if row["selected"] == "True"]
+    templates = stellar_templates()
+    redshifts = {}
+    for target in targets:
+        with fits.open(PROCESSED / f"{target}.fits") as hdus:
+            z = hdus[0].header["Z"]
+            velocity = stellar_velocity(hdus["SPECTRUM"].data, z, templates)
+            redshifts[target] = (1 + z) * np.exp(velocity / C_KMS) - 1
+    return redshifts
+
+
 def main(targets: list[str] | None = None) -> None:
     with (RAW / "irsa_sfd_ebv.csv").open() as stream:
         ebv = {f"{row['sample']}-{row['id']}": float(row["ebv_sfd"]) for row in csv.DictReader(stream)}
@@ -167,4 +245,9 @@ def main(targets: list[str] | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--targets", nargs="+")
-    main(parser.parse_args().targets)
+    parser.add_argument("--stellar-redshifts", action="store_true")
+    args = parser.parse_args()
+    if args.stellar_redshifts:
+        print(json.dumps(stellar_redshifts(args.targets), indent=2))
+    else:
+        main(args.targets)
