@@ -451,6 +451,46 @@ For the 57 JWST spectra the three slopes in the same order are $0.280\pm0.044$, 
 
 For the 190 GAMA galaxies the corresponding slopes are $0.277\pm0.053$, $0.272\pm0.050$ and $0.235\pm0.042$. The last change is $-0.037\pm0.021$ across 95 pairs. The median $\feh$ is $-0.08$\,dex in each fit. Restricting the same spectra to 4074.5--4666.1\,\AA\ gives a slope of $1.764\pm0.317$, with median $\feh=-0.51$\,dex. The median age rises from 3.09 to 10.14\,Gyr and 41 fits reach the 15\,Gyr limit. No age reaches this limit in any of the three broader fits. Using the short LEGA-C interval for another survey can therefore introduce large errors even at fixed coverage.
 
+\subsection{Can the measured spectral residual cause the age difference?}
+\label{sec:injection}
+
+We introduce the SDSS residual of equation~(\ref{eq:residualtemplate}) into spectra of known age. We exclude the 20 simulation hosts of Section~\ref{sec:sdssmock} and the 60 window controls from the training sample. One galaxy is in both sets. The remaining 422 spectra give a single fractional residual $r_j$ for each of the same 563 wavelength intervals. We apply it at both input ages, independent of redshift.
+
+If $S$ is the noiseless spectrum and $\epsilon$ its original noise, the two versions of each simulation are
+\begin{equation}
+ F_k=S_k+\epsilon_k,\qquad F'_k=(1+r_j)S_k+\epsilon_k
+ \quad(k\in j).
+\end{equation}
+The statistical errors are identical. We also fit $F'_k/(1+r_j)$, dividing its error by the same factor. This restores the original mean spectrum but slightly changes the noise. We use the single-population fits of Section~\ref{sec:sspequiv} on the wide spectrum and on both windows of Section~\ref{sec:transfer}. We define the signed difference as the fit to 3809--5295\,\AA\ minus the fit to 3604--4735\,\AA.
+
+% SDSS residual-injection. PCG64(20261213), 10000 paired resamples by galaxy, sorted by target.
+\begin{table}
+\centering
+\caption{Window differences for the same 20 SDSS hosts. We show the mean signed and mean absolute age differences in Gyr and the mean signed iron difference in dex. The simulated age is 8.5\,Gyr. Errors resample galaxies with the residual spectrum held fixed.}
+\label{tab:inject}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Spectrum & $\Delta t$ & $|\Delta t|$ & $\Delta\feh$ \\
+\hline
+$S$ & $-0.03\pm0.01$ & $0.04\pm0.01$ & $+0.000$ \\
+$(1+r)S$ & $-7.01\pm0.28$ & $7.01\pm0.28$ & $+0.306$ \\
+$F$ & $-0.63\pm0.31$ & $1.12\pm0.23$ & $+0.003$ \\
+$F'$ & $-6.42\pm0.40$ & $6.42\pm0.40$ & $+0.295$ \\
+$F'/(1+r)$ & $-0.66\pm0.30$ & $1.10\pm0.22$ & $+0.005$ \\
+\hline
+Observed & $-4.86\pm0.54$ & $4.90\pm0.53$ & $+0.412$ \\
+Divided by $1+r$ & $+0.17\pm0.18$ & $0.59\pm0.12$ & $-0.049$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Adding the residual increases the absolute age difference in all 20 noisy simulations, by $5.31\pm0.39$\,Gyr on average (Table~\ref{tab:inject}). In the shorter-wavelength fit, 11 ages reach 15\,Gyr and the median $\feh$ falls from $+0.04$ to $-0.25$\,dex. In the wide fit no age reaches this limit and the mean absolute error rises from 0.82 to 0.91\,Gyr. For the two input histories the wide fit gives $R_{\rm age}=1.074\pm0.087$ before and $1.083\pm0.098$ after adding the residual. A good response over the wide spectrum therefore allows a large age error when the coverage changes.
+
+On the observed spectra of the same hosts, division by $1+r$ reduces the absolute age difference in 19 of 20 cases, by $4.31\pm0.57$\,Gyr on average over all 20. This tests agreement between windows. The absolute ages of the real galaxies are unknown.
+
+To isolate the part aligned with the library difference, we factor $1+r=LQ$ with $L=1+0.5195(D-PD)$, refitting the coefficient of Section~\ref{sec:wherecorrection} on the 422 training spectra. We add each factor separately and together, averaging the change from each factor over the two orders of application. In the noisy simulations $L$ contributes $-3.18\pm0.17$\,Gyr of the $-5.79\pm0.33$\,Gyr change in signed difference. Dividing the observations by the factors gives $+2.16\pm0.29$\,Gyr from $L$ out of $+5.03\pm0.48$\,Gyr. The shape of the residual is sufficient to produce the discrepancy. The part aligned with the change of library accounts for only part of the effect.
+
 \subsection{Can a small young component change the rate of ageing?}
 \label{sec:frost}
 
