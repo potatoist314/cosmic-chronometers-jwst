@@ -1,4 +1,4 @@
-"""Exercise the C/N option through the production notebook on M1_210210."""
+"""Test stellar and emission-line models with the production notebook."""
 
 import json
 from pathlib import Path
@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RESPONSE = "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105"
 
 
-def build_model(monkeypatch, directory, enabled, **settings):
+def build_model(monkeypatch, directory, enabled, target="M1_210210", **settings):
     monkeypatch.chdir(ROOT)
     monkeypatch.setenv("CERIDWEN_RESULT_DIR", str(directory))
-    monkeypatch.setenv("CERIDWEN_TARGET_ID", "M1_210210")
+    monkeypatch.setenv("CERIDWEN_TARGET_ID", target)
     monkeypatch.setenv("CERIDWEN_PLOTS", "0")
     notebook = json.loads((ROOT / "notebooks/ceridwen_integrated_photometry_spectra.ipynb").read_text())
     namespace = {}
@@ -68,3 +68,19 @@ def test_zero_emission_control_keeps_redshift_pixels_and_stellar_model(monkeypat
     expected, actual = a.predict_jit(a.theta_init), b.predict_jit(b.theta_init)
     for key in ("photometry", "spectrum"):
         np.testing.assert_array_equal(actual[key], expected[key])
+
+
+def test_nirspec_resolving_power_scales_instrumental_width_only(monkeypatch, tmp_path):
+    options = dict(target="Archive-36", data_source="jwst_ito2026", sfh_grid_age=5.0,
+                   rest_range=(3604.0, 7079.3), masked_absorption_features=["NaD"])
+    nominal = build_model(monkeypatch, tmp_path / "nominal", True, **options)
+    scaled = build_model(monkeypatch, tmp_path / "scaled", True,
+                         jwst_resolving_power_scale=1.3, **options)
+    for key in ("spectrum_mask", "spectrum_wave", "spectrum_flux", "spectrum_uncertainty",
+                "sigma_star", "sigma_star_err", "phot_flux", "phot_uncertainty"):
+        np.testing.assert_array_equal(nominal[key], scaled[key])
+    width = np.asarray(nominal["processed_spectrum"]["LSF_SIGMA"])
+    np.testing.assert_array_equal(nominal["spectrum_instrument"].value, width)
+    np.testing.assert_allclose(scaled["spectrum_instrument"].value, width / 1.3)
+    np.testing.assert_allclose(scaled["emission_line_columns"].sigma_inst_kms,
+                               nominal["emission_line_columns"].sigma_inst_kms / 1.3)

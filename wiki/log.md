@@ -1671,3 +1671,8 @@
 - Pages include `notes/model.md`, `notes/spectral-masks.md` and `index.md`.
 - The fit notebook accepts `zred_half_width=0` to keep the redshift fixed when line emission is off. The default still marginalises over line fluxes.
 - The LEGA-C pixel test applies an extra validity mask to the original fluxes and errors.
+
+## [2026-12-14] codebase | NIRSpec resolving power
+
+- Pages include `notes/model.md` and `index.md`.
+- `jwst_resolving_power_scale` multiplies the tabulated resolving power in the JWST fits. It defaults to one. The input FITS file stays unchanged.

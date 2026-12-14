@@ -172,7 +172,7 @@ comparison issues; factual configurations and unit limitations remain in the rec
 - `notes/sfh-continuity-prior-variants.md` — SFH continuity prior and its variants (2026-09-21 · question: q-rising-continuity-prior)
 - `notes/papers-spectral-fitting.md` — Papers: stellar-population fitting (2026-08-25 · source: papers/spectral fitting/README.md)
 - `notes/papers-cosmic-chronometers.md` — Papers: cosmic chronometers (2026-08-25 · source: papers/README.md)
-- `notes/model.md` — Model assumptions, fixed and free redshift settings, LEGA-C literature values and Jonah Powley's Prospector priors. See `research/model-page-spec.md`.
+- `notes/model.md` — Model assumptions, NIRSpec resolution, fixed and free redshifts, LEGA-C literature values and Jonah Powley's Prospector priors. See `research/model-page-spec.md`.
 - `notes/papers-quiescent-parameters.md` — Literature values (2026-09-17 · obsolete, superseded by `notes/model.md`)
 
 ## Log
