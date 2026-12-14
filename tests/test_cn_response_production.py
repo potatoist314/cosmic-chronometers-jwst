@@ -241,6 +241,22 @@ def test_pulls_use_the_likelihood_floor_before_calibration():
         np.testing.assert_allclose(ns["spectrum_plot_pull"], (observed - ns["spec_q50"]) / sigma)
 
 
+def test_spectral_responses_use_the_same_pixels_and_age_step(monkeypatch, tmp_path):
+    from scripts.per_galaxy_diagnostics import burst_spectral_responses
+
+    ns = build_model(monkeypatch, tmp_path, True, sfh_grid_age=15.0)
+    wave = np.asarray(ns["spectrum_wave"], dtype=float) / (1 + ns["z_catalog"])
+    args = (ns["ssp"], ns["spectrum_obs"], ns["cn_response"], ns["sfh_grid_cosmo"],
+            ns["z_catalog"], ns["sigma_star"], wave)
+    refs = [(age, 1., -0.2, 0.2, 0., 0.) for age in [4.5, 3.5, 5.5]]
+    (center, grad), (early, _), (late, _) = burst_spectral_responses(*args, refs)
+    mask = ns["spectrum_mask"]
+    assert grad.shape == (len(wave), 7)
+    assert np.isfinite(grad[mask]).all()
+    assert (np.std(grad[mask] / center[mask, None], axis=0) > 0).all()
+    np.testing.assert_allclose(grad[mask, 0], (late[mask] - early[mask]) / 2, rtol=1e-8, atol=1e-35)
+
+
 def test_delayed_exponential_normalization_age_and_abundances(monkeypatch, tmp_path):
     from scipy.integrate import quad
     from scipy.special import gammainc

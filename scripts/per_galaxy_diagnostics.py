@@ -632,6 +632,63 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
     }
 
 
+def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, redshift,
+                             dispersion_kms, rest_wave, references):
+    """Ceridwen spectra and local derivatives on the observed pixels.
+
+    Each reference is (age Gyr, width Gyr, Fe/H, alpha/Fe, C/Fe, N/Fe).
+    Rectangular bursts have constant composition. A free continuum in
+    project_spectral_response absorbs the common flux normalization.
+    Columns are age, the four abundances, dispersion and velocity.
+    """
+    import jax
+    import jax.numpy as jnp
+    from astropy.constants import c
+    from ceridwen.broadening import Kinematics
+    from ceridwen.csp import CSPBasis_afe
+    from ceridwen.model import SedModel
+
+    variants, widths = [], []
+    for age, width, feh, afe, cfe, nfe in references:
+        step = 0.2 if age <= 1 else 0.5 if age <= 3 else 1.0
+        center = np.array([age, feh, afe, cfe, nfe, float(dispersion_kms)])
+        delta = np.diag([step, 0.1, 0.1, 0.1, 0.1, 20.0])
+        variants.extend(np.vstack([center, center + delta, center - delta]))
+        widths.extend([width] * (1 + 2 * len(center)))
+    pars = np.asarray(variants)
+    width = np.asarray(widths)
+    lo, hi = pars[:, 0] - width / 2, pars[:, 0] + width / 2
+    # A common step grid represents every burst edge, including those
+    # in the central difference. CSPBasis_afe uses Gyr for edges and yr for rates.
+    edges = np.unique(np.round(np.r_[0., lo, hi, max(hi) + 0.2], 9))
+    duration = np.diff(np.clip(edges, lo[:, None], hi[:, None]), axis=1)
+    rates = duration / width[:, None] / np.diff(edges) / 1e9
+    names = ("logzsol", "afe", "cfe", "nfe", "sigma_smooth")
+    batch = {key: jnp.asarray(pars[:, i:i+1]) for i, key in enumerate(names, 1)}
+    batch.update(sfh=jnp.asarray(rates), logmass=jnp.full((len(pars), 1), 11.0))
+    init = {k: v[0] for k, v in batch.items()}
+    theta = {name: init[name] for name in ("sfh", "logzsol", "afe")}
+    basis = CSPBasis_afe(
+        ssp, theta=dict(lookback_time=jnp.asarray(edges), **theta), zh_const=True,
+        sfh_interp="step", add_dust=False, add_diffuse_dust=False, abundance_response=cn_response,
+        add_dust_emission=False, add_igm=False, track_zred_age=False, cosmo=grid_cosmology, verbose=False,
+    )
+    model = SedModel(
+        basis, observations=[observation], free_param_init=init, zred=float(redshift),
+        lumdist_mpc=1000., broaden_photometry=False,
+        kinematics=Kinematics(sigma_gal="sigma_smooth", sigma_max=float(dispersion_kms) + 25),
+    )
+    flux = np.asarray(jax.jit(jax.vmap(lambda row: model.predict(row)["spectrum"]))(batch))
+    responses = []
+    for param, prediction in zip(pars.reshape(-1, 13, 6), flux.reshape(-1, 13, len(rest_wave))):
+        spacing = (param[1:7] - param[7:13]).diagonal()
+        grad = (prediction[1:7] - prediction[7:13]) / spacing[:, None]
+        reference = prediction[0]
+        velocity = -np.gradient(reference, rest_wave) * rest_wave / c.to_value("km/s")
+        responses.append((reference, np.column_stack([grad.T, velocity])))
+    return responses
+
+
 def _light_moments(basis, luminosity):
     """Luminosity and age times luminosity per unit formed mass in each SFH bin."""
     times = np.asarray(basis.sfh_times)

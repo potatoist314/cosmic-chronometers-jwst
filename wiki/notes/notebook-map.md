@@ -240,6 +240,31 @@ The second function applies the same regression to negative lookback times in th
 
 </details>
 
+## Differential spectral fit
+
+<details>
+<summary>From the observed pixels to a spectral gradient</summary>
+
+```python
+from src.chronometer import differential_spectral_gradient
+
+coordinate = -np.log1p(redshift)
+slopes = differential_spectral_gradient(coordinate, spectra, draws=500)
+age_gradient_gyr = slopes[0, 0]
+```
+
+`scripts/per_galaxy_diagnostics.py` · `burst_spectral_responses`
+
+`src/chronometer.py` · `project_spectral_response` and `differential_spectral_gradient`
+
+Each reference specifies age and duration in Gyr, then iron, alpha, carbon and nitrogen abundances in dex. The burst model generates finite differences on each spectrum's own wavelength grid and with its instrumental broadening. Each output pair contains the reference spectrum and seven derivatives in the order age, iron, alpha, carbon, nitrogen, stellar dispersion, velocity.
+
+The projection removes the calibration polynomial and emission profiles before taking means in common rest-frame bins. Stack the projected arrays in galaxy order. The first two columns in each bin hold the stellar signal and residual. Subsequent columns hold the responses. An empty bin has all zeros.
+
+The regression removes a constant fractional residual in each bin. Supplying <code>dispersion</code> removes a trend with log dispersion as well. Each row after the first contains a new draw of whole galaxies. The inferred gradient depends on the reference population.
+
+</details>
+
 ## Change in age with fitted iron abundance
 
 `src/chronometer.py` · `window_age_iron_response` and `age_at_reference_iron_gyr`
@@ -260,7 +285,7 @@ The second function shifts log age by this coefficient times the difference betw
 
 </details>
 
-## Contributions to a change in mean age
+## Contributions to the age shift
 
 `src/chronometer.py` · `age_change_by_likelihood_term_gyr`
 
@@ -279,7 +304,7 @@ The sum estimates the change in posterior mean age in Gyr. The division by wavel
 
 </details>
 
-## Time resolution of a step history
+## Time resolution
 
 `src/chronometer.py` · `mass_interval_age_limit_gyr`
 

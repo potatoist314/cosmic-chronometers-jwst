@@ -285,6 +285,110 @@ def age_at_reference_iron_gyr(
     return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
+def project_spectral_response(
+    wavelength, flux, error, mask, model, derivatives, emission, edges, order=10
+) -> np.ndarray:
+    """Project one native-pixel spectrum and its stellar responses onto rest bins.
+
+    Wavelength and edges are rest-frame vacuum Angstroms. Flux and error
+    have the same units. The model and each column of derivatives share
+    a normalization. Column 0 of the result is the fitted stellar spectrum,
+    column 1 the residual and the rest the projected derivatives. Empty
+    bins contain zeros. The normalization cancels a common error rescaling.
+    """
+    from scipy.linalg import lstsq
+
+    valid = np.asarray(mask, dtype=bool)
+    wave = np.asarray(wavelength)[valid]
+    y = np.asarray(flux)[valid]
+    sigma = np.asarray(error)[valid]
+    star = np.asarray(model)[valid]
+    lines = np.asarray(emission)
+    weight = np.median(sigma) / sigma
+    u = 2 * (wave - wave.min()) / np.ptp(wave) - 1
+    basis = np.polynomial.chebyshev.chebvander(u, order)
+    # Exclude columns whose peak on the fitted pixels is only a line tail.
+    keep = lines[valid].max(axis=0) > 1e-4 * lines.max(axis=0)
+    nuisance = np.column_stack([star[:, None] * basis, lines[valid][:, keep]])
+    nuisance *= weight[:, None]
+    scales = np.linalg.norm(nuisance, axis=0)
+    nuisance /= scales
+
+    # Emission amplitudes are unrestricted here. Project out both signs
+    # of a change in each line, without interpreting the fitted line flux.
+    coef = lstsq(nuisance, weight * y, cond=1e-9)[0]
+    continuum = basis @ (coef / scales)[: order + 1]
+    signal = weight * star * continuum
+    residual = weight * y - nuisance @ coef
+    response = np.asarray(derivatives)[valid] * (weight * continuum)[:, None]
+    response -= nuisance @ lstsq(nuisance, response, cond=1e-9)[0]
+    values = np.column_stack([signal, residual, response]) / np.sqrt(np.mean(signal**2))
+
+    index = np.searchsorted(edges, wave, side="right") - 1
+    use = (index >= 0) & (index < len(edges) - 1)
+    bins = index[use]
+    counts = np.bincount(bins, minlength=len(edges) - 1)
+    return np.column_stack([
+        np.bincount(bins, value, minlength=len(counts)) / np.maximum(counts, 1)
+        for value in values[use].T
+    ])
+
+
+def differential_spectral_gradient(
+    coordinate, spectra, *, dispersion=None, draws=0, seed=20261213
+) -> np.ndarray:
+    """Regress spectral changes against a common coordinate, e.g. -ln(1+z).
+
+    Stack project_spectral_response results as (galaxy, rest bin, column).
+    At each wavelength subtract a constant fractional residual and,
+    optionally, a linear dependence on log dispersion. Regress the residual
+    trend on all the derivative trends simultaneously. If the first response
+    is per Gyr, the first coefficient is in Gyr per unit coordinate.
+    Row zero is the estimate. Remaining rows resample whole galaxies.
+    """
+    from scipy.linalg import lstsq
+
+    x = np.asarray(coordinate, dtype=float)
+    x = (x - x.mean())[:, None]
+    n = len(x)
+    s = np.zeros_like(x)
+    if dispersion is not None:
+        s = np.log10(np.asarray(dispersion, dtype=float))[:, None]
+        s -= s.mean()
+    data = np.asarray(spectra, dtype=float)
+    a = data[:, :, 0]
+    # Compress to cross products before resampling. At each wavelength
+    # the three design columns are a, a*s, a*x.
+    w = a**2
+    moments = np.stack([w, w * s, w * s**2, w * x, w * x * s, w * x**2], axis=2)
+    rhs = data[:, :, 1:].copy()
+    rhs[:, :, 1:] *= x[:, :, None]
+    rhs *= a[:, :, None]
+    cross = np.concatenate([moments, rhs, rhs * s[:, :, None], rhs * x[:, :, None]], axis=2)
+    products = cross.reshape(n, -1)
+    counts = np.ones((1 + draws, n))
+    if draws:
+        indices = np.random.default_rng(seed).integers(n, size=(draws, n))
+        for i, sample in enumerate(indices, start=1):
+            counts[i] = np.bincount(sample, minlength=n)
+
+    out = []
+    for start in range(0, len(counts), 64):
+        block = (counts[start:start + 64] @ products).reshape(-1, *cross.shape[1:])
+        w0, ws, wss, wx, wxs, wxx = np.moveaxis(block[:, :, :6], 2, 0)
+        det = w0 * wss - ws**2
+        slope = np.divide(w0 * wxs - ws * wx, det, out=np.zeros_like(w0), where=det > 1e-12)
+        intercept = np.divide(wx - ws * slope, w0, out=np.zeros_like(w0), where=w0 > 0)
+        power = wxx - intercept * wx - slope * wxs
+        b, bs, bx = np.split(block[:, :, 6:], 3, axis=2)
+        trend = bx - bs * slope[:, :, None] - b * intercept[:, :, None]
+        trend /= np.sqrt(np.maximum(power, 1e-10))[:, :, None]
+        trend[power <= 1e-10] = 0
+        for value in trend:
+            out.append(lstsq(value[:, 1:], value[:, 0], cond=1e-9)[0])
+    return np.stack(out)
+
+
 def age_change_by_likelihood_term_gyr(
     age_a_gyr: np.ndarray,
     age_b_gyr: np.ndarray,

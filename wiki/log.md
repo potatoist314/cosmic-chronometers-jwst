@@ -1751,3 +1751,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The age contribution of each likelihood term uses paired draws from the two fits of the same galaxy.
+
+## [2026-12-14] codebase | Differential spectral fit
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The spectral projection removes calibration and line profiles on the observed pixels. The gradient uses a separate constant residual per rest-frame bin.

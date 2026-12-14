@@ -11,6 +11,7 @@ from src.chronometer import (
     age_change_by_likelihood_term_gyr,
     age_gradient_gyr,
     binned_difference_hubble,
+    differential_spectral_gradient,
     fit_age_plane,
     fit_common_age_slope,
     hubble_from_age_difference,
@@ -20,6 +21,7 @@ from src.chronometer import (
     inverse_variance_combine,
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
+    project_spectral_response,
     window_age_iron_response,
 )
 
@@ -65,6 +67,58 @@ def test_window_response_pairs_catalogue_columns_by_position():
     assert response == pytest.approx(-10 * np.log10(2.))
     predicted = age_at_reference_iron_gyr(ages, fe, .1, response)
     np.testing.assert_allclose(predicted, new)
+
+
+def test_response_projection_removes_gas_and_error_scale():
+    wave = np.arange(3800.5, 3900.5)
+    star = 1.0 - 0.1 * np.exp(-0.5 * ((wave - 3880) / 3)**2)
+    line = np.exp(-0.5 * ((wave - 3810) / 2)**2)
+    out_of_range = np.exp(-0.5 * ((wave - 3899) / 0.5)**2)
+    gas = np.column_stack([line, out_of_range])
+    continuum = 1.03 + 0.03 * (wave - 3850) / 50
+    model = continuum * star + 0.2 * line
+    # Stellar responses pass through the polynomial. Emission is additive.
+    grad = np.column_stack([star, line / continuum, np.sin(wave)])
+    mask = wave < 3894
+    error = np.linspace(0.1, 0.2, len(wave))
+    args = mask, star, grad, gas, np.arange(3800, 3901, 5)
+    result = project_spectral_response(wave, model, error, *args, order=1)
+    assert result.shape == (20, 5)
+    np.testing.assert_allclose(result[:, 1:4], 0, atol=1e-12)
+    np.testing.assert_array_equal(result[-1], 0)
+    assert np.std(result[:, 4]) > 0.05
+    scaled = project_spectral_response(wave, 3 * model, 5 * error, *args, order=1)
+    np.testing.assert_allclose(result, scaled, atol=1e-12)
+
+
+def test_spectral_clock_separates_age_chemistry_and_selection():
+    rng = np.random.default_rng(13)
+    x = -np.log1p(np.linspace(0.1, 0.4, 35))
+    sigma = 200 + 100 * (x - x.mean()) + rng.normal(0, 15, len(x))
+    signal = rng.uniform(0.8, 1.2, (len(x), 15))
+    response = rng.normal(size=(*signal.shape, 2))
+    # A wavelength-dependent residual and a dispersion trend are common to the sample.
+    residual = signal * (rng.normal(size=15) + np.log10(sigma[:, None]) * rng.normal(size=15))
+    truth = np.array([11.5, -0.32])
+    residual += (x - x.mean())[:, None] * (response @ truth)
+    spectra = np.concatenate([signal[:, :, None], residual[:, :, None], response], axis=2)
+    spectra[:10, :4] = 0
+    spectra[-10:, -4:] = 0
+    spectra[:, 7] = 0
+    estimate = differential_spectral_gradient(x, spectra, dispersion=sigma, draws=8)
+    np.testing.assert_allclose(estimate, np.tile(truth, (9, 1)), atol=1e-10)
+    again = differential_spectral_gradient(x + 5, spectra, dispersion=sigma)
+    np.testing.assert_allclose(again[0], truth, atol=1e-10)
+
+
+def test_spectral_clock_recovers_zero_with_fixed_template_residual():
+    wave = np.linspace(0, 1, 10)
+    x = np.linspace(-0.5, 0.6, 12)
+    signal = np.ones((len(x), len(wave)))
+    spectra = np.stack([signal, signal * np.sin(wave), signal * wave], axis=2)
+    spectra[5:, :3] = 0
+    value = differential_spectral_gradient(x, spectra, draws=10)
+    np.testing.assert_allclose(value, 0, atol=1e-12)
 
 
 def test_age_shift_from_two_exact_discrete_posteriors():
