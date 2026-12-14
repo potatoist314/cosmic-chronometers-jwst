@@ -328,6 +328,35 @@ GAMA & fibre & 87 & $+2.27\pm0.18$ & 45 & $-0.130\pm0.010$ \\
 
 In the 252 SDSS galaxies selected for age, $C=1.039\pm0.179$ for \textsc{Ceridwen}. BaStA gives $1.206\pm0.177$ from fibre indices and $0.730\pm0.208$ with the aperture correction. In the corresponding 87 GAMA galaxies the three values are $0.734\pm0.305$, $0.599\pm0.334$ and $-0.354\pm0.350$. Aperture treatment matters for the slope, but neither choice removes the absolute age offset. The numerical errors in Table~\ref{tab:sdba} describe the precision of the comparison and exclude uncertainties in the abundance conversion and stellar libraries.
 
+\subsubsection{Other fits to the same SDSS spectra}
+\label{sec:firefly}
+
+% python3 scripts/download_sdss_dr17.py --populations. Clock report, SDSS-literature.csv.
+We match by plate, MJD and fibre number to the \href{https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/}{\textsc{Firefly} DR16 catalogue} and to the \href{https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html}{DR4 tables} of \citet{Gallazzi2005}. We use the two \textsc{Firefly} fits with a Chabrier initial mass function, retaining positive mass-weighted ages and metallicities from the galaxy spectra. The two model libraries also differ in wavelength coverage. The MILES models span 3500--7430\,\AA\ and ELODIE spans 3900--6800\,\AA\ \citep{Comparat2017}. The DR4 tables give $r$-band light-weighted ages and stellar metallicities. We omit their missing entries and use $Z_\odot=0.02$ as in the release notes. These DR4 matches are selected independently of the DR7 catalogue cuts of Table~\ref{tab:sdba}.
+
+\begin{table*}
+\centering
+\caption{Comparisons on identical spectra. Subscripts C and p denote \textsc{Ceridwen} and the published fit. $T$ is the median age in Gyr. $Z'$ is the median logarithmic abundance relative to solar in dex, using equation~(\ref{eq:mist}) for \textsc{Ceridwen}. The slopes are our regressions using the same object redshifts on both sides. The last column is the paired change, \textsc{Ceridwen} minus catalogue. The two DR4 rows compare mass-weighted ages with light-weighted ages.}
+\label{tab:firefly}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrrr}
+\hline
+Sample & Catalogue & $N$ & $T_{\rm C}$ & $T_{\rm p}$ & $Z'_{\rm C}$ & $Z'_{\rm p}$ & $C_{\rm C}$ & $C_{\rm p}$ & $\Delta C$ \\
+\hline
+SDSS & MILES & 499 & 8.99 & 10.23 & 0.165 & 0.250 & $1.252\pm0.081$ & $0.120\pm0.168$ & $1.132\pm0.178$ \\
+ & ELODIE & 499 & 8.99 & 9.23 & 0.165 & 0.198 & $1.252\pm0.081$ & $0.652\pm0.146$ & $0.600\pm0.166$ \\
+ & DR4 & 252 & 9.12 & 7.60 & 0.165 & 0.126 & $1.210\pm0.122$ & $0.805\pm0.117$ & $0.404\pm0.144$ \\
+GAMA & MILES & 150 & 9.14 & 10.55 & 0.164 & 0.249 & $0.440\pm0.186$ & $-0.689\pm0.375$ & $1.129\pm0.369$ \\
+ & ELODIE & 150 & 9.14 & 9.75 & 0.164 & 0.202 & $0.440\pm0.186$ & $0.223\pm0.360$ & $0.216\pm0.394$ \\
+ & DR4 & 134 & 9.19 & 7.69 & 0.164 & 0.137 & $0.519\pm0.181$ & $0.510\pm0.167$ & $0.009\pm0.218$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+The median metallicities differ by less than 0.09\,dex in all six comparisons. The ages are much less consistent. For example, the MILES and ELODIE fits to the 499 SDSS spectra give a paired difference in slope of $0.531\pm0.200$ in the sense of ELODIE minus MILES. Their ages exceed the reference cosmic age in 144 and 70 objects respectively. Their rank correlation with each other is only 0.18. The formal uncertainty on the \textsc{Ceridwen} slope is smaller than on either \textsc{Firefly} slope. The spread between methods exceeds all three formal errors.
+
+
 \subsection{The rebuilt GAMA selection}
 \label{sec:magphys}
 
