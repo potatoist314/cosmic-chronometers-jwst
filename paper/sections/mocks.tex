@@ -400,3 +400,39 @@ JWST & 10 & $+0.007\pm0.022$ & $1.094\pm0.082$ & $1.086\pm0.082$ & 1.010 & 0.18 
 \end{table*}
 
 All four point estimates of $R_{\rm age}$ lie within ten per cent of unity for short bursts (Table~\ref{tab:ssppairs}). Without noise $|C_0|\le0.010$ to the precision shown. With noise, the median recovered $\feh$ and $\afe$ of each coeval sample are within 0.04\,dex of their inputs. In JWST the nonlinear fit removes much of the loss of response seen in the linear approximation about 0.8\,Gyr. Yet the observed spectra still give a much shallower slope. A second discrepancy remains in LEGA-C, where the observed hosts give a negative slope and median $\feh=-0.39$\,dex. Both discrepancies persist with neither photometry nor the continuity prior in the fit. The simulated response describes a restricted family of histories.
+
+\subsection{Can a small young component change the rate of ageing?}
+\label{sec:frost}
+
+We repeat the SDSS and GAMA short-burst test of Section~\ref{sec:sspequiv} with 0.5 per cent of the mass in a second component. This fraction approximates the value inferred by \citet{Salvador2020} for massive BOSS galaxies. It is an input to a sensitivity test. We have no measurement of that fraction for these particular galaxies.
+
+We keep the total formed mass, composition, dust parameters, instrumental resolution and noise realisation of each simulated spectrum fixed. We move a fraction $f=0.005$ from the original burst to a constant rate between 0.0063 and 2\,Gyr before observation (Section~\ref{sec:delayed}). The new mean age for an original burst of age $t$ is
+\begin{equation}
+ t'=(1-f)t+f\times 1.00315\,{\rm Gyr}.
+\end{equation}
+In the coeval simulations this changes the true slope from 1 to 0.995. Taking the median of the fraction of stellar flux supplied by this component over fitted wavelengths and then over hosts gives 6.2 per cent for SDSS and 6.5 per cent for GAMA. The simulations contain no emission lines.
+
+In this calculation the young component has the same age distribution at each observation. For a passively evolving comparison we instead keep its \emph{formation} times fixed. We take the earliest observation in each sample as the reference. At each subsequent observation we increase both limits of the young component by the time elapsed since the reference. Now the mean age of every component increases by the same amount and the true slope is one. The mass, composition and noise of each galaxy are again unchanged.
+
+% In each survey the hosts are sorted by target identifier. Fixed and translated young components use the same additive pixel residuals as the short-burst mocks.
+\begin{table}
+\centering
+\caption{Single-population slopes for three versions of the coeval mocks. In the second case only the main burst is coeval. The last row gives the paired change between the two mixtures.}
+\label{tab:frost}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lrrr}
+\hline
+Second component & Input & SDSS & GAMA \\
+\hline
+Absent & 1 & $1.311\pm0.188$ & $0.717\pm0.426$ \\
+Fixed young ages & 0.995 & $0.720\pm0.127$ & $0.331\pm0.328$ \\
+Fixed formation times & 1 & $1.710\pm0.166$ & $1.025\pm0.467$ \\
+Difference & 0.005 & $0.990\pm0.078$ & $0.694\pm0.159$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The two histories have nearly identical mass-weighted slopes but give very different rates of change of the fitted single-population age (Table~\ref{tab:frost}). Without any noise the difference between the last two input histories still produces differences of 0.985 and 0.692 in the measured slopes. The fraction of light supplied by the second component depends on how recently its stars formed.
+
+With a fixed young age distribution in both the constant-age and coeval inputs, $R_{\rm age}$ falls to $0.514\pm0.044$ in SDSS and $0.531\pm0.104$ in GAMA. The paired changes from the original short bursts are $-0.560\pm0.107$ and $-0.557\pm0.097$. The median $\afe$ in the coeval spectra remains within 0.02\,dex of the input and the median spectral $\chi^2$ per pixel is 1.01 and 1.00 respectively. Thus a satisfactory spectral residual and a plausible $\afe$ can coincide with loss of half the differential sensitivity. This test concerns the single-population estimator. It does not identify the histories of the observed galaxies.
