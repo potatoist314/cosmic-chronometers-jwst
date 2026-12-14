@@ -290,7 +290,7 @@ The more reproducible solution still has 70--74 per cent of its mass above the r
 \subsection{The dust prior at high redshift}
 \label{sec:jdust}
 
-Six of the 57 fixed-grid fits with the revised kinematics have more than half their posterior probability in the upper tenth of the diffuse optical depth prior. These are archive IDs 270, 375, 616, 700, 924 and 1288. All six have independent gas profiles. We repeat their fits with 1500 live points and 99 steps, with the original upper limit of one and with a limit of $\ln 10$. The latter corresponds to an attenuation amplitude of 2.5 mag before the small contribution from the wing of the ultraviolet bump. We use the range of \citet{Siegel2025} for a sensitivity test, retaining our original attenuation curve and birth-cloud model. A third fit extends the amplitude to 4 mag, with $\tau<1.6\ln 10$, to cover the range of the photometric fits of \citet[table~D.1]{Ito2026}. Their attenuation law differs from ours. The test selects on the dust parameter alone.
+Six of the 57 fixed-grid fits with the revised kinematics have more than half their posterior probability in the upper tenth of the diffuse optical depth prior. These are archive IDs 270, 375, 616, 700, 924 and 1288. All six have independent gas profiles. We repeat their fits with 1500 live points and 99 steps, with the original upper limit of one and with a limit of $\ln 10$. The latter corresponds to an attenuation amplitude of 2.5 mag before the small contribution from the wing of the ultraviolet bump. We use the range of \citet{Siegel2025} for a sensitivity test, retaining our original attenuation curve and birth-cloud model. A third fit extends the amplitude to 4 mag, with $\tau<1.6\ln 10$, to cover the range of the photometric fits of \citet[table~D.1]{Ito2026}. Their attenuation law differs from ours. The upper optical depth of 3.68 also matches that used with $\alpha$-MC by \citet[table~1]{Park2026} for RUBIES-EGS-QG-1. The test selects on the dust parameter alone.
 
 
 \subsection{An external check on SDSS and GAMA}
@@ -333,3 +333,105 @@ On the 189 objects with finite \textsc{Magphys} ages, the wide-window fit gives 
 We also compare differential ages in the first and third of the three redshift bins of \citet{Hunt2026}, with edges at 0.030, 0.133, 0.236 and 0.339. We split the matched sample at its median dispersion of $270.1$\,\kms. Nine galaxies lie outside the bins. We resample within each bin and dispersion group, retaining each pair of age estimates together.
 
 Below or at the median dispersion the first and third bins contain 33 and 18 galaxies. The difference of their median ages is $0.71\pm0.60$\,Gyr for \textsc{Ceridwen} and $2.41\pm0.35$\,Gyr for the catalogue, compared with a reference interval of 2.07\,Gyr. Above the median the two bins contain 23 and 16 galaxies. The corresponding differences are $1.64\pm0.70$ and $2.19\pm0.40$\,Gyr over a reference interval of 1.93\,Gyr. In the lower dispersion group the first difference is non-positive in 12 per cent of the resamples. Inverting that difference would give an unstable expansion rate.
+
+\subsection{Dependence on velocity dispersion}
+\label{sec:sigmas}
+
+Different populations can enter a selection at different redshifts. Following the use of dispersion groups by \citet{Borghi2022b,Hunt2026}, we fit a common gradient with a linear dependence of the intercept on $\log_{10}\sig$. We also divide each sample at its median dispersion and allow two slopes. We use the catalogue values for the three ground-based surveys. For JWST we take the dispersion of the final absorption-only \textsc{pPXF} solution in Section~\ref{sec:jwst}, and the ages with revised stellar and gas velocities. The JWST dispersions come from the same spectra, independently of the age calculation. This test neglects errors in dispersion.
+
+\begin{table}
+\centering
+\caption{Clock values with velocity dispersion as a second predictor, followed by the two separate slopes below or at the median dispersion and above it. We hold the memberships fixed on resampling. The medians are 281.6, 270.0, 201.2 and 205.2\,\kms\ in row order.}
+\label{tab:sigmas}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lrrr}
+\hline
+Survey & At fixed $\sig$ & Lower half & Upper half \\
+\hline
+SDSS & $1.420\pm0.081$ & $1.377\pm0.115$ & $1.406\pm0.113$ \\
+GAMA & $0.602\pm0.125$ & $0.471\pm0.164$ & $0.748\pm0.176$ \\
+LEGA-C & $-0.632\pm0.248$ & $0.166\pm0.362$ & $-1.349\pm0.316$ \\
+JWST & $0.550\pm0.096$ & $0.321\pm0.123$ & $0.736\pm0.137$ \\
+\hline
+\end{tabular}
+\end{table}
+
+In SDSS the adjustment increases $C$ by $0.167\pm0.031$. The two halves agree well with one another and both exceed unity (Table~\ref{tab:sigmas}). In LEGA-C the difference between the upper and lower halves is $-1.515\pm0.478$. We can check the effect in the overlap with \citet{Cheng2025}. Above 201.2\,\kms\ the 137 shared galaxies give $-1.279\pm0.397$ in our wide fit and $0.900\pm0.230$ in \textsc{alf}. Their paired difference is $-2.179\pm0.348$. The difference in the other 109 galaxies is $-0.374\pm0.432$. The two age estimators thus give different trends at large dispersion on the same galaxies.
+
+For JWST the upper half gives a steeper gradient than the lower half by $0.416\pm0.184$. With a cut at 250\,\kms\ the 20 remaining galaxies give $0.649\pm0.148$. At the nominal instrumental resolution the fitted common slope is $0.548\pm0.095$ when we change only the dispersions used as a predictor. The dispersion dependence does not bring the full sample close to unity.
+
+\section{An iron correction for the LEGA-C clock}
+\label{sec:projection}
+
+The SDSS prediction test points to the abundance changes as a cause of the discrepancy between windows. Their amplitude is different in LEGA-C. We therefore estimate the relation between the changes in age and iron from LEGA-C spectra themselves. This is an exploratory calculation. We have examined the full sample before defining the test, but no clock value or published age enters either regression below.
+
+\subsection{Response to wavelength coverage}
+
+Let $F=\feh$ in dex and $y=\log_{10}(\tmw/{\rm Gyr})$. In the 36 LEGA-C galaxies with paired windows, we subtract the results for 3604--4666.1\,\AA\ from those for the widest available interval. We measure
+\begin{equation}
+ k=\frac{\sum_i\Delta F_i\,\Delta y_i}{\sum_i(\Delta F_i)^2}
+   =-0.711\pm0.043.
+ \label{eq:responseFe}
+\end{equation}
+This is the least-squares response through zero. It measures how the estimates move together on changing a given spectrum's wavelength coverage. It does not measure how the physical age varies with chemical composition. Omitting one galaxy at a time gives $-0.725$ to $-0.680$.
+
+\subsection{Reference abundances from different galaxies}
+
+We remove from the \citet{Cheng2025} catalogue every observation of every one of our 347 objects, including repeats with other mask numbers. Of the remaining 399 spectra, 398 have a measured DR3 stellar dispersion. We take the median dispersion and median iron abundance for each of the 372 distinct objects. For these galaxies we fit a linear relation by ordinary least squares, with $s=\log_{10}[\sig/(200\,\kms)]$,
+\begin{equation}
+ F_{\rm ref}=(-0.116\pm0.009)+(0.225\pm0.098)s .
+ \label{eq:refFe}
+\end{equation}
+The scatter about the relation is 0.17\,dex. This gives a population reference, with no term in redshift. It cannot specify the iron abundance of an individual galaxy precisely.
+
+\subsection{Test on the other 311 galaxies}
+
+For each wide-window estimate we calculate the age at the reference abundance along the direction measured in equation~(\ref{eq:responseFe}),
+\begin{equation}
+ t_{\rm ref}=\tmw\,10^{k(F_{\rm ref}-F)}.
+ \label{eq:project}
+\end{equation}
+We exclude all 36 galaxies used to measure $k$. Every test dispersion lies within the range of the 372 calibration galaxies. In 39 cases the absolute iron adjustment exceeds the largest absolute change between the paired windows, 0.475\,dex. We keep these extrapolations. In each of 10\,000 bootstrap samples we resample the 36 pairs, the 372 calibration galaxies and the 311 test galaxies independently. Comparisons with other catalogues use the same procedure on the respective test subsets.
+
+% src/chronometer.py, window_age_iron_response and age_at_reference_iron_gyr. PCG64(20261213, 20261214, 20261215) for the three sets respectively.
+The slope on the 311 test spectra changes from $-0.491\pm0.262$ to $1.108\pm0.166$ (95 per cent interval 0.781--1.436). The paired change is $+1.599\pm0.245$. The directly measured gradient $B$ changes from $-4.79\pm2.43$ to $10.26\pm1.56$\,Gyr. The three predictions of Table~\ref{tab:gradients}, now evaluated on these 311 redshifts, are 9.33, 8.91 and 9.68\,Gyr. The median age falls from 5.47 to 3.87\,Gyr. The number of scalar ages above the reference cosmic age falls from 77 to six.
+
+The original dispersion split in LEGA-C now gives $1.200\pm0.263$ for the lower 159 and $1.046\pm0.198$ for the upper 152 galaxies. Their original slopes were $0.113\pm0.421$ and $-1.120\pm0.321$. At 250\,\kms\ the remaining 48 give $0.791\pm0.311$. These dispersions are themselves an input to the adjustment. We therefore check the ages and iron directly.
+
+\begin{table}
+\centering
+\caption{Median absolute difference in age from three catalogues in Gyr, with a paired change. Only test objects enter. None of their published ages or iron measurements enters equations~(\ref{eq:responseFe})--(\ref{eq:project}). The first two catalogues give single-population ages and the third gives mass-weighted ages.}
+\label{tab:ageshift}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+Reference & $N$ & $\tmw$ & $t_{\rm ref}$ & Change \\
+\hline
+\citet{Cheng2025} & 218 & 1.56 & 0.96 & $-0.60\pm0.15$ \\
+\citet{Borghi2022a} & 88 & 1.41 & 0.95 & $-0.46\pm0.20$ \\
+BaStA & 108 & 2.13 & 1.42 & $-0.72\pm0.22$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The age differences decrease for all three comparisons (Table~\ref{tab:ageshift}). The median signed excess remains 0.54, 0.92 and 1.13\,Gyr in table order. For the 218 matches to \citet{Cheng2025} the median absolute iron difference declines from 0.181 to 0.106\,dex, but the rank correlation falls from 0.48 to 0.32. The slope of the iron difference against $\tu$ falls from $0.228\pm0.026$ to $0.017\pm0.023$\,dex per Gyr including uncertainty in the fitted relation. The fitted $\afe$ still differs from the published magnesium enhancement by a median $-0.052\pm0.010$\,dex in 80 objects.
+
+\subsection{Limits of the adjustment}
+
+Using the actual \textsc{alf} iron measurements as $F_{\rm ref}$ for those 218 objects reduces the median absolute age difference to 0.61\,Gyr. This uses more information and couples the errors of the two estimates. Conversely, estimating $k$ from the 60 SDSS window pairs gives $-0.428\pm0.024$. Substituting this value into equation~(\ref{eq:project}) with the original reference relation gives $C=0.657\pm0.170$ on the full set of 311. The measured response depends on the spectra and on which intervals are compared.
+
+The assumption of no evolution in equation~(\ref{eq:refFe}) is important. Adding $x'=\ln[1.75/(1+z)]$ to the regression on the 372 calibration galaxies gives a coefficient $+0.536\pm0.163$\,dex. Applying the new relation to the 311 test galaxies changes $C$ by $-0.359\pm0.113$ to $0.749\pm0.197$, and $B$ to $6.92\pm1.84$\,Gyr. The median absolute iron error in the 218 matches changes by only $-0.002$\,dex (95 per cent interval $-0.013$ to $+0.009$). Yet its signed residual now has a slope of $+0.069\pm0.028$\,dex per Gyr. A direct fit to these 218 iron measurements gives a coefficient of $-0.066\pm0.209$ on $x'$. Only five test matches lie above $z=0.9$. Similar errors in individual iron measurements can conceal very different redshift trends.
+
+For another measure of this sensitivity we assign a random residual from the 372 calibration objects to each distinct test galaxy in each bootstrap draw. The standard deviation of the projected slope increases from 0.166 to 0.321. This calculation treats the full residual as independent scatter in the reference abundance. It includes measurement error and may count some of the dispersion already present in the test sample twice. We do not add it as an independent contribution to the error budget.
+
+The projection also differs from changing the prior. With the original posterior weights we apply equation~(\ref{eq:project}) separately to each nested sample before taking the median. This changes $C$ by only $+0.006$ compared with projecting the two weighted medians. We then replace the uniform prior on iron by a Gaussian centred on equation~(\ref{eq:refFe}) with the measured scatter of 0.169\,dex. Without the projection this gives an estimated change of $+0.409$ from $-0.492$. The effective sample size falls below 100 for two of the 311 galaxies, so the latter estimate is approximate. A population prior leaves the spectrum free to favour a discrepant abundance.
+
+\subsection{A second test in SDSS}
+
+We measure $k$ on the first ten window pairs of Section~\ref{sec:transfer}, obtaining $-0.446\pm0.053$. We fit the iron relation on the 441 full SDSS spectra outside the set of 60. On the remaining 50 pairs the mean age difference between the low and high windows changes from $-2.86\pm0.17$ to $+0.16\pm0.33$\,Gyr. The mean absolute difference falls from 2.86 to $0.79\pm0.11$\,Gyr. However, the adjusted mean ages of the low and high windows are 7.23 and 7.07\,Gyr against 8.93\,Gyr with the full spectrum. The paired change of $C$ on altering only the error bars of the full spectrum is $-0.648\pm0.099$ before the projection and $-0.649\pm0.096$ after it. Removing most of the difference between the windows leaves another source of bias.
+
+\subsection{Mock recovery in LEGA-C}
+
+Applied to the 36 simulated LEGA-C hosts on the 15\,Gyr grid, the LEGA-C response and dispersion relation give $C_0=-0.033$, $C_1=0.798$ and $R_{\rm age}=0.831$. Both input populations are still recovered about 1.55\,Gyr too old. The assumed iron relation also differs from their true constant abundance. With the correct input iron supplied, $R_{\rm age}=0.957$ but the mean age error exceeds 2.4\,Gyr in both sets. Equation~(\ref{eq:project}) changes a scalar age. The original stellar history, including the mass above the reference age, is unchanged. The projected gradient is evidence for a substantial contribution from the age--iron dependence. It is insufficient for a measurement of the expansion rate.

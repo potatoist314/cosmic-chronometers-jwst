@@ -395,6 +395,13 @@ FUV provides a second check. We exclude nine GalexMain entries where flux and er
 
 There is a separate stellar uncertainty. \citet{Phillipps2020} find a range of NUV colours consistent with an ultraviolet upturn even in a passive GAMA sample at $z<0.05$. This does not establish the source of the ultraviolet light in our galaxies. The limited horizontal branch in the stellar models (Section~\ref{sec:hunt}) means that we cannot identify the inferred 30--100\,Myr component with recent star formation on the NUV flux alone. We therefore also test removal of both ultraviolet bands in the remaining 111 galaxies, regardless of the measured colour.
 
+\subsection{Photometric coverage of the ultraviolet}
+\label{sec:uvphot}
+
+The stellar model omits absorption by intergalactic hydrogen \citep[see][section~3.1]{Inoue2014}. In the JWST preparation we exclude bands whose blue half-maximum edge is at or below rest-frame Ly$\alpha$ (1215.67\,\AA\ in vacuum).\footnote{\href{https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm}{NIST, strong lines of hydrogen}.} We check this rule on the fitted bands of all four samples, including the revised JWST redshifts. The only exceptions are 55 LEGA-C measurements in GALEX NUV. The filter has a blue half-maximum edge of 1930\,\AA, or 1029--1201\,\AA\ at the redshifts of these galaxies. Their median signal-to-noise ratio is 0.52. Only three exceed three. This check identifies bands for a sensitivity test. It does not measure their attenuation.
+
+We recompute the NUV flux for every finite-weight draw of these 55 LEGA-C fits. The fitted emission lines have zero response in this band. Dividing the nested weights by its Gaussian likelihood removes the measurement. With the same weighted estimators on both sides, the median absolute change of age is 0.016\,Gyr and the largest is 0.28\,Gyr. The minimum effective sample size is 149.7. In the full sample the paired change of $C$ is $+0.003\pm0.002$. The GAMA result on removing NUV therefore does not generalize to the much weaker LEGA-C measurements.
+
 \subsection{An optical clock}
 \label{sec:light}
 

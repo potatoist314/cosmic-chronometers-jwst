@@ -232,6 +232,18 @@ For $w=0.80$\,Gyr the upper bound is 4.21\,Gyr on the 15\,Gyr grid and 3.23\,Gyr
 
 In 39 of the 40 original SDSS simulations the 16th percentile of $D$ exceeds even $D_{\rm bin}$. The corresponding counts for GAMA, LEGA-C and JWST are 43 of 44, 71 of 72 and 19 of 20. Finer old bins reduce the median SDSS value of $D_{\rm bin}$ by 2.66\,Gyr, but the inferred duration still exceeds 7\,Gyr (Table~\ref{tab:duration}). With constant iron the median is 7.95\,Gyr. With the wider continuity prior it is 6.80\,Gyr. Neither the finite resolution of the time grid nor the enrichment law accounts for the full extension. The delayed history reduces the inferred duration in all three samples with this comparison. It can also yield bursts that are too short, particularly at the JWST redshifts.
 
+\subsection{Holding the composition and dust at the input values}
+\label{sec:profiles}
+
+Can the spectra distinguish the short burst from a history with the same mean age on the original grid? We evaluate the likelihood of the 40 SDSS simulations with the input composition, attenuation, redshift, stellar dispersion and fractional noise fixed. We compare two families of histories on the same grid of trial mean ages from 0.30 to 13.85\,Gyr in steps of 0.05\,Gyr. One distributes the mass between the two adjacent bin centres bracketing the trial age, with linear weights giving that mean. Each bin still has a constant rate. The other translates the original 0.5\,Gyr rectangular burst in time. Neither family has a prior on adjacent rates in this test.
+
+% Constant input iron and alpha. Zero C and N responses. Gaps given a numerical floor of 1e-14 per Gyr. Fixed kinematic kernel as in the generator.
+For each trial we maximize the log likelihood over the mass normalization. We marginalise the calibration and gas fluxes as in the original fit. We also repeat this calculation with zero gas emission, as in the input. We check the burst calculation at the exact input age as well as on the search grid. Every unmasked stellar flux there agrees with the noiseless input to better than $4\times10^{-5}$ times the statistical error, after accounting for the input calibration constant. For each maximum on the grid, a separate scalar optimization of the mass reproduces the log likelihood to within 0.005.
+
+At the true mean age the burst has higher profile likelihood in 39 of 40 cases with emission marginalised. The median log likelihood gain is 2.70. Allowing the age to vary, the mean absolute error falls from 0.83 to 0.27\,Gyr. The paired reduction is $0.561\pm0.046$\,Gyr, resampling the 20 hosts. In the absence of emission the error falls from 0.79 to 0.22\,Gyr. In both comparisons the two families have the same number of adjustable parameters.
+
+There is no corresponding guarantee of an unbiased slope. With line marginalisation the two-bin interpolation gives $R_{\rm age}=0.966\pm0.054$ and the translated burst gives $1.152\pm0.069$. With zero emission the responses are $0.969\pm0.054$ and $1.117\pm0.068$. These estimates use likelihood maxima, conditional on parameters known only in the simulations. The experiment isolates an error in absolute ages from spreading a burst over the time bins. The larger loss of differential sensitivity in the full continuity fits requires additional degrees of freedom or their priors.
+
 \subsection{Learning the distribution of durations}
 \label{sec:durprior}
 
