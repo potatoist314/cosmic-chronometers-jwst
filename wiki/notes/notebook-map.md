@@ -265,6 +265,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper</code></pre>
 
 <p>The solid curve regresses median formed-mass age against Planck18 age. The dashed curve has unit slope and the same mean. The band shows the 16th and 84th percentiles of 10,000 galaxy resamples. The separate gradient in Gyr uses the logarithm of the scale factor.</p>
 
+<p>Early LEGA-C DR2 runs store the iron coordinate as <code>Z</code>. The reader subtracts <code>log10(0.0185)</code> from the saved values and prior limits, following <code>merged_theta</code> in <code>scripts/per_galaxy_diagnostics.py</code>. The derived total metallicity uses the joint iron and alpha samples.</p>
+
 <p>The paper view in <code>results/chronometer-results/clock.html</code> reads the two LEGA-C windows and the SDSS, GAMA and JWST samples. GAMA uses the fit without the affected g band for hunt-143600. The optional <code>Cheng2025-matches.csv</code> in that directory supplies the matched spectrum ID, redshift, iron and magnesium from <a href="https://doi.org/10.1093/mnras/staf806">Cheng et al. (2025)</a> in columns <code>target,z,feh,mgfe</code>.</p>
 
 </details>

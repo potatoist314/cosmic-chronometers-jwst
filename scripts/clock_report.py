@@ -34,7 +34,12 @@ sys.path.insert(0, str(ROOT))
 from ceridwen.ssps.grid_metadata import logzsol_total
 
 from scripts.clock_plot import render_svg
-from scripts.per_galaxy_diagnostics import weighted_quantile
+from scripts.per_galaxy_diagnostics import (
+    STORED_LOG10_ZSUN,
+    merged_theta,
+    parse_prior,
+    weighted_quantile,
+)
 from src.chronometer import age_gradient_gyr
 
 SEED = 20261213
@@ -278,6 +283,14 @@ def prior_text(prior):
     return f"{prior['type']}({', '.join(parts)})"
 
 
+def prior_data(text):
+    if text.startswith("{"):
+        return json.loads(text)
+    # Early LEGA-C results stored StudentT and ClippedNormal as constructor strings.
+    prior = parse_prior(text)
+    return {"type": type(prior).__name__, **{k: float(v) for k, v in prior.params.items()}}
+
+
 @dataclass
 class Fit:
     point: dict
@@ -290,12 +303,21 @@ def posterior(path, mask, config):
     with h5py.File(path) as file:
         model, samples = file["model"], file["samples"]
         pars = model["param_names"].asstr()[:]
-        priors = {k: json.loads(v) for k, v in model["priors"].attrs.items() if k in pars}
+        priors = {k: prior_data(v) for k, v in model["priors"].attrs.items() if k in pars}
         weights = softmax(samples["log_weights"][:].ravel())
         draws = {k: samples[k][:].ravel() for k in pars if k in samples and samples[k].size == weights.size}
+        iron = model.attrs.get("metallicity_axis_meaning") == "feh" or "[Fe/H] 13 nodes" in model.attrs.get(
+            "parameter_block", ""
+        )
+        if iron and "Z" in draws:
+            draws = merged_theta(draws)
+            z_prior = priors.pop("Z")
+            for field in ("low", "high", "mean"):
+                if field in z_prior:
+                    z_prior[field] -= STORED_LOG10_ZSUN
+            priors["logzsol"] = z_prior
         med = {k: weighted_quantile(values, weights, 0.5) for k, values in draws.items()}
         alpha = draws.get("afe", config.get("fix_afe"))
-        iron = model.attrs.get("metallicity_axis_meaning") == "feh"
         if iron and alpha is not None and "logzsol" in draws:
             med["zh"] = weighted_quantile(mist_metallicity(draws["logzsol"], alpha), weights, 0.5)
         if alpha is not None and "afe" not in med:
@@ -330,15 +352,17 @@ def posterior(path, mask, config):
             "lines": line_names,
             "distance": finite(m.get("lumdist_mpc")),
             "h0": finite(m.get("cosmo_H0")),
-            "free_z": bool(m.get("zred_free")),
+            "free_z": bool(m.get("zred_free", "zred" in pars)),
             "calib": bool(m.get("calibration_marginalized")),
-            "evolving": not json.loads(m.get("csp_config", "{}")).get("zh_const", True),
+            "evolving": not json.loads(m.get("csp_config", "{}")).get("zh_const", "zh_beta_unit" not in pars),
         }
     return med, data
 
 
 def read_fit(manifest, cell, revision, output):
     target, settings = cell["target"], cell["settings"]
+    if "data_source" not in settings and cell["target_metadata"].get("filename") == f"legac_{target}_v2.0.fits":
+        settings = {**settings, "data_source": "legac_dr2"}
     folder = manifest.parent / "fits" / cell["arm"] / f"{cell['target_metadata']['object_id']}-{target}"
     log = folder / "ns_progress.jsonl"
     stop = json.loads(log.read_text().strip().splitlines()[-1]) if log.exists() else {}
@@ -362,6 +386,8 @@ def read_fit(manifest, cell, revision, output):
         # C, N and joint conversions use the full nested weights.
         if "summary/parameter" in f:
             saved = dict(zip(f["summary/parameter"].asstr()[:], f["summary/q50"][:], strict=True))
+            if model["iron"]:
+                saved = merged_theta(saved)
             values.update({k: float(saved[k]) for k in values.keys() & saved.keys()})
         meta.update(
             model,
@@ -941,6 +967,9 @@ def describe(records, stats, sample):
 
 
 def manifest_cells(path):
+    # Some timing-only archives keep a driver summary in place of the fitted data.
+    if not (path.parent / "fits").is_dir():
+        return
     data = json.loads(path.read_text())
     source = data["source"]
     done = set(data.get("completed_cells", ()))

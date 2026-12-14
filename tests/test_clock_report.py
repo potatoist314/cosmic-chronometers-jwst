@@ -199,6 +199,26 @@ def test_manifest_to_self_contained_viewer(tmp_path):
     ElementTree.parse(single / "age-vs-redshift.svg")
 
 
+def test_archived_dr2_parameter_conventions(tmp_path):
+    target = "M1_210210"
+    cell = save_target(tmp_path, "neb", target, 0.6, 5.3, 210210)
+    cell["settings"].pop("data_source")
+    cell["target_metadata"]["filename"] = f"legac_{target}_v2.0.fits"
+    with h5py.File(next(tmp_path.glob("fits/*/*/ceridwen_result.h5")), "r+") as f:
+        model = f["model"]
+        del model.attrs["metallicity_axis_meaning"]
+        model.attrs["parameter_block"] = "grid axes: [Fe/H] 13 nodes"
+        model["param_names"][0] = "Z"
+        model["priors"].attrs["Z"] = '{"type":"Uniform","low":-4.2327,"high":-1.2329}'
+        model["priors"].attrs["nfe"] = "ClippedNormal(mean=0.3, sigma=0.1, low=-0.3, high=1.0)"
+        f["samples/Z"] = f["samples/logzsol"][:] + np.log10(0.0185)
+    r = report.read_fit(tmp_path / "manifest.json", cell, "old", tmp_path)
+    assert r.settings["data_source"] == "legac_dr2"
+    assert r.meta["priors"]["nfe"]["sigma"] == 0.1
+    assert r.meta["priors"]["logzsol"]["low"] == pytest.approx(-2.49987, abs=1e-5)
+    assert r.point["feh"] == pytest.approx(-0.12)
+
+
 def test_build_after_success(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(experiment, "preflight", lambda *a, **kw: {"commit": "test"})
