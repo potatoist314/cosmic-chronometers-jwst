@@ -23,6 +23,7 @@ The same module checks whether the time bins can contain a short burst at a give
 The paired wavelength test estimates a log age response to fitted iron and projects the test ages to a reference abundance (`notes/notebook-map.md`).
 The likelihood calculation in `src/chronometer.py` separates changes in posterior mean age by wavelength interval (`notes/notebook-map.md`).
 The differential fit uses the spectral responses of rectangular bursts to measure the age gradient of a sample (`notes/notebook-map.md`).
+The single-population profile fits the spectrum of each object with a free continuum and non-negative emission (`notes/notebook-map.md`).
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
 The optional `sfh_recent_log10_fraction` adds a constant rate between 6.3 and 2000 Myr to that model (see `notes/model.md`).
 For abundance controls the notebook can set a truncated Gaussian prior per element using `abundance_normals` (see `notes/model.md`).

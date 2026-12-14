@@ -632,6 +632,63 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
     }
 
 
+def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
+                                redshift, dispersion_kms, max_age_gyr):
+    """Return a spectrum and six derivatives for a single population.
+
+    Parameters are age (Gyr), Fe/H, alpha/Fe, C/Fe, N/Fe (dex) and
+    dispersion (km/s). Interpolate in linear age between adjacent SSPs.
+    The fixed grid must extend through the cell above max_age_gyr.
+    """
+    from copy import copy
+
+    import jax
+    import jax.numpy as jnp
+    from ceridwen.broadening import Kinematics
+    from ceridwen.csp import CSPBasis_afe
+    from ceridwen.model import SedModel
+
+    nodes = 10.**np.asarray(ssp.ssp_lg_age_gyr, dtype=float)
+    mid = 0.5 * (nodes[1:] + nodes[:-1])
+    # Each bin after the empty initial interval covers exactly one SSP cell.
+    first = np.searchsorted(nodes, 0.1, side="right")
+    last = np.searchsorted(nodes, max_age_gyr)
+    edges = np.r_[0., mid[first - 1:last + 1]]
+    age = jnp.asarray(nodes[first:last + 1])
+    duration = jnp.asarray(1.e9 * np.diff(edges))
+    theta = dict(logzsol=jnp.array([-.15]), afe=jnp.array([.2]), sfh=jnp.ones_like(duration))
+    basis = CSPBasis_afe(
+        ssp, theta=dict(lookback_time=jnp.asarray(edges), **theta), zh_const=True,
+        sfh_interp="step", add_dust=False, add_diffuse_dust=False, abundance_response=copy(cn_response),
+        add_dust_emission=False, add_igm=False, track_zred_age=False, cosmo=grid_cosmology, verbose=False,
+    )
+    # A new basis configures its own response tables. The original fit stays usable.
+    init = dict(theta, cfe=jnp.array([0.]), nfe=jnp.array([0.]),
+                sigma_smooth=jnp.array([dispersion_kms]), logmass=jnp.array([11.]))
+    model = SedModel(
+        basis, observations=[observation], free_param_init=init, zred=float(redshift),
+        lumdist_mpc=1000., broaden_photometry=False,
+        kinematics=Kinematics(sigma_gal="sigma_smooth", sigma_max=600.),
+    )
+
+    def predict(x):
+        hi = jnp.clip(jnp.searchsorted(age, x[0], method="compare_all"), 1, len(age) - 1)
+        frac = (x[0] - age[hi - 1]) / (age[hi] - age[hi - 1])
+        mass = jnp.zeros_like(duration).at[hi].set(1. - frac).at[hi + 1].set(frac)
+        pars = dict(sfh=mass / duration, logzsol=x[1:2], afe=x[2:3], cfe=x[3:4],
+                    nfe=x[4:5], sigma_smooth=x[5:6], logmass=init["logmass"])
+        flux = model.predict(pars)["spectrum"]
+        return flux, flux
+
+    gradient = jax.jit(jax.jacfwd(predict, has_aux=True))
+
+    def prediction(parameters):
+        derivatives, flux = gradient(jnp.asarray(parameters, dtype=float))
+        return np.asarray(flux, dtype=float), np.asarray(derivatives, dtype=float)
+
+    return prediction
+
+
 def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, redshift,
                              dispersion_kms, rest_wave, references):
     """Ceridwen spectra and local derivatives on the observed pixels.

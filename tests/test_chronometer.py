@@ -35,6 +35,41 @@ NOTEBOOK_PATH = (
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
 
 
+def test_single_population_profile_eliminates_gas_and_continuum():
+    from src.chronometer import single_population_profile
+
+    wave = np.linspace(3800., 5700., 761)
+    u = (wave - wave.mean()) / (np.ptp(wave) / 2)
+    centers = np.arange(4000., 5550., 270.)
+    features = np.exp(-.5 * ((wave[:, None] - centers) / 14.)**2)
+    lines = np.exp(-.5 * ((wave[:, None] - [3900., 4210., 5040.]) / 4.)**2)
+    gradient = features / np.array([-70., -4., -3., -4., -7., -1800.])
+
+    def predictor(x):
+        return 1. + gradient @ x, gradient
+
+    truth = np.array([6.3, -.15, .23, .18, .32, 233.])
+    continuum = 3. + .7 * u - .2 * u**2
+    y = predictor(truth)[0] * continuum + lines @ [.14, 0., .22]
+    keep = np.abs(wave - 4530.) > 4.
+    y[~keep] = np.nan
+    errors = .02 * (1. + .2 * u)
+    for factor in (1., 3.4):
+        profiles = single_population_profile(
+            wave, y, factor * errors, keep, lines, predictor, 15., 250., order=2,
+        )
+        for row in profiles:
+            assert row["chi2_per_pixel"] < 1.e-12
+            assert row["status"] > 0 and row["min_continuum"] > 0.
+            np.testing.assert_allclose(row["parameters"], truth, rtol=1.e-6)
+
+    # A negative line cannot be fitted away by the non-negative gas model.
+    biased = single_population_profile(
+        wave, y - lines[:, 1] * .5, errors, keep, lines, predictor, 15., 250., order=2,
+    )
+    assert biased[0]["chi2_per_pixel"] > 1.
+
+
 def test_paired_window_response_reverses_a_known_iron_shift():
     age = np.array([2., 4., 7., 5.])
     feh = np.array([-.2, -.5, -.1, .05])

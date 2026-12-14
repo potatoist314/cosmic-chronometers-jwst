@@ -1756,3 +1756,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The spectral projection removes calibration and line profiles on the observed pixels. The gradient uses a separate constant residual per rest-frame bin.
+
+## [2026-12-14] codebase | Single-population profile
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The nonlinear spectral test measures an age per object with four free abundances and fixed gas profiles.

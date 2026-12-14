@@ -241,6 +241,35 @@ def test_pulls_use_the_likelihood_floor_before_calibration():
         np.testing.assert_allclose(ns["spectrum_plot_pull"], (observed - ns["spec_q50"]) / sigma)
 
 
+def test_single_population_predictor_interpolates_mass_and_preserves_fit(monkeypatch, tmp_path):
+    from scripts.per_galaxy_diagnostics import single_population_predictor
+
+    ns = build_model(monkeypatch, tmp_path, True, sfh_grid_age=18.0)
+    mask = ns["spectrum_mask"]
+    model = ns["joint_model"]
+    theta = dict(model.theta_init, cfe=np.array([.08]), nfe=np.array([.22]))
+    before = np.asarray(model.predict(theta)["spectrum"])
+    predict = single_population_predictor(ns["ssp"], ns["spectrum_obs"], ns["cn_response"],
+                                          ns["sfh_grid_cosmo"], ns["z_catalog"], ns["sigma_star"], 15.)
+    np.testing.assert_array_equal(model.predict(theta)["spectrum"], before)
+    # With C=N=0 and no dust, the projector is linear in the two SSP masses.
+    ages = 10.**np.asarray(ns["ssp"].ssp_lg_age_gyr, dtype=float)
+    idx = np.searchsorted(ages, 5.7)
+    a, b = ages[idx-1:idx+1]
+    x = np.array([.25*a + .75*b, -.17, .27, 0., 0., 238.])
+    f1 = predict(np.r_[a, x[1:]])[0]
+    f2 = predict(np.r_[b, x[1:]])[0]
+    np.testing.assert_allclose(predict(x)[0][mask], (.25*f1 + .75*f2)[mask], rtol=1.e-5, atol=0.)
+    x[3:5] = [.08, .22]
+    flux, jac = predict(x)
+    assert np.all(np.isfinite(jac[mask]))
+    assert (np.std(jac[mask] / flux[mask, None], axis=0) > 0).all()
+    for j, step in enumerate([.02, .01, .01, .01, .02, 1.]):
+        dx = np.eye(len(x))[j] * step
+        diff = (predict(x+dx)[0] - predict(x-dx)[0]) / (2*step)
+        assert np.linalg.norm((diff - jac[:, j])[mask]) < .02 * np.linalg.norm(diff[mask])
+
+
 def test_spectral_responses_use_the_same_pixels_and_age_step(monkeypatch, tmp_path):
     from scripts.per_galaxy_diagnostics import burst_spectral_responses
 

@@ -285,6 +285,73 @@ def age_at_reference_iron_gyr(
     return np.asarray(age_gyr, dtype=float) * 10.0 ** (np.asarray(response) * shift)
 
 
+def single_population_profile(
+    wavelength, flux, error, mask, emission, predictor, max_age_gyr, dispersion_kms,
+    *, order=10, starts=None,
+):
+    """Profile the continuum and non-negative emission at fixed stellar parameters.
+
+    Return the solutions from each start ordered by chi-squared per pixel.
+    The six parameters are age (Gyr), Fe/H, alpha/Fe, C/Fe, N/Fe (dex) and
+    dispersion (km/s). Gas widths and wavelengths stay fixed. The fitted
+    age is single-population equivalent, independent of the overall error scale.
+    """
+    from functools import lru_cache
+
+    from scipy.linalg import lstsq
+    from scipy.optimize import least_squares, nnls
+
+    mask = np.asarray(mask, dtype=bool)
+    wave = np.asarray(wavelength)[mask]
+    sigma = np.asarray(error)[mask]
+    y = np.asarray(flux)[mask] / sigma
+    u = 2 * (wave - wave.min()) / np.ptp(wave) - 1
+    poly = np.polynomial.chebyshev.chebvander(u, order)
+    keep = emission[mask].max(axis=0) > 1.e-4 * emission.max(axis=0)
+    gas = emission[mask][:, keep] / sigma[:, None]
+    gas /= np.linalg.norm(gas, axis=0)
+
+    @lru_cache(maxsize=1)
+    def projected(params):
+        star, response = predictor(np.asarray(params))
+        design = poly * (star[mask] / sigma)[:, None]
+        norm = np.linalg.norm(design, axis=0)
+        design /= norm
+
+        # Remove continuum directions before imposing positivity on the gas.
+        fit = lstsq(design, np.column_stack([y, gas]), cond=1.e-10, lapack_driver="gelsy")[0]
+        residual = y - design @ fit[:, 0]
+        lines = gas - design @ fit[:, 1:]
+        weights = nnls(lines, residual)[0] if gas.shape[1] else np.empty(0)
+        coef = fit[:, 0] - fit[:, 1:] @ weights
+        continuum = poly @ (coef / norm)
+        delta = design @ coef + gas @ weights - y
+
+        # The omitted part of the residual derivative lies in the active
+        # column space. Its product with delta is zero at the linear optimum.
+        active = np.column_stack([design, gas[:, weights > 0]])
+        jac = response[mask] * (continuum / sigma)[:, None]
+        jac -= active @ lstsq(active, jac, cond=1.e-9, lapack_driver="gelsy")[0]
+        return delta, jac, continuum
+
+    # Fe/H <= 0.25 keeps all alpha planes clear of the missing grid point.
+    bounds = ([.2, -2.5, -.2, -.3, -.3, 50.], [max_age_gyr, .25, .6, .5, 1., 600.])
+    scale = [.3 * max_age_gyr, .25, .15, .15, .3, 70.]
+    if starts is None:
+        starts = [[.25 * max_age_gyr, -.21, .26, .07, .12, dispersion_kms],
+                  [.69 * max_age_gyr, .07, .26, .15, .25, dispersion_kms]]
+    solutions = []
+    for start in starts:
+        fit = least_squares(
+            lambda p: projected(tuple(p))[0], start, jac=lambda p: projected(tuple(p))[1],
+            bounds=bounds, x_scale=scale, ftol=1.e-7, xtol=1.e-6, max_nfev=60,
+        )
+        continuum = projected(tuple(fit.x))[2]
+        solutions.append(dict(chi2_per_pixel=2 * fit.cost / len(y), parameters=fit.x,
+                              nfev=fit.nfev, status=fit.status, min_continuum=continuum.min()))
+    return sorted(solutions, key=lambda x: x["chi2_per_pixel"])
+
+
 def project_spectral_response(
     wavelength, flux, error, mask, model, derivatives, emission, edges, order=10
 ) -> np.ndarray:

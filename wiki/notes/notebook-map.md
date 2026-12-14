@@ -265,6 +265,30 @@ The regression removes a constant fractional residual in each bin. Supplying <co
 
 </details>
 
+## Single-population ages
+
+<details>
+<summary>Profile the continuum and emission on the same pixels</summary>
+
+```python
+from scripts.per_galaxy_diagnostics import single_population_predictor
+from src.chronometer import single_population_profile
+
+predict = single_population_predictor(
+    ssp, spectrum_obs, cn_response, sfh_grid_cosmo, z_catalog, sigma_star, max_age_gyr,
+)
+solutions = single_population_profile(
+    wave, flux, error, mask, gas, predict, max_age_gyr, sigma_star,
+)
+age, feh, afe, cfe, nfe, sigma = solutions[0]["parameters"]
+```
+
+The predictor interpolates between two neighbouring library ages in Gyr. The fixed grid must cover the full age cell above the limit. For a 15 Gyr upper limit the grid extends to 18 Gyr. For a 5 Gyr limit it extends to 5.8 Gyr. No distance or mass measurement enters this diagnostic.
+
+At each trial the fit solves for the polynomial and the non-negative line fluxes. The gas columns have fixed profiles. The abundances are in dex and the dispersion is in km/s. Iron stops at +0.25 dex to avoid unsupported interpolation. Both starting points return a solution and the lower residual comes first. The fitted age refers to one population. It can differ from the mass-weighted age of an extended history.
+
+</details>
+
 ## Change in age with fitted iron abundance
 
 `src/chronometer.py` · `window_age_iron_response` and `age_at_reference_iron_gyr`
