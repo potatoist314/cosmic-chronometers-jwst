@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,6 +17,43 @@ import per_galaxy_diagnostics as pgd  # noqa: E402
 from build_dr2_quiescent_summary import formation_times  # noqa: E402
 
 EDGES = np.array([0.0, 1.0, 2.0, 3.0])
+
+
+class OpticalLight(unittest.TestCase):
+    def test_age_cell_cut_by_a_time_bin(self):
+        # SSP cells [0, 2] and [2, 3] split the second history bin [1, 3].
+        basis = SimpleNamespace(
+            sfh_times=np.array([0., 1., 3.]) * 1.e9,
+            _ssp_voronoi_lo=np.array([0., 2.]) * 1.e9,
+            _ssp_voronoi_hi=np.array([2., 3.]) * 1.e9,
+            _make_sfh_bin_to_age_operator=lambda: np.array([[1., 0.], [1., 1.]]) * 1.e9,
+        )
+        # Luminosity 4 for young and 1 for old gives mean age (4*1.5 + 2.5)/5.
+        value = pgd._light_moments(basis, np.array([4., 1.]))
+        np.testing.assert_allclose(value[:, 0], [4., 2.5])
+        np.testing.assert_allclose(value[:, 1] / value[:, 0], [0.5, 1.7])
+        flat = pgd._light_moments(basis, np.ones(2))
+        np.testing.assert_allclose(flat[:, 1], [0.5, 2.0])
+
+    def test_light_weights_and_abundance_draws(self):
+        g = SimpleNamespace(
+            sfh_edges_gyr=np.array([0., 1., 2.]), seed=37,
+            log_weights=np.array([-np.inf, 0.]),
+            samples=dict(logzsol=np.array([-1., 0.2]), afe=np.array([0., 0.3])),
+            mass_fraction_draws=np.array([[1., 0.], [0.5, 0.5], [0., 1.]]),
+        )
+
+        def grid(coords):
+            alpha, iron, index = coords
+            np.testing.assert_allclose(alpha, 0.3)
+            np.testing.assert_allclose(iron, 0.2)
+            np.testing.assert_array_equal(index, [0, 1])
+            return np.broadcast_to([[3., 1.5], [1., 1.5]], (3, 2, 2))
+
+        with patch.object(pgd, "_optical_grid", return_value=grid):
+            age, iron = pgd.optical_light_draws(g)
+        np.testing.assert_allclose(age, [0.5, 0.75, 1.5])
+        np.testing.assert_allclose(iron, 0.2)
 
 
 class MistSupport(unittest.TestCase):

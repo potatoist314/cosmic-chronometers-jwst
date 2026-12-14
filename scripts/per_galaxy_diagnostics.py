@@ -567,8 +567,8 @@ def sfh_bin_rates(logsfr_ratios, times_yr) -> np.ndarray:
 
 
 @functools.cache
-def _enriched_mass_fn():
-    """Fraction with [Fe/H] > 0.25 for the production chemical history."""
+def _iron_bins_fn():
+    """Reconstruct the iron coordinates used by the production chemical history."""
     import jax
     import jax.numpy as jnp
     from ceridwen.model import mass_mapped_beta, mass_mapped_zh
@@ -576,8 +576,7 @@ def _enriched_mass_fn():
     def one(rate, times, feh, unit):
         initial = jnp.minimum(feh, -1.7328283 - np.log10(50.0) - STORED_LOG10_ZSUN)
         beta = mass_mapped_beta(unit, feh, initial, 0.5)
-        bins = mass_mapped_zh(rate, times, feh, beta, initial, sfh_per_bin=True)
-        return jnp.sum(jnp.where(bins > 0.25, rate * jnp.diff(times), 0.0))
+        return mass_mapped_zh(rate, times, feh, beta, initial, sfh_per_bin=True)
 
     return jax.jit(jax.vmap(one, in_axes=(0, None, 0, 0)))
 
@@ -611,8 +610,9 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
             rates = -np.diff(cdf) / (cdf[:, :1] * np.diff(t))
         ages[rows] = (rates[:n] * np.diff(t)) @ (0.5e-9 * (t[1:] + t[:-1]))
         if "zh_beta_unit" in s:
-            mass = _enriched_mass_fn()(rates, t, feh[ix], s["zh_beta_unit"].ravel()[ix])
-            affected[rows] = np.asarray(mass)[:n]
+            bins = _iron_bins_fn()(rates, t, feh[ix], s["zh_beta_unit"].ravel()[ix])
+            mass = rates[:n] * np.diff(t)
+            affected[rows] = np.sum(np.where(np.asarray(bins)[:n] > 0.25, mass, 0.), axis=1)
         else:
             affected[rows] = feh[rows] > 0.25
     affected[alpha <= 0.4] = 0
@@ -626,6 +626,75 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
         "age_gyr": weighted_quantile(ages[positive], w[positive], 0.5),
         "supported_age_gyr": weighted_quantile(ages[keep], wk, 0.5) if wk.size else np.nan,
     }
+
+
+def _light_moments(basis, luminosity):
+    """Luminosity and age times luminosity per unit formed mass in each SFH bin."""
+    times = np.asarray(basis.sfh_times)
+    dt = np.diff(times)
+    duration = np.asarray(basis._make_sfh_bin_to_age_operator())
+    # The SSP is constant within its age cell. Its age contribution uses the
+    # midpoint of the intersection with the SFH bin, even at a partial edge.
+    left = np.maximum(times[:-1, None], np.asarray(basis._ssp_voronoi_lo))
+    right = np.minimum(times[1:, None], np.asarray(basis._ssp_voronoi_hi))
+    midpoint_gyr = (left + right) * 0.5e-9
+    fraction = duration.T / dt
+    return np.stack([luminosity @ fraction, luminosity @ (fraction * midpoint_gyr.T)], axis=-1)
+
+
+@functools.lru_cache(maxsize=4)
+def _optical_grid(edges_gyr):
+    """Integrate the parent stellar grid over the original LEGA-C rest window."""
+    from ceridwen.cosmology import Cosmology
+    from ceridwen.csp import CSPBasis_afe
+    from scipy.interpolate import RegularGridInterpolator
+
+    ssp = load_ssp()
+    wave = np.asarray(ssp.ssp_wave)
+    use = (wave >= 4074.5) & (wave <= 4666.1)
+    # Relative light in a frequency interval. The common factor c cancels.
+    luminosity = np.trapezoid(np.asarray(ssp.ssp_flux)[..., use], x=-1. / wave[use], axis=-1)
+    n = len(edges_gyr) - 1
+    # The bin operator needs a clock longer than the 15 Gyr grid. No distance,
+    # redshift or cosmic age is used to calculate either moment.
+    basis = CSPBasis_afe(
+        ssp, theta=dict(lookback_time=np.asarray(edges_gyr), sfh=np.ones(n),
+                        logzsol_bins=np.zeros(n), afe=np.array([0.])),
+        zh_const=False, sfh_interp="step", add_dust=False, add_diffuse_dust=False,
+        add_dust_emission=False, add_igm=False, track_zred_age=False,
+        cosmo=Cosmology.flat(35., 0.30966), verbose=False,
+    )
+    axes = (np.asarray(ssp.ssp_afe), np.asarray(basis.zmet), np.arange(n))
+    return RegularGridInterpolator(axes, _light_moments(basis, luminosity))
+
+
+def optical_light_draws(galaxy: GalaxyResult) -> tuple[np.ndarray, np.ndarray]:
+    """Intrinsic 4074.5–4666.1 Å age (Gyr) and [Fe/H] for the stored production SFH draws.
+
+    Use the stellar library alone, without attenuation, gas or differential C/N
+    corrections. Average linear Fe/H before taking its logarithm.
+    """
+    from scipy.special import softmax
+
+    mass = galaxy.mass_fraction_draws
+    edges = galaxy.sfh_edges_gyr
+    weights = softmax(galaxy.log_weights.ravel())
+    # Reproduce cells 12 and 20 so each history has its own abundance draws.
+    rows = np.random.default_rng(galaxy.seed + 1).choice(len(weights), size=2000, p=weights)
+    indices = rows[np.linspace(0, len(rows) - 1, len(mass), dtype=int)]
+    samples = galaxy.samples
+    alpha = samples["afe"].ravel()[indices, None]
+    feh = samples["logzsol"].ravel()[indices]
+    if "zh_beta_unit" in samples:
+        t = edges * 1.e9
+        unit = samples["zh_beta_unit"].ravel()[indices]
+        bins = np.asarray(_iron_bins_fn()(mass / np.diff(t), t, feh, unit))
+    else:
+        bins = feh[:, None]
+    light = _optical_grid(tuple(edges))((alpha, bins, np.arange(mass.shape[1])))
+    total, first = (mass[..., None] * light).sum(axis=1).T
+    iron = np.sum(mass * light[..., 0] * 10.**bins, axis=1) / total
+    return first / total, np.log10(iron)
 
 
 def prior_unit_values(values, prior) -> np.ndarray:

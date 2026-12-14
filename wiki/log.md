@@ -1716,3 +1716,8 @@
 
 - Pages include `notes/model.md` and `index.md`.
 - The optional gas measurements set the line profiles in the spectrum and photometry. The stellar dispersion remains free. Targets without an entry retain the tied profiles.
+
+## [2026-12-14] codebase | Intrinsic optical light
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The optical diagnostic integrates the stellar luminosity and its first time moment over the overlap of each stellar age cell and history bin.

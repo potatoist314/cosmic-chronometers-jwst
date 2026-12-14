@@ -17,6 +17,7 @@ The same script can measure separate emission-line velocities and widths with `-
 The median spectral noise floor uses the same flux as the likelihood (see `notes/model.md`, `spectrum/noise_floor_q50`).
 The optional list of free emission fluxes in `emission_line_subset` is separate from the line mask (see `notes/model.md` and `notes/spectral-masks.md`).
 The MIST grid support check and the rates in each time bin are in `scripts/per_galaxy_diagnostics.py` (see `notes/model.md` and `notes/notebook-map.md`).
+Intrinsic optical light-weighted ages and iron abundances use `optical_light_draws` in the same module (see `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
 Default normalisation: the order-10 calibration includes `a_0` (prior width 0.3; shape widths 0.1); no sampled `spectrum_scaling` (2026-09-22).

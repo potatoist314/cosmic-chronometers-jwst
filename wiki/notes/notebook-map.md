@@ -208,6 +208,16 @@ support = mist_age_support(load_galaxy(folder))
 
 The diagnostic reconstructs fixed-grid histories from weighted samples. It checks every populated bin against the missing MIST corner. A zero retained effective sample size gives an undefined restricted age.
 
+The optical check pairs the 400 histories of cell 20 with their abundance draws. It integrates stellar luminosity over 4074.5–4666.1 Å, excluding dust, gas and the separate carbon and nitrogen responses.
+
+The first moment uses the overlap of each history bin with each stellar age cell. The iron abundance is the logarithm of the light-weighted linear iron ratio.
+
+```python
+from scripts.per_galaxy_diagnostics import optical_light_draws
+
+ages_gyr, iron_dex = optical_light_draws(load_galaxy(folder))
+```
+
 </details>
 
 ## Age gradient across a redshift interval
