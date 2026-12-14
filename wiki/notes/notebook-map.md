@@ -262,6 +262,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>For grouped spectra the reader compares the occupied \(4\,\text{Å}\) cells of the saved masks within each wavelength group. When they match, the Clock section gives a second slope with a separate intercept per group. Uncertainty uses 10,000 resamples of whole groups. Compare runs uses the same regression on the paired age differences when the intersection contains all members of the grouped sample. The plot retains the single-intercept regression.</p>
 
+<p>The separate LEGA-C coverage test in the paper compares galaxies at similar redshift. In <code>src/chronometer.py</code>, <code>match_feature_coverage</code> matches rows across the threshold of half the H\(\beta\) band. The inputs are redshift, catalogue dispersion and the median signal-to-noise ratio in the narrow fit. The maximum differences are \(0.01\), \(0.1\,\mathrm{dex}\) and \(0.1\,\mathrm{dex}\). The assignment maximises the number of distinct pairs before minimising the squared distances. Neither age nor composition enters the cost.</p>
+
 <p><code>python3 scripts/download_sdss_dr17.py --populations</code> matches the <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">FIREFLY DR16</a> and <a href="https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/stellarmet.html">Gallazzi DR4</a> catalogues by plate, MJD and fibre. The viewer reads <code>results/chronometer-results/SDSS-literature.csv</code> offline. For simulations the input age in the NPZ supplies the comparison.</p>
 
 <pre><code>ceridwen/.venv/bin/python scripts/clock_report.py results/sdss-noise-clock \

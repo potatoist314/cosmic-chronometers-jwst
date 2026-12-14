@@ -82,6 +82,22 @@ def test_matched_wavelength_masks_intersect_flags_and_missing_pixels():
     assert masks[2].sum() == 2
 
 
+def test_feature_matching_maximises_number_before_distance():
+    from src.chronometer import match_feature_coverage
+
+    # Choosing the closest neighbour for row 0 first would strand row 1.
+    z = [.800, .809, .801, .791, .820, .820, .820, .820]
+    sigma = [200., 200., 200., 200., 200., 280., 200., 200.]
+    sn = [20., 20., 20., 20., 20., 20., 30., 20.]
+    covered = [False, False, True, True, False, True, True, True]
+    low, high = match_feature_coverage(z, sigma, sn, covered)
+    np.testing.assert_array_equal(low, [0, 1, 4])
+    np.testing.assert_array_equal(high, [3, 2, 7])
+    low, high = match_feature_coverage(z[:-1], sigma[:-1], sn[:-1], covered[:-1])
+    np.testing.assert_array_equal(low, [0, 1])
+    np.testing.assert_array_equal(high, [3, 2])
+
+
 def test_paired_gradient_fits_intercepts_and_preserves_resampled_differences():
     from src.chronometer import redshift_pairs, within_group_gradient
 

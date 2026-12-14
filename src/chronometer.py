@@ -329,6 +329,28 @@ def redshift_pairs(redshift) -> np.ndarray:
     return group[np.argsort(order)]
 
 
+def match_feature_coverage(redshift, sigma_kms, signal_to_noise, covered, limits=(.01, .1, .1)):
+    """Return disjoint pairs of row indices, less coverage first.
+
+    Match across a binary coverage threshold using only redshift, catalogue
+    dispersion and S/N in a common interval. The last two limits are in dex.
+    Maximise the number of admissible pairs, then minimise their sum of
+    squared distances in units of the limits.
+    """
+    from scipy.optimize import linear_sum_assignment
+
+    predictors = np.column_stack([redshift, np.log10(sigma_kms), np.log10(signal_to_noise)])
+    left, right = np.flatnonzero(~np.asarray(covered, dtype=bool)), np.flatnonzero(covered)
+    delta = (predictors[left, None] - predictors[right]) / limits
+    admissible = (np.abs(delta) <= 1).all(axis=2)
+    # One failed match costs more than every allowed distance combined.
+    penalty = 1 + predictors.shape[1] * min(len(left), len(right))
+    cost = np.where(admissible, (delta**2).sum(axis=2), penalty)
+    i, j = linear_sum_assignment(cost)
+    valid = admissible[i, j]
+    return left[i[valid]], right[j[valid]]
+
+
 def shared_spectral_masks(spectra, groups, limits, cell_width=4.0):
     """Use exactly the same rest wavelength cells within each group.
 

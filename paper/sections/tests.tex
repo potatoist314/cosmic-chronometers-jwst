@@ -320,6 +320,23 @@ Averaging the six orderings gives $-0.604\pm0.030$\,Gyr from the H$\beta$ band, 
 
 The polynomial contribution is $-0.97$\,Gyr when the polynomial changes first, but below 0.002\,Gyr in magnitude when it changes last. As a direct check at fixed extended coverage we reweight the extended-window samples to the original polynomial using the likelihood ratio. The mean age increases by $0.0023\pm0.0005$\,Gyr. The largest absolute change is 0.022\,Gyr. The effective count from the new weights is at least 764 of 768, relative to the equal-weight representation. The mean contribution quoted above therefore differs from the effect of changing the polynomial alone on the longer interval.
 
+\subsubsection{Comparing different wavelength coverage at the same redshift}
+\label{sec:hbpairs}
+
+A test within LEGA-C can separate some of the change in coverage from the change in population with redshift. We take the 133 galaxies whose first retained pixel lies between 3604 and 3608\,\AA. In 74 the fitted pixels cover at least half of the H$\beta$ band defined in Section~\ref{sec:coverage}. The other 59 have less coverage. We pair galaxies across these sets with differences of at most 0.01 in redshift and 0.10\,dex each in catalogue dispersion and median signal-to-noise ratio per pixel in the original narrow fit. These tolerances set the resolution of the comparison. We maximise the number of disjoint pairs, then minimise the total squared distance in units of these tolerances. Ages and abundances do not enter the matching.
+
+% src/chronometer.py, match_feature_coverage. Sort by (z, target). Bootstrap pairs with seed 20261213.
+The 19 pairs have median absolute differences of 0.0031 in redshift, 0.037\,dex in dispersion and 0.043\,dex in signal-to-noise. Their blue limits differ by a median of 0.07\,\AA\ in absolute value. In every pair the galaxy with better H$\beta$ coverage also has a longer red interval. The mean extension is $147\pm16$\,\AA. The comparison includes the other features gained at the same time.
+
+For each galaxy we take the difference $d$ between its wide and original narrow fits. We subtract $d$ for the member with less coverage from $d$ for the member with more coverage. The mean contrast is $-2.06\pm0.57$\,Gyr in age, $+0.227\pm0.051$\,dex in $\feh$ and $-0.184\pm0.039$\,dex in $\afe$. The age contrast is negative in 16 pairs. Halving or doubling the redshift tolerance gives $-1.90\pm0.70$ and $-1.98\pm0.51$\,Gyr, respectively. The original fits differ in their lower limit on the noise floor. The spectrum-only fits of Section~\ref{sec:sspwave} give $-1.86\pm0.50$\,Gyr and $+0.260\pm0.058$\,dex in iron for the same pairs without a fitted noise floor. The two members remain different galaxies.
+
+\paragraph{Transfer to the remaining galaxies.}
+We exclude the 38 matched galaxies. In the other 309 we test an adjustment for the 41 below the same coverage threshold. We add the mean contrast measured in the 19 pairs to the corresponding wide estimate. For age we use the contrast in $\log_{10}\tmw$, $-0.136\pm0.038$\,dex, to preserve positive ages. The other 268 ages are unchanged. We resample the calibration pairs and the test galaxies independently.
+
+This changes $C$ from $-0.482\pm0.264$ to $0.487\pm0.309$, a paired change of $+0.969\pm0.252$. The corresponding $B$ changes from $-4.75\pm2.45$ to $4.39\pm2.89$\,Gyr. Using the additive age shift instead gives $C=0.514\pm0.362$. Restricting the test to the 95 galaxies satisfying the same blue limit as the pairs gives $-1.149\pm0.428$ before and $0.444\pm0.513$ after the logarithmic adjustment.
+
+Of the 41 affected galaxies, 21 have ages and iron abundances from \citet{Cheng2025}. The absolute differences from both catalogue values decrease in all 21. The median age excess falls from 4.98 to 2.99\,Gyr and the median iron deficit from 0.575 to 0.348\,dex. None of these 21 has a published magnesium value in that comparison. Applying the mean $\afe$ contrast would put nine of the 41 below the grid minimum. We therefore use these shifts to quantify the effect of coverage and retain the original posteriors for the clock.
+
 \subsection{Holding the rest wavelengths fixed across redshift}
 \label{sec:fixedwave}
 
@@ -360,6 +377,8 @@ Here $u$ is $\tu$ for $C$ and $-\ln(1+z)$ for $B$. We use the same groups and th
 
 For the 347 LEGA-C galaxies, using this regression with the original narrow and wide fits gives $C=0.979\pm0.197$ and $-0.438\pm0.233$, respectively. The paired change is $-1.417\pm0.230$. The original fits still differ in their lower limit on the spectral noise floor. The 36-object test in Section~\ref{sec:legacwindow} separates that limit from the window.
 
+
+We can instead require coverage of at least half of both bands of the break and of each of the three Balmer bands in Table~\ref{tab:bands}. This leaves 498 SDSS galaxies, all 190 GAMA galaxies, 204 LEGA-C galaxies and 50 JWST galaxies at catalogue redshifts. The corresponding wide-window slopes are $1.244\pm0.082$, $0.590\pm0.125$, $0.581\pm0.322$ and $0.507\pm0.097$. In the 204 LEGA-C galaxies the wide and original narrow slopes now differ by only $-0.027\pm0.367$. The iron deficit in the wide fits remains 0.183\,dex in the median of 153 matches to \citet{Cheng2025}. Requiring half of Mg~$b$ as well leaves only 70 LEGA-C spectra at $0.602<z<0.793$ and gives $C=1.54\pm0.74$. Requiring the same features changes both the sample and its redshift range.
 
 \subsection{Predicting the missing red spectrum}
 \label{sec:redtest}
