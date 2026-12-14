@@ -450,6 +450,40 @@ A change in the recent mass fraction between 0.15 and 0.75 per cent can nearly e
 
 On the data, holding $f=0.005$ gives $C=1.491\pm0.250$. Allowing the gradient gives $B_f=-0.0094\pm0.0029$, $B=16.76\pm3.53$\,Gyr and $C=1.284\pm0.268$. The corresponding recent fractions at the lowest and highest redshifts are 0.38 and 0.67 per cent. The change of $C$ from freeing the gradient is $-0.207\pm0.065$. At the enhanced reference carbon and nitrogen ratios we find $1.035\pm0.231$ with this gradient free. This dependence on the reference spectrum limits the interpretation of an individual slope near unity.
 
+\subsubsection{Matching wavelength coverage within the GAMA sample}
+\label{sec:gmapairs}
+
+We construct the 95 redshift pairs of Section~\ref{sec:fixedwave}. For this test both the masks and the averages in equation~(\ref{eq:diffspec}) use 4\,\AA\ intervals starting at 3674\,\AA. Each pair retains between 580 and 696 cells, with a median of 666. The fit uses 726 cells available in at least 20 per cent of the sample. We can also allow a separate constant fractional residual in each cell of each pair. We then remove the component parallel to $A_{ij}$ within each pair before normalizing $p_j$ across the sample. The stellar derivatives continue to refer to a common pivot.
+
+With the original burst, selecting common cells gives $C=0.999\pm0.180$. Fitting the separate offsets gives $0.897\pm0.183$ and $B=11.74\pm2.39$\,Gyr. The change relative to the wide fit is $-0.182\pm0.092$, resampling the same pairs 2000 times for both fits. Moving the averaging grid by 2\,\AA\ with the pixel masks unchanged gives $0.880\pm0.177$. The result thus depends on which spectral measurements enter the contrast, including the choice to compare only within pairs.
+
+We next fit gradients of both the recent fraction and the SDSS residual amplitude. We retain the 90 pairs in which neither spectrum belongs to the SDSS sample. We multiply the reference spectrum by $r_j$ on the native pixels and project this extra response through the same continuum and emission model as the stellar derivatives. We use 1000 pair resamples. For the 180 spectra, the coefficient of the residual against $x$ is $0.635\pm0.137$ and $B_f=-0.0079\pm0.0030$. The recent fraction varies from 0.40 to 0.64 per cent across the sample. The iron and $\afe$ gradients against $x$ are $-0.012\pm0.107$ and $+0.024\pm0.070$\,dex respectively.
+
+\begin{table}
+\centering
+\caption{Differential fits with identical coverage within 90 GAMA pairs. All rows allow the amplitude of the SDSS residual to change with redshift. Mixtures also allow the recent mass fraction to change. The last column gives $B$ in Gyr. Its reference prediction is 13.03\,Gyr.}
+\label{tab:gmamix}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+$\cfe,\nfe$ (dex) & $f_0$ & $C$ & $B$ \\
+\hline
+$0,0$           & 0     & $0.841\pm0.180$ & $11.00\pm2.36$\\
+$0.15,0.30$     & 0     & $0.751\pm0.169$ & $9.83\pm2.22$\\
+$0,0$           & 0.005 & $1.015\pm0.278$ & $13.27\pm3.64$\\
+$0.15,0.30$     & 0.005 & $0.769\pm0.251$ & $10.07\pm3.28$\\
+$0,0$           & 0.015 & $1.184\pm0.318$ & $15.49\pm4.16$\\
+\hline
+\end{tabular}
+\end{table}
+
+For $f_0=0.005$ and solar carbon and nitrogen ratios, adding the residual response changes $C$ from $1.095\pm0.276$ to $1.015\pm0.278$. The paired change is $-0.080\pm0.017$. Allowing a dependence on dispersion gives $1.068\pm0.278$. In contrast, changing just the reference carbon and nitrogen ratios shifts the slope by $-0.245\pm0.082$ (Table~\ref{tab:gmamix}). Increasing $f_0$ to 0.015 shifts it by $+0.170\pm0.043$.
+
+% Same 180 galaxies, 90 pairs, native pixel masks. PCG64([20261214, CATAID, realization]) with realization 0 through 3. Normalize each unperturbed model to the median observed flux on the paired pixels before adding the residual and statistical noise.
+We test this fit on the same masks with known histories. We use the notation of Table~\ref{tab:gamagrad}, $f=0.005-0.02(x-\bar x)$, and multiply the noiseless signal by $1+[1+(x-\bar x)]r_j$. The change of amplitude has been imposed independently of the simulated age. For $b=0$ and $16$\,Gyr the exact input slopes are $0.15$ and $16.06$\,Gyr. The fit with $f$ and residual amplitude gradients gives $-0.34$ and $14.73$\,Gyr. Omitting the residual response gives $1.34$ and $16.41$\,Gyr. Omitting both responses at the same $f_0$ gives $6.92$ and $22.10$\,Gyr.
+
+With Gaussian noise drawn from the observed errors, four realizations of the full fit recover $-2.10$ to $3.22$\,Gyr for the first input and $12.94$ to $18.23$\,Gyr for the second. Keeping the noise identical in each pair of simulations gives differences of 15.01--15.06\,Gyr for an input difference of 15.91\,Gyr. The precision of this difference measures the response to the imposed change. The error on the observed GAMA gradient is considerably larger.
+
 \subsubsection{A comparison in the published redshift intervals}
 
 We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
