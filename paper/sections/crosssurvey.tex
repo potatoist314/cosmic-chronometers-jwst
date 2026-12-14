@@ -461,6 +461,15 @@ The mean predicted shift is $-0.165\pm0.038$\,dex, compared with the measured $-
 
 Excluding both sets of galaxies leaves 280 spectra. With the coefficient from the 29 galaxies and the same reference relation, their slope changes from $-0.335\pm0.282$ to $1.133\pm0.177$. The corresponding $B$ changes from $-3.39\pm2.62$ to $10.51\pm1.66$\,Gyr. Predicting the differential effect of coverage does not test whether the reference relation itself evolves.
 
+\subsection{Measuring the iron response from repeat spectra}
+\label{sec:repk}
+
+We can replace the deliberate change of wavelength limits on one exposure by the difference between exposures B and A in Section~\ref{sec:repeatcover}. For the 21 galaxies crossing the H$\beta$ threshold we obtain $k=-0.503\pm0.056$ from equation~(\ref{eq:responseFe}). This estimate includes changes of noise and instrumental coverage between the exposures.
+
+We apply this coefficient and the same 372-galaxy iron relation to the 287 galaxies with a single observation. Their slope changes from $-0.693\pm0.290$ to $0.663\pm0.193$. The number of median ages above $\tu$ falls from 76 to seven. In the 200 matches to \citet{Cheng2025}, the median absolute age difference falls from 1.64 to 1.12\,Gyr. In the 86 matches to \citet{Borghi2022a} it falls from 1.65 to 1.13\,Gyr. Agreement with other age estimates can improve even when the slope remains well below unity.
+
+For a direct comparison of coefficients we exclude the 60 repeats and all 36 galaxies in the window test. On the remaining 258 galaxies the window calibration gives $C=1.068\pm0.191$ and the repeat calibration gives $0.756\pm0.212$. The paired change is $-0.312\pm0.129$, with a 95 per cent interval from $-0.587$ to $-0.083$. We use the same bootstrap draws of the reference and test galaxies in both calculations. In the two training sets for $k$ we resample their three shared galaxies together and the other 33 and 18 separately. The reference iron relation and the measurement of the response to coverage are thus two distinct sources of uncertainty.
+
 \subsection{Limits of the adjustment}
 
 Using the actual \textsc{alf} iron measurements as $F_{\rm ref}$ for those 218 objects reduces the median absolute age difference to 0.61\,Gyr. This uses more information and couples the errors of the two estimates. Conversely, estimating $k$ from the 60 SDSS window pairs gives $-0.428\pm0.024$. Substituting this value into equation~(\ref{eq:project}) with the original reference relation gives $C=0.657\pm0.170$ on the full set of 311. The measured response depends on the spectra and on which intervals are compared.
