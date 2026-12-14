@@ -70,6 +70,24 @@ def test_zero_emission_control_keeps_redshift_pixels_and_stellar_model(monkeypat
         np.testing.assert_array_equal(actual[key], expected[key])
 
 
+def test_subset_preserves_the_selected_columns_in_both_data_sets(monkeypatch, tmp_path):
+    options = dict(target="2163-53823-0503", data_source="sdss_dr17_model", sfh_grid_age=15.0,
+                   rest_range=(3604.0, 7079.3), masked_absorption_features=["NaD"])
+    subset = ["[O II] 3726", "[O II] 3729", "Ba-delta 4101.76A", "Ba-gamma 4341",
+              "Ba-beta 4861", "[O III] 4959", "[O III] 5007", "[N I] 5200", "[N II] 6548",
+              "Ba-alpha 6563", "[N II] 6584", "[S II] 6716", "[S II] 6731"]
+    full = build_model(monkeypatch, tmp_path / "full", True, **options)
+    short = build_model(monkeypatch, tmp_path / "short", True, emission_line_subset=subset, **options)
+    a, b = full["emission_line_columns"], short["emission_line_columns"]
+    np.testing.assert_array_equal(full["spectrum_mask"], short["spectrum_mask"])
+    assert set(b.names) == set(subset)
+    assert b.n_line == 11 < a.n_line
+    indices = [a.free_names.index(n) for n in b.free_names]
+    params = short["joint_model"].theta_init
+    np.testing.assert_allclose(a.columns(params)[:, indices], b.columns(params), rtol=1e-12)
+    np.testing.assert_allclose(a.band_matrix[:, indices], b.band_matrix, rtol=1e-12)
+
+
 def test_nirspec_resolving_power_scales_instrumental_width_only(monkeypatch, tmp_path):
     options = dict(target="Archive-36", data_source="jwst_ito2026", sfh_grid_age=5.0,
                    rest_range=(3604.0, 7079.3), masked_absorption_features=["NaD"])

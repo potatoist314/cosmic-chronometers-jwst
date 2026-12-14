@@ -1696,3 +1696,8 @@
 
 - Pages include `notes/model.md`, `notes/notebook-map.md` and `index.md`.
 - The support check compares ages before and after excluding histories that use the missing MIST model. The KL diagnostic now uses every step rate, including the oldest bin. The fit likelihood is unchanged.
+
+## [2026-12-14] codebase | Emission-line selection
+
+- Pages include `notes/model.md`, `notes/spectral-masks.md` and `index.md`.
+- The fit notebook can select line templates by their FSPS names. The default still uses every eligible line.
