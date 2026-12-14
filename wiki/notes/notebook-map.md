@@ -344,6 +344,8 @@ Both starting points return a solution and the lower residual comes first. The f
 
 `src/chronometer.py` · `single_population_profile`
 
+For a mock with known composition, `fixed_abundances={"feh": 0., "afe": .3}` fixes iron and alpha enhancement and leaves carbon and nitrogen free. Adding `fixed_cn=True` fixes both remaining ratios to zero. Fixed ratios stay in the output vector and leave the optimisation.
+
 The default uses one polynomial and fits carbon and nitrogen. The arguments `continuum_breaks=(4800., 5800.)` and `order=7` give three independent continua on the 3800–6400 Å rest interval. The wavelengths and breaks must be in the same frame. With `fixed_cn=True`, the fit sets both abundance ratios to zero and varies the other four parameters.
 
 </details>

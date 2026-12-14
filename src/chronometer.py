@@ -406,6 +406,7 @@ def within_group_gradient(coordinate, ages, groups, *, draws=0, seed=20261213):
 def single_population_profile(
     wavelength, flux, error, mask, emission, predictor, max_age_gyr, dispersion_kms,
     *, order=10, starts=None, continuum_breaks=(), fixed_cn=False, recent=False, max_nfev=60,
+    fixed_abundances=None,
 ):
     """Profile the continuum and non-negative emission at fixed stellar parameters.
 
@@ -414,7 +415,8 @@ def single_population_profile(
     dispersion (km/s). Gas widths and wavelengths stay fixed. The fitted
     age is single-population equivalent, independent of the overall error scale.
     Each wavelength break starts a separate polynomial. fixed_cn imposes
-    solar C/Fe and N/Fe in the stellar predictor.
+    solar C/Fe and N/Fe. fixed_abundances sets individual feh, afe, cfe or
+    nfe values in dex and removes those coordinates from the optimiser.
     With recent=True, parameter 0 is the age of the main component,
     parameter 6 is the recent mass fraction and age_gyr includes both.
     """
@@ -441,10 +443,16 @@ def single_population_profile(
     gas /= np.linalg.norm(gas, axis=0)
 
     n_params = 7 if recent else 6
-    free = np.delete(np.arange(n_params), [3, 4]) if fixed_cn else np.arange(n_params)
+    composition = dict(cfe=0., nfe=0.) if fixed_cn else {}
+    composition.update(fixed_abundances or {})
+    columns = {"feh": 1, "afe": 2, "cfe": 3, "nfe": 4}
+    fixed = [columns[name] for name in composition]
+    fixed_values = np.zeros(n_params)
+    fixed_values[fixed] = list(composition.values())
+    free = np.delete(np.arange(n_params), fixed)
 
     def expand(params):
-        values = np.zeros(n_params)
+        values = fixed_values.copy()
         values[free] = params
         return values
 
@@ -468,7 +476,7 @@ def single_population_profile(
         # column space. Its product with delta is zero at the linear optimum.
         active = np.column_stack([design, gas[:, weights > 0]])
         jac = response[mask] * (continuum / sigma)[:, None]
-        if fixed_cn:
+        if fixed:
             jac = jac[:, free]
         jac -= active @ lstsq(active, jac, cond=1.e-9, lapack_driver="gelsy")[0]
         return delta, jac, continuum

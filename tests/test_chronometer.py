@@ -143,6 +143,16 @@ def test_single_population_profile_eliminates_gas_and_continuum():
             assert row["status"] > 0 and row["min_continuum"] > 0.
             np.testing.assert_allclose(row["parameters"], truth, rtol=1.e-6)
 
+    # Fix the input iron alone or the full composition, independent of start.
+    for fixed in [dict(feh=-.15), dict(afe=.23, nfe=.32, feh=-.15, cfe=.18)]:
+        result = single_population_profile(
+            wave, y, errors, keep, lines, predictor, 15., 250., order=2, fixed_abundances=fixed,
+        )
+        for row in result:
+            np.testing.assert_allclose(row["parameters"], truth, rtol=1.e-6)
+            assert row["parameters"][1] == -.15
+            assert row["chi2_per_pixel"] < 1.e-12
+
     # A negative line cannot be fitted away by the non-negative gas model.
     biased = single_population_profile(
         wave, y - lines[:, 1] * .5, errors, keep, lines, predictor, 15., 250., order=2,

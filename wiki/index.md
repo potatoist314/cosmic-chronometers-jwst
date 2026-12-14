@@ -32,6 +32,7 @@ The differential fit uses the spectral responses of rectangular bursts to measur
 An optional eighth response separates changes of the recent mass fraction from changes of the main burst age.
 The single-population profile fits the spectrum of each object with a free continuum and non-negative emission (`notes/notebook-map.md`).
 Its optional wavelength breaks and fixed carbon and nitrogen test use the same spectral grid.
+The profile can also fix individual abundances to the input composition of a simulation.
 With `recent=True` the profile includes a second component and reports the age of the combined population.
 The spectral diagnostics use independent velocity broadening when a mock and its fit share the input spectrum.
 The paired wavelength test uses identical rest-frame cells within each redshift pair and one intercept per pair (`notes/notebook-map.md`).

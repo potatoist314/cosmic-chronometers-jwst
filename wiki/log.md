@@ -1817,3 +1817,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The differential spectral fit supports group-specific intercepts per wavelength and group resampling. With constant signal and response it reproduces the grouped age regression.
+
+## [2026-12-14] codebase | Input abundances in the spectral profile
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The profile can hold iron alone or any subset of the four chemical abundances fixed and solve for the remaining parameters.
