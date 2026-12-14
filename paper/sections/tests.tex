@@ -177,6 +177,56 @@ To locate this change, we use posterior means of the bin masses. Let $m$ be the 
 \end{equation}
 where bars denote averages of the two fits. For the change of errors alone the two terms contribute $-0.452\pm0.110$ and $-0.211\pm0.065$ to the slope. Redistribution into or out of the oldest bin accounts for 68 per cent of the change of $-0.662$ in this mean-age statistic. With added noise the two terms contribute $-0.454$ and $-0.333$. Matching the signal-to-noise ratio exposes this dependence. It does not tell us which of the two ages is correct.
 
+\subsection{Which wavelengths change the SDSS ages?}
+\label{sec:odds}
+
+We can locate the effect of the error change without fitting a separate stellar population to each short interval. Denote the original and enlarged error bars by A and B. At fixed stellar parameters $\theta$ write $r=\ln{\cal L}_{\rm B}-\ln{\cal L}_{\rm A}$. We increase all statistical errors together by a factor $\exp u$, from $u=0$ to $\ln q$. For a set of pixels $J$ the contribution to $r$ along this path is
+\begin{equation}
+ r_J(\theta)=\int_0^{\ln q}\sum_{j\in J}
+  \frac{\partial\ln{\cal L}(\theta)}{\partial\ln s_j}\,{\rm d}u .
+ \label{eq:weightr}
+\end{equation}
+We differentiate the joint likelihood including the calibration, emission and noise terms. Thus changing an error can affect the fit outside its own pixel. We keep the difference between $r$ and the sum of the integrals as a separate term.
+
+Let $a$ and $b$ be independent draws from the A and B posteriors. Put $d=r(b)-r(a)$ and $d_J=r_J(b)-r_J(a)$. For any age statistic $t$ of a draw the contribution of $J$ to the difference of posterior means is
+\begin{equation}
+  \Delta_J=\left\langle[t(b)-t(a)]\,
+  \frac{\tanh(d/2)}{d}\,d_J\right\rangle_{a,b}.
+  \label{eq:weightage}
+\end{equation}
+The ratio has limit $1/2$ at zero. To see why these terms sum to the difference of means, exchange the two draws. The ratio of their joint density before and after exchange is $\exp d$ because the priors are identical. The age difference changes sign. Averaging over the two possible orders at fixed unordered pair multiplies the age difference by $(\exp d-1)/(\exp d+1)$. This is $\tanh(d/2)$, giving equation~(\ref{eq:weightage}) on summing over $J$. The division into intervals depends on the path in equation~(\ref{eq:weightr}).
+
+% src/chronometer.py, age_change_by_likelihood_term_gyr. Six Gauss-Legendre nodes. Both endpoint likelihoods and partial derivatives recomputed on the CPU.
+We use six Gauss--Legendre nodes and all pairs of 768 draws per fit at the midpoints of equal intervals of cumulative posterior weight. The 60 galaxies give a change in the mean-age clock of $-0.671\pm0.076$ by equation~(\ref{eq:weightage}). Direct subtraction with these draws gives $-0.656\pm0.079$. Their paired difference is $-0.015\pm0.017$. The two estimates need only agree in expectation. The largest absolute difference between them for an individual galaxy is 0.39\,Gyr. With five integration nodes and 1024 draws per fit at a different offset in the cumulative weight intervals we obtain $-0.665\pm0.077$. No contribution in Table~\ref{tab:sdpart} changes by more than 0.010.
+
+\begin{table}
+\centering
+\caption{Contributions to the change in the SDSS mean-age slope on increasing the spectral errors alone. The middle column gives the mean fraction of fitted pixels. Errors of the contributions are correlated.}
+\label{tab:sdpart}
+\small
+\begin{tabular}{lrr}
+\hline
+Rest interval (\AA) & Per cent & Contribution \\
+\hline
+3604--3809 & 8.9 & $-0.027\pm0.009$ \\
+3809--4735 & 30.3 & $-0.313\pm0.041$ \\
+4735--5295 & 17.9 & $-0.070\pm0.019$ \\
+5295--5890 & 16.7 & $-0.038\pm0.013$ \\
+5890--6485 & 13.6 & $-0.147\pm0.021$ \\
+6485--7079.3 & 12.5 & $-0.075\pm0.021$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The derivative in equation~(\ref{eq:weightr}) misses a jump in the likelihood. The adopted \href{https://github.com/potatoist314/ceridwen/blob/84dff70b7f72278bd43da18c5590f902df1899be/ceridwen/likelihood/calibration.py\#L601-L621}{emission likelihood} replaces a joint positive probability below $10^{-10}$ with the product of two marginal probabilities. For SDSS 0441-51868-0579 three of the 768 draws from B cross that threshold when evaluated with the smaller errors. The resulting discrepancy between the integral and the direct log likelihood change reaches 6.13 in a single draw. Its contribution to the age difference is below 0.001\,Gyr. The separate remainder term contributes less than $10^{-5}$ to the sample slope.
+
+The interval common to both restricted SDSS windows of Section~\ref{sec:transfer} contributes nearly half the change (Table~\ref{tab:sdpart}). The contribution blueward of 4728\,\AA\ is $-0.343\pm0.046$. The effect extends well beyond this limit. Changing the weighting of the spectrum and cutting off its red end are different operations.
+
+We also sum the contributions over sliding groups of three 4\,\AA\ cells, starting at 3604\,\AA. The largest absolute contribution in each half of the sample, divided by fit batch, comes from the same interval, 3900--3912\,\AA. The values are $-0.105\pm0.021$ and $-0.079\pm0.018$. Excluding windows overlapping that interval, the largest in each half is 4296--4308\,\AA. Together these intervals contribute $-0.137\pm0.019$ for all 60 objects. We found them by looking at this sample. The errors do not include the search over wavelength.
+
+The 441 other SDSS spectra of Section~\ref{sec:residuals} give median fractional flux residuals of $+6.8$, $+7.8$ and $+6.4$ per cent in the three cells at 3900--3912\,\AA. At the same wavelengths the 36 LEGA-C controls give $+1.0$, $+1.8$ and $+1.4$ per cent. We do not assign the discrepancy to a specific transition.
+
+
 \subsection{A cut on recent star formation}
 \label{sec:young}
 

@@ -172,6 +172,7 @@ LEGA-C & 15 Gyr & $-0.132\pm0.224$ & $0.734\pm0.235$ & $0.865\pm0.046$ & $+2.19$
  & Delayed, 9 Gyr & $0.010\pm0.104$ & $0.852\pm0.097$ & $0.842\pm0.033$ & $-0.53$ & $-0.48$ & 23, 22 & $+0.08$ & $-0.03$ \\
 \hline
 GAMA & 15 Gyr & $0.168\pm0.222$ & $0.663\pm0.246$ & $0.495\pm0.055$ & $+1.61$ & $+1.51$ & 5, 4 & $+0.07$ & $-0.04$ \\
+ & Delayed & $-0.159\pm0.435$ & $0.916\pm0.411$ & $1.075\pm0.145$ & $-0.09$ & $-0.21$ & 13, 16 & $+0.09$ & $-0.04$ \\
 \hline
 JWST & Delayed, 0.5\,Gyr & $0.033\pm0.016$ & $0.998\pm0.115$ & $0.965\pm0.104$ & $-0.08$ & $-0.24$ & 6, 6 & $+0.13$ & $+0.01$ \\
  & Delayed, 1\,Gyr & $0.004\pm0.025$ & $0.837\pm0.083$ & $0.833\pm0.079$ & $-0.15$ & $-0.38$ & 0, 4 & $+0.13$ & $-0.02$ \\
@@ -182,6 +183,8 @@ JWST & Delayed, 0.5\,Gyr & $0.033\pm0.016$ & $0.998\pm0.115$ & $0.965\pm0.104$ &
 The delayed model recovers a change of $1.075\pm0.051$ in the SDSS clock for a true change of one, compared with $0.616\pm0.028$ for the default history. The paired gain is $0.459\pm0.049$. It also brings the mean errors within 0.45\,Gyr for both histories and increases the number of true ages inside the central 68 per cent intervals from 6 to 25 out of 40. The fitted coeval slope of $1.287\pm0.189$ still includes a positive contribution from the constant-age test.
 
 We can impose a cosmic age limit on the delayed model without changing its time resolution. For each galaxy we discard only the draws with $A>\tu(z)$ and renormalize. For this test we use the analytic age and all nested samples, retaining at least 800 effective samples in each simulated SDSS fit for each of the three cosmologies in Table~\ref{tab:gradients}. On the full posterior the constant-age input gives $0.220\pm0.179$. Applying the reference age limit increases this by $0.132\pm0.057$. The other two age limits increase the slope against their respective cosmic times by $0.165\pm0.067$ and $0.110\pm0.051$. Although all input stars obey the reference age limit, removing the old tail of an uncertain posterior has a different effect at different redshifts.
+
+In GAMA the paired gain in response with the delayed model is $0.580\pm0.186$. The 95 per cent interval is 0.20--0.88. The response is consistent with unity but the two fitted gradients individually have large errors. For the coeval population the mean absolute error in age falls from 1.52 to 0.96\,Gyr and the median half-width of the age interval increases from 1.00 to 1.16\,Gyr. Coverage improves through both effects.
 
 The LEGA-C mocks separate the effect of the upper age from the effect of wavelength coverage. With a 15\,Gyr upper age both input populations are recovered over 2\,Gyr too old. Reducing the upper age to 9\,Gyr brings the mean errors below 0.9\,Gyr. Yet the response to a unit change of slope falls from $0.865\pm0.046$ to $0.643\pm0.029$. In these same-library simulations the varying rest-frame coverage leaves a positive coeval slope on both grids. Thus the redshift sampling, errors and wavelength coverage by themselves do not reproduce the sign of the observed wide-window result.
 
@@ -208,6 +211,7 @@ SDSS & 14 bins & 0.40 & 3.64 & 8.35 & 0/40 \\
  & Eight old bins & 0.40 & 0.97 & 7.52 & 0/40 \\
  & Delayed & 0.40 & 0.40 & 0.62 & 39/40 \\
 GAMA & 14 bins & 0.40 & 3.64 & 8.32 & 0/44 \\
+ & Delayed & 0.40 & 0.40 & 0.74 & 40/44 \\
 LEGA-C & 15 Gyr & 0.80 & 1.51 & 9.78 & 0/72 \\
  & 9 Gyr & 0.80 & 1.34 & 5.31 & 0/72 \\
  & Delayed & 0.80 & 0.80 & 0.45 & 58/72 \\
@@ -230,7 +234,7 @@ For $w=0.40$\,Gyr the 14 bins ending at 15\,Gyr permit a mean age of at most 3.3
 
 For $w=0.80$\,Gyr the upper bound is 4.21\,Gyr on the 15\,Gyr grid and 3.23\,Gyr on the 9\,Gyr grid. This excludes 54 and 72 of the 72 LEGA-C inputs respectively. The 5\,Gyr grid excludes six of the 20 short JWST inputs. The 0.1\,Gyr integration intervals used with the delayed history exclude none by this test. A failure to represent the duration can force the fit to redistribute stellar mass. It does not mathematically require an error in the mean age or its slope.
 
-In 39 of the 40 original SDSS simulations the 16th percentile of $D$ exceeds even $D_{\rm bin}$. The corresponding counts for GAMA, LEGA-C and JWST are 43 of 44, 71 of 72 and 19 of 20. Finer old bins reduce the median SDSS value of $D_{\rm bin}$ by 2.66\,Gyr, but the inferred duration still exceeds 7\,Gyr (Table~\ref{tab:duration}). With constant iron the median is 7.95\,Gyr. With the wider continuity prior it is 6.80\,Gyr. Neither the finite resolution of the time grid nor the enrichment law accounts for the full extension. The delayed history reduces the inferred duration in all three samples with this comparison. It can also yield bursts that are too short, particularly at the JWST redshifts.
+In 39 of the 40 original SDSS simulations the 16th percentile of $D$ exceeds even $D_{\rm bin}$. The corresponding counts for GAMA, LEGA-C and JWST are 43 of 44, 71 of 72 and 19 of 20. Finer old bins reduce the median SDSS value of $D_{\rm bin}$ by 2.66\,Gyr, but the inferred duration still exceeds 7\,Gyr (Table~\ref{tab:duration}). With constant iron the median is 7.95\,Gyr. With the wider continuity prior it is 6.80\,Gyr. Neither the finite resolution of the time grid nor the enrichment law accounts for the full extension. The delayed history reduces the median inferred duration in all four samples. It can also yield bursts that are too short, particularly at the JWST redshifts.
 
 \subsection{Holding the composition and dust at the input values}
 \label{sec:profiles}
