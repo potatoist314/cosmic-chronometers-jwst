@@ -484,6 +484,13 @@ We test this fit on the same masks with known histories. We use the notation of 
 
 With Gaussian noise drawn from the observed errors, four realizations of the full fit recover $-2.10$ to $3.22$\,Gyr for the first input and $12.94$ to $18.23$\,Gyr for the second. Keeping the noise identical in each pair of simulations gives differences of 15.01--15.06\,Gyr for an input difference of 15.91\,Gyr. The precision of this difference measures the response to the imposed change. The error on the observed GAMA gradient is considerably larger.
 
+\subsubsection{An independent reference spectrum for GAMA}
+\label{sec:refSDSS}
+
+The solar carbon and nitrogen ratios in Table~\ref{tab:gmamix} provide a convenient recovery test. They differ from the values in the wide fits. The medians of $\cfe$ and $\nfe$ are $+0.225$ and $+0.283$\,dex in SDSS and $+0.212$ and $+0.241$\,dex in GAMA. Both ratios are about $+0.2$ to $+0.3$\,dex in the high-dispersion SDSS stacks of \citet{Conroy2014}. The agreement of one slope with unity cannot justify a choice of solar ratios.
+
+We set the reference for the same 180 GAMA galaxies using the 441 SDSS training galaxies alone. We take the median of each fitted quantity without its redshift dependence. The reference age is 8.985\,Gyr, with $\feh=-0.048$, $\afe=+0.286$, $\cfe=+0.226$ and $\nfe=+0.281$\,dex. We keep the mean age fixed as $f_0$ varies by setting $T_0=(8.985\,{\rm Gyr}-f_0 T_{\rm y})/(1-f_0)$. We use the same prescription on the 60 disjoint SDSS controls, paired by redshift within that sample. The tests use the same training galaxies for the mean spectrum residual and the reference parameters. Neither an age gradient nor the test spectra set these values.
+
 \subsubsection{A comparison in the published redshift intervals}
 
 We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
