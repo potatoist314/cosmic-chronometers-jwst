@@ -42,21 +42,22 @@ These items are his, and he did not decide them. Do not decide them for him.
 
 ## Masked pixels
 
-State on 2026-11-24. The masks are in `SETTINGS` (cell 2) and cell 6 of `notebooks/ceridwen_integrated_photometry_spectra.ipynb`, and in the `experiment.json` of each run. Rest wavelengths are vacuum. A line mask is the line centre ± 1500 km/s (`mask_lines` in `ceridwen/ceridwen/observation/spectrum.py`).
+Updated 2026-12-14. The masks are in `SETTINGS` (cell 2) and cell 6 of `notebooks/ceridwen_integrated_photometry_spectra.ipynb`, and in the `experiment.json` of each run. Rest wavelengths are vacuum. A line mask is the line centre ± 1500 km/s (`mask_lines` in `ceridwen/ceridwen/observation/spectrum.py`).
 
 | Mask | Range | Surveys | Physical reason | Source |
 |---|---|---|---|---|
 | Flagged pixels | LEGA-C: `QUAL` = 1 or error = 0. SDSS: `IVAR` = 0 or BRIGHTSKY set. | LEGA-C DR3, SDSS DR17 | LEGA-C: an imperfect sky subtraction at the pixel. SDSS: very bad conditions, or sky brighter than flux + 10 × error. | LEGA-C DR3 release description (ESO), data format. SDSS DR17 SPPIXMASK, https://www.sdss4.org/dr17/algorithms/bitmasks/ |
-| Telluric band | 7590 to 7660 Å observed, air (7592.09 to 7662.11 Å vacuum) | LEGA-C DR3, SDSS DR17 | O2 A band of the atmosphere of the Earth. The notebook comment gives no reason. The Model page of the wiki says "A band". | van der Wel et al. 2021, arXiv:2108.00744, §2.2.2: O2 templates use 7580 to 7710 Å. Kimeswenger et al. 2021, arXiv:2011.10845, §1: A band 7596.0 to 7713.3 Å. |
-| Ca II K | 3915.08 to 3954.46 Å rest (3934.77 Å ± 1500 km/s) | SDSS DR17. LEGA-C DR3 only in the window that starts at 3850.0 Å. | His order, 2026-09-30: "i was told to mask all Ca". Papers: the grid changes Ca with [α/Fe], and in early-type galaxies "Ca tracks Fe". P25 §2.4: "Since our α-enhanced models do not track individual α abundances, one should be careful in fitting spectra including Ca indices." | `wiki/research/experiments/e-mask-all-ca.md`. P25 §2.1, §2.4. C14 §5.2. |
+| Extra pixel test | Flux below −5σ or absolute second difference above eight propagated errors in three adjacent valid pixels | LEGA-C DR3, `legac-wide-clock/defects*` only | Extreme negative flux or a sharp discontinuity despite a good quality flag | [ESO DR3 release description](https://www.eso.org/rm/api/v1/public/releaseDescriptions/185), p. 5. The thresholds apply only to this test. |
+| Telluric band | 7590 to 7660 Å observed, air (7592.09 to 7662.11 Å vacuum) | LEGA-C DR3, SDSS DR17 and GAMA | Atmospheric O2 A band. | van der Wel et al. 2021, arXiv:2108.00744, §2.2.2: O2 templates use 7580 to 7710 Å. Kimeswenger et al. 2021, arXiv:2011.10845, §1: A band 7596.0 to 7713.3 Å. |
+| Ca II K | 3915.08 to 3954.46 Å rest (3934.77 Å ± 1500 km/s) | SDSS DR17, GAMA with SDSS spectra, JWST and the extended LEGA-C DR3 windows. | His order, 2026-09-30: "i was told to mask all Ca". Papers: the grid changes Ca with [α/Fe], and in early-type galaxies "Ca tracks Fe". P25 §2.4: "Since our α-enhanced models do not track individual α abundances, one should be careful in fitting spectra including Ca indices." | `wiki/research/experiments/e-mask-all-ca.md`. P25 §2.1, §2.4. C14 §5.2. |
 | Ca II H, with Hε | 3946.75 to 3993.18 Å rest (3966.6 and 3973.3 Å ± 1500 km/s) | Same as Ca II K | Ca II H: same as Ca II K. Hε (3971.20 Å) and [Ne III] 3968.65 Å are in the range. No record gives a reason to mask Hε. | Same as Ca II K. Hε: NIST ASD. [Ne III]: FSPS `emlines_info.dat`. |
-| Ca I 4227 | 4206.77 to 4249.07 Å rest (4227.92 Å ± 1500 km/s) | LEGA-C DR3, SDSS DR17 | Same order as Ca II K. Jonah Powley, meeting of 2026-09-17: "Ca I can be masked because of potential IGM contamination". Papers: Ca4227 becomes much stronger with [α/Fe] in the model. P25 §2.4: "Since our α-enhanced models do not track individual α abundances, one should be careful in fitting spectra including Ca indices." | `e-mask-all-ca.md`. P25 §2.4, §3.2.3. C14 §5.2. |
-| Na D | 5878.50 to 5911.01 Å rest (Lick band 5876.875 to 5909.375 Å air) | SDSS DR17. The LEGA-C windows end at 4666.1 Å. | His order, 2026-11-24: "okay, mask na d". The model has no free Na. [Na/Fe] is −0.16 to +0.43 in early-type galaxies. Interstellar gas absorbs at 5895 Å. With Na D fitted, the data are below the model in 49 of 49 SDSS galaxies. | C14 §5.2. Trager et al. 1998, arXiv:astro-ph/9712258, Table 2. `~/.claude/scripts/hermes-bridge/results/t_dcbba686-detail.md` |
+| Ca I 4227 | 4206.77 to 4249.07 Å rest (4227.92 Å ± 1500 km/s) | LEGA-C DR3, SDSS DR17, GAMA with SDSS spectra and JWST | Same order as Ca II K. Jonah Powley, meeting of 2026-09-17: "Ca I can be masked because of potential IGM contamination". Papers: Ca4227 becomes much stronger with [α/Fe] in the model. P25 §2.4: "Since our α-enhanced models do not track individual α abundances, one should be careful in fitting spectra including Ca indices." | `e-mask-all-ca.md`. P25 §2.4, §3.2.3. C14 §5.2. |
+| Na D | 5878.50 to 5911.01 Å rest (Lick band 5876.875 to 5909.375 Å air) | SDSS DR17, GAMA with SDSS spectra and JWST. The LEGA-C DR3 spectra end before Na D. | His order, 2026-11-24: "okay, mask na d". The model has no free Na. [Na/Fe] is −0.16 to +0.43 in early-type galaxies. Interstellar gas absorbs at 5895 Å. With Na D fitted, the data are below the model in 49 of 49 SDSS galaxies. | C14 §5.2. Trager et al. 1998, arXiv:astro-ph/9712258, Table 2. `~/.claude/scripts/hermes-bridge/results/t_dcbba686-detail.md` |
 
 P25 and C14 are defined in the next section.
 
 - **Na D is a setting of the run.** Set `"masked_absorption_features": ["NaD"]` in `experiment.json`. The notebook default is an empty list.
-- **Pixels outside the window are not fitted.** Windows in the run configs: SDSS DR17 3604.0 to 7079.3 Å. LEGA-C DR3 4074.5 to 4666.1 Å. One arm of `results/legac-break-fixed-grid-2026-11-24` starts at 3850.0 Å to include the 4000 Å break.
+- **Wavelength range.** LEGA-C DR3 uses 4074.5–4666.1 Å in the narrow runs. The wide fits use available pixels at 3604.0–7079.3 Å in LEGA-C, SDSS and JWST. The GAMA selection with SDSS spectra uses 3673–6829 Å.
 - **Not masked: Hβ, [O II], [O III].** Each emission line of the FSPS list gets a free flux (`emission_line_marginalisation: True`). Liu Hao, 2026-09-30: "keep o unmasked as default is fine". The LEGA-C DR2 fits before that date masked Hβ and [O III]. The current code does not.
 - **No sky-line mask.** `sky_lines_air` is an empty list.
 - **Wiki table:** `wiki/notes/spectral-masks.md`, built as the page `/n/spectral-masks/`.
@@ -65,9 +66,9 @@ P25 and C14 are defined in the next section.
 
 Liu Hao, 2026-11-25: "carbon very important - this free parameter stuff is equally important to be tracked as compared to masks". He said this after his question "is carbon masked or free".
 
-State on 2026-11-25. A parameter is free when the sampler draws it. `PRIORS` (cell 2) of `notebooks/ceridwen_integrated_photometry_spectra.ipynb` gives each prior. Cells 6 and 8 remove a prior when a setting makes its parameter fixed. The settings of each fit are in `source.experiment[i].settings` of the `manifest.json` of its run.
+Updated 2026-12-14. A parameter is free when the sampler draws it. `PRIORS` (cell 2) of `notebooks/ceridwen_integrated_photometry_spectra.ipynb` gives each prior. Cells 6 and 8 remove a prior when a setting makes its parameter fixed. The settings of each fit are in `source.experiment[i].settings` of the `manifest.json` of its run.
 
-These settings are the same in each fit of each run in the table "C and N in each run": `fix_afe` null, `metallicity_evolution` true, `birth_cloud_dust` true, `emission_line_marginalisation` true, `calibration_order` 10, `sfh_nbins` 14. Only `abundance_response` changes the free parameters between these runs.
+The reference fit uses `fix_afe` null, `metallicity_evolution` true, `birth_cloud_dust` true, `emission_line_marginalisation` true, `calibration_order` 10, `sfh_nbins` 14. The run table identifies overrides. The original LEGA-C `dr3_cn_free_w` fits averaged adjacent node rates within each bin. The later step fits use one rate per bin.
 
 | Parameter | State | Prior or value | Source |
 |---|---|---|---|
@@ -77,13 +78,13 @@ These settings are the same in each fit of each run in the table "C and N in eac
 | `zh_beta_unit` | Free | Uniform 0 to 1. It sets how [Fe/H] rises with formed mass. | `PRIORS`. Cell 8, `zh_from_mass`. |
 | `afe`, [α/Fe] | Free | Uniform on the grid, −0.2 to +0.6. One value sets all α elements. | Cell 8, `joint_priors["afe"]`. Grid `ssp_afe` in `references/stellar-population-model.md`. |
 | Na, and each α element alone | Not a parameter | Set by the grid | Summary items 2 and 3 of the next section. `PRIORS` has no entry. |
-| `logsfr_ratios`, 13 values | Free | Student-t: mean 0, scale 0.3, 2 degrees of freedom. Limits −3 to 3. | `PRIORS`. Cell 8, `N_RATIOS` and `joint_bounds`. |
+| `logsfr_ratios`, 13 values | Free | Student-t with mean 0, scale 0.3 and 2 degrees of freedom. The plot limits of −3 and 3 do not truncate the prior. | `PRIORS`. Cell 8, `N_RATIOS` and `joint_bounds`. |
 | `logmass` | Free | Uniform 8 to 13 | `PRIORS` |
 | `diffuse_tau_noll`, `diffuse_delta`, `diffuse_Ebump` | Free | Uniform 0 to 1, −1.0 to 0.4, 0 to 6 | `PRIORS` |
 | `dust_ratio` | Free | Normal: mean 1.0, sigma 0.3. Limits 0 to 2. | `PRIORS` |
 | `sigma_smooth`, σ★ | Free | Normal about the catalogue σ★. Its width is the catalogue error. Limits ± 3 errors. | Cell 8, `joint_priors["sigma_smooth"]`. `sigma_clip` in `SETTINGS`. |
-| `log_f_calib` | Free | Uniform ln 0.01 to ln 0.10 | `PRIORS` |
-| `zred` | Fixed | Catalogue redshift | Cell 6: `PRIORS.pop("zred", None)` when `emission_line_marginalisation` is true |
+| `log_f_calib` | Free | Uniform ln 0.01 to ln 0.10 by default. The December clock fits use ln 0.001 to ln 0.10. | `PRIORS` |
+| `zred` | Fixed | Catalogue redshift | Cell 6: `PRIORS.pop("zred", None)` when `emission_line_marginalisation` is true or `zred_half_width` is zero |
 | `diffuse_c_r` | Fixed | 0 | Cell 8, `joint_transforms` |
 | `alpha_pow` | Fixed | −1 | Cell 8, `joint_transforms` |
 | `tau_pow` | Tied | `dust_ratio` × `diffuse_tau_noll` | Cell 8, `joint_transforms` |

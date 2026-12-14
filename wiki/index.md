@@ -112,7 +112,7 @@ comparison issues; factual configurations and unit limitations remain in the rec
 ## Masking
 
 - `notes/jwst-image-masking.md` — handwritten JWST image-masking workflow, observing context, and seven-page transcription (2026-09-14)
-- `notes/spectral-masks.md` — table of the pixels each chronometer fit removes: flagged pixels, telluric band, Ca II K, Ca II H, Ca I 4227, Na D; range, surveys, reason, source (2026-11-24)
+- `notes/spectral-masks.md` — Chronometer wavelength masks and the LEGA-C pixel quality test
 - `/wiki/masking/` — dedicated image-masking category, linked from the sidebar
 
 ## Sample and data
@@ -172,7 +172,7 @@ comparison issues; factual configurations and unit limitations remain in the rec
 - `notes/sfh-continuity-prior-variants.md` — SFH continuity prior and its variants (2026-09-21 · question: q-rising-continuity-prior)
 - `notes/papers-spectral-fitting.md` — Papers: stellar-population fitting (2026-08-25 · source: papers/spectral fitting/README.md)
 - `notes/papers-cosmic-chronometers.md` — Papers: cosmic chronometers (2026-08-25 · source: papers/README.md)
-- `notes/model.md` — Model: every assumption and setting on one page, with the LEGA-C quiescent-galaxy literature values and Jonah Powley's Prospector priors below (2026-09-17 · contract: research/model-page-spec.md)
+- `notes/model.md` — Model assumptions, fixed and free redshift settings, LEGA-C literature values and Jonah Powley's Prospector priors. See `research/model-page-spec.md`.
 - `notes/papers-quiescent-parameters.md` — Literature values (2026-09-17 · obsolete, superseded by `notes/model.md`)
 
 ## Log

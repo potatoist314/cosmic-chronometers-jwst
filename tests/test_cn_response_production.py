@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESPONSE = "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105"
 
 
-def build_model(monkeypatch, directory, enabled):
+def build_model(monkeypatch, directory, enabled, **settings):
     monkeypatch.chdir(ROOT)
     monkeypatch.setenv("CERIDWEN_RESULT_DIR", str(directory))
     monkeypatch.setenv("CERIDWEN_TARGET_ID", "M1_210210")
@@ -27,6 +27,7 @@ def build_model(monkeypatch, directory, enabled):
             source = "".join(cell["source"])
             if "SETTINGS = {" in source:
                 source += f'\nSETTINGS["abundance_response"] = {RESPONSE if enabled else None!r}\n'
+                source += f"SETTINGS.update({settings!r})\n"
             exec(compile(source, f"production-cell-{index}", "exec"), namespace)
     return namespace
 
@@ -52,3 +53,18 @@ def test_real_spectrum_and_photometry_zero_response_are_bitwise(monkeypatch, tmp
         assert np.isfinite(modified[key]).all()
         assert np.min(modified[key]) > 0.
         assert not np.array_equal(modified[key], actual[key])
+
+
+def test_zero_emission_control_keeps_redshift_pixels_and_stellar_model(monkeypatch, tmp_path):
+    baseline = build_model(monkeypatch, tmp_path / "lines", True)
+    control = build_model(monkeypatch, tmp_path / "zero", True,
+                          emission_line_marginalisation=False, zred_half_width=0.0)
+    assert baseline["emission_line_columns"] is not None
+    assert control["emission_line_columns"] is None
+    np.testing.assert_array_equal(control["spectrum_mask"], baseline["spectrum_mask"])
+    a, b = baseline["joint_model"], control["joint_model"]
+    assert set(a.param_names) == set(b.param_names)
+    assert "zred" not in b.param_names and {"cfe", "nfe"} <= set(b.param_names)
+    expected, actual = a.predict_jit(a.theta_init), b.predict_jit(b.theta_init)
+    for key in ("photometry", "spectrum"):
+        np.testing.assert_array_equal(actual[key], expected[key])

@@ -1665,3 +1665,9 @@
 
 - Pages: `notes/overview.md`, `index.md`
 - Change: The Hunt selection uses the SDSS spectrum and GAMA photometry. Its files have the prefix `hunt-`. The AAOmega pilot keeps its original identifiers.
+
+## [2026-12-14] codebase | Fixed redshift in zero-emission tests
+
+- Pages include `notes/model.md`, `notes/spectral-masks.md` and `index.md`.
+- The fit notebook accepts `zred_half_width=0` to keep the redshift fixed when line emission is off. The default still marginalises over line fluxes.
+- The LEGA-C pixel test applies an extra validity mask to the original fluxes and errors.
