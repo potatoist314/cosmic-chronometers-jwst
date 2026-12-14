@@ -321,6 +321,16 @@ Averaging the six orderings gives $-0.604\pm0.030$\,Gyr from the H$\beta$ band, 
 
 The polynomial contribution is $-0.97$\,Gyr when the polynomial changes first, but below 0.002\,Gyr in magnitude when it changes last. As a direct check at fixed extended coverage we reweight the extended-window samples to the original polynomial using the likelihood ratio. The mean age increases by $0.0023\pm0.0005$\,Gyr. The largest absolute change is 0.022\,Gyr. The effective count from the new weights is at least 764 of 768, relative to the equal-weight representation. The mean contribution quoted above therefore differs from the effect of changing the polynomial alone on the longer interval.
 
+\subsubsection{Which pixels change the inferred $\alpha$ enhancement?}
+\label{sec:mgdecomp}
+
+The largest positive change in $\afe$ occurs between 3695--5101 and 3809--5295\,\AA. All 60 SDSS controls give a higher posterior mean in the second window. We split the change in log likelihood into four terms. We remove 130--132 pixels at the blue end, add 22--28 pixels in the central Mg~$b$ band of \citet{Trager1998}, add the other 128--136 red pixels and switch to the treatment of the continuum and gas lines in the second fit. The joint likelihood includes the same photometry throughout. We evaluate all 16 combinations at 768 weighted quantiles from each fit. The recomputed and stored endpoint log likelihoods differ by at most 0.099.
+
+% SDSS mid1 to lowz. Apply equation (weightage) to each scalar parameter. All 24 permutations of blue removal, Mg b, other red pixels and the endpoint nuisance model. Standard error of the mean under galaxy resampling.
+Averaging equation~(\ref{eq:weightage}) over all 24 orders gives contributions of $+0.054\pm0.004$, $+0.141\pm0.004$, $+0.125\pm0.004$ and $-0.005\pm0.001$\,dex, respectively. Their sum reproduces the direct change of $+0.315\pm0.008$\,dex to within 0.001\,dex. The mean optical depth falls by $0.135\pm0.004$. The age increases by $0.61\pm0.15$\,Gyr, of which the Mg~$b$ and other red pixels contribute $0.28\pm0.07$ and $0.25\pm0.06$\,Gyr.
+
+The contribution from Mg~$b$ is positive in each galaxy when averaged over orders. Its mean across galaxies ranges from 0.065 to 0.218\,dex across orders. These numbers do not predict the shift on masking Mg~$b$ alone. Reweighting the fit over 3809--5295\,\AA\ to remove just that band leaves a median of six effective draws from the 768. We therefore test the band separately in the repeat spectra of Section~\ref{sec:mgpairs}.
+
 \subsubsection{Comparing different wavelength coverage at the same redshift}
 \label{sec:hbpairs}
 
