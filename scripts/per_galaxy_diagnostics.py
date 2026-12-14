@@ -699,13 +699,16 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
 
 
 def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, redshift,
-                             dispersion_kms, rest_wave, references):
+                             dispersion_kms, rest_wave, references, *, recent_fractions=None):
     """Ceridwen spectra and local derivatives on the observed pixels.
 
     Each reference is (age Gyr, width Gyr, Fe/H, alpha/Fe, C/Fe, N/Fe).
     Rectangular bursts have constant composition. A free continuum in
     project_spectral_response absorbs the common flux normalization.
-    Columns are age, the four abundances, dispersion and velocity.
+    Columns are burst age, the four abundances, dispersion and velocity.
+    Optional recent_fractions gives one formed mass fraction per reference
+    (or a common scalar) between 6.3 Myr and 2 Gyr at constant rate. This
+    appends the derivative with respect to that fraction at fixed burst age.
     """
     import jax
     import jax.numpy as jnp
@@ -714,21 +717,35 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     from ceridwen.csp import CSPBasis_afe
     from ceridwen.model import SedModel
 
-    variants, widths = [], []
-    for age, width, feh, afe, cfe, nfe in references:
+    variants, widths, fractions = [], [], []
+    count = 13 if recent_fractions is None else 15
+    if recent_fractions is not None:
+        recent_fractions = np.broadcast_to(recent_fractions, (len(references),))
+    for i, (age, width, feh, afe, cfe, nfe) in enumerate(references):
         step = 0.2 if age <= 1 else 0.5 if age <= 3 else 1.0
         center = np.array([age, feh, afe, cfe, nfe, float(dispersion_kms)])
         delta = np.diag([step, 0.1, 0.1, 0.1, 0.1, 20.0])
         variants.extend(np.vstack([center, center + delta, center - delta]))
-        widths.extend([width] * (1 + 2 * len(center)))
+        widths.extend([width] * count)
+        if recent_fractions is not None:
+            f = recent_fractions[i]
+            variants.extend([center, center])
+            fractions.extend([f] * 13 + [min(1., f + .001), max(0., f - .001)])
     pars = np.asarray(variants)
     width = np.asarray(widths)
     lo, hi = pars[:, 0] - width / 2, pars[:, 0] + width / 2
     # A common step grid represents every burst edge, including those
     # in the central difference. CSPBasis_afe uses Gyr for edges and yr for rates.
     edges = np.unique(np.round(np.r_[0., lo, hi, max(hi) + 0.2], 9))
+    if recent_fractions is not None:
+        edges = np.unique(np.r_[edges, .0063, 2.])
     duration = np.diff(np.clip(edges, lo[:, None], hi[:, None]), axis=1)
-    rates = duration / width[:, None] / np.diff(edges) / 1e9
+    masses = duration / width[:, None]
+    if recent_fractions is not None:
+        young = np.diff(np.clip(edges, .0063, 2.)) / 1.9937
+        f = np.asarray(fractions)[:, None]
+        masses = (1. - f) * masses + f * young
+    rates = masses / np.diff(edges) / 1e9
     names = ("logzsol", "afe", "cfe", "nfe", "sigma_smooth")
     batch = {key: jnp.asarray(pars[:, i:i+1]) for i, key in enumerate(names, 1)}
     batch.update(sfh=jnp.asarray(rates), logmass=jnp.full((len(pars), 1), 11.0))
@@ -746,12 +763,17 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     )
     flux = np.asarray(jax.jit(jax.vmap(lambda row: model.predict(row)["spectrum"]))(batch))
     responses = []
-    for param, prediction in zip(pars.reshape(-1, 13, 6), flux.reshape(-1, 13, len(rest_wave))):
+    flux = flux.reshape(-1, count, len(rest_wave))
+    for i, (param, prediction) in enumerate(zip(pars.reshape(-1, count, 6), flux)):
         spacing = (param[1:7] - param[7:13]).diagonal()
         grad = (prediction[1:7] - prediction[7:13]) / spacing[:, None]
         reference = prediction[0]
         velocity = -np.gradient(reference, rest_wave) * rest_wave / c.to_value("km/s")
-        responses.append((reference, np.column_stack([grad.T, velocity])))
+        columns = [grad.T, velocity]
+        if recent_fractions is not None:
+            upper, lower = fractions[i * count + 13:i * count + 15]
+            columns.append((prediction[13] - prediction[14]) / (upper - lower))
+        responses.append((reference, np.column_stack(columns)))
     return responses
 
 

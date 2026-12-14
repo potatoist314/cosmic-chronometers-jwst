@@ -29,6 +29,7 @@ The paired wavelength test estimates a log age response to fitted iron and proje
 The spectral correction divides flux and error by a factor measured on independent spectra (`src/chronometer.py`, `notes/notebook-map.md`).
 The likelihood calculation in `src/chronometer.py` separates changes in posterior mean age by wavelength interval (`notes/notebook-map.md`).
 The differential fit uses the spectral responses of rectangular bursts to measure the age gradient of a sample (`notes/notebook-map.md`).
+An optional eighth response separates changes of the recent mass fraction from changes of the main burst age.
 The single-population profile fits the spectrum of each object with a free continuum and non-negative emission (`notes/notebook-map.md`).
 Its optional wavelength breaks and fixed carbon and nitrogen test use the same spectral grid.
 With `recent=True` the profile includes a second component and reports the age of the combined population.

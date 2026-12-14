@@ -1807,3 +1807,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The fixed dispersion used to generate a mock no longer overrides a free dispersion in the spectral profile before its first evaluation.
+
+## [2026-12-14] codebase | Recent star formation in the differential clock
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The spectral response can vary the fraction of mass formed from 6.3 Myr to 2 Gyr independently of the age of the main burst.

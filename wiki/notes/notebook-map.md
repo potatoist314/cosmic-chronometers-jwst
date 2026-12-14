@@ -301,6 +301,10 @@ age_gradient_gyr = slopes[0, 0]
 
 Each reference specifies age and duration in Gyr, then iron, alpha, carbon and nitrogen abundances in dex. The burst model generates finite differences on each spectrum's own wavelength grid and with its instrumental broadening. Each output pair contains the reference spectrum and seven derivatives in the order age, iron, alpha, carbon, nitrogen, stellar dispersion, velocity.
 
+With <code>recent_fractions</code>, each reference includes a fraction <code>f</code> of the formed mass at a constant rate from 6.3 Myr to 2 Gyr. A scalar applies to all references. The eighth derivative varies <code>f</code> by 0.001 in each direction within [0, 1]. The populations share their composition.
+
+The first gradient then measures the age of the main burst. For burst age <code>a</code> in Gyr and coordinate <code>x</code>, the gradient of the mean age is <code>(1 − f) da/dx + (1.00315 − a) df/dx</code>.
+
 The projection removes the calibration polynomial and emission profiles before taking means in common rest-frame bins. Stack the projected arrays in galaxy order. The first two columns in each bin hold the stellar signal and residual. Subsequent columns hold the responses. An empty bin has all zeros.
 
 The regression removes a constant fractional residual in each bin. Supplying <code>dispersion</code> removes a trend with log dispersion as well. Each row after the first contains a new draw of whole galaxies. The inferred gradient depends on the reference population.

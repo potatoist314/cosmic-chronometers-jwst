@@ -301,6 +301,18 @@ def test_spectral_responses_use_the_same_pixels_and_age_step(monkeypatch, tmp_pa
     assert (np.std(grad[mask] / center[mask, None], axis=0) > 0).all()
     np.testing.assert_allclose(grad[mask, 0], (late[mask] - early[mask]) / 2, rtol=1e-8, atol=1e-35)
 
+    old, blend, young = burst_spectral_responses(
+        *args, [refs[0]] * 3, recent_fractions=[0., .005, 1.])
+    assert blend[1].shape == (len(wave), 8)
+    np.testing.assert_allclose(old[0][mask], center[mask], rtol=1.e-6, atol=0.)
+    np.testing.assert_allclose(blend[0][mask], (.995*center + .005*young[0])[mask], rtol=1.e-6, atol=0.)
+    np.testing.assert_allclose(blend[1][mask, 0], .995 * grad[mask, 0], rtol=1.e-5, atol=1.e-36)
+    expected = (young[0] - old[0])[mask]
+    # The SSP fluxes are float32 and the one-sided difference divides by .001.
+    fraction_rtol = np.finfo(np.float32).eps / .001
+    for _, response in (old, blend, young):
+        np.testing.assert_allclose(response[mask, 7], expected, rtol=fraction_rtol, atol=1.e-36)
+
 
 def test_delayed_exponential_normalization_age_and_abundances(monkeypatch, tmp_path):
     from scipy.integrate import quad
