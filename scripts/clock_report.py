@@ -58,9 +58,15 @@ SURVEYS = {
     "jwst_ito2026": "JWST/NIRSpec",
 }
 NARROW = "legac-dr3-cn-free-age15-2026-11-29"
+LEGAC_PLANCK = (
+    "legac-dr3-2026-11-11/window-194",
+    "dr3-more-galaxies-2026-11-16/first-10",
+    "dr3-more-galaxies-2026-11-16/rest-a",
+    "dr3-more-galaxies-2026-11-16/rest-b",
+)
 PAPER = [
-    ("legac-wide-clock", "wide15", 347),
     (NARROW, "dr3_cn_free_age15", 347),
+    ("legac-wide-clock", "wide15", 347),
     ("sdss-500-2026-11-26", "age15_nad", 501),
     ("gama-hunt-clock", "hunt15", 190),
     ("jwst-fixed-clock", "fixed5", 57),
@@ -404,6 +410,7 @@ def posterior(path, mask, config):
         )
         data = {
             "priors": priors,
+            "rate_ratios": samples["logsfr_ratios"].shape[-1] if "logsfr_ratios" in samples else None,
             "library": library.split("; schema")[0].replace(";", ","),
             "grid": m.get("grid_chash", ""),
             "resolution": resolution,
@@ -917,7 +924,13 @@ def describe(records, stats, sample):
     if "tau_gyr" in priors:
         sfh = "Delayed exponential" + (" + recent constant rate" if "log_recent_fraction" in priors else "")
     else:
-        sfh = f"{len(edges[0]) - 1} bins" + (" · continuity" if "logsfr_ratios" in priors else "")
+        bins = len(edges[0]) - 1
+        sfh = f"{bins} bins" + (" · continuity" if "logsfr_ratios" in priors else "")
+        ratios = set(values("rate_ratios"))
+        if ratios == {bins}:
+            sfh += f" · {bins} rate ratios, mean of adjacent edge rates"
+        elif ratios == {bins - 1}:
+            sfh += f" · {bins - 1} rate ratios, one rate per bin"
     sfh += f" · {span(end, 2)} Gyr limit"
     photo = counts([PHOTOMETRY.get(m["photo"], m["photo"]) for m in metadata], n)
     bounds, control = coverage(records)
@@ -1173,6 +1186,23 @@ def revised_jwst(folder, targets):
     return list((stellar | gas).values())
 
 
+def original_legac(targets):
+    """Select the original Planck-bin posterior for each fixed-bin galaxy."""
+    cells = []
+    for part in LEGAC_PLANCK:
+        path = ROOT / "results" / part / "run" / "manifest.json"
+        for cell, revision in manifest_cells(path):
+            if cell["arm"] != "dr3_cn_free_w":
+                continue
+            # Two first-10 cells were recovered in rest-a and rest-b only.
+            folder = path.parent / "fits" / cell["arm"] / f"{cell['target_metadata']['object_id']}-{cell['target']}"
+            if (folder / DERIVED).is_file():
+                cells.append((path, cell, revision))
+    if len(cells) != len(targets) or {c["target"] for _, c, _ in cells} != targets:
+        raise ValueError("LEGA-C Planck and fixed bins must contain the same targets once each")
+    return cells
+
+
 def grouped_runs(inputs, arms, paper):
     if paper:
         repeats = []
@@ -1195,6 +1225,11 @@ def grouped_runs(inputs, arms, paper):
                     cells.append((path, cell, revision))
             if len(cells) != n or len({c["target"] for _, c, _ in cells}) != n:
                 raise ValueError(f"Expected {n} distinct fitted targets for {arm}, found {len(cells)}")
+            if root == NARROW:
+                yield "Original · Planck bins", "dr3_cn_free_w", original_legac({c["target"] for _, c, _ in cells})
+                arm = "Original · fixed 15 Gyr"
+            elif root == "legac-wide-clock":
+                arm = "Wide test · fixed 15 Gyr"
             yield arm, root, cells
             if root == "jwst-fixed-clock":
                 yield "Stellar redshifts + gas velocities", root, revised_jwst(
@@ -1316,7 +1351,7 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         spectra[key] = {r.point["galaxy"]: r.meta for r in records}
         series.append(
             dict(
-                name=survey if paper and name in {root for root, _, _ in PAPER} else name,
+                name=survey if paper and name in {"dr3_cn_free_w", *(root for root, _, _ in PAPER)} else name,
                 survey=survey,
                 arm=arm,
                 id=key,

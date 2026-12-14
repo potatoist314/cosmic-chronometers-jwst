@@ -244,6 +244,47 @@ def save_target(path, arm, target, z, age, number):
     }
 
 
+def test_paper_starts_with_the_same_galaxies_on_both_original_legac_grids(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    monkeypatch.setattr(report, "PAPER", [(report.NARROW, "dr3_cn_free_age15", 2)])
+    output = tmp_path / "results"
+    first = output / report.LEGAC_PLANCK[1] / "run"
+    recovery = output / report.LEGAC_PLANCK[2] / "run"
+    fixed = output / report.NARROW / "pilot" / "run"
+
+    def write_run(folder, cells):
+        (folder / "manifest.json").write_text(json.dumps({
+            "source": {"experiment": cells, "commit": "rev"},
+            "completed_cells": [c["name"] for c in cells],
+        }))
+
+    a = save_target(first, "dr3_cn_free_w", "M1_111", .68, 5., 111)
+    b = save_target(recovery, "dr3_cn_free_w", "M2_222", .88, 4., 222)
+    write_run(first, [a, b])  # One retrieval exists only in the later batch.
+    write_run(recovery, [b])
+    write_run(fixed, [
+        save_target(fixed, "dr3_cn_free_age15", "M1_111", .68, 8., 111),
+        save_target(fixed, "dr3_cn_free_age15", "M2_222", .88, 7., 222),
+    ])
+    planck, constant = report.grouped_runs([], [], True)
+    assert [planck[0], constant[0]] == ["Original · Planck bins", "Original · fixed 15 Gyr"]
+    assert [p.parent for p, _, _ in planck[2]] == [first, recovery]
+    assert [c["target"] for _, c, _ in planck[2]] == [c["target"] for _, c, _ in constant[2]]
+    with pytest.raises(ValueError, match="same targets"):
+        report.original_legac({"M1_111", "M3_333"})
+
+
+@pytest.mark.parametrize("ratios, description", [(2, "mean of adjacent edge rates"), (1, "one rate per bin")])
+def test_sfh_rate_count_from_posterior(tmp_path, ratios, description):
+    cell = save_target(tmp_path, "sample", "a", .68, 5., 111)
+    with h5py.File(tmp_path / "fits/sample/111-a" / report.POSTERIOR, "r+") as saved:
+        saved["samples/logsfr_ratios"] = np.ones((2, ratios))
+    record = report.read_fit(tmp_path / "manifest.json", cell, "rev", tmp_path)
+    settings, _ = report.describe([record], {"slope": None}, {})
+    text = next(r["value"] for g in settings for r in g["rows"] if r["label"] == "Star formation")
+    assert f"{ratios} rate ratios, {description}" in text
+
+
 def test_manifest_to_self_contained_viewer(tmp_path):
     path = tmp_path / "source"
     cells = [

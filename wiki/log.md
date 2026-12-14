@@ -1832,3 +1832,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer reports the fraction of each band fitted per galaxy. The LEGA-C comparison with Bevacqua et al. uses the redshift interval and availability of the two published DR3 measurements.
+
+## [2026-12-14] codebase | Original LEGA-C clocks
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The paper viewer compares the original Planck and fixed 15 Gyr fits on identical galaxy IDs before the wide-window experiment.
