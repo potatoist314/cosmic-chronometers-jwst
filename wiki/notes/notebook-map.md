@@ -285,7 +285,9 @@ age, feh, afe, cfe, nfe, sigma = solutions[0]["parameters"]
 
 The predictor interpolates between two neighbouring library ages in Gyr. The fixed grid must cover the full age cell above the limit. For a 15 Gyr upper limit the grid extends to 18 Gyr. For a 5 Gyr limit it extends to 5.8 Gyr. No distance or mass measurement enters this diagnostic.
 
-At each trial the fit solves for the polynomial and the non-negative line fluxes. The gas columns have fixed profiles. The abundances are in dex and the dispersion is in km/s. Iron stops at +0.25 dex to avoid unsupported interpolation. Both starting points return a solution and the lower residual comes first. The fitted age refers to one population. It can differ from the mass-weighted age of an extended history.
+At each trial the fit solves for the polynomial and the non-negative line fluxes. The gas columns have fixed profiles. The abundances are in dex and the dispersion is in km/s. Iron stops at +0.25 dex to avoid unsupported interpolation.
+
+Both starting points return a solution and the lower residual comes first. The fitted age refers to one population. It can differ from the mass-weighted age of an extended history.
 
 </details>
 
