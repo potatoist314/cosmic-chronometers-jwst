@@ -348,6 +348,33 @@ We also test a correction to the mean predicted spectrum, following the use of a
 
 The full correction is too large for LEGA-C. We reserve the 36 test galaxies and use the other 311 to regress the median LEGA-C residual on $r$, with zero intercept. The coefficient is 0.484 over 413 intervals. In the 358 intervals with at least ten test spectra, the original root mean square of 1.62 per cent becomes 1.26 per cent with this coefficient and 1.91 per cent with coefficient one. The scale of a common residual need not be the same in two surveys.
 
+\subsection{Can the two SDSS windows be reconciled?}
+\label{sec:repair}
+
+We test two changes separately on the first ten SDSS controls. One applies the signed correction of Section~\ref{sec:residuals}. The other keeps the observed spectrum unchanged and replaces four abundance priors. From the posterior medians of the 441 training galaxies we take the mean and sample standard deviation of each abundance. The resulting Gaussian priors are independent and truncated to the original limits. Their centres and widths in dex are $(-0.051,0.059)$ in $\feh$, $(+0.286,0.059)$ in $\afe$, $(+0.226,0.050)$ in $\cfe$ and $(+0.282,0.103)$ in $\nfe$. The scatter includes measurement errors. Neither test uses the redshift slope or any age to set the correction.
+
+\begin{table}
+\centering
+\caption{Mean absolute differences between fits of the same ten SDSS spectra in the two LEGA-C windows. The final columns compare each age with the original full SDSS fit. Ages are in Gyr and abundances in dex.}
+\label{tab:repair}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lrrrrr}
+\hline
+Change & Age & $\feh$ & $\afe$ & Low--full & High--full \\
+\hline
+None & 2.59 & 0.296 & 0.214 & 1.62 & 1.39 \\
+Spectrum & 0.75 & 0.067 & 0.078 & 0.95 & 1.26 \\
+Priors & 0.55 & 0.097 & 0.037 & 2.19 & 2.16 \\
+\hline
+\end{tabular}
+\end{table}
+
+The correction to the spectrum moves both estimates towards each other. The age in the low window increases by a median 0.87\,Gyr and in the high window it decreases by 1.52\,Gyr. The signed mean difference falls in magnitude from $-2.59\pm0.34$ to $-0.12\pm0.32$\,Gyr. The mean absolute difference decreases by $1.84\pm0.46$\,Gyr. In the high window the median paired changes of $\feh$ and $\afe$ are $+0.305$ and $+0.222$\,dex.
+
+The abundance priors reduce the absolute difference by $2.04\pm0.39$\,Gyr, yet both ages now agree less well with the full spectrum (Table~\ref{tab:repair}). The high window gives a lower iron abundance than the low window in every galaxy. The median change of log evidence on replacing the priors is $+4.82$ in the low window and $-6.43$ in the high window. Thus closer agreement between the two restricted fits need not imply closer agreement with the full spectrum.
+
+
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
 
