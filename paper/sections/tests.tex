@@ -502,6 +502,20 @@ We next allow the spectral changes associated with a shift in age, iron, $\afe$,
 
 The gain ranges from 19.6 to 21.6 percentage points across all nine combinations of $\log_{10}(t/\mathrm{yr})=9.60,9.95,10.10$ and $\log_{10}(Z/Z_\odot)=-0.25,0,0.25$ for the library ratio. Repeating the full comparison separately below and above the median training redshift gives gains of 23.5 and 15.7 points. Replacing $D$ with the difference between the two C3K models at solar abundance gives a gain of only 0.6 points. Thus part of the mismatch follows the choice of stellar spectra even after fitting abundance responses. A change of library alone leaves much of the mismatch unexplained.
 
+\subsubsection{Does a stellar spectrum show the same residual?}
+\label{sec:solar}
+
+A stellar observation allows us to test for the same pattern without fitting a galaxy history. We use the normalized visible solar flux from the \href{https://www.astro.physik.uni-goettingen.de/research/flux_atlas/}{IAG atlas} \citep{Reiners2016}. We compare it with two stellar spectra from the \textsc{FSPS} distribution, C3K and MILES. We use each library's solar composition and interpolate in $\log T_{\rm eff}$ and $\log g$ at $5772$\,K and 4.438 in cgs units \citep{Prsa2016}.\footnote{We use the \href{https://github.com/cconroy20/fsps/blob/82a873508d500ca353bbb922459bf928498f7a72/src/sps_vars.f90\#L258-L266}{solar compositions} and the \href{https://github.com/cconroy20/fsps/blob/82a873508d500ca353bbb922459bf928498f7a72/src/getspec.f90\#L153-L192}{bilinear interpolation} in \textsc{FSPS}.} We use the distributed stellar tables as a test of library differences. Their C3K spectra need not be identical to the inputs to $\alpha$-MC.
+
+% IAG solar_atlas_V1_405-1065. Mean normalized flux every 0.125 Angstrom between 4050 and 6100 from 1e8/wavenumber (cm^-1). Broaden in c ln(lambda) then average ratios over 16 samples per interval as above.
+We broaden all three spectra to 292\,\kms, neglecting the initial width of the atlas, and remove a continuum of order ten from each solar to library ratio as in Section~\ref{sec:librarypattern}. We start at 4080\,\AA\ to exclude the edge of the atlas. We divide the remaining wavelengths at 4728\,\AA, the lower limit of the line-list adjustment described by \citet{Park2025}. In each region we fit one coefficient to the SDSS training residual and evaluate it on the 60 controls.
+
+From 4080 to 4728\,\AA\ the solar to C3K difference removes $31.0\pm1.4$ per cent of the squared residual in 152 intervals. From 4728 to 6000\,\AA\ it removes $1.1\pm0.4$ per cent in 311 intervals. The fitted coefficients are 0.560 and 0.141. The solar to MILES difference removes $0.6\pm0.2$ and $0.4\pm0.2$ per cent respectively. The errors resample the training and control galaxies 2000 times, holding the stellar spectra fixed.
+
+We next omit successive 64\,\AA\ blocks when estimating the coefficient in each region, retaining the original continuum fits and evaluating each block only when omitted. The reduction for C3K is 25.2 per cent on the blue side and the squared residual increases by 1.5 per cent on the red side. On the blue side the reduction ranges from 22.2 to 27.7 per cent for blocks of 128 and 32\,\AA. The agreement over the shorter wavelengths extends beyond any one of these blocks.
+
+We apply the blue coefficient to the original predictions in 4080--4728\,\AA\ using equation~(\ref{eq:qtemplate}). The mean change in $Q$ is $-0.077\pm0.007$ in the SDSS controls, $-0.058\pm0.004$ in the 185 independent GAMA spectra and $-0.034\pm0.006$ in all 347 LEGA-C spectra. In the 57 JWST spectra with revised velocities $Q$ increases by $0.010\pm0.003$. The solar comparison identifies a component of the discrepancy already present for a single star. It neither isolates the atomic transitions involved nor gives a correction common to all four samples.
+
 \subsection{Can the two SDSS windows be reconciled?}
 \label{sec:repair}
 
@@ -587,6 +601,8 @@ We can also separate the effect of the library difference of Section~\ref{sec:li
 where $r_j$ in the denominators is the original, unfiltered residual in equation~(\ref{eq:residualtemplate}). All 563 retained residuals are non-zero. The three contributions can have opposite signs.
 
 Of the $2.584$\,Gyr change, the fitted responses contribute $1.225\pm0.070$\,Gyr, the independent component of the library difference $0.484\pm0.029$\,Gyr and the remainder $0.874\pm0.051$\,Gyr. The library component contributes $-0.0756\pm0.0028$\,dex in $\feh$ and $-0.0368\pm0.0019$\,dex in $\afe$. The errors resample the 50 test galaxies at fixed templates. Its age contribution ranges from 0.406 to 0.525\,Gyr for the nine reference populations. Retaining only C and N among the individual element responses increases this contribution to 0.682\,Gyr. The split depends on which changes in the library spectrum we permit the abundance parameters to absorb.
+
+We repeat this division of the log flux change for the solar to C3K difference of Section~\ref{sec:solar} alone, using its two fitted coefficients and setting the term to zero outside 4080--6000\,\AA. Its contribution to the change in age difference is $+0.572\pm0.036$\,Gyr, positive in 49 of the 50 galaxies. The corresponding contribution in $\feh$ is $-0.094\pm0.002$\,dex. Using one solar coefficient over the whole interval gives $+0.399\pm0.026$\,Gyr. These contributions overlap the library decomposition above. They cannot be added to it.
 
 \subsection{Defective pixels and repeat observations}
 \label{sec:repeat}
