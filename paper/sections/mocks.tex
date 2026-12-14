@@ -491,6 +491,32 @@ The solar carbon and nitrogen ratios in Table~\ref{tab:gmamix} provide a conveni
 
 We set the reference for the same 180 GAMA galaxies using the 441 SDSS training galaxies alone. We take the median of each fitted quantity without its redshift dependence. The reference age is 8.985\,Gyr, with $\feh=-0.048$, $\afe=+0.286$, $\cfe=+0.226$ and $\nfe=+0.281$\,dex. We keep the mean age fixed as $f_0$ varies by setting $T_0=(8.985\,{\rm Gyr}-f_0 T_{\rm y})/(1-f_0)$. We use the same prescription on the 60 disjoint SDSS controls, paired by redshift within that sample. The tests use the same training galaxies for the mean spectrum residual and the reference parameters. Neither an age gradient nor the test spectra set these values.
 
+% PCG64(20261213), 1000 draws. The pair intersection, native errors and velocity kernels are identical in the recovery tests. For the old-only row f is fixed to zero. In the other two rows fit the slope of f.
+\begin{table*}
+\centering
+\caption{Differential clocks with the reference population estimated from the other 441 SDSS galaxies. The first three numerical columns after $f_0$ use the observed spectra. We resample single galaxies for the wide fit and pairs for the matched fit. The rightmost columns give the recovered $B$ for three noiseless inputs on the matched pixels. The input $B$ in Gyr is given in the column heading. Each input has the same mean age and an old component with $b=16$\,Gyr. Its recent mass fraction is respectively 0, 0.005 or 0.015, independent of redshift.}
+\label{tab:ecpivot}
+\small
+\begin{tabular}{lrrrrrrr}
+\hline
+Survey & $f_0$ & $C_{\rm wide}$ & $C_{\rm matched}$ & $B_{\rm matched}$ (Gyr) & 16.00 & 15.92 & 15.76 \\
+\hline
+SDSS & 0 & $0.765\pm0.333$ & $1.079\pm0.352$ & $14.27\pm4.66$ & 15.50 & 10.00 & 2.82\\
+ & 0.005 & $0.872\pm0.355$ & $1.311\pm0.385$ & $17.34\pm5.10$ & 16.14 & 15.08 & 13.22\\
+ & 0.015 & $1.008\pm0.407$ & $1.422\pm0.434$ & $18.81\pm5.75$ & 17.74 & 16.77 & 14.83\\
+GAMA & 0 & $0.925\pm0.157$ & $0.700\pm0.186$ & $9.17\pm2.44$ & 16.08 & 9.33 & 1.74\\
+ & 0.005 & $0.877\pm0.275$ & $0.589\pm0.300$ & $7.71\pm3.92$ & 17.08 & 15.75 & 13.48\\
+ & 0.015 & $0.989\pm0.324$ & $0.687\pm0.344$ & $8.99\pm4.50$ & 19.50 & 18.19 & 15.78\\
+\hline
+\end{tabular}
+\end{table*}
+
+The matched fits use 689 wavelength cells in 30 SDSS pairs and 726 in 90 GAMA pairs. All fits in Table~\ref{tab:ecpivot} include the gradient of the SDSS residual amplitude. For $f_0=0.005$ the matched GAMA slope falls from 1.015 in Table~\ref{tab:gmamix} to 0.589. The reference age and four abundances change together. Adding a dependence on dispersion gives $0.599\pm0.300$. The fitted fraction varies from 0.36 to 0.70 per cent over the redshift range. Its gradient against $x$ is $-0.0113\pm0.0031$.
+
+We separate two changes in the GAMA measurement at this reference. Using the common wavelength cells with a single offset per wavelength reduces $C$ from 0.877 to 0.684. Comparing only within pairs reduces it further to 0.589. Omitting each pair in turn gives jackknife errors of 0.137 and 0.070 on the two changes and 0.141 on their sum. The latter change remains negative for all 90 omissions. The wide and matched results move in the opposite direction in SDSS.
+
+When the reference mixture is correct, the errors in recovered $B$ in the final three columns are all below seven per cent. Fitting a single burst to a population with 1.5 per cent young stars loses more than 80 per cent of the gradient in both surveys. With that same population and $b=0$, the single burst gives $B=-0.96$ and $-0.17$\,Gyr in SDSS and GAMA. An almost flat result on spectra of constant age can thus coexist with a very poor response to a real change in age.
+
 \subsubsection{A comparison in the published redshift intervals}
 
 We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
