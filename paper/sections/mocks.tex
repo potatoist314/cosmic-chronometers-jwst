@@ -462,3 +462,27 @@ In this calculation the young component has the same age distribution at each ob
 
 % In each survey the hosts are sorted by target identifier. Fixed and translated young components use the same additive pixel residuals as the short-burst mocks.
 We fit each spectrum twice, first as a single population and then allowing a fraction of up to ten per cent of the formed mass in a constant rate between 6.3\,Myr and 2\,Gyr. We fit the stellar velocity dispersion in both cases. The second fit uses the same eight starts with initial recent fractions of $10^{-4}$, $10^{-3}$ or $10^{-2}$ and a ninth start at the single-population solution with zero recent mass. For the mixture we report the mean age weighted by both formed masses.
+
+\begin{table*}
+\centering
+\caption{Effect of forming 0.5 per cent of the mass in young stars. The first three numerical columns use a fixed distribution of young ages. The paired response $R_{\rm age}$ should be 0.995. The fourth numerical column gives this response without noise. The next column gives the slope with both formation intervals fixed, which should be one. The last column is the mean absolute age error in Gyr for the noisy coeval input with the recent component fixed in age.}
+\label{tab:frost}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\hline
+Survey & Fit & $C_0$ & $C_1$ & $R_{\rm age}$ & $R_{\rm age}$ noiseless & Both fixed in time & Age error \\
+\hline
+SDSS & Single & $+0.211\pm0.117$ & $0.727\pm0.112$ & $0.516\pm0.034$ & 0.522 & $1.712\pm0.181$ & 3.12 \\
+ & Mixture & $+0.216\pm0.242$ & $1.043\pm0.246$ & $0.827\pm0.105$ & 1.084 & $1.163\pm0.214$ & 0.85 \\
+GAMA & Single & $-0.226\pm0.326$ & $0.328\pm0.327$ & $0.554\pm0.125$ & 0.514 & $1.004\pm0.468$ & 2.86 \\
+ & Mixture & $-0.582\pm0.560$ & $0.544\pm0.469$ & $1.126\pm0.159$ & 0.973 & $0.440\pm0.425$ & 1.25 \\
+\hline
+\end{tabular}
+\end{table*}
+
+With a single population, changing the young component from fixed ages to fixed formation times increases the fitted slope by $0.985\pm0.098$ in SDSS and $0.676\pm0.158$ in GAMA (Table~\ref{tab:frost}). The input slopes differ by only 0.005. Without noise the corresponding changes are 0.982 and 0.681. A small mass fraction can therefore alter the rate of change of the inferred age substantially while having little effect on the rate of change of the true mean age.
+
+When the recent fraction is free, its median fitted value in the noisy coeval mocks with fixed young ages is 0.491 per cent in SDSS and 0.519 per cent in GAMA. The mean absolute age error decreases by $2.27\pm0.21$ and $1.61\pm0.32$\,Gyr. The paired responses increase by $0.311\pm0.119$ and $0.572\pm0.082$. The mixture also increases the sampling errors of both slopes. In GAMA it increases the mean absolute error on the original short burst with no young stars from 0.83 to 1.22\,Gyr. A more flexible history helps when the young component is present, at a measurable cost when it is absent.
+
+On the same 20 SDSS and 22 GAMA hosts, the observed slopes from the mixture are $0.853\pm0.545$ and $0.737\pm0.866$. The median recent fractions are 1.44 and 1.70 per cent. By comparison, the constant-rate model of \citet{Salvador2020} gives 0.48--0.58 per cent in stacks of BOSS spectra at $0.35\le z\le0.60$ and $220\le\sig\le340$\,\kms. The stacks include near-ultraviolet spectroscopy. Our optical spectra probe different redshifts and use a different stellar library. The controlled recovery above does not establish that the larger fitted fractions in the observed galaxies are physical.
