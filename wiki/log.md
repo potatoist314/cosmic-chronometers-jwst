@@ -1802,3 +1802,8 @@
 - Pages include `notes/notebook-map.md` and `index.md`.
 - `match_feature_coverage` pairs spectra on redshift, catalogue dispersion and signal-to-noise in a common band without using the inferred ages.
 - Repeat fits retain both DR3 spectrum IDs. Comparisons match the galaxy ID and count matching rest-frame cells.
+
+## [2026-12-14] codebase | Velocity dispersion in simulated spectra
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The fixed dispersion used to generate a mock no longer overrides a free dispersion in the spectral profile before its first evaluation.

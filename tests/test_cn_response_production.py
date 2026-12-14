@@ -242,6 +242,7 @@ def test_pulls_use_the_likelihood_floor_before_calibration():
 
 
 def test_single_population_predictor_interpolates_mass_and_preserves_fit(monkeypatch, tmp_path):
+    from ceridwen.broadening import Kinematics
     from scripts.per_galaxy_diagnostics import single_population_predictor
 
     ns = build_model(monkeypatch, tmp_path, True, sfh_grid_age=18.0)
@@ -263,9 +264,15 @@ def test_single_population_predictor_interpolates_mass_and_preserves_fit(monkeyp
     blend = single_population_predictor(ns["ssp"], ns["spectrum_obs"], ns["cn_response"],
                                         ns["sfh_grid_cosmo"], ns["z_catalog"], ns["sigma_star"],
                                         15., recent=True)
+    # The mock generator installs a fixed width before JAX traces the profile.
+    ns["spectrum_obs"].setup_for_model(
+        model.wave, zred=ns["z_catalog"], kinematics=Kinematics(sigma_gal=200.),
+        lib_resolution=model.csp.lib_resolution,
+    )
     old = blend(np.r_[x, 0.])[0]
     young = blend(np.r_[x, 1.])[0]
     combined, gradients = blend(np.r_[x, .005])
+    assert np.std(gradients[mask, 5] / combined[mask]) > 0.
     np.testing.assert_allclose(old[mask], predict(x)[0][mask], rtol=1.e-5, atol=0.)
     np.testing.assert_allclose(combined[mask], (.995*old + .005*young)[mask], rtol=1.e-5, atol=0.)
     np.testing.assert_allclose(gradients[mask, 6], (young - old)[mask], rtol=1.e-4, atol=0.)

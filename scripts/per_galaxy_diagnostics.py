@@ -57,6 +57,7 @@ import os
 import re
 import sys
 import time
+from copy import copy
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -642,8 +643,6 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
     With recent=True the seventh parameter is the fraction of formed
     mass in a constant rate between 6.3 Myr and 2 Gyr.
     """
-    from copy import copy
-
     import jax
     import jax.numpy as jnp
     from ceridwen.broadening import Kinematics
@@ -669,11 +668,12 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
         sfh_interp="step", add_dust=False, add_diffuse_dust=False, abundance_response=copy(cn_response),
         add_dust_emission=False, add_igm=False, track_zred_age=False, cosmo=grid_cosmology, verbose=False,
     )
-    # A new basis configures its own response tables. The original fit stays usable.
+    # SedModel installs its projector on the observation. A later mock model
+    # can otherwise replace the free dispersion before the first JAX trace.
     init = dict(theta, cfe=jnp.array([0.]), nfe=jnp.array([0.]),
                 sigma_smooth=jnp.array([dispersion_kms]), logmass=jnp.array([11.]))
     model = SedModel(
-        basis, observations=[observation], free_param_init=init, zred=float(redshift),
+        basis, observations=[copy(observation)], free_param_init=init, zred=float(redshift),
         lumdist_mpc=1000., broaden_photometry=False,
         kinematics=Kinematics(sigma_gal="sigma_smooth", sigma_max=600.),
     )
@@ -736,11 +736,11 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     theta = {name: init[name] for name in ("sfh", "logzsol", "afe")}
     basis = CSPBasis_afe(
         ssp, theta=dict(lookback_time=jnp.asarray(edges), **theta), zh_const=True,
-        sfh_interp="step", add_dust=False, add_diffuse_dust=False, abundance_response=cn_response,
+        sfh_interp="step", add_dust=False, add_diffuse_dust=False, abundance_response=copy(cn_response),
         add_dust_emission=False, add_igm=False, track_zred_age=False, cosmo=grid_cosmology, verbose=False,
     )
     model = SedModel(
-        basis, observations=[observation], free_param_init=init, zred=float(redshift),
+        basis, observations=[copy(observation)], free_param_init=init, zred=float(redshift),
         lumdist_mpc=1000., broaden_photometry=False,
         kinematics=Kinematics(sigma_gal="sigma_smooth", sigma_max=float(dispersion_kms) + 25),
     )

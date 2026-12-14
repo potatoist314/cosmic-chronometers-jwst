@@ -349,6 +349,8 @@ In `scripts/per_galaxy_diagnostics.py` and `src/chronometer.py`, pass `recent=Tr
 
 Parameter zero is now the age of the main population in Gyr. Parameter six is the fraction of formed mass in the recent component. The result `age_gyr` weights both ages by formed mass. The original profile has zero recent mass and stays the default.
 
+`SedModel` configures the velocity broadening on the spectrum during setup. Both spectral diagnostics use separate copies of the observation and abundance response. Generating a mock with a fixed dispersion leaves the free dispersion in the profile unchanged, even if the first evaluation of the profile follows the simulation.
+
 </details>
 
 <details>

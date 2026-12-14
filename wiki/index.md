@@ -32,6 +32,7 @@ The differential fit uses the spectral responses of rectangular bursts to measur
 The single-population profile fits the spectrum of each object with a free continuum and non-negative emission (`notes/notebook-map.md`).
 Its optional wavelength breaks and fixed carbon and nitrogen test use the same spectral grid.
 With `recent=True` the profile includes a second component and reports the age of the combined population.
+The spectral diagnostics use independent velocity broadening when a mock and its fit share the input spectrum.
 The paired wavelength test uses identical rest-frame cells within each redshift pair and one intercept per pair (`notes/notebook-map.md`).
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
 The optional `sfh_recent_log10_fraction` adds a constant rate between 6.3 and 2000 Myr to that model (see `notes/model.md`).
