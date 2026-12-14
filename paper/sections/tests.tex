@@ -545,6 +545,18 @@ Here $F_i$ and $s_i$ are the native flux density and error per unit wavelength. 
 Eight pixels out of 3602 in M11\_215711 pass the survey flags but fail the additional test. One has $F_i/s_i=-108$. Removing just these eight changes the median age from 11.44 to 5.11\,Gyr. The inferred mass fraction in the last bin falls from 0.62 to 0.04. The fitted noise floor falls from 10.0 to 3.5 per cent, and the photometric $\chi^2$ per band falls from 14.5 to 1.7 with the photometry unchanged. In M11\_245864 the rejection of 21 pixels out of 3643 changes $\afe$ from 0.55 to 0.20 and the photometric $\chi^2$ per band from 48.0 to 0.79. The median age increases from 7.71 to 8.84\,Gyr in this case. A poor photometric fit can originate in the spectrum, and cleaning defective pixels does not move all ages in one direction.
 
 
+\subsubsection{Repeat spectra of the same galaxies}
+\label{sec:repeatcover}
+
+There is a direct test of the coverage effect in LEGA-C. For 60 of the 347 objects the DR3 catalogue contains a second spectrum. We identify the repeats by \texttt{OBJECT} and retain all 60. Both observations have the primary flag set and both pass the spectroscopic and morphological quality cuts. We call the spectrum in the original selection A and the other B. We use the same wide settings for both observations, retaining each observation's own redshift, dispersion prior, error spectrum and quality mask. Catalogue photometry is the same within each pair.
+
+We first compare 39 pairs. In 13 of them A covers at least half the H$\beta$ band while B covers less. In all 13, B gives an older age and a lower iron abundance. The mean differences B minus A are $+2.51\pm0.38$\,Gyr and $-0.306\pm0.034$\,dex. One age in A and nine in B exceed $\tu$. In the other 26 pairs the corresponding mean differences are $+0.14\pm0.33$\,Gyr and $-0.044\pm0.040$\,dex. We resample galaxies, keeping each pair intact.
+
+This test holds the stellar population fixed. Several properties of the measurement still change together. In the 13 pairs the red limit moves blueward by a mean $446\pm37$\,\AA, the blue limit by $149\pm42$\,\AA\ and the median signal-to-noise ratio per pixel changes by $-4.2\pm1.6$ on average. A change in the availability of H$\beta$ identifies a change of wavelength coverage. It cannot identify the contribution of that line alone.
+
+% The remaining 21 are the targets in remaining_repeat/experiment.json. Both mask sets defined from the data before the second fits. All 21 pairs changing coverage are in repeat-overlap/experiment.json.
+The remaining 21 pairs provide a separate test. Eight cross the same threshold, in the same direction as the first 13. We measure the signed age and iron differences in these eight separately. To isolate the effect of coverage we also restrict both observations of each of the $13+8$ galaxies to the common 4\,\AA\ cells of Section~\ref{sec:fixedwave}. The cells start at 3604\,\AA. We keep a median of 192 cells per pair and 2364 native pixels per exposure. We compare the signed and absolute differences before and after matching, keeping all four fits of a galaxy together in the bootstrap.
+
 \subsection{Spectra and catalogue photometry}
 \label{sec:fluxchecks}
 
