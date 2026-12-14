@@ -691,6 +691,34 @@ For each galaxy let $d_{\rm w}$ be the difference B minus A of $\log_{10}(\tmw/\
 
 We reserve all $347-60=287$ galaxies with a single spectrum for the transfer test. In those with less than half the H$\beta$ band we subtract $\delta$ from the log age and the corresponding offset from $\feh$. We compare this with using $\langle d_{\rm w}\rangle$ alone. These estimates use no external iron reference or fit to an age gradient. We resample the repeat galaxies and the single observations independently, and test the changes in age and composition against \citet{Cheng2025}.
 
+\subsubsection{The wavelength dependence of the abundance ratios}
+\label{sec:mgpairs}
+
+We split the 60 pairs according to which of two bands, H$\beta$ and Mg~$b$, crossed the half-coverage threshold (Table~\ref{tab:twobands}). We resample pairs within each group 10\,000 times.
+
+% All 60 DR3 OBJECT pairs. PCG64(20261213) in each group. The feature windows are those of Table~\ref{tab:bands}. Use stored posterior medians from wide15 on each side.
+\begin{table}
+\centering
+\caption{Mean change between exposures of the same galaxy in age (Gyr), iron and $\alpha$ enhancement (dex). Each difference is the fit with less coverage of the indicated bands minus the fit with more. When neither band crosses the threshold we use B minus A.}
+\label{tab:twobands}
+\small
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Band & $N$ & $\Delta\tmw$ & $\Delta\feh$ & $\Delta\afe$\\
+\hline
+H$\beta$ & 17 & $+2.47\pm0.40$ & $-0.281\pm0.039$ & $+0.153\pm0.040$\\
+Mg~$b$ & 26 & $+0.18\pm0.30$ & $-0.136\pm0.027$ & $-0.240\pm0.035$\\
+Both & 4 & $+2.15\pm0.37$ & $-0.311\pm0.033$ & $-0.214\pm0.112$\\
+Neither & 13 & $+0.28\pm0.41$ & $+0.006\pm0.051$ & $-0.054\pm0.046$\\
+\hline
+\end{tabular}
+\end{table}
+
+In the 26 pairs crossing only the Mg~$b$ threshold, H$\beta$ remains at least half covered. In 24 the fit with less Mg~$b$ coverage has a lower $\afe$. The central 68 per cent intervals are disjoint in 20. Where exposure B loses Mg~$b$ the mean change B minus A is $-0.249\pm0.043$\,dex (20 galaxies). Where B gains it the change is $+0.209\pm0.048$\,dex (six galaxies). The mean loss of 381\,\AA\ at the red end prevents attribution to Mg~$b$ alone.
+
+In 15 of these pairs we can compare both fits with the same $[\mathrm{Mg/Fe}]$ from \citet{Cheng2025}. The mean absolute difference from $\afe$ grows from 0.102 to 0.342\,dex, a paired change of $+0.241\pm0.033$\,dex. All 15 published values refer to the better covered exposure. For the seven matches with $\afe$ from \citet{Borghi2022a}, the corresponding change is $+0.029\pm0.068$\,dex. A single element and the common enhancement in the stellar grid are different quantities.
+
 \subsubsection{A prediction from the fitted pixels}
 \label{sec:masktransfer}
 
