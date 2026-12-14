@@ -255,3 +255,34 @@ host_id,outcome,gpu,date,run,reason
 730954,good,RTX 5090,2026-12-14,results/jwst-fixed-clock/d-test-coeval1/run/manifest.json,instance 65760121 finished 10 fits in the run
 592732,poor,RTX 5090,2026-12-14,results/gama-hunt-clock/sim-flat2/run/manifest.json,instance 65763389 worker kernel died during inference
 592732,poor,RTX 5090,2026-12-14,results/gama-hunt-clock/sim-coeval2/run/manifest.json,instance 65763900 worker kernel died during inference
+461192,good,RTX 5090,2026-12-14,results/gama-hunt-clock/swap8/run/manifest.json,instance 65758977 finished 13 fits in the run
+350561,good,RTX 5090,2026-12-14,results/legac-wide-clock/delayed-sim-coeval1/run/manifest.json,instance 65759427 finished 12 fits in the run
+505166,good,RTX 5090,2026-12-14,results/sdss-noise-clock/flat-delayed2/run/manifest.json,instance 65759577 finished 10 fits in the run
+575709,good,RTX 5090,2026-12-14,results/legac-wide-clock/part28/run/manifest.json,instance 65760479 finished 11 fits in the run
+407571,good,RTX 5090,2026-12-14,results/gama-hunt-clock/swap3/run/manifest.json,instance 65760962 finished 14 fits in the run
+719873,good,RTX 5090,2026-12-14,results/gama-hunt-clock/swap12/run/manifest.json,instance 65761705 finished 13 fits in the run
+281980,good,RTX 5090,2026-12-14,results/gama-hunt-clock/delayed-sim-flat1/run/manifest.json,instance 65761727 finished 10 fits in the run
+406325,good,RTX 5090,2026-12-14,results/sdss-noise-clock/coeval-short2/run/manifest.json,instance 65761813 finished 10 fits in the run
+303447,good,RTX 5090,2026-12-14,results/gama-hunt-clock/nouv3/run/manifest.json,instance 65761825 finished 14 fits in the run
+197906,good,RTX 5090,2026-12-14,results/gama-hunt-clock/sim-coeval1/run/manifest.json,instance 65762528 finished 10 fits in the run
+337292,good,RTX 5090,2026-12-14,results/legac-wide-clock/delayed-sim-coeval2/run/manifest.json,instance 65763190 finished 12 fits in the run
+113132,poor,RTX 5090,2026-12-14,results/legac-wide-clock/part29/run/manifest.json,instance 65763251 source upload failed or timed out
+563284,good,RTX 5090,2026-12-14,results/gama-hunt-clock/common76/run/manifest.json,instance 65763265 finished 13 fits in the run
+675190,good,RTX 5090,2026-12-14,results/gama-hunt-clock/nouv6/run/manifest.json,instance 65763268 finished 13 fits in the run
+669400,good,RTX 5090,2026-12-14,results/gama-hunt-clock/swap6/run/manifest.json,instance 65763646 finished 13 fits in the run
+514722,good,RTX 5090,2026-12-14,results/legac-wide-clock/aperture/run/manifest.json,instance 65763678 finished 4 fits in the run
+256863,good,RTX 5090,2026-12-14,results/sdss-noise-clock/legac1/run/manifest.json,instance 65763993 finished 20 fits in the run
+838970,good,RTX 5090,2026-12-14,results/jwst-fixed-clock/width18/run/manifest.json,instance 65764143 finished 18 fits in the run
+699007,good,RTX 5090,2026-12-14,results/gama-hunt-clock/sim-flat2/run/manifest.json,instance 65764175 finished 12 fits in the run
+220936,good,RTX 5090,2026-12-14,results/jwst-fixed-clock/stellar4/run/manifest.json,instance 65764502 finished 15 fits in the run
+343268,good,RTX 5090,2026-12-14,results/gama-hunt-clock/common75/run/manifest.json,instance 65764535 finished 13 fits in the run
+304426,good,RTX 5090,2026-12-14,results/gama-hunt-clock/sim-coeval2/run/manifest.json,instance 65764905 finished 12 fits in the run
+406325,good,RTX 5090,2026-12-14,results/gama-hunt-clock/common710/run/manifest.json,instance 65765042 finished 13 fits in the run
+629224,good,RTX 5090,2026-12-14,results/gama-hunt-clock/nouv10/run/manifest.json,instance 65765182 finished 13 fits in the run
+716193,good,RTX 5090,2026-12-14,results/legac-wide-clock/part29/run/manifest.json,instance 65765362 finished 11 fits in the run
+514722,good,RTX 5090,2026-12-14,results/legac-wide-clock/dedreal1/run/manifest.json,instance 65765512 finished 12 fits in the run
+197906,good,RTX 5090,2026-12-14,results/legac-wide-clock/repeat2/run/manifest.json,instance 65765590 finished 12 fits in the run
+22965,good,RTX 5090,2026-12-14,results/sdss-noise-clock/legac2/run/manifest.json,instance 65765644 finished 20 fits in the run
+627890,good,RTX 5090,2026-12-14,results/gama-hunt-clock/delayed-sim-coeval1/run/manifest.json,instance 65766303 finished 10 fits in the run
+281980,good,RTX 5090,2026-12-14,results/jwst-fixed-clock/repeat700/run/manifest.json,instance 65766310 finished 4 fits in the run
+407571,good,RTX 5090,2026-12-14,results/sdss-noise-clock/legac3/run/manifest.json,instance 65768254 finished 20 fits in the run
