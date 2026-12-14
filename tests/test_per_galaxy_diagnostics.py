@@ -70,6 +70,16 @@ class MistSupport(unittest.TestCase):
         self.assertAlmostEqual(s["retained_ess"], 0.5**2 / (0.2**2 + 0.3**2))
         self.assertAlmostEqual(s["supported_age_gyr"], 1.5)
 
+    def test_added_recent_mass_uses_the_age_interval_in_years(self):
+        galaxy = SimpleNamespace(
+            sfh_edges_gyr=np.array([0, .0063, .1, 2, 3]), log_weights=np.zeros(1),
+            samples=dict(onset_gyr=np.array([2.9]), tau_gyr=np.array([0.001]),
+                         log_recent_fraction=np.array([-2.0]),
+                         logzsol=np.array([0.0]), afe=np.array([0.3])),
+        )
+        s = pgd.mist_age_support(galaxy)
+        self.assertAlmostEqual(s["supported_age_gyr"], 0.99 * 2.5 + 0.01 * 1.00315)
+
     def test_enrichment_can_cross_the_edge_below_the_mean_limit(self):
         galaxy = SimpleNamespace(
             sfh_edges_gyr=EDGES, log_weights=np.zeros(1),

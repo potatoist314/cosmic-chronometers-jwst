@@ -46,6 +46,7 @@ LABELS = {
     "diffuse_tau_noll": r"$\tau_{\mathrm{dust}}$", "diffuse_delta": r"$\delta_{\mathrm{dust}}$",
     "diffuse_Ebump": r"$E_{\mathrm{bump}}$", "zh_beta_unit": r"$u_\beta$",
     "onset_gyr": r"$t_\mathrm{onset}$", "tau_gyr": r"$\tau_\mathrm{SFH}$",
+    "log_recent_fraction": r"$\log_{10} f_\mathrm{recent}$",
 }
 N_BOOT = 200
 PRIOR_SAMPLE_MULT = 10  # prior reference sample = this many times the dead points; keeps its own noise near the bootstrap error

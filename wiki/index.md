@@ -22,6 +22,7 @@ The measured age gradient and its prediction for a trial cosmology use the same 
 The same module checks whether the time bins can contain a short burst at a given mean age (`mass_interval_age_limit_gyr`).
 The paired wavelength test estimates a log age response to fitted iron and projects the test ages to a reference abundance (`notes/notebook-map.md`).
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
+The optional `sfh_recent_log10_fraction` adds a constant rate between 6.3 and 2000 Myr to that model (see `notes/model.md`).
 For abundance controls the notebook can set a truncated Gaussian prior per element using `abundance_normals` (see `notes/model.md`).
 Default normalisation: the order-10 calibration includes `a_0` (prior width 0.3; shape widths 0.1); no sampled `spectrum_scaling` (2026-09-22).
 Source: `notes/model.md`. Contract: `research/model-page-spec.md`.

@@ -608,6 +608,10 @@ def mist_age_support(galaxy: GalaxyResult) -> dict:
             elapsed = np.maximum(0, s["onset_gyr"][ix].reshape(-1, 1) - galaxy.sfh_edges_gyr)
             cdf = gammainc(2.0, elapsed / s["tau_gyr"][ix].reshape(-1, 1))
             rates = -np.diff(cdf) / (cdf[:, :1] * np.diff(t))
+            if "log_recent_fraction" in s:
+                fraction = 10.0 ** s["log_recent_fraction"][ix].reshape(-1, 1)
+                recent = np.diff(np.clip(t, 6.3e6, 2e9)) / ((2e9 - 6.3e6) * np.diff(t))
+                rates = (1 - fraction) * rates + fraction * recent
         ages[rows] = (rates[:n] * np.diff(t)) @ (0.5e-9 * (t[1:] + t[:-1]))
         if "zh_beta_unit" in s:
             bins = _iron_bins_fn()(rates, t, feh[ix], s["zh_beta_unit"].ravel()[ix])
@@ -754,6 +758,8 @@ def model_parameter_block(model, ssp, likelihood, settings: dict, seed: int) -> 
     sfh_transform = model.transforms.get("sfh")
     sfh_params = ("onset_gyr, tau_gyr (delayed exponential)" if "onset_gyr" in model.param_names else
                   f"logsfr_ratios[{len(model.theta_init['logsfr_ratios'])}] = log10(SFR_i / SFR_i+1)")
+    if "log_recent_fraction" in model.param_names:
+        sfh_params += ", log_recent_fraction (log10 formed mass fraction at constant SFR from 6.3 to 2000 Myr)"
     lines += [
         "Star-formation history",
         f"  form: piecewise-constant SFR ('{csp.sfh_interp}' interpolation) on {len(nodes_gyr) - 1} lookback bins; "

@@ -269,3 +269,31 @@ def test_delayed_exponential_normalization_age_and_abundances(monkeypatch, tmp_p
         metals = np.asarray(model.transforms["logzsol_bins"](params))
         np.testing.assert_allclose(mass @ 10**metals, 10**params["logzsol"][0], rtol=1e-7)
         assert np.isfinite(model.predict_jit(params)["spectrum"]).all()
+
+
+def test_delayed_with_a_small_constant_recent_component(monkeypatch, tmp_path):
+    from scipy.special import gammainc
+
+    ns = build_model(monkeypatch, tmp_path, True, target="Archive-36",
+                     data_source="jwst_ito2026", rest_range=(3604.0, 7079.3),
+                     sfh_grid_age=5.0, sfh_old_bins=[12, 49], sfh_delayed_tau_max_gyr=2.0,
+                     sfh_recent_log10_fraction=[-6.0, -1.0])
+    model = ns["joint_model"]
+    assert "log_recent_fraction" in model.param_names
+    edges = ns["lookback_template"]
+    assert 0.0063 in edges and 2.0 in edges and np.all(np.diff(edges) > 0)
+    recent = (edges[:-1] >= 0.0063) & (edges[1:] <= 2.0)
+    onset, tau = 4.5, 0.04
+    delayed = -np.diff(gammainc(2.0, np.maximum(onset - edges, 0) / tau))
+    for f in (1e-6, 0.005, 0.1):
+        params = dict(model.theta_init, onset_gyr=np.array([onset]), tau_gyr=np.array([tau]),
+                      log_recent_fraction=np.array([np.log10(f)]))
+        mass = np.asarray(model.transforms["sfh"](params)) * np.diff(edges) * 1e9
+        np.testing.assert_allclose(mass.sum(), 1.0, atol=1e-12)
+        np.testing.assert_allclose(mass[recent], f * np.diff(edges)[recent] / 1.9937, atol=1e-13)
+        np.testing.assert_allclose(mass[~recent], (1 - f) * delayed[~recent], atol=1e-12)
+        expected_age = (1 - f) * (onset - 2 * tau) + f * 1.00315
+        np.testing.assert_allclose(mass @ (edges[1:] + edges[:-1]) / 2, expected_age, atol=0.05)
+        metals = np.asarray(model.transforms["logzsol_bins"](params))
+        np.testing.assert_allclose(mass @ 10**metals, 10**params["logzsol"][0], rtol=1e-7)
+        assert np.isfinite(model.predict_jit(params)["photometry"]).all()

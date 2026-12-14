@@ -1741,3 +1741,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The paired wavelength calculation in `src/chronometer.py` uses ages and iron measurements on two wavelength intervals. It has no redshift or cosmology input.
+
+## [2026-12-14] codebase | A recent component in delayed histories
+
+- Pages include `notes/model.md` and `index.md`.
+- The optional constant component enters the total formed mass, enrichment, ages and stellar grid support check.
