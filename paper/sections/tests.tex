@@ -410,6 +410,43 @@ As a check for redshift dependence, we estimate $r_j$ separately on either side 
 
 The full correction is too large for LEGA-C. We reserve the 36 test galaxies and use the other 311 to regress the median LEGA-C residual on $r$, with zero intercept. The coefficient is 0.484 over 413 intervals. In the 358 intervals with at least ten test spectra, the original root mean square of 1.62 per cent becomes 1.26 per cent with this coefficient and 1.91 per cent with coefficient one. The scale of a common residual need not be the same in two surveys.
 
+The training and control residuals correlate at 0.964 over the 563 intervals. In the controls the root mean square of the median fractional residual is 2.91 per cent over the 252 intervals below 4728\,\AA\ and 1.29 per cent over the 311 above. The division is the short-wavelength limit of the line-list calibration described by \citet{Park2025}. The residuals also vary within these two ranges. For example, they give 2.18 per cent between 4728 and 4884\,\AA\ and 0.83 per cent between 5295 and 6000\,\AA. The test cannot isolate the effect of the line list.
+
+\subsubsection{In which frame does the mismatch repeat?}
+\label{sec:rframe}
+
+We repeat equation~(\ref{eq:residualtemplate}) on the same pixels in intervals of 4\,\AA\ in the \emph{observed} frame, starting at 3600\,\AA. In both cases we restrict the data to 3604--6000\,\AA\ in the rest frame. This tests whether a pattern fixed in observed wavelength predicts the residuals of other galaxies. We keep the original predictions $\widehat F$ fixed. For each galaxy we measure
+\begin{equation}
+ Q_i(a)=\frac{1}{N_i}\sum_k
+ \left[\frac{F_{ik}-(1+a r_{j(k)})\widehat F_{ik}}{s_{ik}}\right]^2 ,
+ \label{eq:qtemplate}
+\end{equation}
+where $s$ is the statistical error and $j(k)$ assigns pixel $k$ to an interval in the chosen frame. This is also the score after dividing the observed flux and error by $1+a r_{j(k)}$. No pixel is used to determine its own correction.
+
+Of 122\,472 fitted pixels in the controls, 121\,818 have at least 50 training galaxies in the corresponding interval in both frames. On these same pixels the mean $Q_i$ is 1.056 without a correction. For $a=1$ it is 1.057 in the observed frame and 0.902 in the rest frame. All 60 galaxies favour the rest frame. The mean difference in $\sqrt{Q_i}$ is $0.080\pm0.006$. Repeating the comparison with 5 or 6\,\AA\ intervals in the observed frame still favours the rest frame in all 60 cases. A multiplicative error common to the observed spectra at fixed observed wavelength cannot account for most of the improvement.
+
+\begin{table}
+\centering
+\caption{Test of the SDSS residuals on other spectra. We report the mean change in the score of equation~(\ref{eq:qtemplate}) and the number of galaxies for which it decreases. We use all fitted pixels with a measured rest-frame correction. Errors resample test galaxies at fixed correction. No population parameters are refitted in this table.}
+\label{tab:resterror}
+\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lrrcr}
+\hline
+Sample & $a$ & $\langle Q(0)\rangle$ & $\langle Q(a)-Q(0)\rangle$ & Improved \\
+\hline
+SDSS   & 1 & 1.057 & $-0.154\pm0.010$ & 60/60 \\
+GAMA   & 1 & 1.002 & $-0.111\pm0.007$ & 184/185 \\
+LEGA-C & 1 & 2.008 & $+0.026\pm0.019$ & 19/36 \\
+LEGA-C & 0.484 & 2.008 & $-0.054\pm0.009$ & 35/36 \\
+JWST   & 1 & 0.927 & $-0.012\pm0.004$ & 37/57 \\
+JWST, revised & 1 & 0.857 & $-0.014\pm0.005$ & 35/57 \\
+\hline
+\end{tabular}
+\end{table}
+
+The largest improvements occur in the two selections with SDSS spectroscopy (Table~\ref{tab:resterror}). We exclude all five shared spectra from GAMA. For LEGA-C we use the 36 galaxies excluded from the determination of $a$. In JWST we test both the original predictions and those with revised stellar and gas velocities (Table~\ref{tab:kinclock}). Correcting the mean spectrum has a smaller effect there. Equation~(\ref{eq:qtemplate}) tests the repeatability of a residual. The following refits test the response of age and composition.
+
 \subsection{Can the two SDSS windows be reconciled?}
 \label{sec:repair}
 
