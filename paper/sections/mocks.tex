@@ -538,6 +538,35 @@ When the reference mixture is correct, the errors in recovered $B$ in the final 
 
 We repeat the split of Section~\ref{sec:magphys} on the 189 galaxies with catalogue ages. For the first and third intervals of \citet{Hunt2026} we replace the continuous coordinate by $+1/2$ and $-1/2$, respectively. The coefficient then measures the age difference between the two groups directly from the spectra. The burst alone gives $2.79\pm0.59$\,Gyr below or at the median dispersion and $1.79\pm0.54$\,Gyr above it. The reference intervals are 2.07 and 1.93\,Gyr. Allowing a recent component with a free change in $f$ gives $3.55\pm1.02$ and $2.24\pm0.76$\,Gyr. These are changes in a common reference spectrum, whereas Section~\ref{sec:magphys} compares medians of individual ages.
 
+\subsection{The SDSS gradient with a reference from GAMA}
+\label{sec:gxsdss}
+
+% GAMA hunt15 with the g correction for hunt-143600. Exclude by SDSS bestObjID or by plate, MJD and fibre. Both give the same five objects.
+We reverse the roles of the two selections. The 185 GAMA galaxies outside the SDSS sample supply the reference population and the spectrum of residuals. Both selections have SDSS spectroscopy. The median reference age is 9.187\,Gyr. The medians of $\feh$, $\afe$, $\cfe$ and $\nfe$ are $-0.026$, $+0.252$, $+0.210$ and $+0.237$\,dex. We estimate $r_j$ as in equation~(\ref{eq:residualtemplate}), using the 546 cells between 3604 and 6000\,\AA\ with at least 50 contributors. Neither the redshifts nor the ages of the 501 test galaxies enter these reference values.
+
+% 501 spectra in target order, fixed masks, no photometry. burst_spectral_responses with age (9.18735058 - 1.00315 f)/(1-f), duration 0.5 Gyr. PCG64(20261213) and 1000 draws.
+We fit the change in the spectra of all 501 SDSS galaxies. We use both the wide spectra and the common cells of Section~\ref{sec:fixedwave}. Each of the 249 pairs and one triple has 539--664 common cells of width 4\,\AA\ between 4030 and 6866\,\AA. We retain 689 cells represented in at least 101 galaxies. The matched fits allow a different constant residual in each group and cell. They also allow the amplitude of the GAMA residual to vary with redshift. We resample the groups 1000 times. The errors condition on the reference spectrum.
+
+\begin{table*}
+\centering
+\caption{Differential SDSS ages with the reference from GAMA. The first two slopes use the wide and matched spectra. The next slope adds a dependence on catalogue dispersion to the matched fit. The measured $B$ in Gyr uses the matched spectra without the dispersion term. Its reference prediction is 13.25\,Gyr. The last three columns give the recovered $B$ for the noiseless inputs of Table~\ref{tab:ecpivot}, with the mean age and composition now set by GAMA.}
+\label{tab:gxsdss}
+\small
+\begin{tabular}{lrrrrrrr}
+\hline
+$f_0$ & $C_{\rm wide}$ & $C_{\rm matched}$ & $C_{\rm matched,\sig}$ & $B_{\rm matched}$ (Gyr) & 16.00 & 15.92 & 15.76 \\
+\hline
+0     & $0.787\pm0.107$ & $0.887\pm0.117$ & $1.051\pm0.125$ & $11.75\pm1.55$ & 15.18 &  9.72 &  2.66 \\
+0.005 & $0.826\pm0.126$ & $0.924\pm0.139$ & $1.098\pm0.138$ & $12.24\pm1.84$ & 16.52 & 15.48 & 13.62 \\
+0.015 & $1.023\pm0.157$ & $1.093\pm0.171$ & $1.336\pm0.167$ & $14.48\pm2.26$ & 19.64 & 18.67 & 16.60 \\
+\hline
+\end{tabular}
+\end{table*}
+
+At $f_0=0.005$ the matched gradient of mean age against $-\ln(1+z)$ is $12.24\pm1.84$\,Gyr. The fitted recent fraction varies from 0.37 to 0.62 per cent. The gradients of $\feh$ and $\afe$ against the same coordinate are $+0.176\pm0.050$ and $+0.015\pm0.041$\,dex. The matched slope $C=0.924\pm0.139$ rises to $0.979\pm0.140$ without a gradient of the residual amplitude. Changing the continuum order from ten to six or fourteen gives $1.053\pm0.145$ and $0.985\pm0.148$, respectively.
+
+For the same reference and a constant input age the noiseless matched gradient vanishes. For a true $B$ of 15.92\,Gyr we recover 15.48\,Gyr. Multiplying the input spectra by $1+(1+x-\bar x)r_j$ gives 15.02\,Gyr. The largest changes come from a difference between the assumed and actual young fractions (Table~\ref{tab:gxsdss}). Even restricting the reference fraction to 0.005, a true fraction of 0.015 gives an error of 14 per cent. The SDSS sampling uncertainty alone exceeds the ten per cent target.
+
 \subsection{A nonlinear response at the JWST redshifts}
 \label{sec:jnresponse}
 
