@@ -466,6 +466,20 @@ The full correction is too large for LEGA-C. We reserve the 36 test galaxies and
 
 The training and control residuals correlate at 0.964 over the 563 intervals. In the controls the root mean square of the median fractional residual is 2.91 per cent over the 252 intervals below 4728\,\AA\ and 1.29 per cent over the 311 above. The division is the short-wavelength limit of the line-list calibration described by \citet{Park2025}. The residuals also vary within these two ranges. For example, they give 2.18 per cent between 4728 and 4884\,\AA\ and 0.83 per cent between 5295 and 6000\,\AA. The test cannot isolate the effect of the line list.
 
+\subsubsection{Predicting a second SDSS observation}
+\label{sec:srepeat}
+
+% DR17 CAS, SpecObjAll on bestObjID of the 501 SDSS spectra. survey=sdss, run2d=26, class=GALAXY, zWarning=0, sciencePrimary=0. SAS /dr17/sdss/spectro/redux/26/spectra/lite/. Average visits within target, then resample connected components of the target--plate graph, PCG64(20261213).
+For 62 of the 501 galaxies we find 82 further spectra from the original SDSS spectrographs \citep{Abdurrouf2022}. We use \href{https://www.sdss4.org/dr17/help/faq/}{\texttt{SpecObjAll}} with the same \href{https://www.sdss4.org/dr17/algorithms/match/}{\texttt{bestObjID}}, survey \texttt{sdss}, reduction 26, galaxy classification and zero redshift warning. No pair shares an exposure identifier. All separations are below 0.16\,arcsec and all redshifts agree within 0.00038. We match the fitted pixels of the primary to valid pixels of the repeat on the native logarithmic grid. This gives 2459--2763 common pixels per comparison. We average the repeat measurements for each galaxy. We then resample the 44 groups connected by plate number, keeping galaxies observed on a common plate together.
+
+For each pair we exclude both plate numbers from the 441 training galaxies in equation~(\ref{eq:residualtemplate}), leaving 433--441 training spectra. We use the full fit of the primary to predict the repeat. We return the prediction to the original flux units and fit only a multiplicative Chebyshev polynomial of order ten to the repeat. We compare the primary prediction with the same prediction multiplied by $1+r_j$, fitting the polynomial in each case. We use the statistical errors of the repeat and divide the resulting $\chi^2$ by the number of common pixels less 11. This score falls in all 82 comparisons. Its mean falls from $1.075\pm0.021$ to $1.009\pm0.023$, a paired reduction of $0.067\pm0.007$. Reversing the sign of $r_j$ increases the score in all 82. The correction predicts structure in another observation of the same galaxy without changing its fitted stellar population.
+
+We also compare the two observed spectra directly. We fit a polynomial $p$ of the same order by minimising the sum of squares of
+\begin{equation}
+ d_k=\frac{F_{1k}-p_k F_{2k}}{\sqrt{s_{1k}^2+p_k^2s_{2k}^2}} .
+\end{equation}
+The mean sum of squares per degree of freedom is $0.958\pm0.022$. Splitting at the median redshift of 0.203 gives $0.876\pm0.020$ below the median and $1.040\pm0.026$ above. The mean product of adjacent $d_k$ divided by the mean square within each pair is $0.110\pm0.005$. We exclude gaps when forming adjacent products. The repeat differences include changes in spectral resolution and calibration. A single rescaling of independent pixel errors cannot describe both their variance and their correlation.
+
 \subsubsection{In which frame does the mismatch repeat?}
 \label{sec:rframe}
 
@@ -618,6 +632,12 @@ The age comparison is less consistent. In the high-redshift window the mean abso
 We reserve the spectrum above 6000\,\AA\ for the same prediction test as in the first ten galaxies. With a fourth-order polynomial the mean squared residual per pixel for the high-redshift window decreases from 1.415 to 1.209. The reduction is $0.206\pm0.024$ and all 50 objects improve. For the low-redshift window it decreases from 1.190 to 1.177, a reduction of $0.013\pm0.004$ with 37 improvements. The difference in the two prediction scores falls by $0.193\pm0.024$. The low-redshift window retains an advantage of $0.032\pm0.009$. With polynomials of order two and six, 49 and 48 high-redshift predictions improve. The change therefore improves the prediction of spectral structure outside the fitted interval even though the comparison of absolute ages depends on the reference catalogue.
 
 After applying the correction in both windows, the mean solar residual coefficients of Section~\ref{sec:solaramplitude} are 0.029 and $-0.002$ over all 60 controls. The difference falls from $0.447\pm0.009$ to $0.031\pm0.008$.
+
+\subsubsection{The correction over the full SDSS spectrum}
+\label{sec:sfullrc}
+
+% sdss-noise-clock/full-correct10. Verify against the original age15_nad fits, including equal SFH bin edges, likelihood masks, sampler, photometry and sigma priors.
+For the first ten controls we apply the same signed correction over the full fitted interval of 3604--7079.3\,\AA. Of the 26\,746 fitted pixels, 20\,380 receive a non-zero correction. The fitted ages increase in all ten by a mean of $0.93\pm0.15$\,Gyr. The estimated slope changes from $0.70\pm0.52$ to $0.70\pm0.44$, a paired change of $-0.004\pm0.188$. The median fraction of mass above $\tu$ rises from 0.295 to 0.366. The correction can improve the prediction of a second spectrum while increasing the inferred mass at implausible ages.
 
 \subsubsection{Refitting the LEGA-C spectra}
 \label{sec:signed36}
