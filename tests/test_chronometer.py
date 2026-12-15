@@ -23,6 +23,7 @@ from src.chronometer import (
     mixture_age_gradient,
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
+    nonlinear_spectral_gradient,
     project_spectral_response,
     residual_template,
     spectral_divisor,
@@ -256,6 +257,61 @@ def test_mixture_slope_includes_changes_in_both_the_main_age_and_recent_fraction
     expected = (mean(.01) - mean(-.01)) / .02
     np.testing.assert_allclose(mixture_age_gradient(rates, mean(0), f), expected)
     np.testing.assert_array_equal(mixture_age_gradient(rates[:, :7], burst, 0.), rates[:, 0])
+
+
+def test_forward_spectra_project_on_observed_scale_after_binning():
+    wave = np.arange(3800.5, 3901.)
+    mask = (wave < 3840.) | (wave > 3849.)
+    error = np.linspace(.1, .25, len(wave))
+    star = 1. - .17 * np.exp(-.5 * ((wave - 3880.) / 3.)**2)
+    gas = np.exp(-.5 * ((wave - 3810.) / 2.)**2)[:, None]
+    edges = np.arange(3805., 3900., 5.)
+    args = error, mask, star, np.sin(wave)[:, None], gas, edges
+    observed = (1. + .2 * np.cos(wave)) * star * 2.
+    variant = star + .1 * np.sin(wave)
+    trials = [star, variant, variant * 4. + gas[:, 0]]
+    result = project_spectral_response(wave, observed, *args, order=2, trials=trials)
+    np.testing.assert_allclose(result[:, :3], project_spectral_response(wave, observed, *args, order=2))
+    np.testing.assert_allclose(result[:, 3], 0., atol=1.e-12)
+    direct = project_spectral_response(wave, variant, *args, order=2)
+    for col in (4, 5):
+        np.testing.assert_allclose(result[:, col] * direct[:, 0], direct[:, 1] * result[:, 0], atol=1.e-12)
+    np.testing.assert_array_equal(result[7], 0.)
+
+
+def test_nonlinear_clock_profiles_composition_and_brackets_the_best_slope():
+    rng = np.random.default_rng(115)
+    groups = np.repeat(np.arange(30), 2)
+    x = -np.log1p(np.linspace(.05, .35, len(groups)))[rng.permutation(len(groups))]
+    dx = (x - x.mean())[:, None]
+    sigma = rng.uniform(250., 320., len(x))
+    signal = rng.uniform(.7, 1.3, (len(x), 20))
+    baseline = signal * (rng.normal(size=(30, 20))[groups]
+                         + np.log10(sigma[:, None]) * rng.normal(size=20))
+    linear, cubic, chemistry = rng.normal(size=(3, *signal.shape))
+    grid = np.array([-4., 0., 7., 12., 16.])
+    curves = [linear * (b * dx) + cubic * (b * dx)**3 for b in grid]
+    obs = baseline + .8 * curves[2] + .2 * curves[3] - .3 * chemistry * dx
+    # The local derivative alone cannot describe a finite change in age.
+    data = np.stack([signal, obs, linear, chemistry, *curves], axis=-1)
+    data[groups < 10, :3] = 0.
+    data[:, 6] = 0.
+    options = dict(dispersion=sigma, groups=groups, draws=75, seed=20261213)
+    result = nonlinear_spectral_gradient(x, data, grid, **options)
+    np.testing.assert_allclose(result, np.tile([8., -.3], (76, 1)), atol=1.e-9)
+    data[:, :, 2] *= 100.
+    np.testing.assert_allclose(nonlinear_spectral_gradient(x, data, grid, **options), result)
+
+
+def test_nonlinear_clock_respects_grid_endpoints_without_other_gradients():
+    x = np.linspace(-1., 1., 40)
+    grid = np.array([-2., 0., 2.])
+    signal = np.ones((len(x), 2))
+    trials = [signal * (x * b)[:, None] for b in grid]
+    for truth in (-3., -.4, 0., 1.3, 4.):
+        data = np.stack([signal, signal * x[:, None] * truth, signal, *trials], axis=-1)
+        fitted = nonlinear_spectral_gradient(x, data, grid, draws=10)
+        np.testing.assert_allclose(fitted, np.clip(truth, grid.min(), grid.max()), atol=1.e-11)
 
 
 def test_spectral_clock_separates_age_chemistry_and_selection():

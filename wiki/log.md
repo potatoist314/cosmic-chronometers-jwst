@@ -1874,3 +1874,8 @@
 - The optional differential clock uses the common wavelength cells in each group. It estimates the reference age, composition and spectral residuals from separate GAMA galaxies.
 - The three expansion histories use identical groups for the SDSS spectral gradient. The matched wavelength runs have separate bookmarks for each survey.
 - The fixed-dispersion results include the gradient in Gyr and the paired change in slope for each reference population.
+
+## [2026-12-15] codebase | Finite changes in stellar age
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The nonlinear spectral fit projects each trial spectrum on the observed wavelength cells and fits the age slope together with the other stellar gradients.

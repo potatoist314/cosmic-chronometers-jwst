@@ -510,7 +510,7 @@ def single_population_profile(
 
 
 def project_spectral_response(
-    wavelength, flux, error, mask, model, derivatives, emission, edges, order=10
+    wavelength, flux, error, mask, model, derivatives, emission, edges, order=10, *, trials=None
 ) -> np.ndarray:
     """Project one native-pixel spectrum and its stellar responses onto rest bins.
 
@@ -519,6 +519,9 @@ def project_spectral_response(
     a normalization. Column 0 of the result is the fitted stellar spectrum,
     column 1 the residual and the rest the projected derivatives. Empty
     bins contain zeros. The normalization cancels a common error rescaling.
+    Optional trials are complete predicted spectra (trial, pixel), including
+    the age change at this galaxy's redshift. Each produces one more column:
+    its fractional residual against the reference on the observed flux scale.
     """
     from scipy.linalg import lstsq
 
@@ -552,10 +555,27 @@ def project_spectral_response(
     use = (index >= 0) & (index < len(edges) - 1)
     bins = index[use]
     counts = np.bincount(bins, minlength=len(edges) - 1)
-    return np.column_stack([
+    projected = np.column_stack([
         np.bincount(bins, value, minlength=len(counts)) / np.maximum(counts, 1)
         for value in values[use].T
     ])
+    if trials is None:
+        return projected
+
+    from scipy.sparse import csr_matrix
+
+    # Fit the continuum and gas separately for each trial. Take the ratio
+    # after binning, as for the observed residual and stellar signal above.
+    prediction = weight[:, None] * np.asarray(trials)[:, valid].T
+    trial_coef = lstsq(nuisance, prediction, cond=1e-9)[0]
+    stellar = nuisance[:, :order + 1] @ trial_coef[:order + 1]
+    residuals = prediction - nuisance @ trial_coef
+    aggregate = csr_matrix(
+        (np.ones(len(bins)), (bins, np.flatnonzero(use))), shape=(len(counts), len(wave))
+    )
+    total = aggregate @ stellar
+    contrast = np.divide(aggregate @ residuals, total, out=np.zeros_like(total), where=counts[:, None] > 0)
+    return np.column_stack([projected, projected[:, :1] * contrast])
 
 
 def differential_spectral_gradient(
@@ -574,6 +594,51 @@ def differential_spectral_gradient(
     """
     from scipy.linalg import lstsq
 
+    data = np.asarray(spectra, dtype=float)
+    trends = _spectral_trends(coordinate, data, data.shape[2] - 2, dispersion, groups, draws, seed)
+    return np.stack([lstsq(v[:, 1:], v[:, 0], cond=1e-9)[0] for block in trends for v in block])
+
+
+def nonlinear_spectral_gradient(
+    coordinate, spectra, trial_slopes, *, dispersion=None, groups=None, draws=0, seed=20261213
+) -> np.ndarray:
+    """Fit the burst-age gradient from spectra at trial slopes, profiling nuisance trends.
+
+    Supply the output of project_spectral_response for each galaxy. The
+    last columns must correspond to the increasing trial_slopes. For trial
+    b, predict the burst at age A + b * (coordinate - mean(coordinate)).
+    Column two contains the unused linear age derivative. The remaining
+    derivatives describe composition, velocities and any other nuisance terms.
+    Return the slopes in the same order as differential_spectral_gradient.
+    """
+    from scipy.linalg import lstsq
+
+    data = np.asarray(spectra, dtype=float)
+    grid = np.asarray(trial_slopes, dtype=float)
+    n_deriv = data.shape[2] - 2 - len(grid)
+    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed)
+    out = []
+    for block in trends:
+        for v in block:
+            nuisance = v[:, 2:1 + n_deriv]
+            differences = v[:, :1] - v[:, 1 + n_deriv:]
+            coeff = lstsq(nuisance, differences, cond=1e-9)[0]
+            residual = differences - nuisance @ coeff
+            # Profiling is a linear projection. The closest point on each
+            # segment therefore also interpolates the fitted nuisance slopes.
+            start = residual[:, :-1]
+            step = np.diff(residual, axis=1)
+            norm = np.sum(step**2, axis=0)
+            frac = np.divide(-np.sum(step * start, axis=0), norm, out=np.zeros_like(norm), where=norm > 0)
+            frac = np.clip(frac, 0., 1.)
+            best = np.argmin(np.sum((start + step * frac)**2, axis=0))
+            params = np.vstack([grid, coeff])
+            out.append(params[:, best] * (1. - frac[best]) + params[:, best + 1] * frac[best])
+    return np.stack(out)
+
+
+def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed):
+    """Yield projected changes in wavelength cells, one block of resamples at a time."""
     x = np.asarray(coordinate, dtype=float)
     x = (x - x.mean())[:, None]
     n = len(x)
@@ -581,7 +646,6 @@ def differential_spectral_gradient(
     if dispersion is not None:
         s = np.log10(np.asarray(dispersion, dtype=float))[:, None]
         s -= s.mean()
-    data = np.asarray(spectra, dtype=float)
     a = data[:, :, 0]
     # Compress to cross products before resampling. At each wavelength
     # the three design columns are a, a*s, a*x.
@@ -605,7 +669,8 @@ def differential_spectral_gradient(
             s = within(s)
     moments = np.stack([w, w * s, w * s**2, w * x, w * x * s, w * x**2], axis=2)
     rhs = data[:, :, 1:].copy()
-    rhs[:, :, 1:] *= pivot_offset[:, :, None]
+    # Trial spectra already include the shift from the common reference age.
+    rhs[:, :, 1:1 + n_deriv] *= pivot_offset[:, :, None]
     rhs *= a[:, :, None]
     cross = np.concatenate([moments, rhs, rhs * s[:, :, None], rhs * x[:, :, None]], axis=2)
     products = cross.reshape(n, -1)
@@ -620,7 +685,6 @@ def differential_spectral_gradient(
         for i, sample in enumerate(indices, start=1):
             counts[i] = np.bincount(sample, minlength=n)
 
-    out = []
     for start in range(0, len(counts), 64):
         block = (counts[start:start + 64] @ products).reshape(-1, *cross.shape[1:])
         w0, ws, wss, wx, wxs, wxx = np.moveaxis(block[:, :, :6], 2, 0)
@@ -632,9 +696,7 @@ def differential_spectral_gradient(
         trend = bx - bs * slope[:, :, None] - b * intercept[:, :, None]
         trend /= np.sqrt(np.maximum(power, 1e-10))[:, :, None]
         trend[power <= 1e-10] = 0
-        for value in trend:
-            out.append(lstsq(value[:, 1:], value[:, 0], cond=1e-9)[0])
-    return np.stack(out)
+        yield trend
 
 
 def mixture_age_gradient(gradients, mean_age_gyr, recent_fraction):

@@ -699,7 +699,8 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
 
 
 def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, redshift,
-                             dispersion_kms, rest_wave, references, *, recent_fractions=None):
+                             dispersion_kms, rest_wave, references, *, recent_fractions=None,
+                             derivative_count=None):
     """Ceridwen spectra and local derivatives on the observed pixels.
 
     Each reference is (age Gyr, width Gyr, Fe/H, alpha/Fe, C/Fe, N/Fe).
@@ -709,6 +710,8 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     Optional recent_fractions gives one formed mass fraction per reference
     (or a common scalar) between 6.3 Myr and 2 Gyr at constant rate. This
     appends the derivative with respect to that fraction at fixed burst age.
+    Set derivative_count to the number of leading references that need
+    derivatives. Subsequent trials return (spectrum, None) on the same grid.
     """
     import jax
     import jax.numpy as jnp
@@ -719,11 +722,19 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
 
     variants, widths, fractions = [], [], []
     count = 13 if recent_fractions is None else 15
+    if derivative_count is None:
+        derivative_count = len(references)
     if recent_fractions is not None:
         recent_fractions = np.broadcast_to(recent_fractions, (len(references),))
     for i, (age, width, feh, afe, cfe, nfe) in enumerate(references):
         step = 0.2 if age <= 1 else 0.5 if age <= 3 else 1.0
         center = np.array([age, feh, afe, cfe, nfe, float(dispersion_kms)])
+        if i >= derivative_count:
+            variants.append(center)
+            widths.append(width)
+            if recent_fractions is not None:
+                fractions.append(recent_fractions[i])
+            continue
         delta = np.diag([step, 0.1, 0.1, 0.1, 0.1, 20.0])
         variants.extend(np.vstack([center, center + delta, center - delta]))
         widths.extend([width] * count)
@@ -763,8 +774,9 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     )
     flux = np.asarray(jax.jit(jax.vmap(lambda row: model.predict(row)["spectrum"]))(batch))
     responses = []
-    flux = flux.reshape(-1, count, len(rest_wave))
-    for i, (param, prediction) in enumerate(zip(pars.reshape(-1, count, 6), flux)):
+    split = derivative_count * count
+    references_flux = flux[:split].reshape(-1, count, len(rest_wave))
+    for i, (param, prediction) in enumerate(zip(pars[:split].reshape(-1, count, 6), references_flux)):
         spacing = (param[1:7] - param[7:13]).diagonal()
         grad = (prediction[1:7] - prediction[7:13]) / spacing[:, None]
         reference = prediction[0]
@@ -774,6 +786,7 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
             upper, lower = fractions[i * count + 13:i * count + 15]
             columns.append((prediction[13] - prediction[14]) / (upper - lower))
         responses.append((reference, np.column_stack(columns)))
+    responses.extend((spectrum, None) for spectrum in flux[split:])
     return responses
 
 

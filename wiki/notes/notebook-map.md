@@ -341,6 +341,25 @@ For matched wavelength cells pass the same <code>groups</code> to <code>shared_s
 
 </details>
 
+<details>
+<summary>Finite changes in burst age</summary>
+
+<p>For a trial slope <code>b</code>, shift the reference burst age by <code>b * (x - x.mean())</code> in Gyr. Use the same trial slopes for each galaxy. In <code>burst_spectral_responses</code> place the reference first, followed by the trial histories. With <code>derivative_count=1</code>, the model calculates derivatives only at the reference.</p>
+
+<p>Pass the predicted spectra in slope order as <code>trials</code> to <code>project_spectral_response</code>. Each trial has a separate continuum and gas fit. The projection converts its fractional residual to the observed signal scale in each cell. Stack the results in galaxy order.</p>
+
+```python
+from src.chronometer import nonlinear_spectral_gradient
+
+rates = nonlinear_spectral_gradient(
+    x, spectra, trial_slopes, groups=groups, draws=1000
+)
+```
+
+<p>The fit removes the other stellar responses at each trial and interpolates the residuals between adjacent slopes. The first column gives the burst-age gradient. With a recent component, pass the rates to <code>mixture_age_gradient</code> to get the gradient of formed-mass age. The first row uses the whole sample.</p>
+
+</details>
+
 ## Single-population ages
 
 <details>
