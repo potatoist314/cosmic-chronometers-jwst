@@ -252,6 +252,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
 <p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits. The predictions for Planck18 and the two dark energy models use the same 250 groups as the spectral gradient.</p>
+<p>The fixed-dispersion calculation removes a trend in log catalogue dispersion in each wavelength cell. It reports the age gradient against −ln(1 + z) and the change in clock slope. The two fits use the same bootstrap groups in each draw.</p>
 
 <p><code>sdss_gradient_cells</code> projects the spectra onto common rest wavelengths within each redshift group. <code>mixture_age_gradient</code> converts changes in the main age and the recent mass fraction to a gradient of mean age. The viewer compares three reference fractions, with and without a dependence on catalogue dispersion.</p>
 

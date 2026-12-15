@@ -21,7 +21,7 @@ Intrinsic optical light-weighted ages and iron abundances use `optical_light_dra
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The viewer compares fixed-grid age gradients with the two flat dark energy models in the paper, including within matched wavelength groups.
 The offline fit viewer compares fitted wavelengths, fluxes, errors and photometry. It measures slopes within matched wavelength groups. Bookmarks retain the selected runs and section (`scripts/clock_report.py`, `notes/notebook-map.md`).
-The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). The three expansion histories use the same redshift groups.
+The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
 The paper view starts with the same 347 LEGA-C galaxies on the two original age grids, followed by the wide-window test.
 The original SDSS 50 and the independent SDSS correction sample use separate selection records.
 For fixed bins the viewer separates the age slope from changes in the oldest mass fraction and changes in the mean age of the remaining stars.

@@ -97,6 +97,15 @@ def test_spectral_gradient_uses_matched_pixels_and_the_fraction_derivative():
     assert rows[2]["value"] == "12.000 Gyr"
     expected = report.expansion_rows(z, groups)
     assert [r["value"] for r in rows[3:5]] == [r["value"].split("within groups ")[1] for r in expected[:2]]
+    for item in rows[6:8]:
+        assert "B at fixed σ = 12.000" in item["value"]
+        assert "0.000 ± 0.000" in item["value"]
+    # Impose a dispersion dependence confounded with the coordinate.
+    logs = .12 * x + .1 * np.log10(sigma)
+    spectra[0, :, :, 1] += 6 * (logs - logs.mean())[:, None] * responses[:, 0]
+    changed = report.spectral_gradient_rows(points, 10**logs, groups, spectra[:1], (0.,), 9., draws=20)
+    assert "C at fixed σ = 1.000" in changed[0]["value"]
+    assert "ΔC = -" in changed[5]["value"] and "B at fixed σ = 12.000" in changed[5]["value"]
 
 
 def test_clock_gradient_band_and_reference():

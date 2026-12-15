@@ -1498,6 +1498,11 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
     time = np.array([p["universe"] for p in points])
     x = -np.log1p(z)
     rows = []
+    changes = []
+
+    def value(samples):
+        return f"{samples[0]:.3f} ± {samples[1:].std():.3f}"
+
     for fraction, data in zip(fractions, cells, strict=True):
         # Columns 0–8 are signal, residual and seven stellar responses.
         # A single burst omits the fraction derivative but keeps the residual template.
@@ -1510,14 +1515,18 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
             estimates = differential_spectral_gradient(
                 coordinate, spectra, dispersion=sigma, groups=groups, draws=draws, seed=SEED,
             )
-            age = mixture_age_gradient(estimates, reference_age, fraction)
-            return f"{age[0]:.3f} ± {age[1:].std():.3f}"
+            return mixture_age_gradient(estimates, reference_age, fraction)
 
+        # Resample the same groups in both regressions. The covariance matters for ΔC.
+        c, fixed = fit(time), fit(time, dispersion)
         rows.append(row(f"{100 * fraction:g}% recent mass",
-                        f"C = {fit(time)} · B = {fit(x)} Gyr · C at fixed σ = {fit(time, dispersion)}"))
+                        f"C = {value(c)} · B = {value(fit(x))} Gyr · C at fixed σ = {value(fixed)}"))
+        changes.append(row(f"Fixed σ · {100 * fraction:g}% recent mass",
+                           f"ΔC = {value(fixed - c)} · B at fixed σ = {value(fit(x, dispersion))} Gyr"))
     prediction = within_group_gradient(x, time[:, None], groups)[0, 0]
     rows.append(row("Predicted B · Planck18", f"{prediction:.3f} Gyr"))
     rows.extend(expansion_rows(z, groups, within_only=True))
+    rows.extend(changes)
     rows.append(row("Sampling", f"{draws:,} resamples of {len(np.unique(groups))} groups · fixed reference · seed {SEED}"))
     return rows
 
