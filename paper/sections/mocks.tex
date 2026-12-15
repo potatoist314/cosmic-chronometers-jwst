@@ -581,6 +581,37 @@ We measure $d=-0.0144\pm0.0024$\,dex per Gyr and $b=11.57\pm1.44$\,Gyr per dex. 
 
 Applying the upper cut of 420\,\kms\ used for the new galaxies to the original 50 as well leaves 499 galaxies. The increase remains $0.158\pm0.030$. This is a sample cut. The \href{https://www.sdss4.org/dr17/algorithms/redshifts/}{DR17 velocity templates} extend to 850\,\kms. The effect depends on the age estimator. In the 499 matches of Section~\ref{sec:firefly}, the increases are $0.166\pm0.031$ with \textsc{Ceridwen} and $0.065\pm0.045$ with MILES. With ELODIE the slope decreases by $0.111\pm0.045$. We use these shifts to test sensitivity to the sample composition.
 
+\subsubsection{A recent fraction from galaxies outside the test sample}
+\label{sec:held439}
+
+We estimate the recent fraction from the primary spectra of the 62 galaxies with repeat observations (Section~\ref{sec:youngrepeat}). We then exclude these galaxies and apply the differential estimator to the other 439. We use the original fluxes in both samples. The fitted recent fraction exceeds 0.5 per cent in 61 of the 62 primary spectra. Its median is $1.41\pm0.05$ per cent. The median redshifts are 0.203 and 0.169 for the training and test sets. Giving each of the five redshift intervals the same relative weight as in the test set gives a median fraction of 1.41 per cent. Only three training galaxies have $z<0.10$.
+
+% 439 ordered by target. PCG64(20261213), 1000 common resamples within each design. No ages of test galaxies set the reference.
+We form 218 pairs and one triple from opposite redshift ranks. The groups retain 553--665 common cells. For comparison the original individual ages on these galaxies give $C=1.295\pm0.086$, or $1.293\pm0.085$ with an intercept for each group. We estimate the reference age and composition from GAMA as in Table~\ref{tab:gxsdss}. Changing only the reference recent fraction from 0.5 to 1.41 per cent raises $C$ by $0.188\pm0.035$ (Table~\ref{tab:held439}). The measured $B$ increases from $14.17\pm2.02$ to $16.66\pm2.46$\,Gyr, compared with a prediction of 13.26\,Gyr. The increase in the age gradient of the main burst alone is 2.46\,Gyr. Converting to a mass-weighted gradient adds only 0.04\,Gyr to the difference.
+
+\begin{table*}
+\centering
+\caption{Differential clock values for the same 439 SDSS galaxies. The first two rows use the GAMA reference. The last row takes the age, abundances and recent fraction from the 62 primary SDSS spectra. The template of spectral residuals comes from the 185 GAMA galaxies in all rows. Each pair of columns gives the slope before and after including the term in catalogue dispersion. Each grouping has its own matched wavelength cells. We resample the 219 groups 1000 times at fixed reference parameters.}
+\label{tab:held439}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+Reference & \multicolumn{2}{c}{Opposite redshift ranks} & \multicolumn{2}{c}{Within dispersion halves} & \multicolumn{2}{c}{Matched dispersion ranks}\\
+ & $C$ & $C_\sigma$ & $C$ & $C_\sigma$ & $C$ & $C_\sigma$\\
+\hline
+GAMA, 0.50 per cent & $1.068\pm0.152$ & $1.319\pm0.158$ & $1.156\pm0.171$ & $1.216\pm0.169$ & $1.193\pm0.157$ & $1.440\pm0.223$\\
+GAMA, 1.41 per cent & $1.256\pm0.185$ & $1.582\pm0.189$ & $1.378\pm0.204$ & $1.459\pm0.201$ & $1.417\pm0.186$ & $1.698\pm0.266$\\
+SDSS, 1.41 per cent & $1.290\pm0.174$ & $1.621\pm0.176$ & $1.474\pm0.179$ & $1.562\pm0.174$ & $1.473\pm0.159$ & $1.660\pm0.218$\\
+\hline
+\end{tabular}
+\end{table*}
+
+We also form pairs separately on each side of the median dispersion of 280.8\,\kms, following the split used by \citet{Jiao2023}. A third construction matches equal dispersion ranks between the lower and upper halves in redshift. The central galaxy joins the pair nearest in mean log dispersion. The median range of dispersion within groups falls from 28.7 to 14.7 and 9.2\,\kms, respectively. The change in $C$ with recent fraction remains $+0.223\pm0.036$ and $+0.224\pm0.032$ for these last two groupings.
+
+At $f_0=0.0141$ with the GAMA reference and opposite redshift ranks, the fitted recent mass fraction ranges from 1.02 to 1.80 per cent. The $\feh$ and $\afe$ gradients against $-\ln(1+z)$ are $+0.126\pm0.047$ and $+0.035\pm0.050$\,dex.
+
+The 62 primary spectra give a median mass-weighted age of 6.27\,Gyr and median $\feh$, $\afe$, $\cfe$ and $\nfe$ of $-0.067$, $+0.312$, $+0.215$ and $+0.276$\,dex. Using these values at fixed recent fraction changes the first estimate in the second row of Table~\ref{tab:held439} by $+0.034\pm0.076$. In the 61 matches to \textsc{Firefly}, the two-component ages have median offsets of $-1.65$ and $-3.00$\,Gyr from ELODIE and MILES, respectively. The repeat observations constrain the spectral shape more directly than the time distribution of star formation.
+
 \subsection{The same wavelength cells in LEGA-C}
 \label{sec:ldiff}
 
