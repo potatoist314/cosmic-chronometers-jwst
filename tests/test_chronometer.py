@@ -20,6 +20,7 @@ from src.chronometer import (
     hubble_uncertainty_from_age_errors,
     effective_redshift,
     inverse_variance_combine,
+    mixture_age_gradient,
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
     project_spectral_response,
@@ -239,6 +240,22 @@ def test_response_projection_removes_gas_and_error_scale():
     assert np.std(result[:, 4]) > 0.05
     scaled = project_spectral_response(wave, 3 * model, 5 * error, *args, order=1)
     np.testing.assert_allclose(result, scaled, atol=1e-12)
+
+
+def test_mixture_slope_includes_changes_in_both_the_main_age_and_recent_fraction():
+    f, burst, young = .005, 9., (.0063 + 2.) / 2
+    rates = np.zeros((3, 9))
+    rates[:, 0] = [15., 10., 0.]
+    rates[:, 7] = [0., -.02, .01]
+    rates[:, 8] = 300.  # nuisance residual amplitude
+
+    def mean(x):
+        fraction = f + rates[:, 7] * x
+        return (1 - fraction) * (burst + rates[:, 0] * x) + fraction * young
+
+    expected = (mean(.01) - mean(-.01)) / .02
+    np.testing.assert_allclose(mixture_age_gradient(rates, mean(0), f), expected)
+    np.testing.assert_array_equal(mixture_age_gradient(rates[:, :7], burst, 0.), rates[:, 0])
 
 
 def test_spectral_clock_separates_age_chemistry_and_selection():

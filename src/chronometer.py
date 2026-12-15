@@ -637,6 +637,21 @@ def differential_spectral_gradient(
     return np.stack(out)
 
 
+def mixture_age_gradient(gradients, mean_age_gyr, recent_fraction):
+    """Gradient of formed-mass age for a burst plus constant recent star formation.
+
+    Column zero is the burst-age slope. For a free recent fraction, column
+    seven is its slope in the order used by burst_spectral_responses.
+    The younger component covers 0.0063 to 2 Gyr before each observation.
+    """
+    grad = np.asarray(gradients, dtype=float)
+    if recent_fraction == 0.:
+        return grad[..., 0]
+    young = (.0063 + 2.) / 2
+    burst = (mean_age_gyr - recent_fraction * young) / (1. - recent_fraction)
+    return (1. - recent_fraction) * grad[..., 0] + (young - burst) * grad[..., 7]
+
+
 def age_change_by_likelihood_term_gyr(
     age_a_gyr: np.ndarray,
     age_b_gyr: np.ndarray,

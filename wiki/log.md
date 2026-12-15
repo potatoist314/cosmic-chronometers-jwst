@@ -1867,3 +1867,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer stores the run names, arms and selected section in the address. A bookmark can reopen a comparison after the order of the runs changes.
+
+## [2026-12-15] codebase | Differential SDSS ages
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The optional differential clock uses the common wavelength cells in each group. It estimates the reference age, composition and spectral residuals from separate GAMA galaxies.

@@ -777,6 +777,58 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     return responses
 
 
+def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fractions, residual):
+    """Project SDSS spectra on matched cells at a common, independently measured population.
+
+    The last two response columns are the recent mass fraction and the
+    amplitude of a rest-frame fractional residual. Keep the total mean age
+    fixed when moving the reference mass between the burst and recent stars.
+    """
+    import jax.numpy as jnp
+    from ceridwen import Cosmology
+    from ceridwen.broadening import Instrument
+    from ceridwen.cosmology import age_gyr
+    from ceridwen.likelihood import EmissionLineColumns
+    from ceridwen.observation import Spectrum
+    from scipy.optimize import brentq
+    from src.chronometer import project_spectral_response, spectral_divisor
+
+    data = galaxy.spec
+    kind, value, wave = data["instrument"]
+    spectrum = Spectrum(
+        wavelength=data["wavelength"], flux=data["flux"], uncertainty=data["uncertainty"],
+        mask=data["mask"], instrument=getattr(Instrument, kind)(value, wave=wave),
+        projector="chain", name="spectrum",
+    )
+    z, sigma = galaxy.z, galaxy.sigma_star_kms
+    lines = EmissionLineColumns.from_spectrum(
+        spectrum, z, sigma_gas_kms=sigma, sigma_key="sigma_smooth",
+        sps_home=str(PROJECT_ROOT / "external/fsps"),
+    )
+    gas = np.asarray(lines.columns(dict(sigma_smooth=jnp.array([sigma]), zred=jnp.array([z]))))
+    cn = copy(response)
+    cn.sigma_catalog = sigma
+    rest = data["wavelength"] / (1. + z)
+    age, *abundances = reference
+    bursts = [((age - f * 1.00315) / (1. - f), .5, *abundances) for f in recent_fractions]
+    # Ceridwen checks the last template edge even for a central difference.
+    # Use the same fixed time support as the saved fit. The predictor fixes the distance.
+    om = Cosmology.planck18().Om0
+    h0 = brentq(lambda h: float(age_gyr(z, Cosmology.flat(h, om))) - galaxy.sfh_edges_gyr[-1], 10., 200.)
+    models = burst_spectral_responses(
+        ssp, spectrum, cn, Cosmology.flat(round(h0, 4), om), z, sigma, rest, bursts,
+        recent_fractions=recent_fractions,
+    )
+    template = spectral_divisor(rest, *residual) - 1.
+    return np.stack([
+        project_spectral_response(
+            rest, data["flux"], data["uncertainty"], mask, star,
+            np.column_stack((derivatives, star * template)), gas, edges,
+        ).astype(np.float32)
+        for star, derivatives in models
+    ])
+
+
 def _light_moments(basis, luminosity):
     """Luminosity and age times luminosity per unit formed mass in each SFH bin."""
     times = np.asarray(basis.sfh_times)

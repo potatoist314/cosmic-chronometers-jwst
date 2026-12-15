@@ -25,7 +25,63 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
         str(second), "--arm", "highz", "--output", str(tmp_path),
     ])
     report.main()
-    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None)]
+    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False)]
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-gradient"])
+    report.main()
+    assert calls[-1][-1] is True
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--sdss-gradient", str(first)])
+    with pytest.raises(SystemExit):
+        report.main()
+
+
+def test_spectral_reference_excludes_a_shared_object_on_another_plate(monkeypatch):
+    sdss = [SimpleNamespace(meta={"object_id": "777"})]
+    gama = [SimpleNamespace(point={"id": "hunt-1"}), SimpleNamespace(point={"id": "hunt-2"})]
+    catalogue = [{"CATAID": "1", "sdss_bestObjID": "777"}, {"CATAID": "2", "sdss_bestObjID": "778"}]
+    monkeypatch.setattr(report, "table", lambda path: catalogue)
+    assert report.sdss_reference(sdss, gama) == gama[1:]
+
+
+def test_resolution_check_uses_retained_centres_in_the_correct_frame():
+    rest = np.array([4000., 4500., 4800., 5000.])
+    wave = 1.25 * rest
+    ssp = SimpleNamespace(ssp_wave=rest, ssp_resolution=[200., 10., 55., 150.])
+    spectrum = dict(wavelength=wave, mask=np.array([False, True, True, True]),
+                    instrument=("sigma_aa", np.ones(4), wave))
+    galaxy = SimpleNamespace(z=.25, spec=spectrum)
+    matched = np.array([False, True, True, False])
+    flag = report.sdss_resolution_flag(galaxy, ssp, matched)
+    assert "2 fitted pixels within 4800.0–5000.0 Å rest" in flag["text"]
+    assert "1 in the differential clock" in flag["text"]
+    spectrum["mask"][2:] = False
+    assert report.sdss_resolution_flag(galaxy, ssp, matched) is None
+
+
+def test_spectral_gradient_uses_matched_pixels_and_the_fraction_derivative():
+    z = np.linspace(.05, .30, 60)
+    x = -np.log1p(z)
+    points = [dict(z=redshift, universe=14. + 12. * u) for redshift, u in zip(z, x)]
+    groups = report.redshift_pairs(z)
+    rng = np.random.default_rng(137)
+    sigma = rng.uniform(250., 370., size=len(z))
+    responses = rng.normal(size=(36, 9))
+    spectra = np.zeros((2, len(z), len(responses), 11))
+    spectra[..., 0] = 1.
+    spectra[..., 2:] = responses
+    for j, f in enumerate((0., .005)):
+        young = 1.00315
+        main = (9. - f * young) / (1. - f)
+        df = -.01 if f else 0.
+        dt = (12. - (young - main) * df) / (1. - f)
+        signal = (x - x.mean())[:, None] * (dt * responses[:, 0] + df * responses[:, 7] + .4 * responses[:, 8])
+        spectra[j, :, :, 1] = signal + rng.normal(size=(30, 36))[groups]
+    spectra[:, :10, 0, 1] = 500.
+    spectra[:, 10:, 0, :] = 0.  # fewer than 20 per cent of spectra use this cell
+    rows = report.spectral_gradient_rows(points, sigma, groups, spectra, (0., .005), 9., draws=20)
+    for r in rows[:2]:
+        assert "C = 1.000" in r["value"] and "B = 12.000" in r["value"]
+        assert "C at fixed σ = 1.000" in r["value"]
+    assert rows[2]["value"] == "12.000 Gyr"
 
 
 def test_clock_gradient_band_and_reference():

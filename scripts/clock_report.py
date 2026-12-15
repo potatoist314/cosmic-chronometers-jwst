@@ -3,6 +3,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py results/.../run
     ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
     ceridwen/.venv/bin/python scripts/clock_report.py --paper
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
 
 Give manifest files, run directories or directories of split runs. Repeat --arm
@@ -42,7 +43,10 @@ from scripts.per_galaxy_diagnostics import (
     parse_prior,
     weighted_quantile,
 )
-from src.chronometer import age_gradient_gyr, model_gradient_gyr, within_group_gradient
+from src.chronometer import (
+    age_gradient_gyr, differential_spectral_gradient, fractional_residuals, mixture_age_gradient,
+    model_gradient_gyr, redshift_pairs, residual_template, shared_spectral_masks, within_group_gradient,
+)
 
 SEED = 20261213
 DRAWS = 10_000
@@ -542,6 +546,8 @@ def read_fit(manifest, cell, revision, output):
             values.update({k: float(saved[k]) for k in values.keys() & saved.keys()})
         meta.update(
             model,
+            folder=folder,
+            object_id=str(cell["target_metadata"]["object_id"]),
             arm=cell["arm"],
             revision=revision,
             edges=edges,
@@ -1473,9 +1479,133 @@ def compare(a, b, spectra=None):
     return result
 
 
-def build(inputs, output, arms=(), paper=False, sample=None):
+def sdss_reference(sdss, gama):
+    """Keep GAMA objects disjoint from SDSS even when a plate or fibre differs."""
+    shared = {fit.meta["object_id"] for fit in sdss}
+    catalogue = table(ROOT / "data/raw/gama_hunt2026/targets.csv")
+    independent = {"hunt-" + r["CATAID"] for r in catalogue if r["sdss_bestObjID"] not in shared}
+    return [fit for fit in gama if fit.point["id"] in independent]
+
+
+def spectral_gradient_rows(points, dispersion, groups, cells, fractions, reference_age, draws=1000):
+    """Measure matched spectral gradients separately from the individual age regression."""
+    z = np.array([p["z"] for p in points])
+    time = np.array([p["universe"] for p in points])
+    x = -np.log1p(z)
+    rows = []
+    for fraction, data in zip(fractions, cells, strict=True):
+        # Columns 0–8 are signal, residual and seven stellar responses.
+        # A single burst omits the fraction derivative but keeps the residual template.
+        mask = np.count_nonzero(data[:, :, 0], axis=0) >= max(5, int(np.ceil(.2 * len(z))))
+        spectra = data[:, mask]
+        if not fraction:
+            spectra = np.delete(spectra, 9, axis=2)
+
+        def fit(coordinate, sigma=None):
+            estimates = differential_spectral_gradient(
+                coordinate, spectra, dispersion=sigma, groups=groups, draws=draws, seed=SEED,
+            )
+            age = mixture_age_gradient(estimates, reference_age, fraction)
+            return f"{age[0]:.3f} ± {age[1:].std():.3f}"
+
+        rows.append(row(f"{100 * fraction:g}% recent mass",
+                        f"C = {fit(time)} · B = {fit(x)} Gyr · C at fixed σ = {fit(time, dispersion)}"))
+    prediction = within_group_gradient(x, time[:, None], groups)[0, 0]
+    rows += [
+        row("Predicted B · Planck18", f"{prediction:.3f} Gyr"),
+        row("Sampling", f"{draws:,} resamples of {len(np.unique(groups))} groups · fixed reference · seed {SEED}"),
+    ]
+    return rows
+
+
+def sdss_resolution_flag(galaxy, ssp, matched):
+    """Compare library and instrumental widths only at retained native pixel centres."""
+    from astropy.constants import c
+
+    kind, width, grid = galaxy.spec["instrument"]
+    if kind != "sigma_aa":
+        raise ValueError(f"SDSS gradient requires a tabulated Gaussian σ in Å, found {kind}")
+    wave = galaxy.spec["wavelength"]
+    rest = wave / (1. + galaxy.z)
+    library = np.interp(rest, ssp.ssp_wave, ssp.ssp_resolution) * wave / c.to_value("km/s")
+    affected = galaxy.spec["mask"] & (library >= np.interp(wave, grid, width))
+    if affected.any():
+        return dict(type="Resolution", text=(
+            f"Library σ ≥ instrument σ at {affected.sum()} fitted pixels within "
+            f"{span(rest[affected])} Å rest · {(matched & affected).sum()} in the differential clock"
+        ))
+
+
+def sdss_spectral_gradient(sdss, gama):
+    """Reproduce the paper's SDSS age gradient from spectral changes using the GAMA reference."""
+    import gc
+    import hashlib
+    import jax
+    from ceridwen.ssps import SSPDataAfe
+    from ceridwen.ssps.abundance_response import AlfCNResponse
+    from scripts.per_galaxy_diagnostics import load_galaxy, sdss_gradient_cells
+
+    jax.config.update("jax_enable_x64", True)
+    records = sorted(sdss, key=lambda r: r.point["id"])
+    training = sdss_reference(records, gama)
+    reference = np.array([
+        np.median([r.point[k] for r in training]) for k in ("age", "feh", "alpha", "cfe", "nfe")
+    ])
+
+    def pixels(record, prediction=False):
+        with h5py.File(record.meta["folder"] / DERIVED) as f:
+            s = f["spectrum"]
+            rest = s["wavelength"][:] / (1. + record.point["z"])
+            data = (rest, s["mask"][:].astype(bool))
+            return data + (s["observed"][:], s["posterior_q50"][:]) if prediction else data
+
+    training_edges = np.arange(3604., 6001., CELL_WIDTH)
+    residuals = fractional_residuals([pixels(r, True) for r in training], training_edges)
+    template, contributors = residual_template(residuals, min_count=50)
+    groups = redshift_pairs([r.point["z"] for r in records])
+    spectra = [pixels(r) for r in records]
+    edges = np.arange(4030., 6869., CELL_WIDTH)
+    masks, _ = shared_spectral_masks(spectra, groups, (edges[0], edges[-1]), CELL_WIDTH)
+    first = records[0]
+    source = json.loads(first.manifest.read_text())["source"]
+    with Path(source["grid"]).open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != source["grid_sha256"]:
+            raise ValueError("The local SDSS stellar grid differs from the fit manifest")
+    ssp = SSPDataAfe.load(source["grid"], zsun=.0185, axis_meaning="feh")
+    cn = AlfCNResponse.load(ROOT / first.settings["abundance_response"], sigma_catalog=250.)
+    fractions = (0., .005, .015)
+    dispersion, projected = [], []
+    for i, (r, mask) in enumerate(zip(records, masks, strict=True), 1):
+        galaxy = load_galaxy(r.meta["folder"])
+        if flag := sdss_resolution_flag(galaxy, ssp, mask):
+            r.point["flags"].append(flag)
+        dispersion.append(galaxy.sigma_star_kms)
+        projected.append(sdss_gradient_cells(
+            galaxy, mask, edges, ssp, cn, reference, fractions, (training_edges, template),
+        ))
+        if i % 4 == 0:
+            jax.clear_caches()
+            gc.collect()
+        if i % 25 == 0 or i == len(records):
+            print(f"Projected {i}/{len(records)} SDSS spectra", flush=True)
+    cells = np.stack(projected, axis=1)
+    counts = np.count_nonzero(cells[0, :, :, 0], axis=1)
+    rows = spectral_gradient_rows([r.point for r in records], dispersion, groups, cells, fractions, reference[0])
+    rows += [
+        row("Method", "Spectra alone · common 4 Å cells within opposite redshift ranks · order 10 continuum · free gas fluxes"),
+        row("Cells per spectrum", f"{counts.min()}–{counts.max()} within {edges[0]:g}–{edges[-1]:g} Å rest"),
+        row("Reference", f"{len(training)} separate GAMA galaxies · mean age {reference[0]:.3f} Gyr"),
+        row("[Fe/H], [α/Fe], [C/Fe], [N/Fe]", ", ".join(f"{v:+.3f}" for v in reference[1:]) + " dex"),
+        row("Formation history", "0.5 Gyr burst · recent component at constant rate from 6.3 Myr to 2 Gyr"),
+        row("Residual amplitude", f"Free gradient · {np.sum(contributors >= 50)} cells with at least 50 GAMA spectra"),
+    ]
+    return {"title": "Differential spectra", "rows": rows}
+
+
+def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False):
     series = []
     spectra = {}
+    gradient_inputs = {}
     for arm, name, cells in grouped_runs(inputs, arms, paper):
         print(f"Reading {arm} · {len(cells)} fits", flush=True)
         records = [read_fit(*cell, output) for cell in cells]
@@ -1485,6 +1615,8 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         survey = SURVEYS.get(source, source)
         stats = clock(*([p[key] for p in points] for key in ("z", "age", "universe")))
         settings, references = describe(records, stats, sample)
+        if sdss_gradient and name in {"sdss-500-2026-11-26", "gama-hunt-clock"} and arm in {"age15_nad", "hunt15"}:
+            gradient_inputs[arm] = records
         key = f"arm-{len(series) + 1}"
         spectra[key] = {r.point["galaxy"]: r.meta for r in records}
         series.append(
@@ -1502,6 +1634,9 @@ def build(inputs, output, arms=(), paper=False, sample=None):
         )
     if not series:
         raise ValueError("No completed Ceridwen fits in the selected run(s) and arm(s)")
+    if sdss_gradient:
+        sdss_run = next(s for s in series if s["origin"] == "sdss-500-2026-11-26")
+        sdss_run["settings"].append(sdss_spectral_gradient(gradient_inputs["age15_nad"], gradient_inputs["hunt15"]))
     labels = Counter((s["name"], s["arm"]) for s in series)
     output.mkdir(parents=True, exist_ok=True)
     for i, run in enumerate(series, 1):
@@ -1529,8 +1664,12 @@ def main():
     parser.add_argument("--arm", action="append", default=[], help="Arm to include. Repeat for multiple arms.")
     parser.add_argument("--output", type=Path, help="Destination directory")
     parser.add_argument("--paper", action="store_true", help="Show the paper samples before any additional runs")
+    parser.add_argument("--sdss-gradient", action="store_true",
+                        help="Recompute the differential SDSS clock using GAMA (requires --paper and the stellar grid)")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_intermixed_args()
+    if args.sdss_gradient and not args.paper:
+        parser.error("--sdss-gradient requires --paper")
     if args.paper and args.sample:
         parser.error("The paper samples have their own selection and aperture details")
     if args.paper and args.arm and not args.runs:
@@ -1543,7 +1682,8 @@ def main():
         output = ROOT / "results" / ("chronometer-results" if args.paper else "clock-comparison")
     else:
         output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
-    build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None)
+    build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None,
+          args.sdss_gradient)
 
 
 if __name__ == "__main__":

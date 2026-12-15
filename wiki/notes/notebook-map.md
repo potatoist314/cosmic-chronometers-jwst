@@ -248,7 +248,12 @@ After a successful run, <code>scripts/experiment.py</code> calls <code>scripts/c
 <pre><code>ceridwen/.venv/bin/python scripts/clock_report.py RUN
 ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
 ceridwen/.venv/bin/python scripts/clock_report.py --paper
+ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
+
+<p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits.</p>
+
+<p><code>sdss_gradient_cells</code> projects the spectra onto common rest wavelengths within each redshift group. <code>mixture_age_gradient</code> converts changes in the main age and the recent mass fraction to a gradient of mean age. The viewer compares three reference fractions, with and without a dependence on catalogue dispersion.</p>
 
 <p>The paper view starts with the original LEGA-C fits on Planck and fixed 15 Gyr bins. The two fits use identical pixels for each of the 347 galaxies within 4074.5–4666.1 Å. The Planck fits use 14 ratios between rate values at bin edges. The fixed-grid fits use 13 ratios between bin rates. The third entry shows the wide-window experiment.</p>
 
