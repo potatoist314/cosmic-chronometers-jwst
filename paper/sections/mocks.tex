@@ -577,9 +577,41 @@ A common lower limit of 250\,\kms\ does not give the same distribution of veloci
 \end{equation}
 the slope without the dispersion term satisfies $C=C_\sigma+bd$.
 
-We measure $d=-0.0144\pm0.0024$\,dex per Gyr and $b=11.57\pm1.44$\,Gyr per dex. Within this fit, the larger dispersions at high redshift raise the inferred ages there. Fixing dispersion therefore steepens the slope from $1.254\pm0.082$ to $1.420\pm0.081$, a paired increase of $0.167\pm0.031$. Using a separate intercept for each of the 250 groups in Table~\ref{tab:gxsdss} gives an increase of $0.142\pm0.034$ in the original ages. The spectral measurement in that table changes in the same direction.
+We measure $d=-0.0144\pm0.0024$\,dex per Gyr and $b=11.57\pm1.44$\,Gyr per dex. Within this fit, the larger dispersions at high redshift raise the inferred ages there. Their contribution $bd=-0.167\pm0.031$ explains the shift in Table~\ref{tab:sigmas}. Using a separate intercept for each of the 250 groups in Table~\ref{tab:gxsdss} gives an increase of $0.142\pm0.034$ in the original ages. The spectral measurement in that table changes in the same direction.
 
 Applying the upper cut of 420\,\kms\ used for the new galaxies to the original 50 as well leaves 499 galaxies. The increase remains $0.158\pm0.030$. This is a sample cut. The \href{https://www.sdss4.org/dr17/algorithms/redshifts/}{DR17 velocity templates} extend to 850\,\kms. The effect depends on the age estimator. In the 499 matches of Section~\ref{sec:firefly}, the increases are $0.166\pm0.031$ with \textsc{Ceridwen} and $0.065\pm0.045$ with MILES. With ELODIE the slope decreases by $0.111\pm0.045$. We use these shifts to test sensitivity to the sample composition.
+
+\subsection{The same wavelength cells in LEGA-C}
+\label{sec:ldiff}
+
+We return to the 347 original galaxies. Restricting the wide spectra to 4074.5--4666.1\,\AA\ recovers all 516\,058 pixels of the original fits, with identical fluxes and errors. We group the galaxies into 172 pairs and one triple by opposite redshift ranks. Applying a separate intercept per group to the original fixed-grid ages gives $C=0.979\pm0.197$. Applying the same regression to the wide ages gives $-0.438\pm0.233$. The paired change is $-1.417\pm0.230$. Regrouping the galaxies alone preserves the reversal of the gradient.
+
+We now measure the spectral gradient within these groups. We use the common complete 4\,\AA\ cells in two intervals. The narrow comparison starts at 4074.5\,\AA\ and ends at 4662.5\,\AA. It retains 457\,623 pixels in 83--133 cells per group. The wide comparison starts its cells at 3604\,\AA. It retains 861\,362 pixels in 115--289 cells per group. The first retained wavelengths range from 3604.0 to 4092.3\,\AA\ and the last from 4663.7 to 5299.9\,\AA. We fit the gradient in cells with at least 70 contributors, leaving 136 and 300 cells respectively. All fits allow changes in composition, velocity and broadening as in equation~(\ref{eq:diffspec}).
+
+For an independent reference we use the 372 other LEGA-C galaxies of Section~\ref{sec:projection}. Their median single-population age and $\feh$ from \citet{Cheng2025} are 3.012\,Gyr and $-0.089$\,dex. We use the median $[\mathrm{Mg/Fe}]$ of the 101 galaxies with a measurement, $+0.263$\,dex, as a proxy for $\afe$. These estimates specify a reference spectrum. The single-population age need not equal the mass-weighted age.
+
+\begin{table*}
+\centering
+\caption{LEGA-C spectral gradients within groups of common wavelength coverage. All reference bursts have a width of 1\,Gyr. Reference ages and $B$ are in Gyr, abundances in dex. The last two columns control for catalogue dispersion. We resample groups 1000 times, keeping the reference fixed. The predicted $B$ for these groups is 9.34\,Gyr.}
+\label{tab:lpaired}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+Reference & Age & $C_{\rm narrow}$ & $C_{\rm wide}$ & $B_{\rm narrow}$ & $C_{\rm narrow,\sig}$ & $C_{\rm wide,\sig}$\\
+\hline
+$\feh=-0.2$, $\afe=+0.2$ & 3.0 & $0.637\pm0.231$ & $0.445\pm0.182$ & $5.96\pm2.16$ & $0.844\pm0.220$ & $0.681\pm0.173$\\
+Same & 4.5 & $0.981\pm0.421$ & $0.624\pm0.312$ & $9.18\pm3.93$ & $1.433\pm0.394$ & $1.106\pm0.292$\\
+Same & 6.0 & $1.232\pm0.550$ & $0.698\pm0.406$ & $11.53\pm5.15$ & $1.901\pm0.509$ & $1.370\pm0.376$\\
+Same, enhanced C and N & 4.5 & $0.898\pm0.405$ & $0.675\pm0.308$ & $8.40\pm3.78$ & $1.326\pm0.384$ & $1.151\pm0.294$\\
+\citet{Cheng2025} & 3.012 & $0.562\pm0.188$ & $0.390\pm0.146$ & $5.26\pm1.76$ & $0.742\pm0.179$ & $0.590\pm0.139$\\
+Same, enhanced C and N & 3.012 & $0.497\pm0.171$ & $0.365\pm0.134$ & $4.65\pm1.60$ & $0.659\pm0.165$ & $0.547\pm0.130$\\
+\hline
+\end{tabular}
+\end{table*}
+
+We set $\cfe$ and $\nfe$ to zero in the reference, or to $+0.15$ and $+0.30$\,dex in the enhanced cases. With the 4.5\,Gyr reference and solar ratios for these elements the narrow gradient agrees with the original clock but has twice its sampling error. The independent reference lowers $C_{\rm narrow}$ by $0.419\pm0.236$. At this second reference, changing to the wide cells lowers the slope by $0.172\pm0.093$, whereas controlling for dispersion raises the wide slope by $0.200\pm0.065$.
+
+The numerical age response also depends on the interval over which we take the derivative. We test the reference from \citet{Cheng2025} with solar carbon and nitrogen ratios. For each galaxy we shift the centre of its reference burst by $\tu-\langle\tu\rangle$, keeping composition fixed. The resulting noiseless spectra have a unit input slope. With half-steps of 1, 0.5 and 0.25\,Gyr, the narrow fits recover 0.807, 1.037 and 1.139 respectively. The observed slopes are $0.562\pm0.188$, $0.715\pm0.241$ and $0.784\pm0.265$. At the original 1\,Gyr half-step, changing the input to a 4.5\,Gyr population of the second row of Table~\ref{tab:lpaired} reduces the recovered slope to 0.459. The inferred rate depends on both the adopted reference and the nonlinearity of the age response.
 
 \subsection{A nonlinear response at the JWST redshifts}
 \label{sec:jnresponse}
