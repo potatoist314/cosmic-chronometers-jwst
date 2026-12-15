@@ -993,6 +993,7 @@ def aperture_rows(records, source):
         image = imaging[p["id"]]
         ratio = float(image["fiberFlux_r"]) / float(image["modelFlux_r"])
         radius = float(image["petroR50_r"])
+        p["fibre_ratio"] = ratio
         p["parameters"].extend([row("SDSS imaging ID", image["objID"]),
                                 row("SDSS r · fibre / model", f"{ratio:.4f}"),
                                 row("SDSS r · Petrosian half-light radius", f"{radius:.3f}″")])
@@ -1584,6 +1585,8 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
     x = -np.log1p(z)
     rows = []
     changes = []
+    joint_controls = []
+    ratios = [p["fibre_ratio"] for p in points if "fibre_ratio" in p]
 
     def value(samples):
         return f"{samples[0]:.3f} ± {samples[1:].std():.3f}"
@@ -1596,9 +1599,9 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
         if not fraction:
             spectra = np.delete(spectra, 9, axis=2)
 
-        def fit(coordinate, sigma=None):
+        def fit(coordinate, sigma=None, aperture=None):
             estimates = differential_spectral_gradient(
-                coordinate, spectra, dispersion=sigma, groups=groups, draws=draws, seed=SEED,
+                coordinate, spectra, dispersion=sigma, aperture=aperture, groups=groups, draws=draws, seed=SEED,
             )
             return mixture_age_gradient(estimates, reference_age, fraction)
 
@@ -1608,10 +1611,17 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
                         f"C = {value(c)} · B = {value(fit(x))} Gyr · C at fixed σ = {value(fixed)}"))
         changes.append(row(f"Fixed σ · {100 * fraction:g}% recent mass",
                            f"ΔC = {value(fixed - c)} · B at fixed σ = {value(fit(x, dispersion))} Gyr"))
+        if len(ratios) == len(points):
+            both = fit(time, dispersion, ratios)
+            joint_controls.append(row(
+                f"Fixed σ and fibre ratio · {100 * fraction:g}% recent mass",
+                f"C = {value(both)} · B = {value(fit(x, dispersion, ratios))} Gyr · ΔC from fixed σ = {value(both - fixed)}",
+            ))
     prediction = within_group_gradient(x, time[:, None], groups)[0, 0]
     rows.append(row("Predicted B · Planck18", f"{prediction:.3f} Gyr"))
     rows.extend(expansion_rows(z, groups, within_only=True))
     rows.extend(changes)
+    rows.extend(joint_controls)
     rows.append(row("Sampling", f"{draws:,} resamples of {len(np.unique(groups))} groups · fixed reference · seed {SEED}"))
     return rows
 

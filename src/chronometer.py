@@ -605,14 +605,14 @@ def project_spectral_response(
 
 
 def differential_spectral_gradient(
-    coordinate, spectra, *, dispersion=None, groups=None, draws=0, seed=20261213
+    coordinate, spectra, *, dispersion=None, aperture=None, groups=None, draws=0, seed=20261213
 ) -> np.ndarray:
     """Regress spectral changes against a common coordinate, e.g. -ln(1+z).
 
     Stack project_spectral_response results as (galaxy, rest bin, column).
     At each wavelength subtract a constant fractional residual and,
-    optionally, a linear dependence on log dispersion. Regress the residual
-    trend on all the derivative trends simultaneously. If the first response
+    optionally, linear terms in log dispersion and fibre light fraction.
+    Regress the residual trend on all derivatives. If the first response
     is per Gyr, the first coefficient is in Gyr per unit coordinate.
     With groups, fit a separate fractional offset per group and wavelength.
     Row zero is the estimate. Remaining rows resample whole groups when
@@ -621,12 +621,12 @@ def differential_spectral_gradient(
     from scipy.linalg import lstsq
 
     data = np.asarray(spectra, dtype=float)
-    trends = _spectral_trends(coordinate, data, data.shape[2] - 2, dispersion, groups, draws, seed)
+    trends = _spectral_trends(coordinate, data, data.shape[2] - 2, dispersion, groups, draws, seed, aperture)
     return np.stack([lstsq(v[:, 1:], v[:, 0], cond=1e-9)[0] for block in trends for v in block])
 
 
 def nonlinear_spectral_gradient(
-    coordinate, spectra, trial_slopes, *, dispersion=None, groups=None, draws=0, seed=20261213
+    coordinate, spectra, trial_slopes, *, dispersion=None, aperture=None, groups=None, draws=0, seed=20261213
 ) -> np.ndarray:
     """Fit the burst-age gradient from spectra at trial slopes, profiling nuisance trends.
 
@@ -642,7 +642,7 @@ def nonlinear_spectral_gradient(
     data = np.asarray(spectra, dtype=float)
     grid = np.asarray(trial_slopes, dtype=float)
     n_deriv = data.shape[2] - 2 - len(grid)
-    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed)
+    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture)
     out = []
     for block in trends:
         for v in block:
@@ -663,7 +663,7 @@ def nonlinear_spectral_gradient(
     return np.stack(out)
 
 
-def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed):
+def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture=None):
     """Yield projected changes in wavelength cells, one block of resamples at a time."""
     x = np.asarray(coordinate, dtype=float)
     x = (x - x.mean())[:, None]
@@ -672,9 +672,12 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed)
     if dispersion is not None:
         s = np.log10(np.asarray(dispersion, dtype=float))[:, None]
         s -= s.mean()
+    if aperture is not None:
+        q = np.asarray(aperture, dtype=float)[:, None]
+        q = q - q.mean()
     a = data[:, :, 0]
     # Compress to cross products before resampling. At each wavelength
-    # the three design columns are a, a*s, a*x.
+    # the design columns are a, a*s, a*x and optionally a*q.
     w = a**2
     # The stellar derivatives refer to the common sample pivot. Only the
     # columns used for projection are centred within each coverage group.
@@ -693,12 +696,20 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed)
         x = within(x)
         if dispersion is not None:
             s = within(s)
-    moments = np.stack([w, w * s, w * s**2, w * x, w * x * s, w * x**2], axis=2)
+        if aperture is not None:
+            q = within(q)
+    moments = [w, w * s, w * s**2, w * x, w * x * s, w * x**2]
     rhs = data[:, :, 1:].copy()
     # Trial spectra already include the shift from the common reference age.
     rhs[:, :, 1:1 + n_deriv] *= pivot_offset[:, :, None]
     rhs *= a[:, :, None]
-    cross = np.concatenate([moments, rhs, rhs * s[:, :, None], rhs * x[:, :, None]], axis=2)
+    outcomes = [rhs, rhs * s[:, :, None], rhs * x[:, :, None]]
+    if aperture is not None:
+        moments.extend([w * q, w * s * q, w * q**2, w * x * q])
+        outcomes.append(rhs * q[:, :, None])
+    cross = np.concatenate([np.stack(moments, axis=2), *outcomes], axis=2)
+    n_moments, n_outcomes = len(moments), len(outcomes)
+    del moments, outcomes
     products = cross.reshape(n, -1)
     if groups is not None:
         n = len(labels)
@@ -715,11 +726,25 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed)
         block = (counts[start:start + 64] @ products).reshape(-1, *cross.shape[1:])
         w0, ws, wss, wx, wxs, wxx = np.moveaxis(block[:, :, :6], 2, 0)
         det = w0 * wss - ws**2
-        slope = np.divide(w0 * wxs - ws * wx, det, out=np.zeros_like(w0), where=det > 1e-12)
-        intercept = np.divide(wx - ws * slope, w0, out=np.zeros_like(w0), where=w0 > 0)
+
+        def regress(y, ys):
+            slope = np.divide(w0 * ys - ws * y, det, out=np.zeros_like(w0), where=det > 1e-12)
+            intercept = np.divide(y - ws * slope, w0, out=np.zeros_like(w0), where=w0 > 0)
+            return intercept, slope
+
+        intercept, slope = regress(wx, wxs)
         power = wxx - intercept * wx - slope * wxs
-        b, bs, bx = np.split(block[:, :, 6:], 3, axis=2)
+        b, bs, bx, *extra = np.split(block[:, :, n_moments:], n_outcomes, axis=2)
         trend = bx - bs * slope[:, :, None] - b * intercept[:, :, None]
+        if aperture is not None:
+            # Remove the part of q orthogonal to the intercept and log dispersion.
+            wq, wqs, wqq, wxq = np.moveaxis(block[:, :, 6:10], 2, 0)
+            offset, tilt = regress(wq, wqs)
+            norm = wqq - offset * wq - tilt * wqs
+            overlap = wxq - intercept * wq - slope * wqs
+            coeff = np.divide(overlap, norm, out=np.zeros_like(norm), where=norm > 1e-12)
+            power -= coeff * overlap
+            trend -= coeff[:, :, None] * (extra[0] - bs * tilt[:, :, None] - b * offset[:, :, None])
         trend /= np.sqrt(np.maximum(power, 1e-10))[:, :, None]
         trend[power <= 1e-10] = 0
         yield trend

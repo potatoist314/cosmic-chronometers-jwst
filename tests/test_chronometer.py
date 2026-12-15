@@ -360,6 +360,40 @@ def test_grouped_spectra_project_offsets_and_resample_intact_groups():
     np.testing.assert_allclose(actual, expected, atol=1.e-12)
 
 
+def test_spectral_clock_matches_direct_joint_projection_of_dispersion_and_aperture():
+    rng = np.random.default_rng(207)
+    groups = np.repeat(np.arange(21), 2)
+    x = rng.normal(size=len(groups))
+    sigma = rng.uniform(240., 340., len(x))
+    fraction = .3 + .04 * x + .3 * np.log10(sigma / 300.) + rng.normal(0., .02, len(x))
+    original = fraction.copy()
+    signal = rng.uniform(.4, 1.6, (len(x), 17))
+    signal[groups < 3, :4] = 0.
+    signal[:, 7] = 0.
+    response = rng.normal(size=(*signal.shape, 2)) * signal[:, :, None]
+    residual = signal * (rng.normal(size=(21, 17))[groups] + np.log10(sigma[:, None]) * rng.normal(size=17)
+                         + fraction[:, None] * rng.normal(size=17) + rng.normal(size=signal.shape))
+    data = np.concatenate([signal[:, :, None], residual[:, :, None], response], axis=2)
+    design = np.column_stack([np.eye(21)[groups], np.log10(sigma), fraction])
+    scores = []
+    for j, col in enumerate(signal.T):
+        nuisance = design * col[:, None]
+        direction = x * col
+        direction -= nuisance @ np.linalg.lstsq(nuisance, direction, rcond=None)[0]
+        if np.linalg.norm(direction) == 0.:
+            continue
+        direction /= np.linalg.norm(direction)
+        scores.append(direction @ np.column_stack([residual[:, j], response[:, j] * (x - x.mean())[:, None]]))
+    scores = np.array(scores)
+    expected = np.linalg.lstsq(scores[:, 1:], scores[:, 0], rcond=None)[0]
+    options = dict(groups=groups, dispersion=sigma, draws=20)
+    actual = differential_spectral_gradient(x, data, aperture=fraction, **options)
+    np.testing.assert_allclose(actual[0], expected, atol=1.e-10)
+    np.testing.assert_array_equal(fraction, original)
+    redundant = differential_spectral_gradient(x, data, aperture=np.log10(sigma), **options)
+    np.testing.assert_allclose(redundant, differential_spectral_gradient(x, data, **options), atol=1.e-10)
+
+
 def test_spectral_clock_recovers_zero_with_fixed_template_residual():
     wave = np.linspace(0, 1, 10)
     x = np.linspace(-0.5, 0.6, 12)

@@ -255,6 +255,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>Apertures compares regressions of the same saved ages. It uses all 501 SDSS galaxies and the 165 separate GAMA galaxies with both sets of photometry. Each draw resamples whole plates. The angular radius encloses half the Petrosian flux. The physical radius uses the Planck18 angular diameter distance.</p>
 
+<p>With imaging for the entire sample, the differential clock fits a term in the fibre fraction alongside log dispersion at each wavelength. The change in slope compares the same draws of the redshift groups with and without the fibre term.</p>
+
 <p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits. The predictions for Planck18 and the two dark energy models use the same 250 groups as the spectral gradient.</p>
 <p>The fixed-dispersion calculation removes a trend in log catalogue dispersion in each wavelength cell. It reports the age gradient against −ln(1 + z) and the change in clock slope. The two fits use the same bootstrap groups in each draw.</p>
 

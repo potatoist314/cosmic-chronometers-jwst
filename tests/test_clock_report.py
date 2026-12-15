@@ -105,6 +105,14 @@ def test_spectral_gradient_uses_matched_pixels_and_the_fraction_derivative():
     spectra[0, :, :, 1] += 6 * (logs - logs.mean())[:, None] * responses[:, 0]
     changed = report.spectral_gradient_rows(points, 10**logs, groups, spectra[:1], (0.,), 9., draws=20)
     assert "C at fixed σ = 1.000" in changed[0]["value"]
+    ratio = .3 + .2 * x + rng.uniform(-.02, .02, len(z))
+    spectra[0, :, :, 1] -= 5. * ratio[:, None] * responses[:, 0]
+    paired = report.spectral_gradient_rows(
+        [dict(p, fibre_ratio=v) for p, v in zip(points, ratio)], 10**logs,
+        groups, spectra[:1], (0.,), 9., draws=20,
+    )
+    controlled = next(r for r in paired if "Fixed σ and fibre ratio" in r["label"])
+    assert "C = 1.000" in controlled["value"] and "B = 12.000" in controlled["value"]
     assert "ΔC = -" in changed[5]["value"] and "B at fixed σ = 12.000" in changed[5]["value"]
 
 
