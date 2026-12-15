@@ -45,6 +45,43 @@ def test_clock_gradient_band_and_reference():
     assert report.clock([0.2, 0.2], [1, 2], [6, 6])["curve"] == []
 
 
+def test_oldest_bin_components_sum_to_the_clock_and_match_explicit_pairs():
+    x = np.array([8.1, 9.5, 10.3, 11.6, 13.2])
+    m = np.array([0.1, 0.22, 0.13, 0.56, 0.3])
+    u = np.array([5.7, 6., 7.3, 7.1, 8.8])
+    a = 13.875
+    i, j = np.triu_indices(len(x), 1)
+    dx = x[i] - x[j]
+    old = (a - (u[i] + u[j]) / 2) * (m[i] - m[j])
+    other = (1 - (m[i] + m[j]) / 2) * (u[i] - u[j])
+    parts = report.split_age_slope(x, m, u, a)
+    np.testing.assert_allclose(parts, [dx @ old / (dx @ dx), dx @ other / (dx @ dx)])
+    assert parts.sum() == pytest.approx(report.slope(x, m * a + (1 - m) * u))
+    assert report.split_age_slope(x, m * 0, u, a)[0] == 0
+    assert report.split_age_slope(x, m, u * 0, a)[1] == 0
+
+
+def test_viewer_separates_posterior_means_and_omits_varying_or_continuous_grids(monkeypatch):
+    monkeypatch.setattr(report, "DRAWS", 300)
+    fits = [
+        SimpleNamespace(
+            point={"universe": t},
+            meta={"rate_ratios": 1, "edges": np.array([0., 10., 14.]), "mean_mass": [1 - m, m]},
+        )
+        for t, m in [(8., 0.1), (9., 0.2), (10., 0.3), (12., 0.5)]
+    ]
+    rows = {r["label"]: r["value"] for r in report.oldest_bin_rows(fits)}
+    assert rows["Entire bin above Planck18 age"] == "2 / 4 galaxies"
+    assert rows["From mass in oldest bin"] == "+0.700 ± 0.000"
+    assert rows["From age of remaining mass"] == "+0.000 ± 0.000"
+    assert rows["C from posterior mean ages"].startswith("+0.700 ± 0.000")
+    fits[1].meta["edges"][-1] = 13.
+    assert not report.oldest_bin_rows(fits)
+    fits[1].meta["edges"][-1] = 14.
+    fits[1].meta["rate_ratios"] = None
+    assert not report.oldest_bin_rows(fits)
+
+
 def test_mask_and_actual_redshift_coverage():
     cfg = {
         "emission_lines": [4227.92],

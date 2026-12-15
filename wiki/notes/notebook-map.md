@@ -252,6 +252,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>The paper view starts with the original LEGA-C fits on Planck and fixed 15 Gyr bins. The two fits use identical pixels for each of the 347 galaxies within 4074.5–4666.1 Å. The Planck fits use 14 ratios between rate values at bin edges. The fixed-grid fits use 13 ratios between bin rates. The third entry shows the wide-window experiment.</p>
 
+<p>For histories with the same fixed bins, <code>split_age_slope</code> measures how much of the slope of posterior mean ages comes from changes in the mass fraction in the oldest bin. The second term measures the change in the mean age of the other stars. Both terms use the mean formed mass in each bin. They sum to the pooled slope. Each bootstrap draw recomputes both terms on the same galaxies. The main clock uses posterior medians.</p>
+
 <p>The Planck series uses the retrieved <code>dr3_cn_free_w</code> fits from <code>window-194</code>, <code>first-10</code>, <code>rest-a</code> and <code>rest-b</code>. The two original series must contain the same galaxy IDs once each.</p>
 
 <p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filters apply to all extra runs, even when placed between paths.</p>

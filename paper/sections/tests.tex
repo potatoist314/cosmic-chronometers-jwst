@@ -186,6 +186,16 @@ To locate this change, we use posterior means of the bin masses. Let $m$ be the 
 \end{equation}
 where bars denote averages of the two fits. For the change of errors alone the two terms contribute $-0.452\pm0.110$ and $-0.211\pm0.065$ to the slope. Redistribution into or out of the oldest bin accounts for 68 per cent of the change of $-0.662$ in this mean-age statistic. With added noise the two terms contribute $-0.454$ and $-0.333$. Matching the signal-to-noise ratio exposes this dependence. It does not tell us which of the two ages is correct.
 
+\subsubsection{How much of the measured clock comes from the oldest bin?}
+\label{sec:oldpart}
+
+% scripts/clock_report.py, split_age_slope. The split is exact for the mean of the stored draws. Equal weight per galaxy.
+We now compare different galaxies in a single fit. The least-squares slope on a coordinate $x$ equals $\sum_{i<j}\Delta x_{ij}\Delta t_{ij}/\sum_{i<j}(\Delta x_{ij})^2$. We split each $\Delta t_{ij}$ into the two terms above, using averages over that galaxy pair. We resample galaxies, recomputing both terms together.
+
+Across the 501 SDSS galaxies the mean mass fraction in the oldest bin falls from 0.419 below $z=0.10$ to 0.180 above $z=0.25$. The slope of the posterior mean ages is $1.259\pm0.081$, only $0.006\pm0.004$ above the result for posterior medians. Changes in the oldest mass fraction contribute $0.752\pm0.056$ to this slope and changes in the mean age of the remaining mass contribute $0.507\pm0.041$. The first term accounts for $59.7\pm2.1$ per cent of $C$ and $59.6\pm2.1$ per cent of $B$. For the 450 galaxies where the entire 12.75--15\,Gyr bin lies above $\tu$, the first term still accounts for $59.2\pm2.2$ per cent of $C$.
+
+A contribution from this bin can reflect a true age difference. In the paired short-burst simulations of Section~\ref{sec:sdssmock}, the response of the posterior mean to a unit change in input slope is $0.618\pm0.029$. The two terms contribute $0.317\pm0.031$ and $0.301\pm0.026$, respectively. Removing the first term would discard about half the recovered response. Neither term by itself estimates the physical ageing rate.
+
 \subsection{Which wavelengths change the SDSS ages?}
 \label{sec:odds}
 

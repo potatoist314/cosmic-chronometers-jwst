@@ -111,6 +111,52 @@ def slope(x, y):
         return (centred * y).sum(axis=-1) / (centred**2).sum(axis=-1)
 
 
+def split_age_slope(time, old, other_age, centre):
+    """Split the mean-age slope into the two terms of each pairwise age difference.
+
+    For t = m*a + (1-m)*u at fixed oldest-bin centre a, each difference
+    is (a-u_pair)*Δm + (1-m_pair)*Δu. Summing over pairs reduces to
+    centred products along the galaxy axis, including in bootstrap draws.
+    """
+    dm = old - old.mean(axis=-1, keepdims=True)
+    du = other_age - other_age.mean(axis=-1, keepdims=True)
+    mass_term = dm * (centre - other_age + 0.5 * du)
+    age_term = du * (1 - old + 0.5 * dm)
+    return np.stack([slope(time, mass_term), slope(time, age_term)], axis=-1)
+
+
+def oldest_bin_rows(records):
+    """Pooled clock on fixed, binned histories, using mean formed masses."""
+    edges = records[0].meta["edges"]
+    if not all(r.meta["rate_ratios"] and np.array_equal(r.meta["edges"], edges) for r in records):
+        return []
+    centres = (edges[1:] + edges[:-1]) / 2
+    mass = np.stack([r.meta["mean_mass"] for r in records])
+    other = mass[:, :-1]
+    other_age = (other @ centres[:-1]) / other.sum(axis=1)
+    old = mass[:, -1]
+    time = np.array([r.point["universe"] for r in records])
+    n = len(time)
+    estimate = split_age_slope(time, old, other_age, centres[-1])
+    errors = ["", "", ""]
+    if n > 2:
+        rng = np.random.default_rng(SEED)
+        samples = []
+        for first in range(0, DRAWS, 256):
+            ix = rng.integers(n, size=(min(256, DRAWS - first), n))
+            samples.append(split_age_slope(time[ix], old[ix], other_age[ix], centres[-1]))
+        draws = np.concatenate(samples)
+        draws = draws[np.isfinite(draws).all(axis=1)]
+        errors = [f" ± {s:.3f}" for s in np.column_stack([draws.sum(axis=1), draws]).std(axis=0)]
+    return [
+        row("Oldest bin", f"{edges[-2]:g}–{edges[-1]:g} Gyr · median mass fraction {np.median(old):.1%}"),
+        row("Entire bin above Planck18 age", f"{np.count_nonzero(time < edges[-2])} / {n} galaxies"),
+        row("C from posterior mean ages", f"{estimate.sum():+.3f}{errors[0]} · pooled galaxies"),
+        row("From mass in oldest bin", f"{estimate[0]:+.3f}{errors[1]}"),
+        row("From age of remaining mass", f"{estimate[1]:+.3f}{errors[2]}"),
+    ]
+
+
 def clock(z, age, universe, *, include_curve=True):
     """Unweighted galaxy bootstrap with the two coordinates paired in every draw."""
     z, age, universe = map(np.asarray, (z, age, universe))
@@ -451,7 +497,8 @@ def read_fit(manifest, cell, revision, output):
         draws = f["sfh/mass_weighted_age_gyr"][:]
         low, age, high = np.percentile(draws, [16, 50, 84])
         edges = f["sfh/lookback_time_gyr"][:]
-        over = np.median(f["sfh/mass_fraction_draws"][:] @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
+        fractions = f["sfh/mass_fraction_draws"][:]
+        over = np.median(fractions @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
         spec = f["spectrum"]
         mask = spec["mask"][:].astype(bool)
         wave = spec["wavelength"][:]
@@ -473,6 +520,7 @@ def read_fit(manifest, cell, revision, output):
             arm=cell["arm"],
             revision=revision,
             edges=edges,
+            mean_mass=fractions.mean(axis=0),
             pars=values,
             photo=str(attrs["photometry_source"]),
             seed=int(attrs["random_seed"]),
@@ -525,6 +573,8 @@ def read_fit(manifest, cell, revision, output):
             row("Posterior ESS", f"{meta['ess']:.0f}"),
             row("Source", revision),
         ]
+        if model["rate_ratios"]:
+            extras.append(row("Mean mass in oldest bin", f"{meta['mean_mass'][-1]:.1%}"))
         for name in ("spectrum", "photometry"):
             dof = diagnostics.get(f"{name}_ndof")
             if dof and dof > 0:
@@ -1002,6 +1052,7 @@ def describe(records, stats, sample):
             row("Uncertainty", f"{DRAWS:,} galaxy bootstraps, seed {SEED}, SD of slopes, 16–84% pointwise band"),
             *(grouped_clock(points) if matched else []),
         )
+        group("Contributions to the age slope", *oldest_bin_rows(records))
     zref = np.unique([z.min(), np.median(z), z.max()])
     times = Planck18.age(zref).to_value(u.Gyr)
     distance = values("distance")

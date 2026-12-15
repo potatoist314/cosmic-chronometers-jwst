@@ -1847,3 +1847,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The paper viewer uses the original 50 SDSS galaxies in four runs and identifies the pilot and independent correction samples in the selection panel.
+
+## [2026-12-15] codebase | Contribution from the oldest age bin
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- Fixed-bin reports show the two additive contributions to the slope of posterior mean ages. The main clock still uses the posterior medians.

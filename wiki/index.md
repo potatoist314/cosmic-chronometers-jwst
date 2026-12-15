@@ -22,6 +22,7 @@ The measured age gradient and its prediction for a trial cosmology use the same 
 The offline fit viewer measures the fitted fraction of each diagnostic band, compares pixels, fluxes, errors and photometry between runs and measures slopes within matched wavelength groups (`scripts/clock_report.py`, `notes/notebook-map.md`).
 The paper view starts with the same 347 LEGA-C galaxies on the two original age grids, followed by the wide-window test.
 The original SDSS 50 and the independent SDSS correction sample use separate selection records.
+For fixed bins the viewer separates the age slope from changes in the oldest mass fraction and changes in the mean age of the remaining stars.
 The notebook map also describes how to compare LEGA-C observations of the same galaxy and pair different galaxies at similar redshift across a coverage threshold.
 The same viewer accepts arm filters between run paths and compares both clocks on their shared galaxies before showing the full samples.
 For SDSS and GAMA spectra it matches the FIREFLY and Gallazzi catalogues by plate, MJD and fibre.
