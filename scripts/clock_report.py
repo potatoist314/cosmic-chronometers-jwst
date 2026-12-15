@@ -361,7 +361,7 @@ def coverage(records):
     return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
 
 
-def expansion_rows(z, groups=None):
+def expansion_rows(z, groups=None, *, within_only=False):
     """Predict the fixed-bin gradient for the two flat expansion histories in the paper."""
     rows = []
     for w0, wa in [(-0.9, 0.3), (-1.1, -0.3)]:
@@ -369,11 +369,13 @@ def expansion_rows(z, groups=None):
             H0=Planck18.H0, Om0=Planck18.Om0, Tcmb0=Planck18.Tcmb0,
             Neff=Planck18.Neff, m_nu=Planck18.m_nu, w0=w0, wa=wa,
         )
-        predicted = f"{model_gradient_gyr(z, model):.3f} Gyr"
+        predicted = "" if within_only else f"{model_gradient_gyr(z, model):.3f} Gyr"
         if groups is not None:
             elapsed = -model.lookback_time(z).to_value(u.Gyr)
             grouped = within_group_gradient(-np.log1p(z), elapsed[:, None], groups)
-            predicted += f" · within groups {grouped[0, 0]:.3f} Gyr"
+            if predicted:
+                predicted += " · within groups "
+            predicted += f"{grouped[0, 0]:.3f} Gyr"
         rows.append(row(f"Predicted B · (w₀, wₐ) = ({w0:+.1f}, {wa:+.1f})", predicted))
     rows.append(row("Expansion models", "Flat · Planck18 H₀, Ωₘ and radiation · w(a) = w₀ + wₐ(1 − a)"))
     return rows
@@ -1385,7 +1387,10 @@ def grouped_runs(inputs, arms, paper):
             if len({galaxy_id(c) for _, c, _ in group}) != len(group):
                 raise ValueError(f"Duplicate targets in {root}, arm {arm}. Supply each run as a separate argument.")
             run = Path(os.path.commonpath([path.parent.resolve() for path, _, _ in group]))
-            yield arm, run.parent.name if run.name == "run" else run.name, group
+            source = run.parent if run.name in {"run", "run-t4"} else run
+            # The matched experiments in three surveys all use paired_cells/paired.
+            origin = source.parent.name if source.name == "paired_cells" else source.name
+            yield arm, origin, group
 
 
 def compare(a, b, spectra=None):
@@ -1511,10 +1516,9 @@ def spectral_gradient_rows(points, dispersion, groups, cells, fractions, referen
         rows.append(row(f"{100 * fraction:g}% recent mass",
                         f"C = {fit(time)} · B = {fit(x)} Gyr · C at fixed σ = {fit(time, dispersion)}"))
     prediction = within_group_gradient(x, time[:, None], groups)[0, 0]
-    rows += [
-        row("Predicted B · Planck18", f"{prediction:.3f} Gyr"),
-        row("Sampling", f"{draws:,} resamples of {len(np.unique(groups))} groups · fixed reference · seed {SEED}"),
-    ]
+    rows.append(row("Predicted B · Planck18", f"{prediction:.3f} Gyr"))
+    rows.extend(expansion_rows(z, groups, within_only=True))
+    rows.append(row("Sampling", f"{draws:,} resamples of {len(np.unique(groups))} groups · fixed reference · seed {SEED}"))
     return rows
 
 
@@ -1594,7 +1598,7 @@ def sdss_spectral_gradient(sdss, gama):
     rows += [
         row("Method", "Spectra alone · common 4 Å cells within opposite redshift ranks · order 10 continuum · free gas fluxes"),
         row("Cells per spectrum", f"{counts.min()}–{counts.max()} within {edges[0]:g}–{edges[-1]:g} Å rest"),
-        row("Reference", f"{len(training)} separate GAMA galaxies · mean age {reference[0]:.3f} Gyr"),
+        row("Reference", f"{len(training)} separate GAMA galaxies · median mass-weighted age {reference[0]:.3f} Gyr"),
         row("[Fe/H], [α/Fe], [C/Fe], [N/Fe]", ", ".join(f"{v:+.3f}" for v in reference[1:]) + " dex"),
         row("Formation history", "0.5 Gyr burst · recent component at constant rate from 6.3 Myr to 2 Gyr"),
         row("Residual amplitude", f"Free gradient · {np.sum(contributors >= 50)} cells with at least 50 GAMA spectra"),

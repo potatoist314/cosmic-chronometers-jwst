@@ -1872,3 +1872,4 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The optional differential clock uses the common wavelength cells in each group. It estimates the reference age, composition and spectral residuals from separate GAMA galaxies.
+- The three expansion histories use identical groups for the SDSS spectral gradient. The matched wavelength runs have separate bookmarks for each survey.

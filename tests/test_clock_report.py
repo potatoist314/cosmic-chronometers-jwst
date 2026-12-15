@@ -42,6 +42,19 @@ def test_spectral_reference_excludes_a_shared_object_on_another_plate(monkeypatc
     assert report.sdss_reference(sdss, gama) == gama[1:]
 
 
+def test_paired_bookmarks_distinguish_surveys_and_preserve_the_arm(tmp_path):
+    roots = []
+    for survey, folder in [("sdss-noise-clock", "run"), ("gama-hunt-clock", "run-t4"), ("legac-wide-clock", "run")]:
+        path = tmp_path / survey / "paired_cells" / folder
+        (path / "fits").mkdir(parents=True)
+        cell = dict(arm="paired", target="1", name="paired/1", settings={}, priors={}, seed=7)
+        data = dict(source=dict(experiment=[cell], commit="abc"), completed_cells=["paired/1"])
+        (path / "manifest.json").write_text(json.dumps(data))
+        roots.append(path.parent)
+    groups = report.grouped_runs(roots, ["paired"], False)
+    assert [(origin, arm) for arm, origin, _ in groups] == [(p.parent.name, "paired") for p in roots]
+
+
 def test_resolution_check_uses_retained_centres_in_the_correct_frame():
     rest = np.array([4000., 4500., 4800., 5000.])
     wave = 1.25 * rest
@@ -82,6 +95,8 @@ def test_spectral_gradient_uses_matched_pixels_and_the_fraction_derivative():
         assert "C = 1.000" in r["value"] and "B = 12.000" in r["value"]
         assert "C at fixed σ = 1.000" in r["value"]
     assert rows[2]["value"] == "12.000 Gyr"
+    expected = report.expansion_rows(z, groups)
+    assert [r["value"] for r in rows[3:5]] == [r["value"].split("within groups ")[1] for r in expected[:2]]
 
 
 def test_clock_gradient_band_and_reference():

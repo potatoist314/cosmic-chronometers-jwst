@@ -251,7 +251,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
-<p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits.</p>
+<p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits. The predictions for Planck18 and the two dark energy models use the same 250 groups as the spectral gradient.</p>
 
 <p><code>sdss_gradient_cells</code> projects the spectra onto common rest wavelengths within each redshift group. <code>mixture_age_gradient</code> converts changes in the main age and the recent mass fraction to a gradient of mean age. The viewer compares three reference fractions, with and without a dependence on catalogue dispersion.</p>
 
@@ -283,7 +283,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs.</p>
 
-<p>Select a run or a comparison and bookmark the page. The address records the run and arm names and the selected section. The bookmark opens the same comparison when the report at that path gains other runs.</p>
+<p>Select a run or a comparison and bookmark the page. The address records the run and arm names and the selected section. The three <code>paired_cells</code> experiments use the parent directory of each survey to distinguish them. The bookmark opens the same comparison when the report at that path gains other runs.</p>
 
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
 
