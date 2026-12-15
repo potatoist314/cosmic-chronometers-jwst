@@ -24,6 +24,9 @@ For comparison, the paired change on widening the Planck window is $+0.397$ (95 
 % source: paper/sections/tab_tests.tex; JWST planck_plus30: scripts/run_register.py --json (arm planck_plus30, n 10)
 Changing the Hubble constant that sets the oldest bin edge moves the clock value in the same direction for LEGA-C and SDSS. For 10 LEGA-C galaxies the mass-weighted value is $1.57\pm0.91$ with $H_0=50$\,\Hu, $1.25\pm0.63$ with the Planck value and $0.87\pm0.42$ with $H_0=90$\,\Hu. For the 50 SDSS galaxies the same three settings give $1.60\pm0.30$, $1.46\pm0.23$ and $1.10\pm0.16$. Ten JWST galaxies fitted with $H_0=52.05$\,\Hu\ (approximately 1.3 times the Planck age at each redshift) give $0.50\pm0.20$ (mass weighted) and $0.19\pm0.06$ (t90).
 
+% sdss-prior-cosmology-2026-11-24, sdss-50-2026-11-24 and sdss-wide-range-2026-11-24. PCG64(20261213), 10000 galaxy draws, same resampling in the two intervals.
+The original SDSS subsample of 50 also has fits on the LEGA-C interval of 4074.5--4666.1\,\AA. Changing only the grid cosmology gives $C=1.397\pm0.095$, $1.059\pm0.082$ and $1.007\pm0.082$ in the same order of $H_0$. We use the reference cosmic time as the horizontal coordinate throughout. All 50 ages increase when we change the grid from $H_0=90$ to 50\,\Hu. The paired increase in $C$ is $0.390\pm0.063$, compared with $0.497\pm0.191$ on the wide interval. The change in the gradient of the upper age limit itself is 0.601. Thus the narrow-window clock responds by $0.650\pm0.106$ per unit change of that imposed gradient between the two extremes. Its small statistical error at a fixed grid cosmology does not include this dependence.
+
 \subsection{Mass-weighted age and \texorpdfstring{$t_{90}$}{t90}}
 
 % source: paper/sections/tab_clock.tex
@@ -731,6 +734,16 @@ The improved agreement comes mainly from an increase of $2.49\pm0.28$\,Gyr in th
 
 % PCG64(20261214) for 287 other galaxies and 20261215 for each catalogue comparison.
 Of the 287 single observations, 51 have less than half the H$\beta$ band. Subtracting the unadjusted mean log age difference in these 51 changes the full sample slope from $-0.693\pm0.290$ to $+0.482\pm0.269$. Using $\delta=0.188\pm0.020$\,dex gives $+0.708\pm0.252$, a paired change of $+1.400\pm0.187$. The corresponding $B$ is $6.46\pm2.35$\,Gyr. The iron gradient falls from $+0.200\pm0.030$ to $+0.039\pm0.032$\,dex per Gyr of reference cosmic time. Of the 51 galaxies, 27 have measurements from \citet{Cheng2025}. Their median age excess falls from 4.97 to 2.16\,Gyr and their median iron deficit from 0.574 to 0.259\,dex. The absolute discrepancy decreases for 26 of the 27 ages and all 27 iron abundances.
+
+\subsubsection{Predicting a second exposure}
+\label{sec:secondexposure}
+
+Does the older fit of A predict the flux of B better? The 21 pairs have identical observed wavelength grids and the same adopted resolving power. We compare the two posterior median spectra of A, including emission, on the observed pixels retained in both matched fits. There are 1571--2617 such pixels per pair. We use the fluxes and statistical errors of B and fit only a multiplicative quadratic for the relative calibration. Let $Q$ be the resulting $\chi^2$ per pixel. With the wide fit of A the mean $Q$ is 2.108. With the matched fit it is 2.075. The paired change is $-0.033\pm0.012$. The preference for the restricted fit on the common pixels therefore persists in a separate observation of the galaxy.
+
+% 441 SDSS residual, 287 single LEGA-C observations. PCG64(20261213), 10000 pair resamples with fixed templates.
+We estimate the fractional residual in equation~(\ref{eq:residualtemplate}) using only the 287 galaxies outside the repeats. We multiply each prediction for A by one plus this residual at the redshift of A before fitting the quadratic to B. The mean $Q$ now falls to 2.002 for the wide fits and 2.036 for the matched fits. The wide predictions improve in all 21 cases. The change in their advantage over the matched predictions is $+0.067\pm0.016$ in $Q$.
+
+A second correction uses the SDSS residual with its amplitude fitted on the 287 galaxies. The scale from the 401 common cells is 0.475. This correction gives 2.033 and 2.050 respectively. With a tenth-order continuum the uncorrected difference in $Q$ is $-0.0159\pm0.0039$ and the two corrected differences are $-0.0004\pm0.0023$ and $-0.0030\pm0.0027$. In both tests the spectral residual accounts for the predictive advantage of the restricted fit on the common pixels. These comparisons change the predicted fluxes without refitting the ages.
 
 \subsubsection{The wavelength dependence of the abundance ratios}
 \label{sec:mgpairs}
