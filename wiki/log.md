@@ -1837,3 +1837,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The paper viewer compares the original Planck and fixed 15 Gyr fits on identical galaxy IDs before the wide-window experiment.
+
+## [2026-12-15] codebase | Clock comparison on shared galaxies
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- Overlapping runs show both gradients on the intersection, with paired changes at common redshifts. Each full sample remains available separately.

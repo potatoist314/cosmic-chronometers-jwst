@@ -104,7 +104,7 @@ def slope(x, y):
         return (centred * y).sum(axis=-1) / (centred**2).sum(axis=-1)
 
 
-def clock(z, age, universe):
+def clock(z, age, universe, *, include_curve=True):
     """Unweighted galaxy bootstrap with the two coordinates paired in every draw."""
     z, age, universe = map(np.asarray, (z, age, universe))
     if np.ptp(z) == 0:
@@ -119,6 +119,16 @@ def clock(z, age, universe):
         samples.append(np.column_stack([cs, y.mean(1) - cs * x.mean(1), age_gradient_gyr(z[ix], y)]))
     boot = np.concatenate(samples)
     cs, intercepts, bs = boot[np.isfinite(boot).all(axis=1)].T
+    # With two redshifts the bootstrap can reproduce only the one measured slope.
+    stats = {
+        "slope": c,
+        "se": cs.std() if len(z) > 2 else None,
+        "b": b,
+        "bse": bs.std() if len(z) > 2 else None,
+        "expected": age_gradient_gyr(z, universe),
+    }
+    if not include_curve:
+        return stats
     grid = np.linspace(z.min(), z.max(), 121)
     t = Planck18.age(grid).to_value(u.Gyr)
     low, high = np.percentile(cs[:, None] * t + intercepts[:, None], [16, 84], axis=0)
@@ -128,15 +138,7 @@ def clock(z, age, universe):
         {"z": a, "planck": p, "fit": f, "low": l, "high": h, "universe": u0}
         for a, p, f, l, h, u0 in zip(grid, aligned, fit, low, high, t, strict=True)
     ]
-    # With two redshifts the bootstrap can reproduce only the one measured slope.
-    return {
-        "slope": c,
-        "se": cs.std() if len(z) > 2 else None,
-        "b": b,
-        "bse": bs.std() if len(z) > 2 else None,
-        "expected": age_gradient_gyr(z, universe),
-        "curve": curve,
-    }
+    return {**stats, "curve": curve}
 
 
 def mist_metallicity(feh, alpha):
@@ -1261,6 +1263,15 @@ def compare(a, b, spectra=None):
     ids = sorted(x.keys() & y.keys(), key=lambda k: (x[k]["z"], k))
     repeats = any(x[k]["id"] != y[k]["id"] for k in ids)
     rows = [row("Matched galaxies · DR3 OBJECT" if repeats else "Matched IDs", len(ids))]
+    result = {"a": a["id"], "b": b["id"], "rows": rows}
+    if 1 < len(ids) < max(len(x), len(y)):
+        # Use the same ID order for both bootstraps, including revised redshifts.
+        result["matched"] = [
+            dict(n=len(ids), **clock(
+                *([points[k][field] for k in ids] for field in ("z", "age", "universe")), include_curve=False
+            ))
+            for points in (x, y)
+        ]
 
     def delta(key):
         return [y[k][key] - x[k][key] for k in ids if None not in (x[k][key], y[k][key])]
@@ -1278,7 +1289,9 @@ def compare(a, b, spectra=None):
                         value += f" ± {np.std(vector) / np.sqrt(len(vector)):.3f}"
                     rows.append(row(f"Mean {statistic}{unit}", value))
         if len(ids) > 1 and not any(delta("z")):
-            stats = clock([x[k]["z"] for k in ids], delta("age"), [x[k]["universe"] for k in ids])
+            stats = clock(
+                [x[k]["z"] for k in ids], delta("age"), [x[k]["universe"] for k in ids], include_curve=False
+            )
             for name, err, label in [("slope", "se", "Paired ΔC"), ("b", "bse", "Paired ΔB (Gyr)")]:
                 if stats[name] is not None:
                     suffix = f" ± {stats[err]:.3f}" if stats[err] is not None else ""
@@ -1332,7 +1345,7 @@ def compare(a, b, spectra=None):
     for key in dict.fromkeys([*left, *right]):
         if left.get(key) != right.get(key):
             rows.append(row(key, f"{left.get(key, '—')} → {right.get(key, '—')}"))
-    return {"a": a["id"], "b": b["id"], "rows": rows}
+    return result
 
 
 def build(inputs, output, arms=(), paper=False, sample=None):

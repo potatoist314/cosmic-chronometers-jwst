@@ -264,7 +264,9 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>The population comparison with <a href="https://doi.org/10.1093/mnras/stad2403">Bevacqua et al. (2023)</a> averages [α/Fe] at 0.60 ≤ z ≤ 0.75 among spectra with finite <code>LICK_MGB</code> and <code>LICK_FE4383</code> entries in the <a href="https://www.eso.org/rm/api/v1/public/releaseDescriptions/185">DR3 catalogue</a>. The wavelength fractions describe the pixels retained in the fit. Catalogue measurements select the comparison sample only.</p>
 
-<p>Compare runs matches IDs before taking differences. The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs. The change in slope uses the same pairs when their redshifts agree.</p>
+<p>Compare runs matches IDs before taking differences. When the samples overlap, the first table gives the clocks for the galaxies in common. Open <strong>All galaxies in each run</strong> to see both full samples. The change in slope uses the same pairs when their redshifts agree.</p>
+
+<p>The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs.</p>
 
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
 

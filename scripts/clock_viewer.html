@@ -512,7 +512,7 @@ function comparison() {
   // The JSON fixes the order of a pair. Selecting the second arm must preserve the sign of B − A.
   const [left,right] = paired?.a===other.id ? [other,run] : [run,other];
   const values = s => [
-    row("Galaxies",s.points.length),
+    row("Galaxies",s.n ?? s.points.length),
     row("Clock slope C",estimate(s.slope,s.se,3)),
     row("Gradient B (Gyr)",estimate(s.b,s.bse,2)),
     row("Planck18 B (Gyr)",num(s.expected))
@@ -527,7 +527,11 @@ function comparison() {
   const rows = (s,t) => s.settings.filter(g=>g.title===t).flatMap(g=>g.rows);
   const measured = (paired?.rows || []).filter(r=>!String(r.value).includes(" → "));
   const changed = (paired?.rows || []).filter(r=>String(r.value).includes(" → "));
-  $("comparison").innerHTML = table(values(left),values(right))+
+  const all = table(values(left),values(right));
+  const matched = paired?.matched;
+  $("comparison").innerHTML = (matched ?
+    "<h3>Same galaxies in both runs</h3>"+table(values(matched[0]),values(matched[1]))+
+    "<details><summary>All galaxies in each run</summary>"+all+"</details>" : all)+
     (measured.some(r=>r.label.includes("Δ")) ? "<h3>Paired differences (B − A)</h3>" : "")+
     (measured.length ? list(measured) : "")+
     (changed.length ? `<details><summary>Changed settings (A → B)</summary>${list(changed)}</details>` : "")+

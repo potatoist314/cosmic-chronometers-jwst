@@ -132,8 +132,19 @@ def test_matched_slope_and_comparison_use_group_intercepts(tmp_path):
     clock = next(g for g in matched["settings"] if g["title"] == "Clock")
     assert report.row("Within groups · C", "+0.700 ± 0.000") in clock["rows"]
     assert report.row("Within groups · ΔC", "+0.100 ± 0.000") in data["comparisons"][0]["rows"]
+    assert "matched" not in data["comparisons"][0]
     partial = {**wide, "points": wide["points"][1:]}
-    assert not any("Within groups" in r["label"] for r in report.compare(partial, matched)["rows"])
+    pair = report.compare(partial, matched)
+    assert not any("Within groups" in r["label"] for r in pair["rows"])
+    subset = matched["points"][1:]
+    ref = report.clock(*([p[field] for p in subset] for field in ("z", "age", "universe")))
+    first, second = pair["matched"]
+    assert first["n"] == second["n"] == len(subset)
+    assert first["slope"] == pytest.approx(.6)
+    for key in ("slope", "se", "b", "bse", "expected"):
+        assert second[key] == pytest.approx(ref[key])
+    assert second["slope"] != pytest.approx(matched["slope"])
+    assert report.compare(matched, partial)["matched"] == [second, first]
 
 
 def test_revised_jwst_uses_gas_measurements_only_on_matched_targets(tmp_path, monkeypatch):
