@@ -538,13 +538,17 @@ function comparison() {
     `<details><summary>All settings</summary>${titles.map(t=>
       `<h3>${field(t)}</h3>${table(rows(left,t),rows(right,t))}`).join("")}</details>`;
 }
+function showComparison(show) {
+  $("compare").hidden = !show;
+  $("compare-toggle").setAttribute("aria-expanded",show);
+  $("compare-toggle").textContent = show ? "Close comparison" : "Compare runs";
+  if (show) comparison();
+}
 $("compare-toggle").onclick = () => {
-  $("compare").hidden = !$("compare").hidden;
-  $("compare-toggle").setAttribute("aria-expanded",!$("compare").hidden);
-  $("compare-toggle").textContent = $("compare").hidden ? "Compare runs" : "Close comparison";
-  if (!$("compare").hidden) comparison();
+  showComparison($("compare").hidden);
+  saveView();
 };
-$("other").onchange = comparison;
+$("other").onchange = () => { comparison(); saveView(); };
 function estimate(v,se,digits) {
   return num(v,digits)+(se==null?"":" ± "+num(se,digits));
 }
@@ -571,21 +575,49 @@ function openRun() {
   sizePlot();
 }
 $("arm").replaceChildren(...series.map(s=>new Option(label(s),s.id)));
-$("arm").onchange=openRun;
+$("arm").onchange=() => { openRun(); saveView(); };
 $("compare-toggle").hidden=series.length<2;
 $("arm").hidden=series.length<2;
 $("single-arm").hidden=series.length>1;
 $("single-arm").textContent=label(series[0]);
-function nav() {
-  for (const link of document.querySelectorAll("nav a")) {
-    if (link.hash===(location.hash || "#trend")) link.setAttribute("aria-current","location");
+// A report can acquire new arms. Keep the run and arm names in the
+// fragment so a bookmark still points to the same fits after regeneration.
+const viewKey = s => s.origin + "/" + s.arm;
+const links = [...document.querySelectorAll("nav a")];
+function saveView(section) {
+  if (series.length < 2) return;
+  const state = new URLSearchParams({run:viewKey(run)});
+  if (!$("compare").hidden) state.set("compare",viewKey(series.find(s=>s.id===$("other").value)));
+  if (section) state.set("section",section);
+  history.replaceState(null,"","#"+state);
+}
+function restoreView() {
+  const state = new URLSearchParams(location.hash.slice(1));
+  const arm = series.find(s=>viewKey(s)===state.get("run"));
+  const other = series.find(s=>viewKey(s)===state.get("compare"));
+  if (!run || arm) {
+    showComparison(false);
+    if (arm) $("arm").value=arm.id;
+    openRun();
+    if (arm && other && other!==arm) {
+      $("other").value=other.id;
+      showComparison(true);
+    }
+  }
+  const active = links.find(a=>a.hash===location.hash || a.hash.slice(1)===state.get("section"));
+  for (const link of links) {
+    if (link===(active || links[0])) link.setAttribute("aria-current","location");
     else link.removeAttribute("aria-current");
   }
+  if (active) {
+    const id=active.hash.slice(1);
+    if (id==="settings") $("more").open=true;
+    if (arm) $(id).scrollIntoView();
+    else saveView(id);
+  }
 }
-document.querySelector('a[href="#settings"]').onclick = () => { $("more").open=true };
-window.addEventListener("hashchange",nav);
-openRun();
-nav();
+window.addEventListener("hashchange",restoreView);
+restoreView();
 new ResizeObserver(sizePlot).observe($("plot"));
 </script>
 </body>

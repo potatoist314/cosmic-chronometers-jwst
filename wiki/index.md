@@ -20,7 +20,7 @@ The MIST grid support check and the rates in each time bin are in `scripts/per_g
 Intrinsic optical light-weighted ages and iron abundances use `optical_light_draws` in the same module (see `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The viewer compares fixed-grid age gradients with the two flat dark energy models in the paper, including within matched wavelength groups.
-The offline fit viewer measures the fitted fraction of each diagnostic band, compares pixels, fluxes, errors and photometry between runs and measures slopes within matched wavelength groups (`scripts/clock_report.py`, `notes/notebook-map.md`).
+The offline fit viewer compares fitted wavelengths, fluxes, errors and photometry. It measures slopes within matched wavelength groups. Bookmarks retain the selected runs and section (`scripts/clock_report.py`, `notes/notebook-map.md`).
 The paper view starts with the same 347 LEGA-C galaxies on the two original age grids, followed by the wide-window test.
 The original SDSS 50 and the independent SDSS correction sample use separate selection records.
 For fixed bins the viewer separates the age slope from changes in the oldest mass fraction and changes in the mean age of the remaining stars.

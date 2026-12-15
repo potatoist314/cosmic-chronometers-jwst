@@ -1862,3 +1862,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The fixed-grid clock panel evaluates both trial expansion histories at the fitted redshifts. It uses the same intercepts as the measurement.
+
+## [2026-12-15] codebase | Bookmarks for fit comparisons
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer stores the run names, arms and selected section in the address. A bookmark can reopen a comparison after the order of the runs changes.

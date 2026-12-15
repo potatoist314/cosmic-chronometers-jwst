@@ -1,6 +1,8 @@
 """Offline reports use the observations passed to the likelihood."""
 
 import json
+import shutil
+import subprocess
 from types import SimpleNamespace
 from xml.etree import ElementTree
 
@@ -459,6 +461,40 @@ def test_manifest_to_self_contained_viewer(tmp_path):
     single = tmp_path / "single"
     report.build([manifest], single, arms=["first"])
     ElementTree.parse(single / "age-vs-redshift.svg")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="viewer navigation uses JavaScript")
+def test_bookmark_keeps_the_pair_after_a_new_run_changes_the_arm_numbers():
+    html = (report.ROOT / "scripts/clock_viewer.html").read_text()
+    navigation = html[html.index("const viewKey ="):html.index('window.addEventListener("hashchange"')]
+    subprocess.run(["node"], check=True, input="""
+        const assert = require("node:assert/strict");
+        const series = [
+            {id:"arm-1", origin:"pilot", arm:"continuity"},
+            {id:"arm-2", origin:"50 & 10", arm:"continuity"}
+        ];
+        let run = series[1];
+        const controls = {arm:{}, other:{value:"arm-1"}, compare:{hidden:false}};
+        const $ = id => controls[id];
+        const document = {querySelectorAll: () => []};
+        const location = {hash:""};
+        const history = {replaceState: (_, title, hash) => location.hash=hash};
+        function showComparison(show) { controls.compare.hidden=!show; }
+        function openRun() { run=series.find(s=>s.id===controls.arm.value); }
+    """ + navigation + """
+        saveView();
+        series.unshift({origin:"earlier",arm:"continuity"});
+        series.forEach((s,i) => s.id="arm-"+(i+1));
+        run=undefined;
+        restoreView();
+        assert.equal(run.origin,"50 & 10");
+        assert.equal(controls.other.value,"arm-2");
+        assert.equal(controls.compare.hidden,false);
+        showComparison(false);
+        saveView();
+        restoreView();
+        assert.equal(controls.compare.hidden,true);
+    """, text=True)
 
 
 def test_archived_dr2_parameter_conventions(tmp_path):

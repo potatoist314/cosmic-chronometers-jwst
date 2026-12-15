@@ -278,6 +278,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>The viewer gives the mean signed difference, the median and the mean absolute difference. The uncertainty on each mean is the sample's population standard deviation divided by the square root of the number of pairs.</p>
 
+<p>Select a run or a comparison and bookmark the page. The address records the run and arm names and the selected section. The bookmark opens the same comparison when the report at that path gains other runs.</p>
+
 <p>Repeated <code>--arm</code> arguments select windows from a directory of runs. The viewer combines parts with the same settings and keeps separate input corrections apart.</p>
 
 <p>For common targets, Compare runs counts identical observed wavelength grids after masking. It compares the fluxes and statistical errors on those grids to a relative tolerance of \(10^{-12}\) and zero absolute tolerance. The band list records additions, removals and changes in fitted flux or error. In the GAMA <code>sdssphot</code> fits only the photometry comes from the SDSS model and forced WISE measurements. The GAMA selection and spectral aperture scale stay fixed.</p>
