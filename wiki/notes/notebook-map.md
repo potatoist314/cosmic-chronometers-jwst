@@ -256,6 +256,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filters apply to all extra runs, even when placed between paths.</p>
 
+<p>The four original SDSS runs use the 50 IDs marked <code>in_existing_50</code> in <code>results/sdss-500-prep-2026-11-26/sample.csv</code>. They were selected by signal-to-noise ratio. The independent correction test uses a random subsample drawn in redshift bins. Only four IDs are in both sets. Each comparison uses the overlap with the selected run.</p>
+
 <p>LEGA-C DR3 spectra have an observation identifier (<code>SPECT_ID</code>) and a galaxy identifier (<code>OBJECT</code>). The viewer preserves the observation identifier on each point. It uses the galaxy identifier to match observations on different masks, separates the repeat observations from the original clock and compares the occupied rest-frame cells. The paper view includes the repeat series when all 60 observations have completed.</p>
 
 <p>Select a point or galaxy ID for the fitted wavelength limits, spectrum and photometry masks, band residuals, posteriors, sampler records and source files. Selecting a flag filters the table. The regression retains every galaxy in that arm.</p>

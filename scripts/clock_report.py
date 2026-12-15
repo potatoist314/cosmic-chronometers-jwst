@@ -64,12 +64,19 @@ LEGAC_PLANCK = (
     "dr3-more-galaxies-2026-11-16/rest-a",
     "dr3-more-galaxies-2026-11-16/rest-b",
 )
+SDSS_ORIGINAL = {
+    "sdss-50-2026-11-24": ("sdss", "Original 50 · narrow · Planck bins"),
+    "sdss-wide-range-2026-11-24": ("planck18", "Original 50 · wide · Planck bins"),
+    "sdss-wide-fixed-age-2026-11-24": ("age15", "Original 50 · wide · fixed 15 Gyr"),
+    "sdss-mask-nad-2026-11-24": ("age15_nad", "Original 50 · fixed 15 Gyr · Na D mask"),
+}
 PAPER = [
     (NARROW, "dr3_cn_free_age15", 347),
     ("legac-wide-clock", "wide15", 347),
     ("sdss-500-2026-11-26", "age15_nad", 501),
     ("gama-hunt-clock", "hunt15", 190),
     ("jwst-fixed-clock", "fixed5", 57),
+    *((root, arm, 50) for root, (arm, _) in SDSS_ORIGINAL.items()),
 ]
 
 
@@ -588,6 +595,10 @@ def read_fit(manifest, cell, revision, output):
             meta["adjustment"] = (
                 f"Flux and error ÷ (1 + {scale}r){local}. Median residual r from 441 SDSS spectra in 4 Å cells."
             )
+            if location == "sdss-noise-clock/correct50":
+                meta["subset"] = "Independent test · 10 per Δz=0.05 bin from 0.05 to 0.30"
+            elif location == "sdss-noise-clock/correct10":
+                meta["subset"] = "Pilot · 2 per Δz=0.05 bin from 0.05 to 0.30"
         if location in {"gama-hunt-clock/galex", "gama-hunt-clock/replication", "gama-hunt-clock/badg"}:
             meta["photo"] = "GAMA GKV total with GalexMainv02 NUV flux and uncertainty"
         elif location == "gama-hunt-clock/preferred":
@@ -653,10 +664,13 @@ def members(source):
         if path.exists():
             data = json.loads(path.read_text())
             return set(data["pilot"] + data["rest"])
-    if source == "sdss_dr17_model":
+    if source in ("sdss_dr17_model", "sdss_dr17"):
         path = ROOT / "results/sdss-500-prep-2026-11-26/sample.csv"
         if path.exists():
-            return {r["target"] for r in table(path)}
+            return {
+                r["target"] for r in table(path)
+                if source == "sdss_dr17_model" or r["in_existing_50"] == "1"
+            }
     if source in ("jwst_ito2026", "gama_dr4"):
         return {k for k, r in survey_properties(source).items() if r.get("selected", "True") == "True"}
     return set()
@@ -679,6 +693,12 @@ SELECTION = {
         "cuts": "Primary, clean spectral and morphology flags, 0.6 ≤ z < 1, measured σ★, S/N > 0, "
         "valid colours and photometry, 4074.5–4666.1 Å coverage, highest S/N per ID, total width ≥100 km/s",
         "quiescence": "NUV−r > 3(r−J)+1 and >3.1, EW([O II]) <5 Å or absent, |EW| <3σ for [O II] and [O III] 5007",
+    },
+    "sdss_dr17": {
+        "source": "SDSS DR17 × MPA-JHU × WISE, original 50",
+        "cuts": "Galaxy, ZWARNING=0, reliable MPA-JHU, clean photometry, W1 and W2 S/N >5. "
+        "σ★ ≥250 km/s, 10 highest r S/N per Δz=0.05 bin from 0.05 to 0.30",
+        "quiescence": "EW([O II]) >−5 Å, no [O II], [O III] 5007 or Hα emission at 3σ",
     },
     "sdss_dr17_model": {
         "source": "SDSS DR17 × MPA-JHU × WISE, 501-object selection",
@@ -955,6 +975,7 @@ def describe(records, stats, sample):
     group(
         "Selection",
         row("Sample", selection.get("source", source)),
+        row("Subset", unique("subset")),
         row("Exposure", "Second DR3 spectrum of the selected object") if points[0]["galaxy"] != points[0]["id"] else None,
         row("Galaxies", f"{n} · z = {span(z, 4)}"),
         row("Input", unique("input")),
@@ -1232,6 +1253,10 @@ def grouped_runs(inputs, arms, paper):
                 arm = "Original · fixed 15 Gyr"
             elif root == "legac-wide-clock":
                 arm = "Wide test · fixed 15 Gyr"
+            elif root in SDSS_ORIGINAL:
+                if {c["target"] for _, c, _ in cells} != members("sdss_dr17"):
+                    raise ValueError(f"{root} does not contain the original SDSS 50")
+                arm = SDSS_ORIGINAL[root][1]
             yield arm, root, cells
             if root == "jwst-fixed-clock":
                 yield "Stellar redshifts + gas velocities", root, revised_jwst(

@@ -1842,3 +1842,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - Overlapping runs show both gradients on the intersection, with paired changes at common redshifts. Each full sample remains available separately.
+
+## [2026-12-15] codebase | SDSS selections
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The paper viewer uses the original 50 SDSS galaxies in four runs and identifies the pilot and independent correction samples in the selection panel.

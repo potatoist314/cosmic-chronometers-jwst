@@ -255,6 +255,23 @@ def save_target(path, arm, target, z, age, number):
     }
 
 
+def test_original_sdss_membership_and_independent_sample(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    monkeypatch.setattr(report, "members", report.members.__wrapped__)
+    original = tmp_path / "results/sdss-500-prep-2026-11-26"
+    original.mkdir(parents=True)
+    (original / "sample.csv").write_text("target,in_existing_50\na,1\nb,0\n")
+    assert report.members("sdss_dr17") == {"a"}
+    assert report.members("sdss_dr17_model") == {"a", "b"}
+    for key, name in (("correct50", "Independent test"), ("correct10", "Pilot")):
+        path = tmp_path / key
+        c = save_target(path, "corrected_wide", "b", .08, 8., 111)
+        c["settings"].update(data_source="sdss_dr17_model", mock_data=f"results/sdss-noise-clock/{key}/b.npz")
+        record = report.read_fit(path / "manifest.json", c, "rev", tmp_path)
+        assert record.meta["subset"].startswith(name)
+        assert "441 SDSS" in record.meta["adjustment"]
+
+
 def test_paper_starts_with_the_same_galaxies_on_both_original_legac_grids(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "ROOT", tmp_path)
     monkeypatch.setattr(report, "PAPER", [(report.NARROW, "dr3_cn_free_age15", 2)])
