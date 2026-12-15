@@ -964,6 +964,42 @@ We repeat the age decomposition of Section~\ref{sec:noise}. For posterior mean a
 
 We remove the five shared spectra from the SDSS comparison sample. Its remaining 496 galaxies give $C=1.251\pm0.082$. The difference between the matched GAMA slope and this value changes from $-0.597\pm0.145$ to $-0.007\pm0.148$ on changing photometry. Restricting GAMA to the SDSS redshift range leaves 150 galaxies. The corresponding differences are $-0.533\pm0.201$ and $+0.221\pm0.199$. These errors resample the two disjoint selections separately. The photometry can account for most of the observed difference in the full samples. Agreement after this change still leaves both slopes above unity.
 
+\subsubsection{Light inside the fibre and galaxy size}
+\label{sec:fibresize}
+
+The fraction of the light sampled by a fibre can change with redshift \citep{Zibetti2026}. We match the DR17 imaging to each spectrum by \texttt{bestObjID}. We define $q$ as the ratio of \texttt{fiberFlux\_r} to \texttt{modelFlux\_r}. The numerator is measured through a \href{https://www.sdss4.org/dr17/algorithms/magnitudes/}{3\,arcsec aperture after convolution to 2\,arcsec seeing}. The denominator comes from the fitted light profile. The median $q$ in the 501 SDSS galaxies rises from 0.213 below $z=0.15$ to 0.320 at $z\geq0.25$.
+
+% scripts/download_sdss_dr17.py --apertures, scripts/clock_report.py aperture_clock.
+% GAMA comparison excludes the five shared objects from its 170 photometric matches.
+% PCG64(20261213), 10000 multinomial draws of plate counts in increasing plate order.
+\begin{table*}
+\centering
+\caption{Regressions of the same posterior median ages on reference cosmic time. Each row includes an intercept and the indicated additional predictors. The first column of slopes uses 501 SDSS galaxies. The last two use the same spectra of 165 other galaxies from the GAMA selection. The headings give the photometry. We resample all 358 and 60 plates respectively, keeping each pair of photometric fits together.}
+\label{tab:fibresize}
+\small
+\begin{tabular}{lrrr}
+\hline
+ & SDSS & \multicolumn{2}{c}{GAMA selection}\\
+Predictors & SDSS and WISE & GAMA & SDSS and WISE\\
+\hline
+None & $1.254\pm0.084$ & $0.642\pm0.112$ & $1.239\pm0.118$\\
+$q$ & $0.924\pm0.100$ & $0.524\pm0.115$ & $1.048\pm0.115$\\
+$\log\sig$ & $1.420\pm0.084$ & $0.649\pm0.114$ & $1.268\pm0.121$\\
+$\log\sig$, $q$ & $1.144\pm0.104$ & $0.521\pm0.130$ & $1.087\pm0.128$\\
+$\log\sig$, $\log\theta_{50}$ & $1.106\pm0.101$ & $0.562\pm0.120$ & $1.143\pm0.126$\\
+$\log\sig$, $\log R_{50}$ & $1.636\pm0.089$ & $0.719\pm0.149$ & $1.343\pm0.154$\\
+\hline
+\end{tabular}
+\end{table*}
+
+For SDSS, at fixed catalogue dispersion, the coefficient of $q$ is $-4.61\pm1.12$\,Gyr. The regression of $q$ on $\tu$ at fixed dispersion gives $-0.0600\pm0.0042$\,Gyr$^{-1}$. The product of these coefficients accounts for the decrease of $0.276\pm0.070$ in $C$ on adding $q$ (Table~\ref{tab:fibresize}). With both predictors the measured $B$ is $15.13\pm1.38$\,Gyr. Applying the identical regression to the three expansion histories gives 13.24, 13.02 and 13.46\,Gyr respectively for the reference, $(-0.9,+0.3)$ and $(-1.1,-0.3)$.
+
+The \href{https://classic.sdss.org/dr2/algorithms/edrpaper.php}{angular radius enclosing half the Petrosian flux}, $\theta_{50}$ in the $r$ band, has rank correlation $-0.958$ with $q$. Adding $q$ after $\log\sig$ and $\log\theta_{50}$ gives $C=1.109\pm0.103$. The coefficient of $q$ becomes $+0.80\pm2.65$\,Gyr. This sample gives little evidence for a further dependence on $q$ at fixed angular size.
+
+Replacing angular size by physical size $R_{50}=D_{\rm A}(z)\theta_{50}$ changes the slope by $+0.531\pm0.100$. At fixed dispersion, the slopes of $\log_{10}\theta_{50}$ and $\log_{10}R_{50}$ against $\tu$ have opposite signs, $+0.119$ and $-0.088$\,dex per Gyr. Only the physical radius requires a distance conversion in these regressions. Recomputing the radii with the two alternative distance relations gives $C=1.632$ and $1.640$. Holding apparent size fixed therefore selects galaxies of different physical sizes at different redshifts. The near-unit slope at fixed $q$ alone cannot identify an aperture correction.
+
+For the GAMA comparison we exclude the five objects shared with SDSS from the 170 photometric matches. At fixed dispersion and $q$, changing the photometry still increases $C$ by $0.566\pm0.117$. CATAID 231118 has $q=14.61$, with an SDSS model flux of 2.32 and a fibre flux of 33.86 nanomaggies. It belongs to the 190-object GAMA sample and has no fit with the alternative photometry.
+
 \subsection{The near-ultraviolet measurement}
 \label{sec:uv}
 
