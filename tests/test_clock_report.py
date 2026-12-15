@@ -121,6 +121,41 @@ def test_partial_edge_pixels_and_masked_interior(monkeypatch):
     assert report.fitted_fractions(rest, mask)["band"] == pytest.approx(.75)
 
 
+def test_telluric_gap_can_cover_the_entire_sodium_mask():
+    # SDSS 2583-54095-0541. Both configurations drop exactly the same pixels.
+    wave = np.arange(7400., 7800.)
+    cfg = {"masked_absorption_features": ["NaD"], "telluric_air": [7590., 7660.]}
+    na, telluric = report.mask_windows((), ("NaD",), (("Telluric", 7590., 7660.),))
+    keep = (wave < telluric[1]) | (wave > telluric[2])
+    _, meta = report.spectral_use(wave, keep, 0.2930098, cfg)
+    assert meta["masks"] == ["Telluric 7590–7660 Å observed air"]
+    # For a partial overlap Na D excludes additional pixels.
+    z = 0.286
+    keep &= (wave / (1 + z) < na[1]) | (wave / (1 + z) > na[2])
+    _, meta = report.spectral_use(wave, keep, z, cfg)
+    assert meta["masks"] == ["Na D", "Telluric 7590–7660 Å observed air"]
+
+
+@pytest.mark.parametrize("source", ["sdss_dr17_model", "gama_dr4"])
+def test_alpha_comparison_uses_published_redshifts_and_input_dispersion(source, tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    cases = [(0.08, 250), (0.05, 250), (0.10, 250), (0.07, 410), (0.07, 95), (0.07, 265)]
+    data = {str(i): {"sigma": str(s)} for i, (_, s) in enumerate(cases)}
+    monkeypatch.setattr(report, "survey_properties", lambda _: data)
+    records = [
+        SimpleNamespace(
+            point={"id": str(i), "alpha": 0.12 + i / 20, "z": z, "sigma": 330},
+            meta={"truth": 3} if i == 5 else {},
+        )
+        for i, (z, _) in enumerate(cases)
+    ]
+    rows, refs = report.literature(records, source)
+    result = next(r["value"] for r in rows if "0.05 < z < 0.10" in r["label"])
+    assert "Fit +0.120" in result and "250.0 km/s" in result
+    assert "TMJ +0.327" in result and "Knowles +0.266" in result
+    assert any(r["url"].endswith("202555727") for r in refs)
+
+
 def test_dr3_alpha_comparison_uses_catalogue_availability_and_redshift(tmp_path, monkeypatch):
     from astropy.table import Table
 

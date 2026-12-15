@@ -254,6 +254,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>For histories with the same fixed bins, <code>split_age_slope</code> measures how much of the slope of posterior mean ages comes from changes in the mass fraction in the oldest bin. The second term measures the change in the mean age of the other stars. Both terms use the mean formed mass in each bin. They sum to the pooled slope. Each bootstrap draw recomputes both terms on the same galaxies. The main clock uses posterior medians.</p>
 
+<p>Observed sky and telluric masks take precedence in <code>spectral_use</code>. In SDSS 2583-54095-0541 the telluric gap already removes all 24 pixel centres within Na D. The mask entry lists the telluric cut alone for that interval.</p>
+
+<p>For the SDSS and GAMA selections, <code>literature</code> compares fitted [α/Fe] with the two relations for stacked spectra in <a href="https://doi.org/10.1051/0004-6361/202555727">Álvarez et al. (2025), table 1</a>. The comparison uses catalogue velocity dispersions between 100 and 400 km/s at 0.05 &lt; z &lt; 0.10 and reports the median prediction of each relation.</p>
+
 <p>The Planck series uses the retrieved <code>dr3_cn_free_w</code> fits from <code>window-194</code>, <code>first-10</code>, <code>rest-a</code> and <code>rest-b</code>. The two original series must contain the same galaxy IDs once each.</p>
 
 <p>The paper view includes both JWST velocity treatments. The second uses the stellar absorption redshifts of all 57 galaxies and separately measured gas velocities and widths for 18. Additional run paths appear after the survey samples. The <code>--arm</code> filters apply to all extra runs, even when placed between paths.</p>

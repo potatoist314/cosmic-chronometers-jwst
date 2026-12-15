@@ -299,9 +299,16 @@ def spectral_use(wave, mask, z, settings):
         tuple(settings.get("masked_absorption_features", [])),
         tuple(observed),
     )
+    # A rest band wholly behind a sky or telluric cut removes no further pixels.
+    foreground = np.zeros_like(mask, dtype=bool)
+    for _, a, b, obs in windows:
+        if obs:
+            foreground |= (wave >= a) & (wave <= b)
     for label, a, b, obs in windows:
         grid = wave if obs else rest
         inside = (grid >= a) & (grid <= b) & (rest > lo) & (rest < hi)
+        if not obs:
+            inside &= ~foreground
         if inside.any() and not mask[inside].any():
             masks.append(label)
     # Cell origin follows the input used by shared_spectral_masks for paired runs.
@@ -897,6 +904,27 @@ def literature(records, source):
                 row("Massive local galaxies", f"Median [α/Fe] {np.median(alpha):+.2f} / Conroy [Mg/Fe] ≈+0.22")
             )
         cite("Conroy et al. (2014)", "10.1088/0004-637X/780/1/33")
+        # Álvarez et al. (2025), §5.1 and table 1. Relations for stacks, evaluated
+        # at the catalogue dispersions. The high-σ points were omitted from the Z fit.
+        catalogue = survey_properties(source)
+        local = []
+        for r in records:
+            p = r.point
+            entry = catalogue.get(p["id"])
+            if not entry or p["alpha"] is None or "truth" in r.meta or not 0.05 < p["z"] < 0.10:
+                continue
+            sigma = float(entry["sigma"])
+            if 100 < sigma < 400:
+                x = np.log10(sigma)
+                local.append((p["alpha"], -0.44 + 0.32 * x, -0.31 + 0.24 * x, sigma))
+        if local:
+            measured, tmj, knowles, sigma = np.median(local, axis=0)
+            rows.append(row(
+                "[α/Fe] at 0.05 < z < 0.10",
+                f"Fit {measured:+.3f} · Álvarez stack relations at catalogue σ★ "
+                f"(N = {len(local)}, median {sigma:.1f} km/s) · TMJ {tmj:+.3f} · Knowles {knowles:+.3f}",
+            ))
+            cite("Álvarez et al. (2025), table 1", "10.1051/0004-6361/202555727")
         spec = ROOT / "results/chronometer-results/SDSS-literature.csv"
         if spec.exists():
             matched = [(points[r["target"]], r) for r in table(spec) if r["target"] in points]

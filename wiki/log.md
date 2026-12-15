@@ -1852,3 +1852,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - Fixed-bin reports show the two additive contributions to the slope of posterior mean ages. The main clock still uses the posterior medians.
+
+## [2026-12-15] codebase | Overlapping spectral masks and local abundance comparisons
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- A rest-frame band appears only when it excludes pixels beyond the observed-frame masks. The viewer evaluates the two Álvarez et al. (2025) enhancement relations at the catalogue dispersions of the low-redshift subsample.
