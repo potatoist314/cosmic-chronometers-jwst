@@ -683,6 +683,42 @@ After applying the correction in both windows, the mean solar residual coefficie
 % sdss-noise-clock/full-correct10. Verify against the original age15_nad fits, including equal SFH bin edges, likelihood masks, sampler, photometry and sigma priors.
 For the first ten controls we apply the same signed correction over the full fitted interval of 3604--7079.3\,\AA. Of the 26\,746 fitted pixels, 20\,380 receive a non-zero correction. The fitted ages increase in all ten by a mean of $0.93\pm0.15$\,Gyr. The estimated slope changes from $0.70\pm0.52$ to $0.70\pm0.44$, a paired change of $-0.004\pm0.188$. The median fraction of mass above $\tu$ rises from 0.295 to 0.366. The correction can improve the prediction of a second spectrum while increasing the inferred mass at implausible ages.
 
+% sdss-noise-clock/full-correct50. Same 50 control IDs as sec:repair50. Ten per redshift bin. PCG64(20261213) with 10,000 joint resamples in target order.
+We then fit the remaining 50 galaxies of Section~\ref{sec:repair50} over their full SDSS intervals. We compare the same 134\,217 pixels before and after correction. The first retained wavelengths range from 3604.0 to 3621.2\,\AA\ and the last from 7026.1 to 7079.3\,\AA\ in the rest frame. We divide both flux and uncertainty by $1+r_j$ at the 102\,092 pixels with a non-zero correction. The redshifts, masks, photometry, priors, fixed age bins, sampler settings and seeds are unchanged. The corrected fits reach the stopping criterion in 129--229 iterations with at least 3520 effective posterior samples each.
+
+The correction decreases the mean squared residual in units of the statistical error in all 50 spectra. Averaging over galaxies, the score falls from 1.068 to 0.948. The inferred ages increase in 48 galaxies, by $0.81\pm0.07$\,Gyr on average over all 50. The change in age is nearly the same at the two ends of the sample, 0.88\,Gyr at $0.05<z<0.10$ and 0.86\,Gyr at $0.25<z<0.30$. The paired change in $C$ is $+0.079\pm0.094$ (Table~\ref{tab:sfullrc}). We find $B=21.49\pm2.63$\,Gyr after correction, compared with a reference prediction of 13.22\,Gyr.
+
+\begin{table}
+\centering
+\caption{Effect of the residual correction on the same 50 wide SDSS fits over $z\simeq0.053$--0.297. We report sample medians of the individual posterior medians except for slopes and counts. The mass fraction $f_{\rm old}$ is the fraction formed at ages greater than $\tu$ at each observed redshift.}
+\label{tab:sfullrc}
+\small
+\begin{tabular}{lrr}
+\hline
+Quantity & Original & Corrected\\
+\hline
+$C$ & $1.544\pm0.247$ & $1.623\pm0.198$\\
+$t_{\rm MW}$ (Gyr) & 9.07 & 9.57\\
+$\feh$ (dex) & $-0.052$ & $-0.089$\\
+$\afe$ (dex) & $+0.287$ & $+0.327$\\
+$\zh_{\rm MIST}$ (dex) & $+0.155$ & $+0.154$\\
+$f_{\rm old}$ & 0.334 & 0.413\\
+$N(f_{\rm old}>0.5)$ & 5 & 15\\
+$N(t_{\rm MW}>\tu)$ & 3 & 4\\
+\hline
+\end{tabular}
+\end{table}
+
+The fall in $\feh$ offsets the increase in $\afe$ in equation~(\ref{eq:mist}). For the ten galaxies at $0.05<z<0.10$ the median $\afe$ rises from $+0.293$ to $+0.356$\,dex. The two relations of \citet{Alvarez2025} predict $+0.338$ and $+0.274$\,dex. The mean absolute differences from the 49 \textsc{Firefly} metallicities change by less than 0.001\,dex for each library. For their ages the changes in mean absolute difference are $-0.09\pm0.13$\,Gyr with ELODIE and $-0.13\pm0.13$\,Gyr with MILES.
+
+The mean mass fraction in the 12.75--15\,Gyr bin rises from 0.288 to 0.366. Using the decomposition of Section~\ref{sec:noise}, this redistribution contributes $0.46\pm0.07$\,Gyr of the $0.80\pm0.07$\,Gyr shift in posterior mean age. It increases the mean-age slope by $0.258\pm0.093$. Changes in the other bins reduce the slope by $0.189\pm0.045$, leaving a net increase of $0.069\pm0.094$.
+
+We repeat the weight test of Section~\ref{sec:sdsspower} with all nested samples. At full weight the median-age slopes are $1.568\pm0.248$ and $1.640\pm0.198$ before and after correction. At reduced weight they are $0.835\pm0.177$ and $0.928\pm0.152$. The correction changes the sensitivity to the weights by only $+0.022\pm0.076$. Even in the corrected fit at reduced weight, the posterior mean mass fraction above $\tu$ averages 0.33. The value of $C$ near unity in this test depends on the choice of weight.
+
+Seven further observations in Section~\ref{sec:srepeat} cover six of the 60 controls. We predict each repeat with three spectra from the primary observation. The first is the original median model. We multiply it by $1+r_j$ for the second prediction. For the third, we fit the corrected primary and then multiply its median model by $1+r_j$ to return to the observed scale. We refit only the polynomial in the repeat. Both corrected predictions use the template from all 441 training galaxies.
+
+The mean scores are 1.1275, 1.0607 and 1.0625 respectively, averaging first within galaxies. Every repeat favours the third prediction over the first. Relative to the second, refitting the stellar population changes the score by $+0.0018\pm0.0013$ and improves only two repeats. We resample the five groups connected by common plates. One repeat shares a plate with a training spectrum of another galaxy. Omitting this target gives scores of 1.1594, 1.1088 and 1.1112. The spectral correction alone accounts for the gain in prediction.
+
 \subsubsection{Refitting the LEGA-C spectra}
 \label{sec:signed36}
 
