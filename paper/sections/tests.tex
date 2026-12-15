@@ -205,6 +205,23 @@ Across the 501 SDSS galaxies the mean mass fraction in the oldest bin falls from
 
 A contribution from this bin can reflect a true age difference. In the paired short-burst simulations of Section~\ref{sec:sdssmock}, the response of the posterior mean to a unit change in input slope is $0.618\pm0.029$. The two terms contribute $0.317\pm0.031$ and $0.301\pm0.026$, respectively. Removing the first term would discard about half the recovered response. Neither term by itself estimates the physical ageing rate.
 
+\subsubsection{A weight test on all 501 SDSS galaxies}
+\label{sec:sdsspower}
+
+% sdss-noise-clock/weights1--6 and the 501 age15_nad fits. Full nested weights. Interpolate linearly on the cumulative weights sorted by age. The common power for the three fits of each of the 20 simulated hosts comes from the observed spectrum.
+We can test the dependence on the weight of the data using every SDSS galaxy. Let $s_i$ be the median ratio of flux to statistical error in the fitted pixels of the original spectrum. We raise the joint likelihood to the power $\eta_i=(14/s_i)^2$, keeping the prior fixed. With nested weights $w_{ij}$ and log likelihoods $\ell_{ij}$ the new weights are
+\begin{equation}
+ w'_{ij}=\frac{w_{ij}\exp[(\eta_i-1)\ell_{ij}]}
+ {\sum_k w_{ik}\exp[(\eta_i-1)\ell_{ik}]} .
+\end{equation}
+All $s_i$ exceed 14. This operation changes the weight of the photometry and of the marginalised spectral likelihood together. Increasing just the spectral errors as in Section~\ref{sec:noise} is a different experiment.
+
+We compare the changes of the weighted median ages in the 60 galaxies with direct refits. The correlation is 0.956. The mean absolute difference between the two changes is $0.170\pm0.022$\,Gyr. The change in $C$ is $-0.691\pm0.094$ with the likelihood power and $-0.641\pm0.077$ with the direct refits, a paired difference of $-0.050\pm0.050$. Both estimates here use all nested weights.
+
+For all 501 objects the power changes $C$ from $1.258\pm0.082$ to $0.581\pm0.059$. The mean age falls by 1.62\,Gyr below $z=0.10$ and by 0.21\,Gyr above $z=0.25$. The change in $C$ for the other 441 galaxies alone is $-0.675\pm0.037$. This is a test of sensitivity. The reduced weight has no special claim to give physical ages.
+
+We apply exactly the same powers to the observed and simulated spectra of the 20 hosts in Section~\ref{sec:sdssmock}. The changes of $C$ are $-0.646\pm0.126$ in the observations, $+0.005\pm0.079$ at constant input age and $-0.086\pm0.074$ at common formation time. For the last comparison the paired difference between observed and simulated changes is $-0.559\pm0.130$. Omitting any one galaxy gives differences between $-0.613$ and $-0.486$. The smallest effective sample size after reweighting is 3501 for the observations and 3090 for the simulations. The simulated short bursts reproduce little of the sensitivity of the observed ages to the weight of the data.
+
 \subsection{Which wavelengths change the SDSS ages?}
 \label{sec:odds}
 
