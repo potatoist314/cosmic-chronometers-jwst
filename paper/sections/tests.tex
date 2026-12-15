@@ -222,6 +222,40 @@ For all 501 objects the power changes $C$ from $1.258\pm0.082$ to $0.581\pm0.059
 
 We apply exactly the same powers to the observed and simulated spectra of the 20 hosts in Section~\ref{sec:sdssmock}. The changes of $C$ are $-0.646\pm0.126$ in the observations, $+0.005\pm0.079$ at constant input age and $-0.086\pm0.074$ at common formation time. For the last comparison the paired difference between observed and simulated changes is $-0.559\pm0.130$. Omitting any one galaxy gives differences between $-0.613$ and $-0.486$. The smallest effective sample size after reweighting is 3501 for the observations and 3090 for the simulations. The simulated short bursts reproduce little of the sensitivity of the observed ages to the weight of the data.
 
+\subsubsection{Separating the weight from its redshift dependence}
+\label{sec:uniformpower}
+
+The powers $\eta_i$ in the SDSS test have a rank correlation of 0.947 with redshift. We separate the response to a lower weight from the effect of assigning smaller powers to nearby galaxies. First we apply a common power $\eta$ to every joint likelihood \citep[for the statistical construction see][]{deHeide2020}. We test successive halvings and the mean of the 501 original powers, $\bar\eta=0.348$. We retain the original priors, fluxes, masks and redshifts. All columns of Table~\ref{tab:powerall}, including $\eta=1$, use medians from the full nested weights. The smallest effective sample size after reweighting exceeds 2700.
+
+% All columns of a sample share the draws. PCG64(20261213), 10000 multinomial resamples, sorted plate or galaxy IDs.
+\begin{table*}
+\centering
+\caption{Age slopes at fixed likelihood power. The change is paired, $C_{1/2}-C_1$. The last two columns give the measured and reference gradients against $-\ln(1+z)$ in Gyr. We resample plates for SDSS and GAMA and galaxies for LEGA-C and JWST. The three GAMA samples use overlapping galaxies. The last JWST sample uses the stellar redshifts.}
+\label{tab:powerall}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Sample & $N$ & $C_1$ & $C_{1/2}$ & $C_{\bar\eta}$ & $C_{1/4}$ & Change & $B_{1/2}$ & $B_{\rm ref}$\\
+\hline
+LEGA-C, original Planck & 347 & $0.956\pm0.091$ & $0.871\pm0.079$ & 0.837 & 0.811 & $-0.085\pm0.017$ & $8.08\pm0.74$ & 9.29\\
+LEGA-C, original fixed & 347 & $0.970\pm0.220$ & $0.822\pm0.192$ & 0.734 & 0.654 & $-0.148\pm0.044$ & $7.63\pm1.79$ & 9.29\\
+LEGA-C, wide fixed & 347 & $-0.591\pm0.243$ & $-0.520\pm0.215$ & $-0.470$ & $-0.433$ & $+0.071\pm0.049$ & $-5.01\pm2.01$ & 9.29\\
+SDSS & 501 & $1.258\pm0.084$ & $1.117\pm0.074$ & 0.935 & 0.747 & $-0.140\pm0.021$ & $14.77\pm0.98$ & 13.25\\
+GAMA & 190 & $0.591\pm0.123$ & $0.400\pm0.094$ & 0.337 & 0.296 & $-0.190\pm0.036$ & $5.21\pm1.22$ & 13.03\\
+GAMA, omit NUV & 79 & $1.079\pm0.205$ & $0.787\pm0.178$ & 0.598 & 0.416 & $-0.292\pm0.073$ & $10.07\pm2.32$ & 13.04\\
+GAMA, SDSS and WISE & 170 & $1.256\pm0.124$ & $0.929\pm0.097$ & 0.703 & 0.509 & $-0.327\pm0.055$ & $11.97\pm1.26$ & 13.02\\
+JWST, catalogue & 57 & $0.492\pm0.091$ & $0.516\pm0.083$ & 0.525 & 0.527 & $+0.025\pm0.021$ & $1.97\pm0.31$ & 3.79\\
+JWST, stellar & 57 & $0.501\pm0.091$ & $0.511\pm0.082$ & 0.518 & 0.521 & $+0.010\pm0.018$ & $1.95\pm0.31$ & 3.79\\
+\hline
+\end{tabular}
+\end{table*}
+
+% scipy.interpolate.PchipInterpolator on ln eta. PCG64(20261213), 10000 permutations in ascending target order.
+Second, we randomly permute the 501 powers among galaxies. This preserves their full distribution. For each galaxy we interpolate its median age in $\ln\eta$ with piecewise cubic Hermite polynomials through 17 logarithmically spaced powers between 0.08263 and 1. At the actual powers the largest interpolation error is below 0.015\,Gyr and the slope error is below 0.0002. In 10\,000 permutations the change in $C$ averages $-0.408$ with standard deviation 0.023. The original assignment gives $-0.677$, outside the range from $-0.495$ to $-0.321$ of the permutations. About 60 per cent of the change persists when the powers are assigned at random.
+
+At $\eta=1/2$ the SDSS median total metallicity changes from $+0.165$ to $+0.164$\,dex. For the 99 galaxies between redshifts 0.05 and 0.10 the median $\afe$ increases from $+0.287$ to $+0.303$\,dex, between the two predictions of \citet{Alvarez2025}. In the 499 matches of Section~\ref{sec:firefly} the median mass-weighted age difference from ELODIE changes from $+0.09$ to $-0.32$\,Gyr and that from MILES from $-0.92$ to $-1.38$\,Gyr. The median fraction of mass older than $\tu$ falls only from 0.322 to 0.284. Thus similar abundances accompany appreciably different age gradients.
+
 \subsection{Which wavelengths change the SDSS ages?}
 \label{sec:odds}
 
@@ -967,7 +1001,7 @@ We remove the five shared spectra from the SDSS comparison sample. Its remaining
 \subsubsection{Light inside the fibre and galaxy size}
 \label{sec:fibresize}
 
-The fraction of the light sampled by a fibre can change with redshift \citep{Zibetti2026}. We match the DR17 imaging to each spectrum by \texttt{bestObjID}. We define $q$ as the ratio of \texttt{fiberFlux\_r} to \texttt{modelFlux\_r}. The numerator is measured through a \href{https://www.sdss4.org/dr17/algorithms/magnitudes/}{3\,arcsec aperture after convolution to 2\,arcsec seeing}. The denominator comes from the fitted light profile. The median $q$ in the 501 SDSS galaxies rises from 0.213 below $z=0.15$ to 0.320 at $z\geq0.25$.
+The fraction of the light sampled by a fibre can change with redshift \citep{Zibetti2026}. We match the DR17 imaging to each spectrum by \texttt{bestObjID}. We define $q_r$ as the ratio of \texttt{fiberFlux\_r} to \texttt{modelFlux\_r}. The numerator is measured through a \href{https://www.sdss4.org/dr17/algorithms/magnitudes/}{3\,arcsec aperture after convolution to 2\,arcsec seeing}. The denominator comes from the fitted light profile. The median $q_r$ in the 501 SDSS galaxies rises from 0.213 below $z=0.15$ to 0.320 at $z\geq0.25$.
 
 % scripts/download_sdss_dr17.py --apertures, scripts/clock_report.py aperture_clock.
 % GAMA comparison excludes the five shared objects from its 170 photometric matches.
@@ -983,22 +1017,24 @@ The fraction of the light sampled by a fibre can change with redshift \citep{Zib
 Predictors & SDSS and WISE & GAMA & SDSS and WISE\\
 \hline
 None & $1.254\pm0.084$ & $0.642\pm0.112$ & $1.239\pm0.118$\\
-$q$ & $0.924\pm0.100$ & $0.524\pm0.115$ & $1.048\pm0.115$\\
+$q_r$ & $0.924\pm0.100$ & $0.524\pm0.115$ & $1.048\pm0.115$\\
 $\log\sig$ & $1.420\pm0.084$ & $0.649\pm0.114$ & $1.268\pm0.121$\\
-$\log\sig$, $q$ & $1.144\pm0.104$ & $0.521\pm0.130$ & $1.087\pm0.128$\\
+$\log\sig$, $q_r$ & $1.144\pm0.104$ & $0.521\pm0.130$ & $1.087\pm0.128$\\
 $\log\sig$, $\log\theta_{50}$ & $1.106\pm0.101$ & $0.562\pm0.120$ & $1.143\pm0.126$\\
 $\log\sig$, $\log R_{50}$ & $1.636\pm0.089$ & $0.719\pm0.149$ & $1.343\pm0.154$\\
 \hline
 \end{tabular}
 \end{table*}
 
-For SDSS, at fixed catalogue dispersion, the coefficient of $q$ is $-4.61\pm1.12$\,Gyr. The regression of $q$ on $\tu$ at fixed dispersion gives $-0.0600\pm0.0042$\,Gyr$^{-1}$. The product of these coefficients accounts for the decrease of $0.276\pm0.070$ in $C$ on adding $q$ (Table~\ref{tab:fibresize}). With both predictors the measured $B$ is $15.13\pm1.38$\,Gyr. Applying the identical regression to the three expansion histories gives 13.24, 13.02 and 13.46\,Gyr respectively for the reference, $(-0.9,+0.3)$ and $(-1.1,-0.3)$.
+For SDSS, at fixed catalogue dispersion, the coefficient of $q_r$ is $-4.61\pm1.12$\,Gyr. The regression of $q_r$ on $\tu$ at fixed dispersion gives $-0.0600\pm0.0042$\,Gyr$^{-1}$. The product of these coefficients accounts for the decrease of $0.276\pm0.070$ in $C$ on adding $q_r$ (Table~\ref{tab:fibresize}). With both predictors the measured $B$ is $15.13\pm1.38$\,Gyr. Applying the identical regression to the three expansion histories gives 13.24, 13.02 and 13.46\,Gyr respectively for the reference, $(-0.9,+0.3)$ and $(-1.1,-0.3)$.
 
-The \href{https://classic.sdss.org/dr2/algorithms/edrpaper.php}{angular radius enclosing half the Petrosian flux}, $\theta_{50}$ in the $r$ band, has rank correlation $-0.958$ with $q$. Adding $q$ after $\log\sig$ and $\log\theta_{50}$ gives $C=1.109\pm0.103$. The coefficient of $q$ becomes $+0.80\pm2.65$\,Gyr. This sample gives little evidence for a further dependence on $q$ at fixed angular size.
+The \href{https://classic.sdss.org/dr2/algorithms/edrpaper.php}{angular radius enclosing half the Petrosian flux}, $\theta_{50}$ in the $r$ band, has rank correlation $-0.958$ with $q_r$. Adding $q_r$ after $\log\sig$ and $\log\theta_{50}$ gives $C=1.109\pm0.103$. The coefficient of $q_r$ becomes $+0.80\pm2.65$\,Gyr. This sample gives little evidence for a further dependence on $q_r$ at fixed angular size.
 
-Replacing angular size by physical size $R_{50}=D_{\rm A}(z)\theta_{50}$ changes the slope by $+0.531\pm0.100$. At fixed dispersion, the slopes of $\log_{10}\theta_{50}$ and $\log_{10}R_{50}$ against $\tu$ have opposite signs, $+0.119$ and $-0.088$\,dex per Gyr. Only the physical radius requires a distance conversion in these regressions. Recomputing the radii with the two alternative distance relations gives $C=1.632$ and $1.640$. Holding apparent size fixed therefore selects galaxies of different physical sizes at different redshifts. The near-unit slope at fixed $q$ alone cannot identify an aperture correction.
+Replacing angular size by physical size $R_{50}=D_{\rm A}(z)\theta_{50}$ changes the slope by $+0.531\pm0.100$. At fixed dispersion, the slopes of $\log_{10}\theta_{50}$ and $\log_{10}R_{50}$ against $\tu$ have opposite signs, $+0.119$ and $-0.088$\,dex per Gyr. Only the physical radius requires a distance conversion in these regressions. Recomputing the radii with the two alternative distance relations gives $C=1.632$ and $1.640$. Holding apparent size fixed therefore selects galaxies of different physical sizes at different redshifts. The near-unit slope at fixed $q_r$ alone cannot identify an aperture correction.
 
-For the GAMA comparison we exclude the five objects shared with SDSS from the 170 photometric matches. At fixed dispersion and $q$, changing the photometry still increases $C$ by $0.566\pm0.117$. CATAID 231118 has $q=14.61$, with an SDSS model flux of 2.32 and a fibre flux of 33.86 nanomaggies. It belongs to the 190-object GAMA sample and has no fit with the alternative photometry.
+For the GAMA comparison we exclude the five objects shared with SDSS from the 170 photometric matches. At fixed dispersion and $q_r$, changing the photometry still increases $C$ by $0.566\pm0.117$. CATAID 231118 has $q_r=14.61$, with an SDSS model flux of 2.32 and a fibre flux of 33.86 nanomaggies. It belongs to the 190-object GAMA sample and has no fit with the alternative photometry.
+
+The dependence on the weight of the spectrum survives both controls. In the 60 direct refits of Section~\ref{sec:noise}, enlarging only the spectral errors at fixed dispersion and $q_r$ gives $\Delta C=-0.719\pm0.108$. Applying the joint likelihood powers to those same galaxies gives $-0.720\pm0.123$. The paired difference is $-0.001\pm0.051$. All three estimates use medians from the full nested weights. In all 501 galaxies the corresponding change for the joint likelihood is $-0.645\pm0.046$.
 
 \subsection{The near-ultraviolet measurement}
 \label{sec:uv}
