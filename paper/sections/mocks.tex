@@ -719,3 +719,30 @@ With a single population, changing the young component from fixed ages to fixed 
 When the recent fraction is free, its median fitted value in the noisy coeval mocks with fixed young ages is 0.491 per cent in SDSS and 0.519 per cent in GAMA. The mean absolute age error decreases by $2.27\pm0.21$ and $1.61\pm0.32$\,Gyr. The paired responses increase by $0.311\pm0.119$ and $0.572\pm0.082$. The mixture also increases the sampling errors of both slopes. In GAMA it increases the mean absolute error on the original short burst with no young stars from 0.83 to 1.22\,Gyr. A more flexible history helps when the young component is present, at a measurable cost when it is absent.
 
 On the same 20 SDSS and 22 GAMA hosts, the observed slopes from the mixture are $0.853\pm0.545$ and $0.737\pm0.866$. The median recent fractions are 1.44 and 1.70 per cent. By comparison, the constant-rate model of \citet{Salvador2020} gives 0.48--0.58 per cent in stacks of BOSS spectra at $0.35\le z\le0.60$ and $220\le\sig\le340$\,\kms. The stacks include near-ultraviolet spectroscopy. Our optical spectra probe different redshifts and use a different stellar library. The controlled recovery above does not establish that the larger fitted fractions in the observed galaxies are physical.
+
+\subsubsection{A short history and a nearly unit SDSS slope}
+\label{sec:ssp50}
+
+We fit the spectra of the 50 SDSS galaxies in Section~\ref{sec:repair50} with and without the recent component. We repeat both fits after applying the measured spectral correction. All four fits use the same 134\,217 pixels, with the first fitted centres between 3604 and 3622\,\AA\ and the last between 7026 and 7080\,\AA. They use no photometry. All 200 minima have positive continua.
+
+\begin{table}
+\centering
+\caption{Full optical spectra of the same 50 SDSS galaxies. The first column indicates division by $1+r$ from the other 441 spectra. The next four columns give median recent mass fraction in per cent, age in Gyr and abundances in dex. The single population gives an equivalent age. The mixture gives an age weighted by formed mass.}
+\label{tab:ssp50}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\hline
+Corrected & $100 f$ & Age & $\feh$ & $\afe$ & $C$\\
+\hline
+No  & 0    & 4.00 & $-0.114$ & 0.400 & $0.662\pm0.165$ \\
+No  & 1.36 & 6.87 & $-0.054$ & 0.301 & $1.525\pm0.357$ \\
+Yes & 0    & 4.12 & $-0.125$ & 0.399 & $0.929\pm0.164$ \\
+Yes & 1.24 & 8.31 & $-0.095$ & 0.332 & $1.888\pm0.442$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The corrected single population gives $B=12.30\pm2.17$\,Gyr, close to the reference prediction of 13.22\,Gyr. Its median age differences from the 49 matched mass-weighted ages in Section~\ref{sec:firefly} are $-4.50$\,Gyr for ELODIE and $-6.11$\,Gyr for MILES. With the mixture the differences fall in magnitude to 0.39 and 1.47\,Gyr. The mean absolute differences decrease by $1.86\pm0.45$ and $2.88\pm0.31$\,Gyr, respectively. The mean absolute metallicity differences change by less than 0.005\,dex in both comparisons.
+
+Allowing the young component reduces $\chi^2$ by more than ten in 36 of the 50 corrected spectra. It increases the slope by $0.959\pm0.386$. The age of the main component accounts for $+0.968\pm0.393$ of the change. Averaging in the young component contributes only $-0.009\pm0.007$. In other words, almost all the change comes from fitting a different age to the older stars. Six mixture ages exceed $\tu$. One main component reaches the upper limit of 15\,Gyr. Without this galaxy the slope still increases by $0.784\pm0.362$. The nearly unit slope in Table~\ref{tab:ssp50} depends on excluding recent star formation.
