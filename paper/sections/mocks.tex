@@ -567,6 +567,20 @@ At $f_0=0.005$ the matched gradient of mean age against $-\ln(1+z)$ is $12.24\pm
 
 For the same reference and a constant input age the noiseless matched gradient vanishes. For a true $B$ of 15.92\,Gyr we recover 15.48\,Gyr. Multiplying the input spectra by $1+(1+x-\bar x)r_j$ gives 15.02\,Gyr. The largest changes come from a difference between the assumed and actual young fractions (Table~\ref{tab:gxsdss}). Even restricting the reference fraction to 0.005, a true fraction of 0.015 gives an error of 14 per cent. The SDSS sampling uncertainty alone exceeds the ten per cent target.
 
+% SDSS DR17 velDisp and z agree exactly with the 501 derived files. Form pairs in the same target order as tab:gxsdss. Resample galaxies or groups 10,000 times.
+\subsubsection{Why the dispersion term matters}
+\label{sec:sdsigclock}
+
+A common lower limit of 250\,\kms\ does not give the same distribution of velocity dispersion at all redshifts. The median catalogue dispersion is 271\,\kms\ for the 99 galaxies below $z=0.10$ and 294\,\kms\ for the 101 above $z=0.25$. We can measure the effect on the original wide SDSS ages with a linear regression. Write $s=\log_{10}[\sig/(200\,\kms)]$. Let $d$ be the slope of $s$ against $\tu$. In the regression
+\begin{equation}
+ t_{\rm MW}=a+C_\sigma \tu+b s+\epsilon,
+\end{equation}
+the slope without the dispersion term satisfies $C=C_\sigma+bd$.
+
+We measure $d=-0.0144\pm0.0024$\,dex per Gyr and $b=11.57\pm1.44$\,Gyr per dex. Within this fit, the larger dispersions at high redshift raise the inferred ages there. Fixing dispersion therefore steepens the slope from $1.254\pm0.082$ to $1.420\pm0.081$, a paired increase of $0.167\pm0.031$. Using a separate intercept for each of the 250 groups in Table~\ref{tab:gxsdss} gives an increase of $0.142\pm0.034$ in the original ages. The spectral measurement in that table changes in the same direction.
+
+Applying the upper cut of 420\,\kms\ used for the new galaxies to the original 50 as well leaves 499 galaxies. The increase remains $0.158\pm0.030$. This is a sample cut. The \href{https://www.sdss4.org/dr17/algorithms/redshifts/}{DR17 velocity templates} extend to 850\,\kms. The effect depends on the age estimator. In the 499 matches of Section~\ref{sec:firefly}, the increases are $0.166\pm0.031$ with \textsc{Ceridwen} and $0.065\pm0.045$ with MILES. With ELODIE the slope decreases by $0.111\pm0.045$. We use these shifts to test sensitivity to the sample composition.
+
 \subsection{A nonlinear response at the JWST redshifts}
 \label{sec:jnresponse}
 
