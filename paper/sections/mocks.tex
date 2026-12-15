@@ -224,6 +224,23 @@ Response $R_{\rm age}$ & $t_{10}$ & $0.171\pm0.016$ & $0.139\pm0.027$ & $0.614\p
 
 In SDSS and GAMA the median $t_{10}$ is 14.0\,Gyr. It exceeds the reference cosmic age in 488 of 501 and 188 of 190 galaxies respectively. In both surveys $t_{10}$ recovers less than a fifth of the input differential age (Table~\ref{tab:quantclock}). In GAMA $t_{50}$ gives an observed slope near unity yet recovers only $0.634\pm0.097$ of a unit change. In LEGA-C all three observed gradients are negative. None of these definitions recovers both the simulated and observed gradients to ten per cent across the four samples.
 
+\subsubsection{Can a change of age statistic remove the SDSS sensitivity?}
+\label{sec:quantbound}
+
+% Compare the 20 pairs in sdss-noise-clock/{flat,coeval} with the 60 pairs in weights1--6 and the age15_nad fits. Include full posterior means and medians of the 400 equally weighted draws. PCG64(20261213), sort each sample by target.
+We test whether a single choice of age can both recover an imposed gradient and resist the changes of spectral weight in Section~\ref{sec:noise}. We use the 20 paired SDSS simulations to measure the response $R$ to a unit change in slope. On the 60 observed controls we measure $D_{\rm err}$, the change in slope when we increase the errors without changing the recorded fluxes. The observed value of the original clock is not a target in either test.
+
+We include the posterior mean and median of each $t_p$ at $p=0.1,0.2,\ldots,99.9$ per cent, and both summaries of $\tmw$. This gives 2000 age estimates per galaxy. For an average with non-negative weights $w_j$ summing to one, the same for every galaxy and every fit, the two slope contrasts are linear in $w_j$. Each input formation time advances by the same amount under translation of the simulated burst. Hence
+\begin{align}
+ \max\bigl(|1-R|,|D_{\rm err}|\bigr)
+ &\ge \tfrac12(1-R-D_{\rm err}) \nonumber\\
+ &\ge \min_j \tfrac12(1-R_j-D_{{\rm err},j}).
+ \label{eq:quantbound}
+\end{align}
+The last quantity is 0.260. A sharper bound follows by minimising the left side directly. We introduce a variable $e$ and constrain both $1-R$ and $D_{\rm err}$ to lie in $[-e,e]$. This linear programme gives a minimum $e=0.367$. The minimum combines the medians of $t_{74.7}$ and $t_{99.8}$ with weights 0.380 and 0.620. It gives $R=0.633$ and $D_{\rm err}=-0.367$. Using the spectra with added noise instead gives a minimum error of 0.371.
+
+One galaxy supplies a noise model to the simulated sample and a spectrum to the observed test. Removing it from both leaves 19 and 59 hosts. The elementary bound in equation~(\ref{eq:quantbound}) is then 0.267. In 10\,000 independent bootstrap draws of the two sets of hosts, keeping each pair of fits together, the central 95 per cent range of the bound is 0.168--0.335. For these tests the ten per cent target cannot be reached by averaging the reported mass-formation times. This result concerns the stored histories and the specified changes in precision. It does not constrain a refit with a different history model.
+
 \subsection{A short burst fitted as extended star formation}
 \label{sec:duration}
 
