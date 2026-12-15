@@ -167,6 +167,32 @@ def fit_age_plane(
     return coefficients[..., 1, 0], coefficients[..., 2, 0]
 
 
+def conditional_age_gradients(coordinate, ages, controls, plates, *, draws=0, seed=20261213):
+    """Regress columns of ages on a common coordinate, intercept and selected controls.
+
+    Row zero uses all objects. Each subsequent row samples whole spectroscopic
+    plates with replacement. Every galaxy has unit weight within a plate.
+    Use the same controls for the measured and predicted clocks.
+    """
+    x = np.asarray(coordinate, dtype=float)
+    design = np.column_stack([np.ones_like(x), x, *controls])
+    design[:, 1:] -= design[:, 1:].mean(axis=0)
+    y = np.asarray(ages, dtype=float).reshape(len(x), -1)
+    values = np.linalg.lstsq(design, y, rcond=None)[0][1]
+    if not draws:
+        return values[None, :]
+
+    # Sum cross products by plate once, then resample all outcomes together.
+    labels, index = np.unique(plates, return_inverse=True)
+    n, m = len(labels), design.shape[1]
+    cross = np.zeros((n, m, m + y.shape[1]))
+    np.add.at(cross, index, design[:, :, None] * np.column_stack([design, y])[:, None, :])
+    counts = np.random.default_rng(seed).multinomial(n, np.full(n, 1. / n), size=draws)
+    out = (counts @ cross.reshape(n, -1)).reshape(draws, m, -1)
+    estimates = np.linalg.solve(out[:, :, :m], out[:, :, m:])[:, 1, :]
+    return np.vstack([values, estimates])
+
+
 def binned_difference_hubble(
     redshift: np.ndarray,
     age_gyr: np.ndarray,

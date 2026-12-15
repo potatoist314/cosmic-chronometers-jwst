@@ -251,6 +251,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
+<p><code>python3 scripts/download_sdss_dr17.py --apertures</code> matches the SDSS and GAMA samples to <a href="https://www.sdss4.org/dr17/algorithms/magnitudes/">DR17 imaging</a> by <code>bestObjID</code>. The viewer reads <code>results/chronometer-results/SDSS-apertures.csv</code> offline. It flags galaxies whose \(r\)-band fibre flux exceeds the model flux.</p>
+
+<p>Apertures compares regressions of the same saved ages. It uses all 501 SDSS galaxies and the 165 separate GAMA galaxies with both sets of photometry. Each draw resamples whole plates. The angular radius encloses half the Petrosian flux. The physical radius uses the Planck18 angular diameter distance.</p>
+
 <p><code>--sdss-gradient</code> adds a differential clock to the SDSS sample of 501 galaxies. It reads the stellar grid in the fit manifest, excludes shared SDSS object IDs from GAMA and computes new spectra on the CPU. The age plot still shows the individual fits. The predictions for Planck18 and the two dark energy models use the same 250 groups as the spectral gradient.</p>
 <p>The fixed-dispersion calculation removes a trend in log catalogue dispersion in each wavelength cell. It reports the age gradient against −ln(1 + z) and the change in clock slope. The two fits use the same bootstrap groups in each draw.</p>
 

@@ -44,7 +44,7 @@ from scripts.per_galaxy_diagnostics import (
     weighted_quantile,
 )
 from src.chronometer import (
-    age_gradient_gyr, differential_spectral_gradient, fractional_residuals, mixture_age_gradient,
+    age_gradient_gyr, conditional_age_gradients, differential_spectral_gradient, fractional_residuals, mixture_age_gradient,
     model_gradient_gyr, redshift_pairs, residual_template, shared_spectral_masks, within_group_gradient,
 )
 
@@ -550,6 +550,7 @@ def read_fit(manifest, cell, revision, output):
             model,
             folder=folder,
             object_id=str(cell["target_metadata"]["object_id"]),
+            catalogue_sigma=finite(attrs.get("sigma_star_kms")),
             arm=cell["arm"],
             revision=revision,
             edges=edges,
@@ -978,6 +979,86 @@ def literature(records, source):
     return rows, refs
 
 
+def aperture_rows(records, source):
+    """Attach independent imaging to the fits. The clock regressions keep the saved ages."""
+    path = ROOT / "results/chronometer-results/SDSS-apertures.csv"
+    if not path.exists():
+        return []
+    imaging = {r["target"]: r for r in table(path)}
+    fractions, radii = [], []
+    for record in records:
+        p = record.point
+        if p["id"] not in imaging:
+            continue
+        image = imaging[p["id"]]
+        ratio = float(image["fiberFlux_r"]) / float(image["modelFlux_r"])
+        radius = float(image["petroR50_r"])
+        p["parameters"].extend([row("SDSS imaging ID", image["objID"]),
+                                row("SDSS r · fibre / model", f"{ratio:.4f}"),
+                                row("SDSS r · Petrosian half-light radius", f"{radius:.3f}″")])
+        if ratio > 1:
+            p["flags"].append({"type": "Aperture", "text": f"SDSS r fibre / model = {ratio:.2f} (>1)"})
+        fractions.append(ratio)
+        radii.append(radius)
+    if not fractions:
+        return []
+    rows = [
+        row("SDSS DR17 imaging", f"{len(fractions)} matches · median [16%, 84%]"),
+        row("r · 3″ fibre / model", quantiles(fractions, 3)),
+        row("r · angular radius", quantiles(radii, 3) + " arcsec · 50% of Petrosian flux"),
+    ]
+    ids = {r.point["id"] for r in records}
+    if source == "gama_dr4":
+        swap = ROOT / "data/raw/gama_hunt2026/sdss_photometry.csv"
+        if not swap.is_file():
+            return rows
+        targets = {"hunt-" + r["CATAID"] for r in table(swap)}
+        targets = {t for t in targets if t in imaging and imaging[t]["shared"] == "0"}
+        label = "GAMA with both sets of photometry · shared SDSS galaxies excluded"
+    else:
+        targets = {k for k in imaging if not k.startswith("hunt-")}
+        label = "Full SDSS sample"
+    if not targets or not targets <= ids:
+        return rows
+    sample = sorted((r for r in records if r.point["id"] in targets), key=lambda r: r.point["id"])
+    measured = [imaging[r.point["id"]] for r in sample]
+    plates = [int(r["plate"]) for r in measured]
+    rows.append(row("Age regression", f"{label} · {len(sample)} galaxies on {len(set(plates))} plates"))
+    rows.extend(aperture_clock(sample, measured, plates))
+    return rows
+
+
+def aperture_clock(records, imaging, plates, draws=DRAWS):
+    """Change the covariates of the age regression, holding the same objects and fits."""
+    age, t, z = (np.array([r.point[k] for r in records]) for k in ("age", "universe", "z"))
+    x = -np.log1p(z)
+    sigma = np.log10([r.meta["catalogue_sigma"] for r in records])
+    fibre = np.array([float(r["fiberFlux_r"]) / float(r["modelFlux_r"]) for r in imaging])
+    angular = np.log10([float(r["petroR50_r"]) for r in imaging])
+    physical = angular + np.log10(Planck18.kpc_proper_per_arcmin(z).value / 60.)
+    rows = []
+    clocks = {}
+    for label, controls in [
+        ("Unadjusted", []), ("Fibre ratio", [fibre]), ("σ", [sigma]),
+        ("σ and fibre ratio", [sigma, fibre]), ("σ and angular radius", [sigma, angular]),
+        ("σ and physical radius", [sigma, physical]),
+    ]:
+        c = conditional_age_gradients(t, age, controls, plates, draws=draws, seed=SEED)[:, 0]
+        b, ref = conditional_age_gradients(x, np.column_stack([age, t]), controls, plates, draws=draws, seed=SEED).T
+        clocks[label] = c
+        rows.append(row(label, f"C = {c[0]:.3f} ± {c[1:].std():.3f} · B = {b[0]:.2f} ± {b[1:].std():.2f} Gyr"
+                        f" · Planck18 {ref[0]:.2f} Gyr"))
+    for label, left, right in [
+        ("Add fibre ratio at fixed σ", "σ and fibre ratio", "σ"),
+        ("Physical minus angular radius", "σ and physical radius", "σ and angular radius"),
+    ]:
+        delta = clocks[left] - clocks[right]
+        rows.append(row(label, f"ΔC = {delta[0]:+.3f} ± {delta[1:].std():.3f}"))
+    rows.append(row("Controls", "Catalogue log₁₀ σ★ · r fibre / model · log₁₀ radius in arcsec or Planck18 kpc"))
+    rows.append(row("Uncertainties", f"{draws:,} paired plate resamples · seed {SEED}"))
+    return rows
+
+
 def published_sdss_ages(points):
     """Use the same redshifts on both sides of each independent catalogue comparison."""
     path = ROOT / "results/chronometer-results/SDSS-literature.csv"
@@ -1259,6 +1340,10 @@ def describe(records, stats, sample):
         )
     elif not truth and (source.startswith("sdss") or source == "gama_dr4"):
         group("Age · fit / catalogue", *published_sdss_ages(points))
+        imaging = aperture_rows(records, source)
+        if imaging:
+            group("Aperture sensitivity", *imaging)
+            refs.append({"label": "SDSS fluxes and apertures", "url": "https://www.sdss4.org/dr17/algorithms/magnitudes/"})
     group(
         "Provenance",
         row("Arms", counts(values("arm"), n)),

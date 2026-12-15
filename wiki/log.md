@@ -1879,3 +1879,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The nonlinear spectral fit projects each trial spectrum on the observed wavelength cells and fits the age slope together with the other stellar gradients.
+
+## [2026-12-15] codebase | SDSS aperture measurements
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer pairs the SDSS and GAMA spectra with DR17 imaging by object ID. It flags fibre flux above the model flux and shows how aperture and size affect the measured slope.

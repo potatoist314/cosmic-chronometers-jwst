@@ -34,6 +34,7 @@ It applies the same photometric quality cuts without selecting galaxies by
 age, emission or spectral signal-to-noise a second time.
 --populations matches published FIREFLY and Gallazzi measurements by
 plate, MJD and fibre for the SDSS and GAMA samples in the clock viewer.
+--apertures matches DR17 imaging to the same samples by bestObjID.
 
 Running this twice downloads nothing the second time.
 """
@@ -166,6 +167,36 @@ def gallazzi(lines, keys: set, *, age: bool) -> dict:
     return values
 
 
+def aperture_matches() -> None:
+    """Store measured aperture fluxes and sizes separately from the photometry used for fitting."""
+    result = PROJECT_ROOT / "results/chronometer-results/SDSS-apertures.csv"
+    if result.exists():
+        return
+    with (PROJECT_ROOT / "results/sdss-500-prep-2026-11-26/sample.csv").open() as handle:
+        sdss = {r["target"]: r["objid"] for r in csv.DictReader(handle)}
+    plates = {k: k.split("-")[0] for k in sdss}
+    with (PROJECT_ROOT / "data/raw/gama_hunt2026/targets.csv").open() as handle:
+        gama = {}
+        for r in csv.DictReader(handle):
+            target = "hunt-" + r["CATAID"]
+            gama[target] = r["sdss_bestObjID"]
+            plates[target] = r["sdss_plate"]
+    columns = [f"{col}_{band}" for band in "ugriz" for col in ("fiberFlux", "fiberFluxIvar", "modelFlux")]
+    columns.extend(["petroR50_r", "petroFlux_r"])
+    targets = sdss | gama
+    identifiers = sorted(set(targets.values()))
+    photometry = {}
+    for start in range(0, len(identifiers), 90):
+        ids = ",".join(identifiers[start:start + 90])
+        for item in cas(f"SELECT objID,{','.join(columns)} FROM PhotoObjAll WHERE objID IN ({ids})"):
+            photometry[item["objID"]] = item
+    shared = set(sdss.values()) & set(gama.values())
+    rows = [dict(target=target, plate=plates[target], shared=int(key in shared), **photometry[key])
+            for target, key in sorted(targets.items())]
+    write_csv(rows, result)
+    print(result)
+
+
 def population_matches() -> None:
     """One record per target. The same observed spectrum can occur in both samples."""
     result = PROJECT_ROOT / "results/chronometer-results/SDSS-literature.csv"
@@ -214,7 +245,11 @@ def main() -> None:
                         help="velDisp >= 250 km/s, z from 0.05, without the spectra of targets.csv")
     parser.add_argument("--hunt", action="store_true", help="photometry for the GAMA chronometer matches")
     parser.add_argument("--populations", action="store_true", help="match literature ages and metallicities")
+    parser.add_argument("--apertures", action="store_true", help="match SDSS aperture fluxes and sizes")
     args = parser.parse_args()
+    if args.apertures:
+        aperture_matches()
+        return
     if args.populations:
         population_matches()
         return

@@ -90,7 +90,7 @@ dl {margin:12px 0 0; display:grid; grid-template-columns:fit-content(43%) 1fr; g
 dt {color:var(--muted)}
 dd {margin:0}
 #summary,.settings-grid {display:grid; grid-template-columns:1.04fr 1fr; gap:22px 55px}
-#summary,#spectra,#object-data,#galaxies,#compare,#provenance,details {border-top:1px solid var(--rule); margin-top:24px; padding-top:23px}
+#summary,#spectra,#apertures,#object-data,#galaxies,#compare,#provenance,details {border-top:1px solid var(--rule); margin-top:24px; padding-top:23px}
 #compare {margin:0 0 28px; border:0; padding:0 0 24px; border-bottom:1px solid var(--rule)}
 #object-data,details {padding:0}
 #object-data details {margin:0}
@@ -178,6 +178,7 @@ tr.current {background:var(--wash); box-shadow:inset 3px 0 var(--fit)}
   <nav aria-label="Results">
     <a href="#trend" aria-current="location">Age and redshift</a>
     <a href="#spectra" hidden>Differential clock</a>
+    <a href="#apertures" hidden>Apertures</a>
     <a href="#settings">Settings</a>
     <a href="#galaxies">Galaxies</a>
     <a href="#flags">Flags</a>
@@ -204,6 +205,7 @@ tr.current {background:var(--wash); box-shadow:inset 3px 0 var(--fit)}
   </div>
   <section id="object-data" hidden></section>
   <section id="spectra" hidden></section>
+  <section id="apertures" hidden></section>
   <section id="summary">
     <div id="settings"></div>
     <div>
@@ -408,11 +410,15 @@ function settings() {
   const first = groups.find(g=>g.title==="Fit settings");
   const literature = groups.find(g=>g.title==="Literature");
   const spectral = groups.find(g=>g.title==="Differential spectra");
+  const aperture = groups.find(g=>g.title==="Aperture sensitivity");
   const isSource = g => /^(?:run files|provenance|source files|run record)$/i.test(g.title);
-  const rest = groups.filter(g=>g!==first && g!==literature && g!==spectral && !isSource(g));
+  const rest = groups.filter(g=>g!==first && g!==literature && g!==spectral && g!==aperture && !isSource(g));
   $("spectra").hidden = !spectral;
   $("spectra").innerHTML = spectral ?
     "<h2>Clock from changes in the spectra</h2><p>The three reference populations differ in the fraction of mass formed recently. The plot above uses the individual galaxy ages.</p>"+list(spectral.rows) : "";
+  $("apertures").hidden = !aperture;
+  $("apertures").innerHTML = aperture ?
+    "<h2>Apertures and galaxy size</h2><p>SDSS imaging measures the light inside the fibre. The age estimates above stay fixed.</p>"+list(aperture.rows) : "";
   $("settings").hidden = !first;
   $("settings").innerHTML = first ? "<h2>Fit settings</h2>"+list(first.rows) : "";
   $("more").hidden = !rest.length;

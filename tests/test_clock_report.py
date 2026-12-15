@@ -356,6 +356,57 @@ def test_abundance_and_flags_are_measurements():
     assert report.flags(p, True, -5.1, -5.0) == []
 
 
+def test_apertures_match_by_large_object_id_and_retain_the_flagged_fit(tmp_path, monkeypatch):
+    monkeypatch.setattr(sdss, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    prep = tmp_path / "results/sdss-500-prep-2026-11-26/sample.csv"
+    hunt = tmp_path / "data/raw/gama_hunt2026/targets.csv"
+    key = "1237651735758045206"
+    other = str(int(key) + 1)
+    prep.parent.mkdir(parents=True)
+    hunt.parent.mkdir(parents=True)
+    prep.write_text(f"target,objid\n0517-52024-0066,{key}\n")
+    hunt.write_text(f"CATAID,sdss_bestObjID,sdss_plate\n11,{key},517\n12,{other},318\n")
+    calls = []
+
+    def query(sql):
+        calls.append(sql)
+        return [dict(objID=k, fiberFlux_r=value, modelFlux_r=10., petroR50_r=2.5)
+                for k, value in [(other, 12.), (key, 3.)]]
+
+    monkeypatch.setattr(sdss, "cas", query)
+    sdss.aperture_matches()
+    sdss.aperture_matches()
+    assert len(calls) == 1 and calls[0].count(key) == 1
+    rows = report.table(tmp_path / "results/chronometer-results/SDSS-apertures.csv")
+    assert [r["shared"] for r in rows] == ["1", "1", "0"]
+    assert [int(r["plate"]) for r in rows] == [517, 517, 318]
+    fits = [SimpleNamespace(point=dict(id=f"hunt-{i}", age=4.5, parameters=[], flags=[])) for i in (11, 12)]
+    measures = report.aperture_rows(fits, "gama_dr4")
+    assert "2 matches" in measures[0]["value"]
+    assert fits[0].point["parameters"][0]["value"] == key
+    assert fits[0].point["parameters"][1]["value"] == "0.3000"
+    assert not fits[0].point["flags"]
+    assert fits[1].point["flags"][0]["type"] == "Aperture"
+    assert fits[1].point["age"] == 4.5
+
+
+def test_aperture_clock_recovers_partial_slope_for_known_age_dependence():
+    rng = np.random.default_rng(407)
+    z = np.linspace(.05, .3, 90)
+    t = Planck18.age(z).value
+    sig = rng.uniform(250, 360, len(z))
+    frac = .1 + z + rng.uniform(-.04, .04, len(z))
+    ages = t - 3. - 4. * frac + np.log10(sig / 250.)
+    fits = [SimpleNamespace(point=dict(age=a, universe=u, z=v), meta=dict(catalogue_sigma=w))
+            for a, u, v, w in zip(ages, t, z, sig)]
+    images = [dict(fiberFlux_r=f, modelFlux_r=1., petroR50_r=r) for f, r in zip(frac, rng.uniform(1, 3, len(z)))]
+    rows = report.aperture_clock(fits, images, np.arange(len(z)) // 2, draws=50)
+    assert "1.000 ± 0.000" in rows[3]["value"]
+    assert "1.000 ± 0.000" not in rows[2]["value"]
+    assert "ΔC = -" in rows[6]["value"]
+
+
 def test_catalogue_units_and_invalid_measurements():
     key = (295, 51985, 1)
     raw = {

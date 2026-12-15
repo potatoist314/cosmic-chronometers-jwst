@@ -11,6 +11,7 @@ from src.chronometer import (
     age_change_by_likelihood_term_gyr,
     age_gradient_gyr,
     binned_difference_hubble,
+    conditional_age_gradients,
     differential_spectral_gradient,
     fit_age_plane,
     fit_common_age_slope,
@@ -577,6 +578,24 @@ def test_line_slope_at_effective_redshift_returns_hubble(H0, Om0):
     slope = np.polyfit(redshift, cosmo.age(redshift).to("Gyr").value, 1)[0]
 
     assert hubble_from_age_slope(z_eff, slope) == pytest.approx(cosmo.H(z_eff).value, rel=0.005)
+
+
+def test_conditional_clock_matches_direct_plate_bootstrap_and_preserves_units():
+    rng = np.random.default_rng(88)
+    plates = np.repeat(np.arange(21), 1 + np.arange(21) % 4)
+    x, a, b, noise = rng.normal(size=(4, len(plates)))
+    ages = 5. + 2. * x - 3. * a + b + noise
+    outcomes = np.column_stack([ages, 3. + 8. * x + 5. * a])
+    got = conditional_age_gradients(x, outcomes, [a, b], plates, draws=16, seed=9)
+    counts = np.random.default_rng(9).multinomial(21, np.full(21, 1/21), size=16)
+    design = np.column_stack([np.ones_like(x), x, a, b])
+    for k, weights in enumerate(np.vstack([np.ones(21, int), counts])):
+        sample = np.repeat(np.arange(len(plates)), weights[plates])
+        want = np.linalg.lstsq(design[sample], outcomes[sample], rcond=None)[0][1]
+        np.testing.assert_allclose(got[k], want, rtol=1.e-11)
+    np.testing.assert_allclose(got[:, 1], 8.)
+    simple = conditional_age_gradients(x, ages, [], plates)
+    assert simple[0, 0] == pytest.approx(np.polyfit(x, ages, 1)[0])
 
 
 def test_age_plane_recovers_coefficients_and_batches():
