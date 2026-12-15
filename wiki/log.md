@@ -1857,3 +1857,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - A rest-frame band appears only when it excludes pixels beyond the observed-frame masks. The viewer evaluates the two Álvarez et al. (2025) enhancement relations at the catalogue dispersions of the low-redshift subsample.
+
+## [2026-12-15] codebase | Predicted age gradients
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The fixed-grid clock panel evaluates both trial expansion histories at the fitted redshifts. It uses the same intercepts as the measurement.

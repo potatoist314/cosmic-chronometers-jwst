@@ -82,6 +82,24 @@ def test_viewer_separates_posterior_means_and_omits_varying_or_continuous_grids(
     assert not report.oldest_bin_rows(fits)
 
 
+def test_trial_expansion_histories_use_measured_redshifts_and_group_intercepts():
+    z = np.array([0.07, 0.22, 0.13, 0.18, 0.29])
+    labels = np.array([0, 0, 1, 1, 1])
+    rows = report.expansion_rows(z, labels)
+    x = -np.log1p(z)
+    design = np.column_stack([x, np.ones(len(x)), labels])
+    for entry, (w0, wa) in zip(rows[:2], [(-0.9, 0.3), (-1.1, -0.3)], strict=True):
+        model = report.Flatw0waCDM(
+            H0=67.66, Om0=0.30966, Tcmb0=Planck18.Tcmb0,
+            Neff=Planck18.Neff, m_nu=Planck18.m_nu, w0=w0, wa=wa,
+        )
+        ages = model.age(z).value
+        b = np.polyfit(x, ages, 1)[0]
+        group_b = np.linalg.lstsq(design, ages, rcond=None)[0][0]
+        assert entry["value"] == f"{b:.3f} Gyr · within groups {group_b:.3f} Gyr"
+    assert "within groups" not in report.expansion_rows(z)[0]["value"]
+
+
 def test_mask_and_actual_redshift_coverage():
     cfg = {
         "emission_lines": [4227.92],

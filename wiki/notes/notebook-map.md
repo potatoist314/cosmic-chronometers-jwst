@@ -254,6 +254,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>For histories with the same fixed bins, <code>split_age_slope</code> measures how much of the slope of posterior mean ages comes from changes in the mass fraction in the oldest bin. The second term measures the change in the mean age of the other stars. Both terms use the mean formed mass in each bin. They sum to the pooled slope. Each bootstrap draw recomputes both terms on the same galaxies. The main clock uses posterior medians.</p>
 
+<p>For fits with a fixed upper age, <code>expansion_rows</code> evaluates the predicted gradient against log scale factor for the two flat expansion histories in the paper. It uses <code>model_gradient_gyr</code> for the pooled estimate and <code>within_group_gradient</code> when each wavelength group has an intercept. These comparisons use the stored redshifts and leave stellar ages unchanged.</p>
+
 <p>Observed sky and telluric masks take precedence in <code>spectral_use</code>. In SDSS 2583-54095-0541 the telluric gap already removes all 24 pixel centres within Na D. The mask entry lists the telluric cut alone for that interval.</p>
 
 <p>For the SDSS and GAMA selections, <code>literature</code> compares fitted [α/Fe] with the two relations for stacked spectra in <a href="https://doi.org/10.1051/0004-6361/202555727">Álvarez et al. (2025), table 1</a>. The comparison uses catalogue velocity dispersions between 100 and 400 km/s at 0.05 &lt; z &lt; 0.10 and reports the median prediction of each relation.</p>

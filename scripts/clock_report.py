@@ -28,7 +28,7 @@ from urllib.parse import quote
 import h5py
 import numpy as np
 from astropy import units as u
-from astropy.cosmology import Planck18
+from astropy.cosmology import Flatw0waCDM, Planck18
 from scipy.special import softmax
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,7 @@ from scripts.per_galaxy_diagnostics import (
     parse_prior,
     weighted_quantile,
 )
-from src.chronometer import age_gradient_gyr, within_group_gradient
+from src.chronometer import age_gradient_gyr, model_gradient_gyr, within_group_gradient
 
 SEED = 20261213
 DRAWS = 10_000
@@ -355,6 +355,24 @@ def coverage(records):
     if parts:
         return bounds, "Matched 4 Å cells across spectra"
     return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
+
+
+def expansion_rows(z, groups=None):
+    """Predict the fixed-bin gradient for the two flat expansion histories in the paper."""
+    rows = []
+    for w0, wa in [(-0.9, 0.3), (-1.1, -0.3)]:
+        model = Flatw0waCDM(
+            H0=Planck18.H0, Om0=Planck18.Om0, Tcmb0=Planck18.Tcmb0,
+            Neff=Planck18.Neff, m_nu=Planck18.m_nu, w0=w0, wa=wa,
+        )
+        predicted = f"{model_gradient_gyr(z, model):.3f} Gyr"
+        if groups is not None:
+            elapsed = -model.lookback_time(z).to_value(u.Gyr)
+            grouped = within_group_gradient(-np.log1p(z), elapsed[:, None], groups)
+            predicted += f" · within groups {grouped[0, 0]:.3f} Gyr"
+        rows.append(row(f"Predicted B · (w₀, wₐ) = ({w0:+.1f}, {wa:+.1f})", predicted))
+    rows.append(row("Expansion models", "Flat · Planck18 H₀, Ωₘ and radiation · w(a) = w₀ + wₐ(1 − a)"))
+    return rows
 
 
 def grouped_clock(points, difference=None):
@@ -1070,6 +1088,8 @@ def describe(records, stats, sample):
         if matched:
             for r in records:
                 r.point["wavelength_group"] = r.meta["pair"]
+        within = grouped_clock(points) if matched else []
+        labels = [p["wavelength_group"] for p in points] if within else None
         group(
             "Clock",
             row("C = dT/dtᵁ", estimate("slope", "se")),
@@ -1078,7 +1098,8 @@ def describe(records, stats, sample):
             row("Estimator", "Unweighted least squares with an intercept, one posterior median per galaxy"),
             row("Planck18 line", "Unit slope, aligned at the mean stellar age"),
             row("Uncertainty", f"{DRAWS:,} galaxy bootstraps, seed {SEED}, SD of slopes, 16–84% pointwise band"),
-            *(grouped_clock(points) if matched else []),
+            *within,
+            *(expansion_rows(z, labels) if settings.get("sfh_grid_age") else []),
         )
         group("Contributions to the age slope", *oldest_bin_rows(records))
     zref = np.unique([z.min(), np.median(z), z.max()])
