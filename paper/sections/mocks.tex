@@ -192,6 +192,36 @@ At the same upper age of 9\,Gyr the delayed model increases the LEGA-C response 
 
 In the ten short JWST bursts with a common formation time, the delayed model recovers $C_1=0.998\pm0.115$. The mean age is low by 0.24\,Gyr and the median iron abundance is high by 0.13\,dex. The corresponding biases for the second set are $-0.38$\,Gyr and $+0.13$\,dex. Its recovered $C_1$ falls to $0.837\pm0.083$. At fixed age in this second set the recovered slope is consistent with zero, but the mean age is low by 0.15\,Gyr and none of the ten central 68 per cent intervals covers the true age. A good differential age can coexist with biased ages and chemical abundances.
 
+\subsubsection{Does halving the likelihood weight improve recovery?}
+\label{sec:mockpower}
+
+% Short inputs in sdss-noise-clock/{flat,coeval}, gama-hunt-clock/sim-{flat,coeval}{1,2},
+% legac-wide-clock/sim-{flat,coeval}{1,2,3}, jwst-fixed-clock/{flat,coeval}/run/fits/fixed5.
+% Reconstruct all ages with sfh_bin_rates, verify the 400 stored draws per galaxy with seed+1.
+% Sort on target, PCG64(20261213), 10000 resamples of hosts. Last row uses 19 plates.
+We apply the powers of Section~\ref{sec:uniformpower} to the two simulated histories of each host. We use the wide spectra with the continuity prior, the fixed 15\,Gyr grid in the three ground-based samples and the fixed 5\,Gyr grid for the short JWST bursts. We reconstruct the age of every nested sample and reproduce all 400 stored age draws per fit. The full-weight medians here use all the samples, whereas Table~\ref{tab:recover} uses the 400 draws. Each of the 176 fits retains at least 2754 effective samples at all four powers.
+
+\begin{table*}
+\centering
+\caption{Response $R_{\rm age}=C_1-C_0$ to a unit change in the input age slope. Columns two and three give the two recovered slopes at half weight. The change in response is half minus full weight. We resample hosts, keeping each pair of histories and all weights together. The final row uses the same 20 SDSS hosts, adds log dispersion and $q_r$ to the regression and resamples their 19 plates.}
+\label{tab:mockpower}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\hline
+Sample & $C_0(1/2)$ & $C_1(1/2)$ & $R_{\rm age}(1)$ & $R_{\rm age}(1/2)$ & $R_{\rm age}(\bar\eta)$ & $R_{\rm age}(1/4)$ & Change \\
+\hline
+SDSS & $0.193\pm0.103$ & $0.758\pm0.108$ & $0.617\pm0.025$ & $0.564\pm0.023$ & 0.532 & 0.498 & $-0.053\pm0.016$ \\
+GAMA & $0.186\pm0.182$ & $0.671\pm0.195$ & $0.551\pm0.046$ & $0.485\pm0.032$ & 0.448 & 0.429 & $-0.066\pm0.035$ \\
+LEGA-C & $-0.072\pm0.183$ & $0.717\pm0.183$ & $0.820\pm0.047$ & $0.789\pm0.038$ & 0.777 & 0.749 & $-0.031\pm0.035$ \\
+JWST & $0.125\pm0.051$ & $0.852\pm0.153$ & $0.769\pm0.132$ & $0.727\pm0.175$ & 0.705 & 0.684 & $-0.042\pm0.061$ \\
+SDSS, fixed $\sig,q_r$ & $0.160\pm0.179$ & $0.731\pm0.180$ & $0.599\pm0.038$ & $0.570\pm0.035$ & 0.544 & 0.507 & $-0.029\pm0.020$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+Halving the weight reduces the response in all four samples (Table~\ref{tab:mockpower}). In SDSS it leaves the mean age error at $+1.60$ and $+1.58$\,Gyr for the constant-age and coeval inputs. At each weight only six of the 40 central 68 per cent intervals contain the input age. Five do so at both weights. Including the measured dispersion and fibre fraction of each host gives a response of $0.570\pm0.035$ at half weight. Omitting any one host gives 0.557--0.589. Thus a prescription that gives $1.011\pm0.090$ on the 501 observed galaxies recovers only 57 per cent of the imposed change for these short bursts.
+
 \subsection{Clocks from the growth of formed mass}
 \label{sec:quantclock}
 
