@@ -41,6 +41,7 @@ from scripts.per_galaxy_diagnostics import (
     STORED_LOG10_ZSUN,
     merged_theta,
     parse_prior,
+    sfh_bin_rates,
     weighted_quantile,
 )
 from src.chronometer import (
@@ -74,6 +75,16 @@ SDSS_ORIGINAL = {
     "sdss-wide-fixed-age-2026-11-24": ("age15", "Original 50 · wide · fixed 15 Gyr"),
     "sdss-mask-nad-2026-11-24": ("age15_nad", "Original 50 · fixed 15 Gyr · Na D mask"),
 }
+# Same hosts at constant age and common formation time, on the wide fixed grids.
+# Each entry names the mock root, arm, batch directories and number of hosts.
+RECOVERY = {
+    ("legac-wide-clock", "Wide test · fixed 15 Gyr"):
+        ("legac-wide-clock", "wide15", ("sim-{}1", "sim-{}2", "sim-{}3"), 36),
+    ("sdss-500-2026-11-26", "age15_nad"): ("sdss-noise-clock", "age15_nad", ("{}",), 20),
+    ("gama-hunt-clock", "hunt15"): ("gama-hunt-clock", "hunt15", ("sim-{}1", "sim-{}2"), 22),
+    ("jwst-fixed-clock", "fixed5"): ("jwst-fixed-clock", "fixed5", ("{}",), 10),
+}
+POWERS = (1., .5, .25)
 PAPER = [
     (NARROW, "dr3_cn_free_age15", 347),
     ("legac-wide-clock", "wide15", 347),
@@ -1390,6 +1401,148 @@ def setting_key(cell):
     )
 
 
+def age_at_powers(folder, edges):
+    """Mass-weighted age quantiles with the joint likelihood raised to each power."""
+    import jax
+
+    with h5py.File(folder / POSTERIOR) as f:
+        samples = f["samples"]
+        ll = samples["log_likelihoods"][:].ravel().astype(float)
+        lw = samples["log_weights"][:].ravel().astype(float)
+        keep = np.isfinite(ll) & np.isfinite(lw)
+        ll, lw = ll[keep], lw[keep]
+        ratios = samples["logsfr_ratios"][:][keep]
+    weights = softmax(lw + (np.asarray(POWERS)[:, None] - 1.) * (ll - ll.max()), axis=1)
+    # A fixed batch size avoids compiling the stellar history for every run length.
+    times = edges * 1e9
+    age = np.empty(len(ll))
+    moment = np.diff(times) * (edges[1:] + edges[:-1]) / 2
+    with jax.enable_x64():
+        for start in range(0, len(age), 4096):
+            ix = np.minimum(start + np.arange(4096), len(age) - 1)
+            block = age[start:start + 4096]
+            block[:] = sfh_bin_rates(ratios[ix], times)[:len(block)] @ moment
+    order = np.argsort(age)
+    cdf = weights[:, order].cumsum(axis=1)
+    ages = age[order]
+    q = [np.interp([.16, .5, .84], c / c[-1], ages) for c in cdf]
+    return np.array(q), 1. / (weights**2).sum(axis=1)
+
+
+def clock_recovery_rows(records, observed, trials, truth, hosts, plates, draws=DRAWS):
+    """Compare real ages with the change between paired simulated histories."""
+    time = np.array([r.point["universe"] for r in records])
+    x = -np.log1p([r.point["z"] for r in records])
+    t = time[hosts]
+    # Trial axes are history, host, power and quantile. The same host and noise
+    # draw occur twice. Subtract the ages before resampling to retain covariance.
+    low, ages, high = trials.transpose(3, 0, 1, 2)
+    delta = ages[1] - ages[0]
+    covered = ((low <= truth[:, :, None]) & (truth[:, :, None] <= high)).sum(axis=(0, 1))
+    inputs = slope(t, truth)
+    rows = [
+        row("Observed ages", f"{len(records)} galaxies · full nested weights · posterior medians"),
+        row("Simulated ages", f"{len(t)} hosts · same noise in both histories · input C = {inputs[0]:.3f} and {inputs[1]:.3f}"),
+    ]
+    groups = np.array(plates) if plates is not None else np.arange(len(time))
+    settings = [("All galaxies", [])]
+    if all("fibre_ratio" in r.point for r in records) and records[0].meta["selection_source"] == "sdss_dr17_model":
+        settings.append(("Fixed σ and fibre ratio", [
+            np.log10([r.meta["catalogue_sigma"] for r in records]),
+            np.array([r.point["fibre_ratio"] for r in records]),
+        ]))
+
+    def value(v):
+        return f"{v[0]:.3f} ± {v[1:].std():.3f}"
+
+    for label, controls in settings:
+        c = conditional_age_gradients(time, observed, controls, groups, draws=draws, seed=SEED)
+        b = conditional_age_gradients(x, np.column_stack([observed, time]), controls, groups, draws=draws, seed=SEED)
+        if controls:
+            response = conditional_age_gradients(
+                t, delta, [a[hosts] for a in controls], groups[hosts], draws=draws, seed=SEED,
+            )
+            unit = f"{len(np.unique(groups[hosts]))} host plates"
+        else:
+            ix = np.random.default_rng(SEED).integers(len(t), size=(draws, len(t)))
+            ix = np.vstack([np.arange(len(t)), ix])
+            response = slope(t[ix][:, None, :], delta[ix].transpose(0, 2, 1))
+            unit = "hosts"
+        for i, power in enumerate(POWERS):
+            rows.append(row(f"{label} · weight {power:g}",
+                            f"Observed C = {value(c[:, i])} · B = {value(b[:, i])} Gyr · recovered change = {value(response[:, i])}"))
+        rows.append(row(f"{label} · comparison",
+                        f"Planck18 B = {b[0, -1]:.2f} Gyr · simulations resample {unit}"))
+    rows.append(row("68% intervals covering input", " · ".join(
+        f"Weight {power:g} → {n}/{truth.size}" for power, n in zip(POWERS, covered, strict=True)
+    )))
+    unit = f"{len(np.unique(groups))} plates" if plates is not None else "galaxies"
+    rows.append(row("Sampling", f"Observations resample {unit} · {draws:,} paired draws · seed {SEED}"))
+    return rows
+
+
+def paper_recovery(records, case, output):
+    """Read the simulation fits paired to a paper sample, when available locally."""
+    root, arm, parts, count = case
+    runs = []
+    for history in ("flat", "coeval"):
+        batch = {}
+        for part in parts:
+            path = ROOT / "results" / root / part.format(history) / "run" / "manifest.json"
+            for cell, _ in manifest_cells(path):
+                if cell["arm"] != arm:
+                    continue
+                target = cell["target"]
+                folder = path.parent / "fits" / arm / f"{cell['target_metadata']['object_id']}-{target}"
+                batch[target] = folder, ROOT / cell["settings"]["mock_data"], path
+        if len(batch) != count:
+            return []
+        runs.append(batch)
+    records = sorted(records, key=lambda r: r.point["id"])
+    ids = [r.point["id"] for r in records]
+    if runs[0].keys() != runs[1].keys() or not runs[0].keys() <= set(ids):
+        raise ValueError(f"Unmatched simulation hosts in {root}")
+    hosts = np.array([i for i, target in enumerate(ids) if target in runs[0]])
+    trials = np.empty((2, count, len(POWERS), 3))
+    truth = np.empty((2, count))
+    ess = []
+    for j, batch in enumerate(runs):
+        label = ("Constant age", "Common formation time")[j]
+        for k, i in enumerate(hosts):
+            r = records[i]
+            p = r.point
+            folder, source, path = batch[p["id"]]
+            with np.load(source, allow_pickle=False) as data, h5py.File(folder / DERIVED) as f:
+                if str(data["target_id"]) != p["id"] or str(f.attrs["target_id"]) != p["id"]:
+                    raise ValueError(f"Mismatched input and fit in {folder}")
+                if not np.isclose(f.attrs["redshift"], p["z"], rtol=0, atol=1e-6):
+                    raise ValueError(f"Host redshift differs in {folder}")
+                truth[j, k] = float(data["true_age_gyr"])
+                edges = f["sfh/lookback_time_gyr"][:]
+            trials[j, k], size = age_at_powers(folder, edges)
+            ess.append(size)
+            p["parameters"].append(row(f"Simulation · {label}", f"Input {truth[j, k]:.3f} Gyr · fitted {trials[j, k, 0, 1]:.3f} Gyr"))
+            for name, file in [("inputs", source), ("posterior", folder / POSTERIOR), ("manifest", path)]:
+                p["files"].append(dict(label=f"{label} · {name}", href=quote(os.path.relpath(file, output))))
+    observed = []
+    for r in records:
+        q, size = age_at_powers(r.meta["folder"], r.meta["edges"])
+        observed.append(q[:, 1])
+        ess.append(size)
+        r.point["parameters"].append(row("Age by likelihood weight", " · ".join(
+            f"{power:g} → {age:.3f} Gyr" for power, age in zip(POWERS, q[:, 1], strict=True)
+        )))
+    plates = None
+    if root == "sdss-noise-clock":
+        plates = [int(t.split("-")[0]) for t in ids]
+    if root == "gama-hunt-clock":
+        lookup = {"hunt-" + q["CATAID"]: int(q["sdss_plate"]) for q in table(ROOT / "data/raw/gama_hunt2026/targets.csv")}
+        plates = [lookup[t] for t in ids]
+    rows = clock_recovery_rows(records, np.array(observed), trials, truth, hosts, plates)
+    rows.append(row("Minimum effective samples", f"{np.min(ess):,.0f} across fits and weights"))
+    return rows
+
+
 def revised_jwst(folder, targets):
     """Table kinclock. Keep the measured gas velocity and width for the 18 line emitters."""
     stellar, gas = {}, {}
@@ -1723,6 +1876,12 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
         survey = SURVEYS.get(source, source)
         stats = clock(*([p[key] for p in points] for key in ("z", "age", "universe")))
         settings, references = describe(records, stats, sample)
+        if paper and (name, arm) in RECOVERY:
+            recovery = paper_recovery(records, RECOVERY[name, arm], output)
+            if recovery:
+                settings.append({"title": "Clock recovery", "rows": recovery})
+        if "truth" in records[0].meta:
+            arm += f" · {records[0].meta['input']}"
         if sdss_gradient and name in {"sdss-500-2026-11-26", "gama-hunt-clock"} and arm in {"age15_nad", "hunt15"}:
             gradient_inputs[arm] = records
         key = f"arm-{len(series) + 1}"

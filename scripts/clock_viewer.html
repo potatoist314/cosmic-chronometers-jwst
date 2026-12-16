@@ -90,7 +90,7 @@ dl {margin:12px 0 0; display:grid; grid-template-columns:fit-content(43%) 1fr; g
 dt {color:var(--muted)}
 dd {margin:0}
 #summary,.settings-grid {display:grid; grid-template-columns:1.04fr 1fr; gap:22px 55px}
-#summary,#spectra,#apertures,#object-data,#galaxies,#compare,#provenance,details {border-top:1px solid var(--rule); margin-top:24px; padding-top:23px}
+#summary,#spectra,#apertures,#recovery,#object-data,#galaxies,#compare,#provenance,details {border-top:1px solid var(--rule); margin-top:24px; padding-top:23px}
 #compare {margin:0 0 28px; border:0; padding:0 0 24px; border-bottom:1px solid var(--rule)}
 #object-data,details {padding:0}
 #object-data details {margin:0}
@@ -177,6 +177,7 @@ tr.current {background:var(--wash); box-shadow:inset 3px 0 var(--fit)}
   </header>
   <nav aria-label="Results">
     <a href="#trend" aria-current="location">Age and redshift</a>
+    <a href="#recovery" hidden>Age recovery</a>
     <a href="#spectra" hidden>Differential clock</a>
     <a href="#apertures" hidden>Apertures</a>
     <a href="#settings">Settings</a>
@@ -204,6 +205,7 @@ tr.current {background:var(--wash); box-shadow:inset 3px 0 var(--fit)}
     <aside id="detail" hidden aria-live="polite"></aside>
   </div>
   <section id="object-data" hidden></section>
+  <section id="recovery" hidden></section>
   <section id="spectra" hidden></section>
   <section id="apertures" hidden></section>
   <section id="summary">
@@ -411,8 +413,12 @@ function settings() {
   const literature = groups.find(g=>g.title==="Literature");
   const spectral = groups.find(g=>g.title==="Differential spectra");
   const aperture = groups.find(g=>g.title==="Aperture sensitivity");
+  const recovery = groups.find(g=>g.title==="Clock recovery");
   const isSource = g => /^(?:run files|provenance|source files|run record)$/i.test(g.title);
-  const rest = groups.filter(g=>g!==first && g!==literature && g!==spectral && g!==aperture && !isSource(g));
+  const rest = groups.filter(g=>![first,literature,spectral,aperture,recovery].includes(g) && !isSource(g));
+  $("recovery").hidden = !recovery;
+  $("recovery").innerHTML = recovery ?
+    "<h2>Age recovery in simulations</h2><p>The input slope changes from 0 to 1. A calibrated clock recovers a change of 1. Each row applies the same likelihood weight to the real and simulated data. The plot above keeps the original fitted ages.</p>"+list(recovery.rows) : "";
   $("spectra").hidden = !spectral;
   $("spectra").innerHTML = spectral ?
     "<h2>Clock from changes in the spectra</h2><p>The three reference populations differ in the fraction of mass formed recently. The plot above uses the individual galaxy ages.</p>"+list(spectral.rows) : "";

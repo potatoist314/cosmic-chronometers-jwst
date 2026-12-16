@@ -415,6 +415,54 @@ def test_aperture_clock_recovers_partial_slope_for_known_age_dependence():
     assert "ΔC = -" in rows[6]["value"]
 
 
+def test_joint_likelihood_power_recovers_fixed_prior_and_known_age_quantiles(tmp_path, monkeypatch):
+    edges = np.array([0., 1., 3.])
+    # In units of solar masses per year each row forms one solar mass.
+    rates = np.array([[1., 0.], [.5, .25], [0., .5]]) * 1e-9
+    likelihood = np.array([1., 4., 16.])
+    with h5py.File(tmp_path / report.POSTERIOR, "w") as f:
+        f["samples/log_likelihoods"] = np.r_[-np.inf, np.log(likelihood) - 50000.]
+        f["samples/log_weights"] = np.r_[-np.inf, np.log(likelihood) - 50003.]
+        f["samples/logsfr_ratios"] = np.arange(4)[:, None]
+
+    def binned(parameters, times):
+        np.testing.assert_allclose(times, edges * 1e9)
+        return rates[parameters[:, 0] - 1]
+
+    monkeypatch.setattr(report, "sfh_bin_rates", binned)
+    q, sizes = report.age_at_powers(tmp_path, edges)
+    for i, power in enumerate(report.POWERS):
+        w = likelihood**power
+        np.testing.assert_allclose(q[i], np.interp([.16, .5, .84], w.cumsum() / w.sum(), [.5, 1.25, 2.]))
+        assert sizes[i] == pytest.approx(w.sum()**2 / (w @ w))
+
+
+def test_clock_recovery_keeps_simulations_paired_and_applies_both_controls():
+    rng = np.random.default_rng(987)
+    z = np.linspace(.05, .3, 90)
+    t = Planck18.age(z).value
+    fibre = .2 + z + rng.normal(0., .04, len(t))
+    sigma = rng.uniform(250., 350., len(z))
+    records = [SimpleNamespace(point=dict(z=v, universe=a, fibre_ratio=f),
+                               meta=dict(catalogue_sigma=s, selection_source="sdss_dr17_model"))
+               for v, a, f, s in zip(z, t, fibre, sigma)]
+    hosts = np.arange(0, len(t), 2)
+    truth = np.array([np.full(len(hosts), 8.), t[hosts] - 3.])
+    shared = rng.normal(size=(len(hosts), 1))
+    observed = (t - 2. - 3. * fibre + np.log10(sigma))[:, None] * np.array(report.POWERS)
+    ages = truth[:, :, None] * np.array(report.POWERS) + shared
+    trials = ages[..., None] + np.array([-2., 0., 2.])
+    rows = report.clock_recovery_rows(records, observed, trials, truth, hosts, np.arange(len(t)) // 3, draws=60)
+    values = {r["label"]: r["value"] for r in rows}
+    for power in report.POWERS:
+        main = values[f"All galaxies · weight {power:g}"]
+        fixed = values[f"Fixed σ and fibre ratio · weight {power:g}"]
+        assert f"recovered change = {power:.3f} ± 0.000" in main
+        assert f"recovered change = {power:.3f} ± 0.000" in fixed
+        assert f"Observed C = {power:.3f} ± 0.000" in fixed
+        assert f"Observed C = {power:.3f} ± 0.000" not in main
+
+
 def test_catalogue_units_and_invalid_measurements():
     key = (295, 51985, 1)
     raw = {

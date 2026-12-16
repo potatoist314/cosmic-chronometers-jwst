@@ -1885,3 +1885,8 @@
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer pairs the SDSS and GAMA spectra with DR17 imaging by object ID. It flags fibre flux above the model flux and shows how aperture and size affect the measured slope.
 - The spectral gradient includes a separate comparison at fixed catalogue dispersion and fibre fraction. Both regressions resample the same wavelength groups.
+
+## [2026-12-16] codebase | Age recovery in the fit viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The wide fixed-grid results show observed age slopes and the response to a unit change in simulated slope at the same three likelihood weights. Each simulated host links to the two input histories and posterior files.
