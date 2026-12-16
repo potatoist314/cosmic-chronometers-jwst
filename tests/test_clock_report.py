@@ -473,6 +473,57 @@ def test_joint_apertures_share_plates_and_drop_repeated_imaging_ids():
     assert "GAMA 0.400 ± 0.000" in paired["Switch GAMA to SDSS and WISE"]
 
 
+def test_history_intervals_measure_mass_per_draw():
+    edges = np.array([0., 1., 2., 3.])
+    # Each of three different bursts lasts one Gyr at a constant rate.
+    basis, q = report.history_quantiles(edges, np.eye(3))
+    assert "3 saved draws" in basis
+    np.testing.assert_allclose(q["t50"], [.82, 1.5, 2.18])
+    np.testing.assert_allclose(q["d60"], .6)
+    np.testing.assert_allclose(q["d80"], .8)
+
+
+def test_weighted_history_uses_all_draws_and_analytic_delayed_times(monkeypatch):
+    from scipy.special import gammainc
+
+    edges = np.array([0., 1., 2.])
+    monkeypatch.setattr(report, "sfh_bin_rates",
+                        lambda ratios, times: np.eye(2)[ratios[:, 0]] / 1e9)
+    weights = np.array([.2, .8])
+    basis, q = report.history_quantiles(edges, None, {"logsfr_ratios": np.array([[0], [1]])}, weights)
+    assert "Nested" in basis
+    np.testing.assert_allclose(q["t50"], [.5, .875, 1.3])
+    np.testing.assert_allclose(q["d60"], .6)
+    samples = {"tau_gyr": np.array([.4]), "onset_gyr": np.array([1.])}
+    basis, q = report.history_quantiles(edges, None, samples, np.ones(1))
+    assert "analytic" in basis
+    np.testing.assert_allclose(gammainc(2., (1. - q["t50"]) / .4) / gammainc(2., 2.5), .5)
+    assert 0 < q["d60"][1] < q["d80"][1] < 1.
+
+
+def test_history_literature_overlapping_source_and_resolution():
+    _, age, width = report.published_history("DeepDive-106", report.DEEPDIVE_HISTORY)
+    assert age[1] == pytest.approx(.386, abs=.001)
+    np.testing.assert_allclose(age - age[1], [-.01, 0, .03])
+    np.testing.assert_allclose(width, [.108, .13, .138])
+    edges = np.array([0., .03, .1, .1406, .1977, .278, .391, .5498, .7731, 1.087, 5.])
+    p = {"id": "DeepDive-106", "flags": [], "parameters": []}
+    r = SimpleNamespace(point=p, meta=dict(history=dict(t50=age, d60=width + .1),
+                                           edges=edges, rate_ratios=len(edges) - 2))
+    rows = report.history_comparison([r], report.DEEPDIVE_HISTORY, "DeepDive", "d60")
+    assert "1/1" in rows[0]["value"] and "0/1" in rows[1]["value"]
+    assert len(p["flags"]) == 1 and "162 Myr" in p["flags"][0]["text"]
+    p["flags"].clear()
+    edges[3:9] = np.arange(2, 8) / 10
+    report.history_comparison([r], report.DEEPDIVE_HISTORY, "DeepDive", "d60")
+    assert not p["flags"]
+    shared = report.DEEPDIVE_HISTORY.keys() & report.EXCELS_HISTORY.keys()
+    assert shared == {"DeepDive-80"}
+    _, _, shorter = report.published_history("DeepDive-80", report.DEEPDIVE_HISTORY)
+    number, _, longer = report.published_history("DeepDive-80", report.EXCELS_HISTORY)
+    assert number == 50789 and longer[2] < shorter[0]
+
+
 def test_joint_likelihood_power_recovers_fixed_prior_and_known_age_quantiles(tmp_path, monkeypatch):
     edges = np.array([0., 1., 3.])
     # In units of solar masses per year each row forms one solar mass.

@@ -1922,3 +1922,4 @@
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The time resolution check gives the minimum central duration on a grid with constant rates between successive lookback times.
 - The optional recent edges in the joint notebook leave the oldest edge and number of rates fixed. The viewer compares the common edges saved by each continuity fit.
+- The viewer shows the median half-mass age and two formation durations for each galaxy. The DeepDive and EXCELS comparisons count overlaps of the 68% intervals separately and identify published central values outside the fitted time resolution.

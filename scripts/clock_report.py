@@ -29,8 +29,8 @@ from urllib.parse import quote
 import h5py
 import numpy as np
 from astropy import units as u
-from astropy.cosmology import Flatw0waCDM, Planck18
-from scipy.special import softmax
+from astropy.cosmology import FlatLambdaCDM, Flatw0waCDM, Planck18
+from scipy.special import gammainc, gammaincinv, softmax
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -39,6 +39,7 @@ from ceridwen.ssps.grid_metadata import logzsol_total
 from scripts.clock_plot import render_svg
 from scripts.per_galaxy_diagnostics import (
     STORED_LOG10_ZSUN,
+    formation_lookback_times,
     merged_theta,
     parse_prior,
     sfh_bin_rates,
@@ -46,7 +47,8 @@ from scripts.per_galaxy_diagnostics import (
 )
 from src.chronometer import (
     age_gradient_gyr, conditional_age_gradients, differential_spectral_gradient, fractional_residuals, mixture_age_gradient,
-    matter_age_bound_gyr, model_gradient_gyr, redshift_pairs, residual_template, shared_spectral_masks, within_group_gradient,
+    matter_age_bound_gyr, minimum_central_duration_gyr, model_gradient_gyr, redshift_pairs, residual_template,
+    shared_spectral_masks, within_group_gradient,
 )
 
 SEED = 20261213
@@ -490,7 +492,58 @@ class Fit:
     manifest: Path
 
 
-def posterior(path, mask, config):
+HISTORY = {
+    "t50": "Half-mass lookback age (Gyr)",
+    "d60": "Time from 20% to 80% formed (Gyr)",
+    "d80": "Time from 10% to 90% formed (Gyr)",
+}
+
+
+def continuity_masses(ratios, edges):
+    """Normalised mass per bin. A fixed batch size avoids a compilation per chain length."""
+    import jax
+
+    times = edges * 1e9
+    mass = np.empty((len(ratios), len(edges) - 1))
+    with jax.enable_x64():
+        for start in range(0, len(ratios), 4096):
+            ix = np.minimum(start + np.arange(4096), len(ratios) - 1)
+            block = mass[start:start + 4096]
+            block[:] = sfh_bin_rates(ratios[ix], times)[:len(block)] * np.diff(times)
+    return mass
+
+
+def history_quantiles(edges, fractions, samples=None, weights=None):
+    """Difference the two formation times in each draw before taking quantiles."""
+    levels = (.1, .2, .5, .8, .9)
+    if samples is not None and "logsfr_ratios" in samples:
+        fractions = continuity_masses(samples["logsfr_ratios"][:], edges)
+        times = formation_lookback_times(edges, fractions, levels)
+        basis = "Nested weights · binned rates"
+    elif samples is not None and "tau_gyr" in samples and "log_recent_fraction" not in samples:
+        onset = samples["onset_gyr"][:].ravel()
+        tau = samples["tau_gyr"][:].ravel()
+        end = gammainc(2., onset / tau)
+        times = {p: onset - tau * gammaincinv(2., p * end) for p in levels}
+        basis = "Nested weights · analytic delayed history"
+    else:
+        times = formation_lookback_times(edges, fractions, levels)
+        weights = None
+        basis = f"{len(fractions)} saved draws · binned rates"
+
+    def interval(values):
+        if weights is None:
+            return np.percentile(values, [16, 50, 84])
+        return np.array([weighted_quantile(values, weights, q) for q in (.16, .5, .84)])
+
+    return basis, {
+        "t50": interval(times[.5]),
+        "d60": interval(times[.2] - times[.8]),
+        "d80": interval(times[.1] - times[.9]),
+    }
+
+
+def posterior(path, mask, config, edges, fractions):
     with h5py.File(path) as file:
         model, samples = file["model"], file["samples"]
         pars = model["param_names"].asstr()[:]
@@ -548,6 +601,9 @@ def posterior(path, mask, config):
             "calib": bool(m.get("calibration_marginalized")),
             "evolving": not json.loads(m.get("csp_config", "{}")).get("zh_const", "zh_beta_unit" not in pars),
         }
+        # Use all weights for the JWST comparisons to published formation times.
+        source = samples if config.get("data_source") == "jwst_ito2026" else None
+        data["history_basis"], data["history"] = history_quantiles(edges, fractions, source, weights)
     return med, data
 
 
@@ -581,7 +637,7 @@ def read_fit(manifest, cell, revision, output):
         meta["fitted_spectrum"] = (wave[mask], flux, error)
         sn = np.median(flux / error)
         diagnostics = f["diagnostics"].attrs
-        values, model = posterior(folder / POSTERIOR, mask, settings)
+        values, model = posterior(folder / POSTERIOR, mask, settings, edges, fractions)
         # The paper uses the stored equal-weight summaries for these quantities.
         # C, N and joint conversions use the full nested weights.
         if "summary/parameter" in f:
@@ -620,6 +676,7 @@ def read_fit(manifest, cell, revision, output):
             galaxy=galaxy_id(cell),
             z=z,
             age=age,
+            **{key: float(q[1]) for key, q in meta["history"].items()},
             lo=low,
             hi=high,
             universe=age_ref,
@@ -649,6 +706,9 @@ def read_fit(manifest, cell, revision, output):
             row("S/N per fitted pixel", f"{sn:.2f}"),
             row("Resolution", meta["resolution"]),
             row("SFH edges (Gyr)", ", ".join(f"{x:.5g}" for x in edges)),
+            row("Formation times", meta["history_basis"]),
+            *(row(HISTORY[key], f"{mid:.3f} [{lo:.3f}, {hi:.3f}]")
+              for key, (lo, mid, hi) in meta["history"].items()),
             row("Mass above Planck18 age", f"{over:.1%}"),
             row("Flat model age bound", f"{bound:.2f} Gyr at ωcb = {OMEGA_CB:.5f}"),
             row("Mass beyond bound", f"{above_bound:.1%} at the fitted rates · {whole_above_bound:.1%} in whole bins"),
@@ -891,6 +951,73 @@ def dr3_abundance_sample():
         return set(data["SPECT_ID"][both].astype(str))
 
 
+# Each entry gives the published ID, z, formation time in Gyr and duration in Myr.
+# Each measurement is (median, lower error, upper error). EXCELS source IDs
+# follow the 3543 spectra in Archive_QG_master.csv, file1 through file8.
+# DD-80 and EXCELS 50789 are both ZF-UDS-6496.
+DEEPDIVE_HISTORY = {
+    "DeepDive-80": (80, 3.9879, (1.08, .04, .04), (200, 61, 88)),
+    "DeepDive-96": (96, 3.8676, (1.00, .07, .04), (168, 55, 121)),
+    "DeepDive-106": (106, 3.8307, (1.21, .03, .01), (130, 22, 8)),
+    "DeepDive-134": (134, 3.7130, (1.29, .02, .03), (118, 52, 17)),
+    "DeepDive-170": (170, 3.4894, (1.17, .11, .07), (467, 150, 186)),
+    "DeepDive-179": (179, 3.4472, (1.36, .08, .04), (170, 30, 79)),
+    "DeepDive-196": (196, 3.4332, (1.40, .03, .02), (140, 34, 7)),
+}
+EXCELS_HISTORY = {
+    "Archive-36": (109760, 4.6220, (.48, .04, .05), (522, 253, 121)),
+    "Archive-53": (65915, 4.3599, (.71, .10, .06), (125, 104, 446)),
+    "Archive-245": (52467, 3.2395, (1.50, .04, .05), (211, 21, 24)),
+    "Archive-269": (55410, 3.1954, (.28, .14, .17), (262, 200, 287)),
+    "Archive-270": (57000, 3.1946, (1.67, .04, .03), (143, 74, 34)),
+    "DeepDive-80": (50789, 3.9889, (1.01, .03, .03), (34, 23, 59)),
+}
+PUBLISHED_TIME = FlatLambdaCDM(H0=70., Om0=.3, Tcmb0=0.)
+
+
+def published_history(target, catalogue):
+    """Convert formation time to lookback age at the publication's own redshift."""
+    source_id, redshift, (time, lo, hi), (duration, short, long) = catalogue[target]
+    age = PUBLISHED_TIME.age(redshift).to_value(u.Gyr) - time
+    return source_id, age + np.array([-hi, 0, lo]), (duration + np.array([-short, 0, long])) / 1000.
+
+
+def history_comparison(records, catalogue, survey, duration):
+    """Compare like mass intervals. The two programmes overlap in one galaxy."""
+    pairs = defaultdict(list)
+    interval = "20–80%" if duration == "d60" else "10–90%"
+    for r in records:
+        p = r.point
+        if p["id"] not in catalogue:
+            continue
+        number, age, width = published_history(p["id"], catalogue)
+        for key, published, label in [("t50", age, "Half-mass age"), (duration, width, interval)]:
+            fit = r.meta["history"][key]
+            overlap = fit[0] <= published[2] and published[0] <= fit[2]
+            pairs[label].append((fit[1], published[1], overlap))
+            p["parameters"].append(row(
+                f"{survey} {number} · {label} (Gyr)",
+                f"{published[1]:.3f} [{published[0]:.3f}, {published[2]:.3f}] · "
+                + ("intervals overlap" if overlap else "intervals disjoint"),
+            ))
+        if r.meta["rate_ratios"] == len(r.meta["edges"]) - 2:
+            lower = minimum_central_duration_gyr(r.meta["edges"], age[1], .6 if duration == "d60" else .8)
+            if lower is not None and lower > width[1]:
+                p["flags"].append(dict(type="Time bins", text=(
+                    f"{survey} {number} · at half-mass age {age[1]:.3f} Gyr, minimum {interval} duration "
+                    f"{1000 * lower:.0f} Myr > published median {1000 * width[1]:.0f} Myr"
+                )))
+    rows = []
+    for label, values in pairs.items():
+        fit, published, overlap = np.array(values).T
+        rows.append(row(
+            f"{label} · fit / {survey} (Gyr)",
+            f"{np.median(fit):.3f} / {np.median(published):.3f} · median |Δ| {np.median(abs(fit - published)):.3f}"
+            f" · 68% intervals overlap for {int(overlap.sum())}/{len(values)}",
+        ))
+    return rows
+
+
 def literature(records, source):
     """Match published measurements by spectrum ID or published catalogue key."""
     refs, rows = [], []
@@ -979,7 +1106,14 @@ def literature(records, source):
         fe = [p["feh"] for p in points.values() if 1 < p["z"] < 3 and p["feh"] is not None]
         if fe:
             rows.append(row("[Fe/H] at 1 < z < 3", f"{np.median(fe):+.2f} ({len(fe)}) / Beverage −0.22 (15)"))
-        cite("Hamadouche et al. (2026), table 4", "https://arxiv.org/abs/2602.02485")
+        rows.extend(history_comparison(records, DEEPDIVE_HISTORY, "DeepDive", "d60"))
+        excels = history_comparison(records, EXCELS_HISTORY, "EXCELS", "d80")
+        rows.extend(excels)
+        if excels:
+            cite("Leung et al. (2026), table 2", "10.1093/mnras/stag827")
+        if set(points) & (DEEPDIVE_HISTORY.keys() | EXCELS_HISTORY.keys()):
+            rows.append(row("Published half-mass ages", "Lookback at published z · flat ΛCDM · H₀ = 70 · Ωₘ = 0.30"))
+        cite("Hamadouche et al. (2026), tables 2–4", "https://arxiv.org/abs/2602.02485")
         cite("Beverage et al. (2025)", "10.3847/1538-4357/ad96b6")
         cite("Ito et al. (2026)", "10.1051/0004-6361/202556137")
     elif source.startswith("sdss") or source == "gama_dr4":
@@ -1280,6 +1414,7 @@ def describe(records, stats, sample):
         row("Mask", masks or "Input pixel mask"),
         row("Spectral correction", unique("adjustment")),
         row("Age", "Formed-mass weighted · median [16%, 84%]"),
+        row("Formation times", unique("history_basis")),
         row("Star formation", sfh),
         row("SFH edges (Gyr)", ", ".join(f"{t:.5g}" for t in edges[0]))
         if values("rate_ratios") and all(np.array_equal(e, edges[0]) for e in edges) else None,
@@ -1442,6 +1577,7 @@ def describe(records, stats, sample):
             summary_rows.append(row(f"{label} (%)", quantiles(100 * np.asarray(vals), 3)))
     for k, label in [
         ("age", "Age (Gyr)"),
+        *HISTORY.items(),
         ("feh", "[Fe/H]"),
         ("alpha", "[α/Fe]"),
         ("zh", "MIST [Z/H]"),
@@ -1525,8 +1661,6 @@ def setting_key(cell):
 
 def age_at_powers(folder, edges):
     """Mass-weighted age quantiles with the joint likelihood raised to each power."""
-    import jax
-
     with h5py.File(folder / POSTERIOR) as f:
         samples = f["samples"]
         ll = samples["log_likelihoods"][:].ravel().astype(float)
@@ -1535,15 +1669,7 @@ def age_at_powers(folder, edges):
         ll, lw = ll[keep], lw[keep]
         ratios = samples["logsfr_ratios"][:][keep]
     weights = softmax(lw + (np.asarray(POWERS)[:, None] - 1.) * (ll - ll.max()), axis=1)
-    # A fixed batch size avoids compiling the stellar history for every run length.
-    times = edges * 1e9
-    age = np.empty(len(ll))
-    moment = np.diff(times) * (edges[1:] + edges[:-1]) / 2
-    with jax.enable_x64():
-        for start in range(0, len(age), 4096):
-            ix = np.minimum(start + np.arange(4096), len(age) - 1)
-            block = age[start:start + 4096]
-            block[:] = sfh_bin_rates(ratios[ix], times)[:len(block)] @ moment
+    age = continuity_masses(ratios, edges) @ ((edges[1:] + edges[:-1]) / 2)
     order = np.argsort(age)
     cdf = weights[:, order].cumsum(axis=1)
     ages = age[order]
@@ -1785,6 +1911,9 @@ def compare(a, b, spectra=None):
                         # Exact standard deviation of a mean over all N-out-of-N bootstrap samples.
                         value += f" ± {np.std(vector) / np.sqrt(len(vector)):.3f}"
                     rows.append(row(f"Mean {statistic}{unit}", value))
+        for key, label in HISTORY.items():
+            if key in x[ids[0]] and key in y[ids[0]]:
+                rows.append(row(f"Median Δ · {label}", f"{np.median(delta(key)):+.3f}"))
         if len(ids) > 1 and not any(delta("z")):
             stats = clock(
                 [x[k]["z"] for k in ids], delta("age"), [x[k]["universe"] for k in ids], include_curve=False

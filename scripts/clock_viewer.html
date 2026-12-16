@@ -620,6 +620,7 @@ function saveView(section) {
 }
 function restoreView() {
   const state = new URLSearchParams(location.hash.slice(1));
+  if (state.get("section")==="gradient") state.set("section","spectra");
   const arm = series.find(s=>viewKey(s)===state.get("run"));
   const other = series.find(s=>viewKey(s)===state.get("compare"));
   if (!run || arm) {

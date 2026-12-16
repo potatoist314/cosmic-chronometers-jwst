@@ -253,6 +253,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>In <code>scripts/clock_report.py</code>, <code>read_fit</code> adds the formed mass in the last 2 Gyr in each saved draw, counting a crossing bin in proportion to the time inside the interval. The galaxy view gives the median as a percentage. For the delayed model with a second component, a separate percentage gives the mass assigned to its constant rate from 6.3 Myr to 2 Gyr. The delayed component can also form stars in the last 2 Gyr.</p>
 
+<p><code>history_quantiles</code> gives the lookback age at half the formed mass. It subtracts formation times within each draw before taking percentiles. It uses all nested weights for the JWST continuity and single delayed histories. It integrates the latter analytically. The other fits use the saved draws of mass per time bin.</p>
+
+<p><code>history_comparison</code> uses the central 60% of the formed mass for <a href="https://arxiv.org/pdf/2602.02485#page=13">DeepDive, table 3</a> and the central 80% for <a href="https://arxiv.org/pdf/2602.05934#page=9">EXCELS, table 2</a>. The comparison subtracts the published formation time from the cosmic age at the published redshift in each paper’s cosmology. DD-80 and EXCELS 50789 identify the same object. A time-bin flag compares the minimum duration at the published median half-mass age with the published median duration.</p>
+
 <p>The onset time, decay time and logarithmic component fraction use the same prior check as the abundances. A median within 2% of the prior width of either bound appears under unusual behaviour. Flagged galaxies remain in the slope.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --apertures</code> matches the SDSS and GAMA samples to <a href="https://www.sdss4.org/dr17/algorithms/magnitudes/">DR17 imaging</a> by <code>bestObjID</code>. The viewer reads <code>results/chronometer-results/SDSS-apertures.csv</code> offline. It flags galaxies whose \(r\)-band fibre flux exceeds the model flux.</p>
