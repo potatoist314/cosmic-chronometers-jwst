@@ -25,16 +25,22 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
         str(second), "--arm", "highz", "--output", str(tmp_path),
     ])
     report.main()
-    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False, False)]
+    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False, False, False)]
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-gradient"])
     report.main()
-    assert calls[-1][-3:] == (True, False, False)
+    assert calls[-1][-4:] == (True, False, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", str(first), "--arm", "sdssphot", "--joint-gradient"])
     report.main()
-    assert calls[-1][-3:] == (False, True, False)
+    assert calls[-1][-4:] == (False, True, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control"])
     report.main()
-    assert calls[-1][-3:] == (False, False, True)
+    assert calls[-1][-4:] == (False, False, True, False)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control", "--sdss-visits"])
+    report.main()
+    assert calls[-1][-4:] == (False, False, True, True)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-visits"])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", str(first), "--sdss-control"])
     with pytest.raises(SystemExit):
         report.main()
@@ -142,6 +148,16 @@ def test_control_visits_use_the_same_galaxy_and_link_plates():
     assert len(set(clusters)) == 1
     clusters = report.connected_plates(group, [1, 2, 9, 2, 3, 3, 7, 4, 8])
     np.testing.assert_array_equal(clusters, [0]*7 + [1, 1])
+
+
+def test_visit_catalogue_uses_the_same_galaxy_within_each_pair():
+    visits, _, _, _ = report.control_visits(report.table(sdss.RAW / "control.csv"),
+                                           report.table(sdss.RAW / "control_repeats.csv"))
+    rows = report.visit_catalogue_rows(visits, report.table(sdss.RAW / "control_repeats.csv"), draws=100)
+    assert "502 paired changes · 397 galaxies" in rows[0]["value"]
+    assert "149 linked plate groups" in rows[0]["value"]
+    assert rows[1]["value"].startswith("-0.106 ± ")
+    assert rows[2]["value"].startswith("-0.112 ± ")
 
 
 def test_control_native_pixels_use_the_original_masks():

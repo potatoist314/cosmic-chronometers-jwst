@@ -252,6 +252,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
 python3 scripts/download_sdss_dr17.py --control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
+python3 scripts/download_sdss_dr17.py --control-repeats
+ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
 <p>In <code>scripts/clock_report.py</code>, <code>read_fit</code> adds the formed mass in the last 2 Gyr in each saved draw, counting a crossing bin in proportion to the time inside the interval. The galaxy view gives the median as a percentage. For the delayed model with a second component, a separate percentage gives the mass assigned to its constant rate from 6.3 Myr to 2 Gyr. The delayed component can also form stars in the last 2 Gyr.</p>
@@ -277,6 +279,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p><code>python3 scripts/download_sdss_dr17.py --control-repeats</code> retrieves secondary galaxy spectra in <code>SpecObjAll</code> with the same imaging ID and zero redshift warning. The primary defines the selection. <code>control_repeats.csv</code> keeps every secondary exposure, its redshift and the two catalogue fits where present. Spectra are in <code>data/raw/sdss_dr17/control/repeats/</code>.</p>
 
 <p><code>control_visits</code> uses the primary redshift, dispersion and foreground correction at every visit. <code>project_visits</code> keeps cells shared by all visits to each galaxy and uses the deviation of r signal-to-noise from the galaxy mean. In <code>src/chronometer.py</code> the <code>groups</code> argument sets the wavelength intercepts. The separate <code>clusters</code> argument sets the resampling units. Here <code>connected_plates</code> links galaxies on a shared plate, including indirect links through other galaxies.</p>
+
+<p><code>--sdss-visits</code> adds <code>sdss-visits.h5</code> and a second table under Independent SDSS spectra. Select a group number to compare the native wavelengths of all visits. The redshift column gives the primary redshift used throughout. Visit Δz is the catalogue difference from the primary. The flag selects absolute differences above 0.0005. The second estimate leaves out all visits of the flagged galaxies. <code>visit_catalogue_rows</code> uses changes in published mass-weighted age between visits, with the contribution of each pair divided by the number of usable pairs for that galaxy.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --control-populations</code> writes <code>control_firefly.csv</code>. The <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">DR16 catalogue</a> identifies the same exposure by plate, MJD and fibre number. Only positive ages and metallicities of galaxies contribute. A missing value leaves an empty field for that library.</p>
 

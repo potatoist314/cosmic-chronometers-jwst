@@ -103,11 +103,11 @@ dd {margin:0}
 .flag {color:var(--accent)}
 #flag-counts b {color:var(--accent); text-align:right; font-weight:550}
 .scroll {overflow-x:auto; max-width:100%; margin:10px 0}
-#control-view table {font-variant-numeric:tabular-nums}
-#control-view td:first-child,#control-view td summary {white-space:nowrap}
-#control-view td details {border:0; margin:0; padding:0}
-#control-view td details[open] {width:240px}
-#control-view td summary {font-size:inherit; padding:0; letter-spacing:0}
+.control-view table {font-variant-numeric:tabular-nums}
+.control-view td:first-child,.control-view td summary {white-space:nowrap}
+.control-view td details {border:0; margin:0; padding:0}
+.control-view td details[open] {width:240px}
+.control-view td summary {font-size:inherit; padding:0; letter-spacing:0}
 table {border-collapse:collapse; width:100%; font-size:15px}
 th,td {text-align:right; padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top}
 th {font-weight:500; color:var(--muted)}
@@ -413,41 +413,48 @@ function choose(index, fromTable=false) {
   }
 }
 
-function addControlSample(control) {
+function addControlSample(control, visits=false) {
+  if (control.visits) addControlSample(control.visits, true);
+  const key = visits ? "visit-" : "control-";
+  const element = id=>$(key+id);
+  const flagged = p=>visits ? Math.abs(p.dz)>.0005 : p.fibre>1;
   const records = [...control.objects].sort((a,b)=>a.group-b.group || a.z-b.z);
   const total = records.length.toLocaleString("en");
-  $("spectra").insertAdjacentHTML("afterbegin",
+  const heading = visits ?
+    "<h3>Repeat visits at fixed redshift</h3><p>Each group contains observations of one galaxy. "+
+    "The expected age change across visits is zero.</p>" :
     "<h2>Independent SDSS spectra</h2><p>The slope uses "+total+" other galaxies. "+
-    "Each pair or triple shares the same wavelength cells. The age plot above shows the original 501 fits.</p>"+
-    list(control.rows)+
-    '<details id="control-view"><summary>Inspect all '+total+' spectra</summary>'+
-    '<div class="row"><input type="search" id="control-query" placeholder="Spectrum ID or group" aria-label="Spectrum ID or group">'+
-    '<label><input type="checkbox" id="control-flags"> Fibre ratio above 1</label>'+
-    '<button type="button" id="control-prev">Previous</button><span id="control-total" aria-live="polite"></span>'+
-    '<button type="button" id="control-next">Next</button></div>'+
+    "Each pair or triple shares the same wavelength cells. The age plot above shows the original 501 fits.</p>";
+  $("spectra").insertAdjacentHTML("afterbegin",heading+list(control.rows)+
+    '<details class="control-view" id="'+key+'view"><summary>Inspect all '+total+' spectra</summary>'+
+    '<div class="row"><input type="search" id="'+key+'query" placeholder="Spectrum ID or group" aria-label="Spectrum ID or group">'+
+    '<label><input type="checkbox" id="'+key+'flags"> '+(visits?'|Δz| above 0.0005':'Fibre ratio above 1')+'</label>'+
+    '<button type="button" id="'+key+'prev">Previous</button><span id="'+key+'total" aria-live="polite"></span>'+
+    '<button type="button" id="'+key+'next">Next</button></div>'+
     '<div class="scroll" tabindex="0" role="region" aria-label="Independent SDSS sample"><table>'+
-    '<thead><tr><th>ID</th><th>Group</th><th>z</th><th>σ★ (km/s)</th><th>r S/N</th><th>Fibre ratio</th>'+
-    '<th>Pixels</th><th>Cells</th><th>Rest Å</th><th>At resolution limit</th></tr></thead><tbody id="control-rows"></tbody>'+
+    '<thead><tr><th>ID</th><th>Group</th><th>z</th><th>σ★ (km/s)</th><th>r S/N</th><th>'+(visits?'Visit Δz':'Fibre ratio')+'</th>'+
+    '<th>Pixels</th><th>Cells</th><th>Rest Å</th><th>At resolution limit</th></tr></thead><tbody id="'+key+'rows"></tbody>'+
     '</table></div></details>');
   const step = 30;
   let offset = 0;
   function draw() {
-    const query = $("control-query").value.trim();
-    const found = records.filter(p=>(!$("control-flags").checked || p.fibre>1) &&
+    const query = element("query").value.trim();
+    const found = records.filter(p=>(!element("flags").checked || flagged(p)) &&
       (query.length===0 || String(p.group)===query || (query.length>=3 && p.id.includes(query))));
     const page = found.slice(offset,offset+step);
-    $("control-rows").innerHTML = page.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+p.group+'</td><td>'+num(p.z,5)+
-      '</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+'</td><td'+(p.fibre>1?' class="flag"':'')+'>'+num(p.fibre,3)+
+    element("rows").innerHTML = page.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+p.group+'</td><td>'+num(p.z,5)+
+      '</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+'</td><td'+(flagged(p)?' class="flag"':'')+'>'+
+      (visits?num(p.dz,6):num(p.fibre,3))+
       '</td><td>'+p.pixels+'</td><td>'+p.cells+'</td><td><details><summary>'+interval(p.low,p.high,1)+
       '</summary>'+esc(p.coverage)+(p.telluric?'<br>Telluric 7590–7660 Å observed air':'')+'</details></td><td>'+
       p.limited+'</td></tr>').join("");
-    $("control-total").textContent = found.length ? (offset+1)+"–"+(offset+page.length)+" of "+found.length : "No matches";
-    $("control-prev").disabled = offset===0;
-    $("control-next").disabled = offset+step>=found.length;
+    element("total").textContent = found.length ? (offset+1)+"–"+(offset+page.length)+" of "+found.length : "No matches";
+    element("prev").disabled = offset===0;
+    element("next").disabled = offset+step>=found.length;
   }
-  $("control-prev").onclick = ()=>{offset-=step;draw()};
-  $("control-next").onclick = ()=>{offset+=step;draw()};
-  $("control-query").oninput = $("control-flags").onchange = ()=>{offset=0;draw()};
+  element("prev").onclick = ()=>{offset-=step;draw()};
+  element("next").onclick = ()=>{offset+=step;draw()};
+  element("query").oninput = element("flags").onchange = ()=>{offset=0;draw()};
   draw();
 }
 

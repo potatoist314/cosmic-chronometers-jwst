@@ -1937,3 +1937,4 @@
 - The independent spectral calculation uses two CPU processes. The output HDF5 records each spectrum's matched pixels, its group and the model changes at every trial slope.
 - Secondary SDSS spectra in the independent sample have their own observing IDs. The catalogue keeps all matches to imaging IDs, including exposures without FIREFLY results.
 - The repeat calculation uses one intercept per galaxy. The bootstrap links all its plates before resampling, keeping that galaxy with others on the same plates.
+- The repeat view lists the retained cells and redshift differences of both primary and secondary observations. The catalogue and spectral estimates use the change in signal-to-noise at fixed galaxy.

@@ -5,6 +5,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py --paper
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
     ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
 
 Give manifest files, run directories or directories of split runs. Repeat --arm
@@ -2540,13 +2541,9 @@ def control_catalogue_rows(catalogue, z, groups, draws=1000):
     return rows
 
 
-def control_report(handle, catalogue, calibration, draws=1000):
-    """Read the precomputed model changes a fraction at a time."""
-    z, sigma, fibre, selection, groups = control_groups(catalogue)
-    reference, _, contributors = calibration
-    rows, keep = joint_gradient_rows(
-        z, sigma, fibre, groups, selection, handle["cells"], reference, draws, alternative=CONTROL_ALTERNATIVE,
-    )
+def control_objects(handle, catalogue, keep):
+    """Pixel intervals and native resolution after both wavelength cuts."""
+    z, sigma, fibre, groups = (handle[k][:] for k in ("redshift", "dispersion", "fibre_ratio", "groups"))
     edges = handle["edges"][:]
     objects = []
     telluric = mask_windows((), (), (("Telluric", 7590., 7660.),))[0][1:3]
@@ -2562,6 +2559,17 @@ def control_report(handle, catalogue, calibration, draws=1000):
             coverage=", ".join(span(piece) for piece in pieces),
             telluric=bool(centres[0] < telluric[1] / (1 + z[i]) and centres[-1] > telluric[0] / (1 + z[i])),
         ))
+    return objects
+
+
+def control_report(handle, catalogue, calibration, draws=1000):
+    """Read the precomputed model changes a fraction at a time."""
+    z, sigma, fibre, selection, groups = control_groups(catalogue)
+    reference, _, contributors = calibration
+    rows, keep = joint_gradient_rows(
+        z, sigma, fibre, groups, selection, handle["cells"], reference, draws, alternative=CONTROL_ALTERNATIVE,
+    )
+    objects = control_objects(handle, catalogue, keep)
     meta = [
         row("Selection", f"{len(z):,} DR17 galaxies · z {span(z, 5)} · median r S/N {np.median([p['sn'] for p in objects]):.1f} per pixel"),
         row("Cuts", "Same quality, quiescence and WISE cuts as the 501 · σ★ 250–420 km/s · 0.05 ≤ z < 0.30"),
@@ -2629,7 +2637,88 @@ def project_visits(handle, catalogue, paths, calibration, train, groups, offset,
                               workers=workers, slopes=VISIT_SLOPES, visits=True)
 
 
-def independent_sdss_gradient(sdss, output):
+def visit_catalogue_rows(catalogue, repeats, draws=DRAWS):
+    """Within-galaxy FIREFLY changes per unit signal-to-noise, averaging pairs per galaxy."""
+    from scripts.download_sdss_dr17 import RAW, firefly
+
+    matches = {r["target"]: r for r in table(RAW / "control_firefly.csv")}
+    second = firefly([dict(r, PLATE=r["plate"], MJD=r["mjd"], FIBERID=r["fiberID"]) for r in repeats])
+    ages = ("MILES_age_gyr", "ELODIE_age_gyr")
+    primaries = {}
+    hosts, plate1, plate2, ds, dt = [], [], [], [], []
+    for obs in catalogue:
+        ident = obs["bestObjID"]
+        if ident not in primaries:
+            primaries[ident] = obs
+            continue
+        first = primaries[ident]
+        a = matches.get(control_target(first), {})
+        b = second.get(tuple(int(obs[k]) for k in ("plate", "mjd", "fiberID")), {})
+        if all(a.get(key) and b.get(key) for key in ages):
+            hosts.append(control_target(first))
+            plate1.append(first["plate"])
+            plate2.append(obs["plate"])
+            ds.append(float(first["snMedian_r"]) - float(obs["snMedian_r"]))
+            dt.append([float(a[k]) - b[k] for k in ages])
+    hosts, group, counts = np.unique(hosts, return_inverse=True, return_counts=True)
+    clusters = connected_plates(np.tile(group, 2), plate1 + plate2)[:len(group)]
+    n = len(np.unique(clusters))
+    # Sum the numerator and denominator separately before resampling plates.
+    u = np.array(ds)
+    terms = np.column_stack([u[:, None] * dt, u ** 2]) / counts[group, None]
+    sums = np.zeros((n, 3))
+    np.add.at(sums, clusters, terms)
+    indices = np.random.default_rng(SEED).integers(n, size=(draws, n))
+    boot = np.vstack([sums.sum(axis=0), sums[indices].sum(axis=1)])
+    beta = boot[:, :2] / boot[:, 2:]
+    return [
+        row("FIREFLY · same galaxy", f"{len(group)} paired changes · {len(hosts)} galaxies · "
+            f"{draws:,} draws of {n} linked plate groups · average the products within each galaxy"),
+        *[row(f"FIREFLY · {lib}", f"{beta[0, i]:+.3f} ± {beta[1:, i].std():.3f} Gyr per unit r S/N")
+          for i, lib in enumerate(("MILES", "ELODIE"))],
+    ]
+
+
+def visit_result(handle, catalogue, repeats, draws=1000):
+    """Test the response to signal-to-noise on repeated spectra at one redshift per galaxy."""
+    group, ds, sigma = (handle[k][:] for k in ("groups", "sn_offset", "dispersion"))
+    plates = np.array([int(r["plate"]) for r in catalogue])
+    cluster = connected_plates(group, plates)
+    keep = np.mean(handle["cells"][0, :, :, 0] != 0, axis=0) >= .2
+    objects = control_objects(handle, catalogue, keep)
+    for obj, obs in zip(objects, catalogue, strict=True):
+        obj["dz"] = obs["visit_z"] - obj["z"]
+    mismatch = np.array([abs(p["dz"]) > .0005 for p in objects])
+    clean = ~np.isin(group, group[mismatch])
+    rows = [
+        row("Matched spectra", f"{len(catalogue)} visits · {len(np.unique(group))} galaxies · "
+            f"{len(np.unique(plates))} plates · {sum(p['pixels'] for p in objects):,} pixels"),
+        row("Comparison", "One intercept per galaxy and 4 Å cell · primary z, dispersion and foreground correction at all visits"),
+        row("Trial slopes", "−0.20 to +0.20 Gyr per unit r S/N in steps of 0.02 · centre S/N within each galaxy"),
+        row("Sampling", f"{draws:,} draws of {len(np.unique(cluster))} linked plate groups · seed {SEED}"),
+        row("Visit flags · |Δz| > 0.0005", " · ".join(f"{p['id']} Δz {p['dz']:+.6f}" for p, bad in zip(objects, mismatch) if bad)),
+    ]
+
+    def result(name, data, reference, fraction, use):
+        x = ds[use]
+        limits = joint_gradient_bounds(x, sigma[use], reference, fraction)
+        fit = nonlinear_spectral_gradient(
+            x, data[use], VISIT_SLOPES, groups=group[use], clusters=cluster[use],
+            draws=draws, seed=SEED, nuisance_bounds=limits,
+        )
+        age = mixture_age_gradient(fit, reference[0], fraction)
+        rows.append(row(name, f"{age[0]:+.4f} ± {age[1:].std():.4f} Gyr per unit r S/N"))
+
+    for i in [list(FIBRE_FRACTIONS).index(FIBRE_PREFERRED), -2, -1]:
+        ref, fraction = handle["references"][i], CONTROL_FRACTIONS[i]
+        data = handle["cells"][i][:, keep]
+        result(f"Ceridwen · {ref[0]:.3f} Gyr · {fraction:.3%}", data, ref, fraction, np.ones(len(ds), bool))
+        if i >= 0:
+            result(f"Exclude flagged galaxies · {len(np.unique(group[clean]))} left", data, ref, fraction, clean)
+    return {"rows": rows + visit_catalogue_rows(catalogue, repeats), "objects": objects}
+
+
+def independent_sdss_gradient(sdss, output, visits=False):
     from scripts.download_sdss_dr17 import RAW
 
     train, _ = repeat_primaries(sdss)
@@ -2641,11 +2730,18 @@ def independent_sdss_gradient(sdss, output):
     output.mkdir(parents=True, exist_ok=True)
     with h5py.File(output / "sdss-control.h5", "a") as handle:
         write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, -np.log1p(z))
-        return control_report(handle, catalogue, calibration)
+        result = control_report(handle, catalogue, calibration)
+    if visits:
+        repeats = table(RAW / "control_repeats.csv")
+        visits, paths, group, offset = control_visits(catalogue, repeats)
+        with h5py.File(output / "sdss-visits.h5", "a") as handle:
+            project_visits(handle, visits, paths, calibration, train, group, offset)
+            result["visits"] = visit_result(handle, visits, repeats)
+    return result
 
 
 def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False, joint_gradient=False,
-          sdss_control=False):
+          sdss_control=False, sdss_visits=False):
     series = []
     spectra = {}
     gradient_inputs = {}
@@ -2699,7 +2795,7 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
             settings.append({"title": "SDSS and GAMA with the same photometry", "rows": rows})
     if sdss_control:
         records, settings = joint["age15_nad"]
-        settings.append(independent_sdss_gradient(records, output))
+        settings.append(independent_sdss_gradient(records, output, sdss_visits))
     if joint_gradient:
         if len(joint) != 2 or not all("fibre_ratio" in r.point for records, _ in joint.values() for r in records):
             raise ValueError("Supply --paper results/gama-hunt-clock --arm sdssphot with SDSS-apertures.csv")
@@ -2742,12 +2838,16 @@ def main():
                         help="Recompute matched spectra with --paper results/gama-hunt-clock --arm sdssphot")
     parser.add_argument("--sdss-control", action="store_true",
                         help="Measure the spectrum gradient of the independent DR17 sample with --paper")
+    parser.add_argument("--sdss-visits", action="store_true",
+                        help="Test signal-to-noise changes within galaxies from --sdss-control")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_intermixed_args()
     if args.sdss_gradient and not args.paper:
         parser.error("--sdss-gradient requires --paper")
     if args.sdss_control and not args.paper:
         parser.error("--sdss-control requires --paper")
+    if args.sdss_visits and not args.sdss_control:
+        parser.error("--sdss-visits requires --sdss-control")
     if args.joint_gradient and not (args.paper and args.runs):
         parser.error("--joint-gradient needs --paper and the GAMA sdssphot fits")
     if args.paper and args.sample:
@@ -2763,7 +2863,7 @@ def main():
     else:
         output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
     build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None,
-          args.sdss_gradient, args.joint_gradient, args.sdss_control)
+          args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits)
 
 
 if __name__ == "__main__":

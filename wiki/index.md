@@ -33,6 +33,7 @@ The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) exclu
 The option `--control-populations` matches those spectra to FIREFLY by plate, MJD and fibre.
 The option `--control-repeats` keeps the repeat spectra apart from the primary observations.
 `control_visits` fixes the redshift and velocity dispersion to the primary observation of each galaxy. Observations on a common plate stay together in resamples.
+Add `--sdss-visits` to `--paper --sdss-control` for the same-galaxy test and a searchable visit table.
 The independent spectral estimate (`clock_report.py --paper --sdss-control`) uses no age from the test galaxies. The viewer lists the wavelengths retained for each spectrum.
 `nonlinear_spectral_gradient` in `src/chronometer.py` compares spectra computed at trial burst ages. See `notes/notebook-map.md` for the projection, time curves and limits on abundance gradients.
 The joint spectral clock (`--joint-gradient`) uses the primary spectra of SDSS repeat galaxies for calibration. It measures changes in the remaining SDSS and GAMA spectra on rest-frame cells shared within each group.
