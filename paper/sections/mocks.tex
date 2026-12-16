@@ -451,6 +451,28 @@ The median $(\feh,\afe,\cfe,\nfe)$ is $(-0.007,0.273,0.220,0.258)$\,dex. The med
 
 The FUV flux tests this interpretation outside the fitted bands. In GAMA 47674 the extra component reduces the NUV residual from $+8.77$ to $+0.19$ measurement errors. The FUV prediction rises from 14.62 to $49.87\,\mu{\rm Jy}$. The global catalogue gives $47.40\,\mu{\rm Jy}$, yet GalexMain gives 8.99 and the 12 arcsec aperture gives $11.28\,\mu{\rm Jy}$. Across the sample the absolute FUV error decreases in 12 of 22 global measurements, eight of 20 GalexMain matches and eight of 22 aperture sums. The latter two median changes in absolute error are $+0.45\pm0.50$ and $+0.59\pm0.47\,\mu{\rm Jy}$ respectively. The reductions use the same images. The NUV improvement alone gives no reliable estimate of the fraction of young stars.
 
+\subsubsection{Which stellar ages change with the NUV catalogue?}
+\label{sec:gamarecentuv}
+
+% results/gama-hunt-clock/recent-galex/{run,run-cpu,run-a100-check,run-a100-main}.
+% Paired draws in target ID order, PCG64(20261213). The four directories contain 7, 1, 1 and 13 different targets.
+We repeat the two-component fits with the GalexMain NUV measurement used for selection (Section~\ref{sec:ugalex}). Only its flux and uncertainty change. The same 22 galaxies retain all 54\,048 spectral pixels and the other eleven bands. The fits use seed 20260832 and the sampler settings of Section~\ref{sec:gamarecent}. They reach the stopping threshold in 122--203 iterations with at least 3547 effective draws. We resample galaxies in pairs of fits 10\,000 times.
+
+The median observed NUV flux falls from 7.59 to $3.56\,\mu{\rm Jy}$. Both fits reproduce every NUV measurement within $3\sigma$. Yet the median age falls from 6.29 to 4.35\,Gyr. The changes in flux and posterior median age have a rank correlation of 0.88. The mean change in the age medians is $-2.00\pm0.48$\,Gyr.
+
+The mass fraction of recent stars also falls. To separate the effects we use the analytic age of each component and all the nested weights. Let $a$ be the mass-weighted age of the delayed component, $f$ the additional mass fraction, and $y=1.00315$\,Gyr the mean age of that component. Write $\mu$ for a posterior mean and a bar for the average over the two fits to one object. The difference from the global-sky to the selection flux is exactly
+\begin{align}
+ \Delta\mu_T={}&(1-\overline{\mu_f})\Delta\mu_a
+ +(y-\overline{\mu_a})\Delta\mu_f\nonumber\\
+ &-\Delta{\rm Cov}(f,a).
+ \label{eq:twoagechange}
+\end{align}
+The three terms average $-1.921\pm0.461$, $+0.020\pm0.005$ and $-0.002\pm0.001$\,Gyr. Their sum is $-1.90\pm0.46$\,Gyr. The change in age comes almost entirely from the delayed component. Its mean onset moves $2.09\pm0.51$\,Gyr closer to observation. In GAMA 23905, for example, the inferred mean age of this component falls from 11.19 to 3.85\,Gyr as the additional fraction falls from 1.65 to 0.92 per cent.
+
+The median $(\feh,\afe,\cfe,\nfe)$ is now $(-0.008,0.307,0.239,0.306)$\,dex, with total abundance $+0.202$\,dex, dispersion 270\,\kms\ and dust optical depth 0.268. No median fraction older than $\tu$ exceeds ten per cent. Four median decay times are below 0.041\,Gyr. GAMA 586379 retains residuals of $-3.02$, $+3.09$ and $-3.05\sigma$ in $r$, $Y$ and W2. The omitted FUV prediction moves closer to GalexMain for 13 of 20 objects, to LAMBDAR for 14 of 21 and to the 12 arcsec flux for 14 of 22. Only six of 22 move closer to the global-sky FUV flux.
+
+The new $C=-0.198\pm0.471$ differs by $-0.557\pm0.371$ from the fit with global-sky NUV. The corresponding $B=-2.32\pm6.29$\,Gyr has reference value 13.06\,Gyr. Omitting each galaxy in turn gives changes in $C$ from $-0.725$ to $-0.400$. The NUV measurement has a clear effect on absolute ages. These 22 pairs provide a much weaker constraint on its effect on the slope.
+
 \section{A clock from differential spectra}
 \label{sec:difspec}
 
