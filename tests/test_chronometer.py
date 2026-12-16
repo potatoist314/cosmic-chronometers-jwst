@@ -338,6 +338,26 @@ def test_nonlinear_clock_profiles_composition_and_brackets_the_best_slope():
     np.testing.assert_allclose(nonlinear_spectral_gradient(x, data, grid, **options), result)
 
 
+def test_repeat_observations_keep_distinct_intercepts_under_plate_resampling():
+    # Pairs 0 and 1 share a plate. They must always enter a resample together.
+    x = np.tile([-1., 1.], 4)
+    group = np.repeat(np.arange(4), 2)
+    blocks = np.array([0, 0, 1, 2])[group]
+    signal = np.ones((8, 3))
+    slopes = np.array([1., 3., -1., 0.])
+    data = np.stack([signal, signal * (100. * group + slopes[group] * x)[:, None], signal], axis=-1)
+    options = dict(groups=group, clusters=blocks, draws=30, seed=32)
+    indices = np.random.default_rng(32).integers(3, size=(30, 3))
+    expected = np.array([4., -1., 0.])[indices].sum(axis=1) / (3 + (indices == 0).sum(axis=1))
+    expected = np.r_[slopes.mean(), expected]
+    np.testing.assert_allclose(differential_spectral_gradient(x, data, **options)[:, 0], expected, atol=1e-12)
+    # An extra nuisance has a different shape across cells.
+    grid = np.arange(-2., 4.)
+    curves = signal[..., None] * x[:, None, None] * grid
+    finite = np.concatenate([data, (signal * np.arange(3))[..., None], curves], axis=-1)
+    np.testing.assert_allclose(nonlinear_spectral_gradient(x, finite, grid, **options)[:, 0], expected, atol=1e-12)
+
+
 def test_curved_time_has_unit_slope_on_the_actual_groups():
     from astropy.cosmology import Flatw0waCDM, Planck18
 

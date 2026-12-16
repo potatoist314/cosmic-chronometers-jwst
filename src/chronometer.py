@@ -641,7 +641,7 @@ def project_spectral_response(
 
 
 def differential_spectral_gradient(
-    coordinate, spectra, *, dispersion=None, aperture=None, groups=None, draws=0, seed=20261213
+    coordinate, spectra, *, dispersion=None, aperture=None, groups=None, draws=0, seed=20261213, clusters=None
 ) -> np.ndarray:
     """Regress spectral changes against a common coordinate, e.g. -ln(1+z).
 
@@ -652,18 +652,19 @@ def differential_spectral_gradient(
     is per Gyr, the first coefficient is in Gyr per unit coordinate.
     With groups, fit a separate fractional offset per group and wavelength.
     Row zero is the estimate. Remaining rows resample whole groups when
-    supplied and whole galaxies otherwise.
+    supplied and whole galaxies otherwise. A cluster label per observation
+    can link multiple groups in each resample without merging their intercepts.
     """
     from scipy.linalg import lstsq
 
     data = np.asarray(spectra, dtype=float)
-    trends = _spectral_trends(coordinate, data, data.shape[2] - 2, dispersion, groups, draws, seed, aperture)
+    trends = _spectral_trends(coordinate, data, data.shape[2] - 2, dispersion, groups, draws, seed, aperture, clusters)
     return np.stack([lstsq(v[:, 1:], v[:, 0], cond=1e-9)[0] for block in trends for v in block])
 
 
 def nonlinear_spectral_gradient(
     coordinate, spectra, trial_slopes, *, dispersion=None, aperture=None, groups=None,
-    nuisance_bounds=None, draws=0, seed=20261213
+    nuisance_bounds=None, draws=0, seed=20261213, clusters=None
 ) -> np.ndarray:
     """Fit the burst-age gradient from spectra at trial slopes, profiling nuisance trends.
 
@@ -674,7 +675,7 @@ def nonlinear_spectral_gradient(
     derivatives describe composition, velocities and any other nuisance terms.
     Optional nuisance_bounds gives lower and upper limits on these slopes,
     in derivative order, excluding age. The trial grid bounds the age slope.
-    Return the slopes in the same order as differential_spectral_gradient.
+    Clusters and slope order are as in differential_spectral_gradient.
     """
     from scipy.linalg import lstsq
     from scipy.optimize import lsq_linear
@@ -682,7 +683,7 @@ def nonlinear_spectral_gradient(
     data = np.asarray(spectra, dtype=float)
     grid = np.asarray(trial_slopes, dtype=float)
     n_deriv = data.shape[2] - 2 - len(grid)
-    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture)
+    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture, clusters)
     out = []
     for block in trends:
         for v in block:
@@ -729,7 +730,7 @@ def nonlinear_spectral_gradient(
     return np.stack(out)
 
 
-def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture=None):
+def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture=None, clusters=None):
     """Yield projected changes in wavelength cells, one block of resamples at a time."""
     x = np.asarray(coordinate, dtype=float)
     x = (x - x.mean())[:, None]
@@ -771,7 +772,10 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed,
     if only_groups:
         # x is already orthogonal to the intercept of every group.
         n_moments, n_outcomes = 1, 1
-    n = len(labels) if groups is not None else len(x)
+    if clusters is not None:
+        labels, group = np.unique(clusters, return_inverse=True)
+    aggregate = groups is not None or clusters is not None
+    n = len(labels) if aggregate else len(x)
     shape = (a.shape[1], n_moments + n_outcomes * (data.shape[2] - 1))
     products = np.zeros((n, *shape))
     for i in range(0, len(x), 64):
@@ -792,7 +796,7 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed,
                 moments.extend([wt * dq, wt * ds * dq, wt * dq**2, wt * dx * dq])
                 outcomes.append(rhs * dq[:, :, None])
         cross = np.concatenate([np.stack(moments, axis=2), *outcomes], axis=2)
-        if groups is None:
+        if not aggregate:
             products[part] = cross
         else:
             np.add.at(products, group[part], cross)

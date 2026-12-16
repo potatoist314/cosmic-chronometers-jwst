@@ -126,6 +126,24 @@ def test_matched_catalogue_keeps_only_complete_groups(monkeypatch):
     assert "C = 0.500 ± 0.000" in rows[2]["value"]
 
 
+def test_control_visits_use_the_same_galaxy_and_link_plates():
+    rows = [dict(plate=str(i), mjd="50000", fiberID="201", snMedian_r="20", bestObjID=str(i),
+                 velDisp=str(250+i), z="0.15", extinction_r="0.12") for i in range(1, 6)]
+    repeats = [dict(r, plate=str(j), fiberID="205", z="0.151", velDisp="310", snMedian_r="16")
+               for j, r in zip([2, 3, 4, 8], rows)]
+    repeats.append(dict(repeats[0], plate="9", snMedian_r="18"))
+    catalog, paths, group, ds = report.control_visits(rows, repeats)
+    assert len(paths) == len(set(paths)) == 9
+    assert paths[1].name == "spec-0002-50000-0205.fits"
+    assert paths[1].parent.name == "repeats"
+    assert (catalog[1]["z"], catalog[1]["velDisp"], catalog[1]["visit_z"]) == ("0.15", "251", .151)
+    np.testing.assert_array_equal(ds, [2., -2., 0., 2., -2., 2., -2., 2., -2.])
+    clusters = report.connected_plates(group, [r["plate"] for r in catalog])
+    assert len(set(clusters)) == 1
+    clusters = report.connected_plates(group, [1, 2, 9, 2, 3, 3, 7, 4, 8])
+    np.testing.assert_array_equal(clusters, [0]*7 + [1, 1])
+
+
 def test_control_native_pixels_use_the_original_masks():
     item = report.table(sdss.RAW / "targets_sigma250.csv")[0]
     path = sdss.RAW / "spectra" / f"spec-{report.control_target(item)}.fits"

@@ -2424,13 +2424,13 @@ def project_control_batch(batch):
     import jax
     from scripts.per_galaxy_diagnostics import sdss_gradient_cells
 
-    manifest, response, edges, references, residual, inputs = batch
+    manifest, response, edges, references, residual, slopes, inputs = batch
     jax.config.update("jax_enable_x64", True)
     ssp, cn = stellar_grid_for_gradient(manifest, response)
     output = []
     for index, galaxy, mask, dx in inputs:
         cells = sdss_gradient_cells(
-            galaxy, mask, edges, ssp, cn, references, CONTROL_FRACTIONS, residual, shifts=JOINT_SLOPES * dx,
+            galaxy, mask, edges, ssp, cn, references, CONTROL_FRACTIONS, residual, shifts=slopes * dx,
         )
         output.append((index, cells, sdss_width_limit(galaxy, ssp)[mask]))
     jax.clear_caches()
@@ -2438,7 +2438,8 @@ def project_control_batch(batch):
     return output
 
 
-def write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, x, *, workers=2):
+def write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, x, *, workers=2,
+                              slopes=JOINT_SLOPES, visits=False):
     """Store the projected observations and model changes in the exact catalogue order."""
     import hashlib
     import multiprocessing as mp
@@ -2457,19 +2458,21 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
         sha256=np.asarray([hashlib.sha256(path.read_bytes()).hexdigest() for path in paths], dtype="S"),
         calibrators=np.asarray([r.point["id"] for r in train], dtype="S"),
         grid=np.bytes_(source["grid_sha256"]), response=np.bytes_(response),
-        references=references, fractions=CONTROL_FRACTIONS, slopes=JOINT_SLOPES,
+        references=references, fractions=CONTROL_FRACTIONS, slopes=slopes,
         residual_edges=residual[0], residual=residual[1], edges=edges, groups=groups,
         redshift=np.array([float(r["z"]) for r in catalogue]),
         dispersion=np.array([float(r["velDisp"]) for r in catalogue]),
         extinction_r=np.array([float(r["extinction_r"]) for r in catalogue]),
         fibre_ratio=np.array([float(r["fiberFlux_r"]) / float(r["modelFlux_r"]) for r in catalogue]),
     )
+    if visits:
+        signature["sn_offset"] = x
     if "complete" not in handle:
         for k, v in signature.items():
             handle.create_dataset(k, data=v)
         handle.attrs["revision"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         handle.attrs["columns"] = "signal, residual, age, Fe, alpha, C, N, dispersion, velocity, f, template, trials"
-        width = (len(edges) - 1, 11 + len(JOINT_SLOPES))
+        width = (len(edges) - 1, 11 + len(slopes))
         handle.create_dataset("cells", (len(references), n, *width), "f4", chunks=(1, 1, *width),
                               shuffle=True, compression="lzf")
         handle.create_dataset("matched_rest", (n,), h5py.vlen_dtype(np.dtype("f8")))
@@ -2490,7 +2493,7 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
     def batches():
         for start in range(0, len(pending), 4):
             inputs = [(int(i), galaxies[i], masks[i], dx[i]) for i in pending[start:start + 4]]
-            yield primary.manifest, response, edges, references, residual, inputs
+            yield primary.manifest, response, edges, references, residual, slopes, inputs
 
     done = n - len(pending)
     with ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn")) as pool:
@@ -2504,7 +2507,7 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
             handle.flush()
             done += len(block)
             if done % 20 < len(block) or done == n:
-                print(f"Projected {done}/{n} independent SDSS spectra", flush=True)
+                print(f"Projected {done}/{n} SDSS {'visits' if visits else 'control spectra'}", flush=True)
 
 
 def control_catalogue_rows(catalogue, z, groups, draws=1000):
@@ -2581,6 +2584,49 @@ def control_report(handle, catalogue, calibration, draws=1000):
     ]
     return {"title": "Independent SDSS spectra", "rows": rows + meta + control_catalogue_rows(catalogue, z, groups, draws),
             "objects": objects}
+
+
+# The independent SDSS repeat test uses a separate intercept per galaxy.
+VISIT_SLOPES = np.arange(-10, 11) * .02  # Gyr per unit r signal-to-noise
+
+
+def connected_plates(groups, plates):
+    """Resample together all groups that have even one observing plate in common."""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    group = np.unique(groups, return_inverse=True)[1]
+    plate = np.unique(plates, return_inverse=True)[1]
+    membership = csr_matrix((np.ones(len(plate)), (group, plate)))
+    _, blocks = connected_components(membership @ membership.T, directed=False)
+    return blocks[group]
+
+
+def control_visits(primaries, repeats):
+    """Apply primary z, dispersion and foreground attenuation to all spectra of each galaxy."""
+    from scripts.download_sdss_dr17 import RAW
+
+    visit = defaultdict(list)
+    for other in repeats:
+        visit[other["bestObjID"]].append(other)
+    catalogue, paths = [], []
+    for first in sorted(primaries, key=control_target):
+        if others := visit[first["bestObjID"]]:
+            for obs in [first, *sorted(others, key=control_target)]:
+                keys = ("plate", "mjd", "fiberID", "snMedian_r")
+                item = {**first, **{k: obs[k] for k in keys}, "visit_z": float(obs["z"])}
+                catalogue.append(item)
+                directory = RAW / "control" if obs is first else RAW / "control" / "repeats"
+                paths.append(directory / f"spec-{control_target(obs)}.fits")
+    _, group, n = np.unique([r["bestObjID"] for r in catalogue], return_inverse=True, return_counts=True)
+    sn = np.array([float(r["snMedian_r"]) for r in catalogue])
+    return catalogue, paths, group, sn - (np.bincount(group, weights=sn) / n)[group]
+
+
+def project_visits(handle, catalogue, paths, calibration, train, groups, offset, *, workers=1):
+    edges = np.arange(4030., 6739., CELL_WIDTH)
+    write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, offset,
+                              workers=workers, slopes=VISIT_SLOPES, visits=True)
 
 
 def independent_sdss_gradient(sdss, output):
