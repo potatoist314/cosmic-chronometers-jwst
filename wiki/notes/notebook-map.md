@@ -252,6 +252,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
 python3 scripts/download_sdss_dr17.py --control
 python3 scripts/download_gama_dr4.py --control
+ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
 python3 scripts/download_sdss_dr17.py --control-repeats
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
@@ -280,6 +281,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p><code>python3 scripts/download_sdss_dr17.py --control-repeats</code> retrieves secondary galaxy spectra in <code>SpecObjAll</code> with the same imaging ID and zero redshift warning. The primary defines the selection. <code>control_repeats.csv</code> keeps every secondary exposure, its redshift and the two catalogue fits where present. Spectra are in <code>data/raw/sdss_dr17/control/repeats/</code>.</p>
 
 <p>The native GAMA selection in <code>data/raw/gama_dr4/control.csv</code> uses the AAOmega pilot's emission, quality and imaging cuts, with 0.05 ≤ z &lt; 0.30 and 250–420 km/s in the <a href="https://www.gama-survey.org/dr4/data/cat/VelocityDispersions/v02/VelocityDispersionsv02.par">homogenised dispersion</a>. It keeps all qualifying rows. The pilot and control read the same <code>spectra/</code> directory. The Hunt selection uses the SDSS observations in a different directory.</p>
+
+<p><code>--aaomega</code> puts the native clock under GAMA in the spectral view and preserves its projections in <code>gama-aaomega.h5</code>. Groups match on dispersion and 1 arcsec divided by <a href="https://www.gama-survey.org/dr4/data/cat/gkvInputCat/v02/gkvInputCatv02.par">R50</a>, the approximate angular semi-major axis enclosing half the light. A radius ratio above one is possible. The flags use rest S/N below 3 per Å and an absolute velocity offset above 300 km/s. The SDSS reference population and the age trials stay fixed.</p>
+
+<p><code>aaomega_spectrum</code> removes the FITS heliocentric velocity correction from the catalogue redshift for the spectrum. The time coordinate uses the heliocentric value. <code>project_spectral_response</code> adds an offset and a linear term above the join at 5700 Å. The sky exclusion is 5571–5583 Å in observed air. See <a href="https://academic.oup.com/mnras/article/430/3/2047/980679">Hopkins et al. 2013, section 3.1</a> for the splice and sky residuals and <a href="https://arxiv.org/pdf/2405.10866">Dogruel et al. 2024, table 3</a> for the spectral resolution.</p>
 
 <p><code>control_visits</code> uses the primary redshift, dispersion and foreground correction at every visit. <code>project_visits</code> keeps cells shared by all visits to each galaxy and uses the deviation of r signal-to-noise from the galaxy mean. In <code>src/chronometer.py</code> the <code>groups</code> argument sets the wavelength intercepts. The separate <code>clusters</code> argument sets the resampling units. Here <code>connected_plates</code> links galaxies on a shared plate, including indirect links through other galaxies.</p>
 

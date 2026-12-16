@@ -25,19 +25,26 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
         str(second), "--arm", "highz", "--output", str(tmp_path),
     ])
     report.main()
-    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False, False, False)]
+    assert calls[0][:5] == ([first, second], tmp_path, ["lowz", "highz"], True, None)
+    assert not any(calls[0][5:])
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-gradient"])
     report.main()
-    assert calls[-1][-4:] == (True, False, False, False)
+    assert calls[-1][5:10] == (True, False, False, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", str(first), "--arm", "sdssphot", "--joint-gradient"])
     report.main()
-    assert calls[-1][-4:] == (False, True, False, False)
+    assert calls[-1][5:10] == (False, True, False, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control"])
     report.main()
-    assert calls[-1][-4:] == (False, False, True, False)
+    assert calls[-1][5:10] == (False, False, True, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control", "--sdss-visits"])
     report.main()
-    assert calls[-1][-4:] == (False, False, True, True)
+    assert calls[-1][5:10] == (False, False, True, True, False)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--aaomega"])
+    report.main()
+    assert calls[-1][5:10] == (False, False, False, False, True)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--aaomega", str(first)])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-visits"])
     with pytest.raises(SystemExit):
         report.main()
@@ -158,6 +165,30 @@ def test_visit_catalogue_uses_the_same_galaxy_within_each_pair():
     assert "149 linked plate groups" in rows[0]["value"]
     assert rows[1]["value"].startswith("-0.106 ± ")
     assert rows[2]["value"].startswith("-0.112 ± ")
+
+
+def test_native_gama_uses_observed_spectrum_and_heliocentric_clock():
+    from astropy.io import fits
+    from specutils.utils.wcs_utils import air_to_vac
+    from scripts import gama_spectra as gs
+
+    catalogue, paths, z, sigma, aperture, selection, groups = report.aaomega_inputs()
+    assert len(z) == len(set(r["CATAID"] for r in catalogue)) == 1017
+    assert len(set(groups)) == 505
+    assert set(selection) == {"AAOmega"}
+    i = next(i for i, r in enumerate(catalogue) if r["SPECID"] == "G09_Y1_DX1_208")
+    galaxy = report.aaomega_spectrum(catalogue[i])
+    h = fits.getheader(paths[i])
+    assert 1. + galaxy.z == pytest.approx((1. + z[i]) / (1. + h["HEL_VC"] / gs.C_KMS))
+    assert z[i] == pytest.approx(h["Z"])
+    assert sigma[i] == galaxy.sigma_star_kms
+    assert aperture[i] == pytest.approx(1. / float(catalogue[i]["R50"]))
+    assert galaxy.spec["arm_join"] * (1. + galaxy.z) == pytest.approx(air_to_vac(5700. * gs.u.AA).value)
+    wave = galaxy.spec["wavelength"][galaxy.spec["mask"]]
+    assert np.all(np.diff(wave) > 0)
+    for lo, hi in [(5571., 5583.), (7590., 7660.)]:
+        a, b = air_to_vac([lo, hi] * gs.u.AA).value
+        assert not np.any((wave >= a) & (wave <= b))
 
 
 def test_control_native_pixels_use_the_original_masks():

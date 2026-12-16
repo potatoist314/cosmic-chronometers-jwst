@@ -868,6 +868,7 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
         project_spectral_response(
             rest, data["flux"], data["uncertainty"], mask, star,
             np.column_stack((derivatives, star * template)), gas, edges, trials=trial,
+            arm_join=data.get("arm_join"),
         ).astype(np.float32)
         for (star, derivatives), trial in zip(models[:n], trials, strict=True)
     ])

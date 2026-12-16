@@ -279,6 +279,20 @@ def test_mixture_slope_includes_changes_in_both_the_main_age_and_recent_fraction
     np.testing.assert_array_equal(mixture_age_gradient(rates[:, :7], burst, 0.), rates[:, 0])
 
 
+def test_spectrograph_join_removes_level_and_tilt_in_data_and_trials():
+    wave = np.arange(5300., 6100.)
+    star = 1. - .25 * np.exp(-.5 * ((wave - 5650.) / 4.) ** 2)
+    line = np.exp(-.5 * ((wave - 5730.) / 3.) ** 2)
+    arms = 1. + .08 * (wave >= 5700) - .0003 * np.maximum(wave - 5700, 0.)
+    counts = star * arms + .2 * line
+    args = (wave, counts, np.ones_like(star), wave != 5577., star, (star * arms)[:, None],
+            line[:, None], np.arange(5300., 6101., 4.))
+    fit = project_spectral_response(*args, trials=[counts], arm_join=5700.)
+    np.testing.assert_allclose(fit[:, [1, 3]], 0., atol=1.e-11)
+    assert abs(project_spectral_response(*args)[:, 1]).max() > .03
+    np.testing.assert_array_equal(project_spectral_response(*args, arm_join=6500.), project_spectral_response(*args))
+
+
 def test_forward_spectra_project_on_observed_scale_after_binning():
     wave = np.arange(3800.5, 3901.)
     mask = (wave < 3840.) | (wave > 3849.)

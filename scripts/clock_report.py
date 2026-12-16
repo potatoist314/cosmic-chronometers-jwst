@@ -6,6 +6,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
     ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
 
 Give manifest files, run directories or directories of split runs. Repeat --arm
@@ -2233,7 +2234,8 @@ def joint_gradient_estimates(x, sigma, fibre, groups, projected, reference, frac
     return mixture_age_gradient(slopes, reference[0], fraction), slopes[0]
 
 
-def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, draws=1000, *, alternative=None):
+def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, draws=1000, *, alternative=None,
+                        aperture_name="fibre ratio"):
     """Measure a finite age change on each matched set without using a predicted age slope."""
     x = -np.log1p(z)
     coverage = cells[0, :, :, 0] != 0
@@ -2292,7 +2294,7 @@ def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, dr
         row("B · fixed recent mass fraction", fixed(primary)),
         row("B · including uncertainty in recent mass", summary(across, error)),
         row("Contribution from the fraction", f"{calibration:.2f} Gyr · {FIBRE_SELECTIONS.sum():,} calibration draws"),
-        row("Add log σ★ and fibre ratio", fixed(controls)),
+        row(f"Add log σ★ and {aperture_name}", fixed(controls)),
         row("Use fraction from repeat spectra", fixed(repeats)),
         row("Wavelength cells", f"{keep.sum()} at ≥20% coverage per selection · {np.sum(support == 1)} common to all galaxies"),
         *windows,
@@ -2419,6 +2421,42 @@ def control_groups(catalogue):
     return z, sigma, ratio, selection, stratified_groups(z, sigma, ratio, selection)
 
 
+def aaomega_inputs():
+    """Native GAMA spectra. Rank by dispersion and fibre radius in units of R50."""
+    from scripts.download_gama_dr4 import RAW
+
+    catalogue = sorted(table(RAW / "control.csv"), key=lambda r: r["SPECID"])
+    paths = [RAW / "spectra" / (r["SPECID"] + ".fit") for r in catalogue]
+    z = np.array([float(r["Z"]) for r in catalogue])
+    dispersion = np.array([float(r["SIG_STARCORR"]) for r in catalogue])
+    aperture = 1. / np.array([float(r["R50"]) for r in catalogue])
+    selection = np.full(len(z), "AAOmega")
+    groups = stratified_groups(z, dispersion, aperture, selection)
+    return catalogue, paths, z, dispersion, aperture, selection, groups
+
+
+def aaomega_spectrum(item):
+    """Use the observed redshift on the spectrum, and heliocentric z for the time coordinate."""
+    from scripts.gama_spectra import C_KMS, aaomega
+    from specutils.utils.wcs_utils import air_to_vac
+
+    wave, flux, error, valid, lsf, hel_vc = aaomega(item)
+    z = (1. + float(item["Z"])) / (1. + hel_vc / C_KMS) - 1.
+    rest = wave / (1. + z)
+    observed = (("Telluric", 7590., 7660.), ("Sky", 5571., 5583.))
+    for _, low, high, obs in mask_windows((4227.92,), ("NaD",), observed):
+        v = wave if obs else rest
+        valid &= (v < low) | (v > high)
+    # The native table is per Angstrom. Overall flux normalization cancels.
+    scale = (1.e-17 * u.erg / (u.cm**2 * u.s * u.AA)).to_value(u.uJy, equivalencies=u.spectral_density(wave * u.AA))
+    # Hopkins et al. 2013, section 3.1. Allow a level and slope change at the splice.
+    join = air_to_vac(5700. * u.AA).to_value(u.AA) / (1. + z)
+    return ControlSpectrum(z, float(item["SIG_STARCORR"]), dict(
+        wavelength=wave, flux=flux * scale, uncertainty=np.where(valid, error * scale, 1.), mask=valid,
+        instrument=("sigma_aa", lsf, wave), arm_join=join,
+    ))
+
+
 def project_control_batch(batch):
     """Each process reuses one stellar grid. Only the parent writes the result."""
     import gc
@@ -2440,7 +2478,7 @@ def project_control_batch(batch):
 
 
 def write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, x, *, workers=2,
-                              slopes=JOINT_SLOPES, visits=False):
+                              slopes=JOINT_SLOPES, visits=False, aaomega=False):
     """Store the projected observations and model changes in the exact catalogue order."""
     import hashlib
     import multiprocessing as mp
@@ -2454,17 +2492,34 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
     primary = train[0]
     source = json.loads(primary.manifest.read_text())["source"]
     response = primary.settings["abundance_response"]
+    if aaomega:
+        import jax
+        jax.config.update("jax_enable_x64", True)
+        galaxies = [aaomega_spectrum(r) for r in catalogue]
+        sample = dict(
+            targets=np.asarray([r["SPECID"] for r in catalogue], dtype="S"),
+            redshift=np.array([float(r["Z"]) for r in catalogue]),
+            observed_z=np.array([g.z for g in galaxies]),
+            dispersion=np.array([g.sigma_star_kms for g in galaxies]),
+            ebv=np.array([float(r["EBV"]) for r in catalogue]),
+            radius_ratio=np.array([1. / float(r["R50"]) for r in catalogue]),
+            arm_join=np.array([g.spec["arm_join"] for g in galaxies]),
+        )
+    else:
+        sample = dict(
+            targets=np.asarray([control_target(r) for r in catalogue], dtype="S"),
+            redshift=np.array([float(r["z"]) for r in catalogue]),
+            dispersion=np.array([float(r["velDisp"]) for r in catalogue]),
+            extinction_r=np.array([float(r["extinction_r"]) for r in catalogue]),
+            fibre_ratio=np.array([float(r["fiberFlux_r"]) / float(r["modelFlux_r"]) for r in catalogue]),
+        )
     signature = dict(
-        targets=np.asarray([control_target(r) for r in catalogue], dtype="S"),
+        **sample,
         sha256=np.asarray([hashlib.sha256(path.read_bytes()).hexdigest() for path in paths], dtype="S"),
         calibrators=np.asarray([r.point["id"] for r in train], dtype="S"),
         grid=np.bytes_(source["grid_sha256"]), response=np.bytes_(response),
         references=references, fractions=CONTROL_FRACTIONS, slopes=slopes,
         residual_edges=residual[0], residual=residual[1], edges=edges, groups=groups,
-        redshift=np.array([float(r["z"]) for r in catalogue]),
-        dispersion=np.array([float(r["velDisp"]) for r in catalogue]),
-        extinction_r=np.array([float(r["extinction_r"]) for r in catalogue]),
-        fibre_ratio=np.array([float(r["fiberFlux_r"]) / float(r["modelFlux_r"]) for r in catalogue]),
     )
     if visits:
         signature["sn_offset"] = x
@@ -2486,7 +2541,8 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
     pending = np.flatnonzero(~handle["complete"][:])
     if not len(pending):
         return
-    galaxies = [control_spectrum(r, path) for r, path in zip(catalogue, paths, strict=True)]
+    if not aaomega:
+        galaxies = [control_spectrum(r, path) for r, path in zip(catalogue, paths, strict=True)]
     spectra = [(g.spec["wavelength"] / (1. + g.z), g.spec["mask"]) for g in galaxies]
     masks, _ = shared_spectral_masks(spectra, groups, (edges[0], edges[-1]), CELL_WIDTH)
     dx = x - x.mean()
@@ -2508,7 +2564,8 @@ def write_control_projections(handle, catalogue, paths, calibration, train, edge
             handle.flush()
             done += len(block)
             if done % 20 < len(block) or done == n:
-                print(f"Projected {done}/{n} SDSS {'visits' if visits else 'control spectra'}", flush=True)
+                survey = "AAOmega" if aaomega else "SDSS"
+                print(f"Projected {done}/{n} {survey} {'visits' if visits else 'control spectra'}", flush=True)
 
 
 def control_catalogue_rows(catalogue, z, groups, draws=1000):
@@ -2543,7 +2600,10 @@ def control_catalogue_rows(catalogue, z, groups, draws=1000):
 
 def control_objects(handle, catalogue, keep):
     """Pixel intervals and native resolution after both wavelength cuts."""
-    z, sigma, fibre, groups = (handle[k][:] for k in ("redshift", "dispersion", "fibre_ratio", "groups"))
+    aaomega = "radius_ratio" in handle
+    key = "radius_ratio" if aaomega else "fibre_ratio"
+    z, sigma, fibre, groups = (handle[k][:] for k in ("redshift", "dispersion", key, "groups"))
+    observed = handle["observed_z"][:] if aaomega else z
     edges = handle["edges"][:]
     objects = []
     telluric = mask_windows((), (), (("Telluric", 7590., 7660.),))[0][1:3]
@@ -2553,12 +2613,15 @@ def control_objects(handle, catalogue, keep):
         centres = rest[retain]
         pieces = np.split(centres, np.flatnonzero(np.diff(index[retain]) > 1) + 1)
         objects.append(dict(
-            id=control_target(item), group=int(groups[i]) + 1, z=z[i], sigma=sigma[i], fibre=fibre[i],
-            sn=float(item["snMedian_r"]), pixels=len(centres), cells=len(np.unique(index[retain])),
+            id=item["SPECID"] if aaomega else control_target(item), group=int(groups[i]) + 1,
+            z=z[i], sigma=sigma[i], fibre=fibre[i], sn=float(item["SNR_REST" if aaomega else "snMedian_r"]),
+            pixels=len(centres), cells=len(np.unique(index[retain])),
             low=centres.min(), high=centres.max(), limited=int(limited[retain].sum()),
             coverage=", ".join(span(piece) for piece in pieces),
-            telluric=bool(centres[0] < telluric[1] / (1 + z[i]) and centres[-1] > telluric[0] / (1 + z[i])),
+            telluric=bool(centres[0] < telluric[1] / (1 + observed[i]) and centres[-1] > telluric[0] / (1 + observed[i])),
         ))
+        if aaomega:
+            objects[-1].update(observed_z=observed[i], cataid=item["CATAID"], velocity=float(item["V_STAR"]))
     return objects
 
 
@@ -2740,8 +2803,50 @@ def independent_sdss_gradient(sdss, output, visits=False):
     return result
 
 
+def aaomega_gradient(sdss, output, draws=1000):
+    """Test the same differential model on a distinct instrument and galaxy sample."""
+    train, _ = repeat_primaries(sdss)
+    calibration = gradient_reference(train)
+    reference, _, _ = calibration
+    catalogue, paths, z, sigma, aperture, selection, groups = aaomega_inputs()
+    edges = np.arange(4030., 6739., CELL_WIDTH)
+    output.mkdir(parents=True, exist_ok=True)
+    with h5py.File(output / "gama-aaomega.h5", "a") as handle:
+        write_control_projections(
+            handle, catalogue, paths, calibration, train, edges, groups, -np.log1p(z), workers=1, aaomega=True,
+        )
+        rows, keep = joint_gradient_rows(
+            z, sigma, aperture, groups, selection, handle["cells"], reference, draws,
+            alternative=CONTROL_ALTERNATIVE, aperture_name="fibre radius / R₅₀",
+        )
+        objects = control_objects(handle, catalogue, keep)
+        revision = handle.attrs["revision"][:12]
+    meta = [
+        row("Data", f"{len(z):,} GAMA DR4 AAOmega spectra · z {span(z, 5)} · median σ★ {np.median(sigma):.1f} km/s"),
+        row("Selection", "SpecAllv27 · best GAMA spectrum · nQ ≥ 3 · 0.05 ≤ z < 0.30 · σ★ 250–420 km/s · "
+            "velocity dispersion quality cuts · clean gkv galaxies · W1 and W2 S/N > 5"),
+        row("Quiescence", "GaussFitSimplev05 · continuum S/N > 10 · [O II] EW < 5 Å · "
+            "|EW| < 3 errors in [O II], [O III] and Hα"),
+        row("Grouping", "Opposite redshift ranks in σ★ quartiles, then quartiles of fibre radius / gkv R₅₀"),
+        row("Spectrum", f"{min(p['low'] for p in objects):.1f}–{max(p['high'] for p in objects):.1f} Å rest · "
+            f"{sum(p['pixels'] for p in objects):,} pixels · {span([p['cells'] for p in objects], 0)} cells per galaxy"),
+        row("Masks", "Ca I 4227, Na D · sky 5571–5583 Å and telluric 7590–7660 Å in observed air · shared 4 Å cells"),
+        row("Instrument", "2″ fibre · FWHM 4.8 Å at 4800 Å and 4.5 Å at 7250 Å · heliocentric correction removed for pixels"),
+        row("Continuum", "Order 10 · free level and tilt across 5700 Å in observed air · free gas amplitudes"),
+        row("Clock", "−ln(1+z) at heliocentric z · −14 to +28 Gyr by 2 · fixed 15 Gyr grid · distance 1000 Mpc"),
+        row("Model", "0.5 Gyr burst + constant rate from 6.3 Myr to 2 Gyr · free abundance and velocity trends"),
+        row("Calibration", f"{len(train)} SDSS primaries · fibre u fraction 0.375% · repeat fraction 1.75% · spectra only in test"),
+        row("Reference age, [Fe/H], [α/Fe], [C/Fe], [N/Fe]", f"{reference[0]:.3f} Gyr · " +
+            ", ".join(f"{v:+.3f}" for v in reference[1:]) + " dex"),
+        row("Unusual behaviour", f"{sum(p['sn'] < 3 for p in objects)} with rest S/N < 3 per Å · "
+            f"{sum(abs(p['velocity']) > 300 for p in objects)} with |V★| > 300 km/s"),
+        row("Projection revision", revision),
+    ]
+    return {"title": "GAMA AAOmega spectra", "rows": rows + meta, "objects": objects}
+
+
 def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False, joint_gradient=False,
-          sdss_control=False, sdss_visits=False):
+          sdss_control=False, sdss_visits=False, aaomega=False):
     series = []
     spectra = {}
     gradient_inputs = {}
@@ -2766,6 +2871,7 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
             gradient_inputs[arm] = records
         if paper and (name, arm) == ("gama-hunt-clock", "hunt15"):
             gama_catalogue = records
+            gama_settings = settings
         if paper and (name, arm, len(records)) in {
             ("sdss-500-2026-11-26", "age15_nad", 501), ("gama-hunt-clock", "sdssphot", 170),
         }:
@@ -2796,6 +2902,8 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
     if sdss_control:
         records, settings = joint["age15_nad"]
         settings.append(independent_sdss_gradient(records, output, sdss_visits))
+    if aaomega:
+        gama_settings.append(aaomega_gradient(joint["age15_nad"][0], output))
     if joint_gradient:
         if len(joint) != 2 or not all("fibre_ratio" in r.point for records, _ in joint.values() for r in records):
             raise ValueError("Supply --paper results/gama-hunt-clock --arm sdssphot with SDSS-apertures.csv")
@@ -2840,6 +2948,8 @@ def main():
                         help="Measure the spectrum gradient of the independent DR17 sample with --paper")
     parser.add_argument("--sdss-visits", action="store_true",
                         help="Test signal-to-noise changes within galaxies from --sdss-control")
+    parser.add_argument("--aaomega", action="store_true",
+                        help="Measure the clock in native GAMA DR4 AAOmega spectra with --paper")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_intermixed_args()
     if args.sdss_gradient and not args.paper:
@@ -2848,6 +2958,8 @@ def main():
         parser.error("--sdss-control requires --paper")
     if args.sdss_visits and not args.sdss_control:
         parser.error("--sdss-visits requires --sdss-control")
+    if args.aaomega and not args.paper:
+        parser.error("--aaomega requires --paper")
     if args.joint_gradient and not (args.paper and args.runs):
         parser.error("--joint-gradient needs --paper and the GAMA sdssphot fits")
     if args.paper and args.sample:
@@ -2863,7 +2975,7 @@ def main():
     else:
         output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
     build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None,
-          args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits)
+          args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits, args.aaomega)
 
 
 if __name__ == "__main__":

@@ -572,7 +572,7 @@ def single_population_profile(
 
 
 def project_spectral_response(
-    wavelength, flux, error, mask, model, derivatives, emission, edges, order=10, *, trials=None
+    wavelength, flux, error, mask, model, derivatives, emission, edges, order=10, *, trials=None, arm_join=None
 ) -> np.ndarray:
     """Project one native-pixel spectrum and its stellar responses onto rest bins.
 
@@ -581,6 +581,8 @@ def project_spectral_response(
     a normalization. Column 0 of the result is the fitted stellar spectrum,
     column 1 the residual and the rest the projected derivatives. Empty
     bins contain zeros. The normalization cancels a common error rescaling.
+    At a known spectrograph arm_join (rest vacuum Angstroms), allow
+    independent changes of continuum level and slope across the join.
     Optional trials are complete predicted spectra (trial, pixel), including
     the age change at this galaxy's redshift. Each produces one more column:
     its fractional residual against the reference on the observed flux scale.
@@ -596,6 +598,10 @@ def project_spectral_response(
     weight = np.median(sigma) / sigma
     u = 2 * (wave - wave.min()) / np.ptp(wave) - 1
     basis = np.polynomial.chebyshev.chebvander(u, order)
+    if arm_join is not None and wave.min() < arm_join < wave.max():
+        red = wave >= arm_join
+        basis = np.column_stack([basis, red, np.maximum(wave - arm_join, 0.)])
+    ncontinuum = basis.shape[1]
     # Exclude columns whose peak on the fitted pixels is only a line tail.
     keep = lines[valid].max(axis=0) > 1e-4 * lines.max(axis=0)
     nuisance = np.column_stack([star[:, None] * basis, lines[valid][:, keep]])
@@ -606,7 +612,7 @@ def project_spectral_response(
     # Emission amplitudes are unrestricted here. Project out both signs
     # of a change in each line, without interpreting the fitted line flux.
     coef = lstsq(nuisance, weight * y, cond=1e-9)[0]
-    continuum = basis @ (coef / scales)[: order + 1]
+    continuum = basis @ (coef / scales)[:ncontinuum]
     signal = weight * star * continuum
     residual = weight * y - nuisance @ coef
     response = np.asarray(derivatives)[valid] * (weight * continuum)[:, None]
@@ -630,7 +636,7 @@ def project_spectral_response(
     # after binning, as for the observed residual and stellar signal above.
     prediction = weight[:, None] * np.asarray(trials)[:, valid].T
     trial_coef = lstsq(nuisance, prediction, cond=1e-9)[0]
-    stellar = nuisance[:, :order + 1] @ trial_coef[:order + 1]
+    stellar = nuisance[:, :ncontinuum] @ trial_coef[:ncontinuum]
     residuals = prediction - nuisance @ trial_coef
     aggregate = csr_matrix(
         (np.ones(len(bins)), (bins, np.flatnonzero(use))), shape=(len(counts), len(wave))

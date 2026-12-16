@@ -58,8 +58,12 @@ from specutils.utils.wcs_utils import air_to_vac
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "external/sedpy_jax"))
 from ceridwen.dust.attenuation_laws import cardelli  # noqa: E402
-from sdss_spectra import read_coadd  # noqa: E402
-from manga_aperture_spectra import read_csv, synthetic_maggies  # noqa: E402
+if __package__:
+    from .sdss_spectra import read_coadd
+    from .manga_aperture_spectra import read_csv, synthetic_maggies
+else:
+    from sdss_spectra import read_coadd
+    from manga_aperture_spectra import read_csv, synthetic_maggies
 from sedpy_jax.observate import load_filters  # noqa: E402
 
 RAW = PROJECT_ROOT / "data/raw/gama_dr4"

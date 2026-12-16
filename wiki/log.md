@@ -1939,3 +1939,4 @@
 - The repeat calculation uses one intercept per galaxy. The bootstrap links all its plates before resampling, keeping that galaxy with others on the same plates.
 - The repeat view lists the retained cells and redshift differences of both primary and secondary observations. The catalogue and spectral estimates use the change in signal-to-noise at fixed galaxy.
 - The native AAOmega selection keeps the GAMA pilot criteria with the dispersion and redshift limits of the independent SDSS selection. Its catalogue is separate from the pilot.
+- The native GAMA spectral clock uses groups matched on angular size and dispersion. The viewer gives both redshifts, the shared wavelength cells, and the signal-to-noise and velocity flags.
