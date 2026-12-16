@@ -306,3 +306,4 @@ host_id,outcome,gpu,date,run,reason
 407571,good,RTX 5090,2026-12-14,results/sdss-noise-clock/legac4/run/manifest.json,instance 65770874 finished 20 fits in the run
 220936,good,RTX 5090,2026-12-16,results/gama-hunt-clock/recent1-finish/run/manifest.json,instance 66129849 finished 7 fits in the run
 716193,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent2/run/manifest.json,instance 66130005 unavailable during startup
+406325,good,RTX 5090,2026-12-16,results/gama-hunt-clock/recent2/run/manifest.json,instance 66130224 finished 12 fits in the run
