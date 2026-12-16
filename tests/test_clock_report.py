@@ -581,6 +581,28 @@ def test_paper_starts_with_the_same_galaxies_on_both_original_legac_grids(tmp_pa
         report.original_legac({"M1_111", "M3_333"})
 
 
+def test_report_distinguishes_an_added_component_from_all_recent_stars(tmp_path):
+    cell = save_target(tmp_path, "sample", "a", .68, 5., 111)
+    folder = tmp_path / "fits/sample/111-a"
+    with h5py.File(folder / report.POSTERIOR, "r+") as saved:
+        names = list(saved["model/param_names"][:])
+        del saved["model/param_names"]
+        saved["model/param_names"] = names + [b"tau_gyr", b"log_recent_fraction"]
+        for k, lo, hi, val in [("tau_gyr", 0.001, 2., 1.99), ("log_recent_fraction", -6., -1., -2.)]:
+            saved["model/priors"].attrs[k] = json.dumps(dict(type="Uniform", low=lo, high=hi))
+            saved["samples/" + k] = [val, val]
+    fit = report.read_fit(tmp_path / "manifest.json", cell, "rev", tmp_path)
+    rows = {r["label"]: r["value"] for r in fit.point["parameters"]}
+    # The first 5 Gyr bin contains half of the mass. Two fifths of that bin enter the total.
+    assert rows[report.RECENT_MASS["last_two_gyr"]] == "20.000%"
+    assert rows[report.RECENT_MASS["constant_component"]] == "1.000%"
+    assert any(f["type"] == "Prior edge" and "SFH τ" in f["text"] for f in fit.point["flags"])
+    groups, _ = report.describe([fit], {"slope": None}, {})
+    details = {r["label"]: r["value"] for g in groups for r in g["rows"]}
+    assert "6.3 Myr to 2 Gyr" in details["Star formation"]
+    assert details[report.RECENT_MASS["constant_component"] + " (%)"] == "1.000 [1.000, 1.000]"
+
+
 @pytest.mark.parametrize("ratios, description", [(2, "mean of adjacent edge rates"), (1, "one rate per bin")])
 def test_sfh_rate_count_from_posterior(tmp_path, ratios, description):
     cell = save_target(tmp_path, "sample", "a", .68, 5., 111)

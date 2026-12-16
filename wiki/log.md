@@ -1895,3 +1895,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - Repeat flux and uncertainty use the primary extinction and aperture factor, with conversion to flux per unit frequency on the native observed grid.
+
+## [2026-12-16] codebase | Recent mass in the fit viewer
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer reports the last 2 Gyr of each saved history and the separate constant component. It flags delayed histories near the bounds on onset time, decay time and component fraction.

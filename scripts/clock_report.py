@@ -433,7 +433,12 @@ LABELS = {
     "zh_beta_unit": "Enrichment parameter",
     "tau_gyr": "SFH τ (Gyr)",
     "onset_gyr": "SFH onset (Gyr)",
-    "log_recent_fraction": "log₁₀ recent fraction",
+    "log_recent_fraction": "log₁₀ constant component fraction",
+}
+
+RECENT_MASS = {
+    "last_two_gyr": "All mass formed in the last 2 Gyr",
+    "constant_component": "Mass in the constant component (6.3 Myr–2 Gyr)",
 }
 
 
@@ -541,6 +546,9 @@ def read_fit(manifest, cell, revision, output):
         edges = f["sfh/lookback_time_gyr"][:]
         fractions = f["sfh/mass_fraction_draws"][:]
         over = np.median(fractions @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
+        # The main component can also form stars during the recent interval.
+        recent = fractions @ (np.diff(np.clip(edges, 0, 2.0)) / np.diff(edges))
+        meta_recent = {"last_two_gyr": float(np.median(recent))}
         spec = f["spectrum"]
         mask = spec["mask"][:].astype(bool)
         wave = spec["wavelength"][:]
@@ -557,8 +565,11 @@ def read_fit(manifest, cell, revision, output):
             if model["iron"]:
                 saved = merged_theta(saved)
             values.update({k: float(saved[k]) for k in values.keys() & saved.keys()})
+        if "log_recent_fraction" in values:
+            meta_recent["constant_component"] = 10.0 ** values["log_recent_fraction"]
         meta.update(
             model,
+            **meta_recent,
             folder=folder,
             object_id=str(cell["target_metadata"]["object_id"]),
             catalogue_sigma=finite(attrs.get("sigma_star_kms")),
@@ -612,6 +623,7 @@ def read_fit(manifest, cell, revision, output):
             row("Resolution", meta["resolution"]),
             row("SFH edges (Gyr)", ", ".join(f"{x:.5g}" for x in edges)),
             row("Mass above Planck18 age", f"{over:.1%}"),
+            *(row(RECENT_MASS[k], f"{val:.3%}") for k, val in meta_recent.items()),
             row("Iterations", meta["steps"]),
             row("Seed", meta["seed"]),
             row("Likelihood calls", f"{meta['calls']:,}"),
@@ -650,7 +662,10 @@ def read_fit(manifest, cell, revision, output):
             if key in values:
                 value = values[key]
                 extras.append(row(label, f"{value:.4g}"))
-                if key in {"logzsol", "cfe", "nfe", "afe", "diffuse_tau_noll", "sigma_smooth", "log_f_calib"}:
+                if key in {
+                    "logzsol", "cfe", "nfe", "afe", "diffuse_tau_noll", "sigma_smooth", "log_f_calib",
+                    "onset_gyr", "tau_gyr", "log_recent_fraction",
+                }:
                     a, b = prior["low"], prior["high"]
                     if min(value - a, b - value) <= 0.02 * (b - a):
                         point["flags"].append(
@@ -1141,7 +1156,9 @@ def describe(records, stats, sample):
     end = [e[-1] for e in edges]
     priors = metadata[0]["priors"]
     if "tau_gyr" in priors:
-        sfh = "Delayed exponential" + (" + recent constant rate" if "log_recent_fraction" in priors else "")
+        sfh = "Delayed exponential"
+        if "log_recent_fraction" in priors:
+            sfh += " + constant rate from 6.3 Myr to 2 Gyr"
     else:
         bins = len(edges[0]) - 1
         sfh = f"{bins} bins" + (" · continuity" if "logsfr_ratios" in priors else "")
@@ -1318,6 +1335,9 @@ def describe(records, stats, sample):
         row("Effective posterior samples", summary("ess")),
     )
     summary_rows = []
+    for key, label in RECENT_MASS.items():
+        if vals := values(key):
+            summary_rows.append(row(f"{label} (%)", quantiles(100 * np.asarray(vals), 3)))
     for k, label in [
         ("age", "Age (Gyr)"),
         ("feh", "[Fe/H]"),

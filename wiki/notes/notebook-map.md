@@ -251,6 +251,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
+<p>In <code>scripts/clock_report.py</code>, <code>read_fit</code> adds the formed mass in the last 2 Gyr in each saved draw, counting a crossing bin in proportion to the time inside the interval. The galaxy view gives the median as a percentage. For the delayed model with a second component, a separate percentage gives the mass assigned to its constant rate from 6.3 Myr to 2 Gyr. The delayed component can also form stars in the last 2 Gyr.</p>
+
+<p>The onset time, decay time and logarithmic component fraction use the same prior check as the abundances. A median within 2% of the prior width of either bound appears under unusual behaviour. Flagged galaxies remain in the slope.</p>
+
 <p><code>python3 scripts/download_sdss_dr17.py --apertures</code> matches the SDSS and GAMA samples to <a href="https://www.sdss4.org/dr17/algorithms/magnitudes/">DR17 imaging</a> by <code>bestObjID</code>. The viewer reads <code>results/chronometer-results/SDSS-apertures.csv</code> offline. It flags galaxies whose \(r\)-band fibre flux exceeds the model flux.</p>
 
 <p>Apertures compares regressions of the same saved ages. It uses all 501 SDSS galaxies and the 165 separate GAMA galaxies with both sets of photometry. Each draw resamples whole plates. The angular radius encloses half the Petrosian flux. The physical radius uses the Planck18 angular diameter distance.</p>
