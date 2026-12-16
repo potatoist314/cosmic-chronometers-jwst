@@ -40,6 +40,8 @@ redshift, excluding all previous SDSS targets and GAMA matches. control.csv
 is separate from the targets*.csv inputs of the photometric fitter.
 --control-populations retrieves FIREFLY fits for control.csv.
 --control-repeats retrieves other SDSS exposures matched to control.csv by bestObjID.
+--random-control keeps the same redshift quotas as --control, ranking the
+eligible imaging IDs by a seeded hash. The two samples can overlap.
 
 Running this twice downloads nothing the second time.
 """
@@ -49,6 +51,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import http.client
 import io
 import math
@@ -260,21 +263,27 @@ CONTROL_COLUMNS = ", ".join([
 ])
 
 
-def control_selection(candidates, excluded, per_bin=250):
-    """Top remaining S/N in each redshift bin, one spectrum per imaging object."""
+def control_selection(candidates, excluded, per_bin=250, *, randomized=False):
+    """Keep one observation per object, then rank objects within each redshift interval."""
     used = set(excluded)
+    eligible = []
+    for row in sorted(candidates, key=lambda r: (-float(r["snMedian_r"]), int(r["specObjID"]))):
+        if row["bestObjID"] not in used:
+            used.add(row["bestObjID"])
+            eligible.append(row)
+    if randomized:
+        eligible.sort(key=lambda r: hashlib.sha256(f"20261216:{r['bestObjID']}".encode()).digest())
     counts = dict.fromkeys(range(5, 30), 0)
     chosen = []
-    for row in sorted(candidates, key=lambda r: (-float(r["snMedian_r"]), int(r["specObjID"]))):
+    for row in eligible:
         k = int(Decimal(row["z"]) * 100)
-        if row["bestObjID"] not in used and counts[k] < per_bin:
-            used.add(row["bestObjID"])
+        if counts[k] < per_bin:
             chosen.append(row)
             counts[k] += 1
     return sorted(chosen, key=lambda r: (float(r["z"]), int(r["specObjID"])))
 
 
-def control_rows():
+def control_rows(*, randomized=False):
     """Exclude previously selected galaxies even if they have new plate IDs."""
     used = set()
     for path in ("targets.csv", "targets_sigma250.csv", "targets_sigma250_new.csv"):
@@ -289,7 +298,7 @@ def control_rows():
         rows = retry_sdss(cas, query)
         print(f"DR17 bin {start / 100:.2f} to {(start + 5) / 100:.2f} · {len(rows)} candidates", flush=True)
         candidates.extend(rows)
-    return control_selection(candidates, used)
+    return control_selection(candidates, used, randomized=randomized)
 
 
 def retry_sdss(fn, *args):
@@ -355,10 +364,10 @@ def fetch_control(row, repeats=False):
     retry_sdss(fetch, f"{root}/{row['run2d']}/spectra/lite/{plate}/{name}", directory / name)
 
 
-def control_sample(repeats=False):
-    output = RAW / "control.csv"
+def control_sample(repeats=False, randomized=False):
+    output = RAW / ("control_random.csv" if randomized else "control.csv")
     if not output.exists():
-        write_csv(control_rows(), output)
+        write_csv(control_rows(randomized=randomized), output)
     with output.open() as f:
         rows = list(csv.DictReader(f))
     if repeats:
@@ -384,7 +393,11 @@ def main() -> None:
     parser.add_argument("--control", action="store_true", help="independent SDSS spectra for the gradient test")
     parser.add_argument("--control-populations", action="store_true", help="FIREFLY matches to control.csv")
     parser.add_argument("--control-repeats", action="store_true", help="secondary spectra and FIREFLY matches")
+    parser.add_argument("--random-control", action="store_true", help="same DR17 quotas, random imaging IDs")
     args = parser.parse_args()
+    if args.random_control:
+        control_sample(randomized=True)
+        return
     if args.control_populations:
         control_firefly()
         return

@@ -1942,3 +1942,4 @@
 - The native GAMA spectral clock uses groups matched on angular size and dispersion. The viewer gives both redshifts, the shared wavelength cells, and the signal-to-noise and velocity flags.
 - LEGA-C spectral comparisons retain the original galaxy IDs. Each sample has separate wavelength matches by dispersion and by dispersion with signal-to-noise, plus tests of apparent flux and residual signal-to-noise.
 - JWST continuity fits show both saved-draw and fully weighted estimates. The GAMA four-way comparison uses each earlier fit at identical inputs once per arm.
+- The SDSS comparison of signal-to-noise selection against random selection holds the quality cuts, parent sample and redshift counts fixed.

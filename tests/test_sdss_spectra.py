@@ -61,6 +61,21 @@ def test_control_sample_excludes_shared_objects_before_ranking():
     ]
     selected = control_selection(rows[::-1], {"seen"}, per_bin=2)
     assert [r["specObjID"] for r in selected] == [7, 4, 5, 2, 3]
+    random = control_selection(rows, {"seen"}, per_bin=2, randomized=True)
+    assert random == control_selection(rows[::-1], {"seen"}, per_bin=2, randomized=True)
+    assert len({v["bestObjID"] for v in random}) == 5
+    assert [r["specObjID"] for r in random if r["bestObjID"] == "a"] == [2]
+
+
+def test_random_control_keeps_the_quota_when_signal_to_noise_is_reversed():
+    from download_sdss_dr17 import control_selection
+    rows = [dict(specObjID=str(i), bestObjID=str(i), z="0.120" if i < 25 else "0.245",
+                 snMedian_r=str(i + 1)) for i in range(50)]
+    def draw(catalogue):
+        return [r["specObjID"] for r in control_selection(catalogue, set(), per_bin=8, randomized=True)]
+    first = draw(rows)
+    assert first == draw([dict(r, snMedian_r=str(51 - int(r["snMedian_r"]))) for r in rows])
+    assert sum(int(k) < 25 for k in first) == 8 and len(first) == 16
 
 
 @pytest.fixture(scope="module")
