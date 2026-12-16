@@ -786,6 +786,23 @@ The observed spectra also test the allowed composition. At $A=2.25$\,Gyr with so
 
 We next use the median abundances of the 57 continuity fits with revised velocities, $(\feh,\afe,\cfe,\nfe)=(-0.16,0.27,0.15,0.415)$\,dex. At 2.25\,Gyr the reference shape now gives $4.24\pm0.31$\,Gyr. At the median mass-weighted age of 1.867\,Gyr it gives $3.18\pm0.27$\,Gyr. No resample reaches a nitrogen bound at either age. At 2.80\,Gyr the fitted gradient rises to $5.75\pm0.29$\,Gyr and the mean burst age exceeds $\tu$ in 25 galaxies. The dependence on the assumed stellar age exceeds the differences between the three expansion histories.
 
+\subsubsection{Setting the mean age with other galaxies}
+\label{sec:jcalibration}
+
+Can we determine the reference age without using the spectra that measure $B$? We reserve the four SUSPENSE and seven DeepDive matches of Section~\ref{sec:archivecheck}. The published single-population ages supply two means from table~1 of \citet{Beverage2025} and table~4 of \citet{Hamadouche2026}. We estimate the age at the mean coordinate of the test galaxies by linear interpolation between the programme means. For $q=x$ or $t_m$, the weight of SUSPENSE is
+\begin{equation}
+ w=\frac{\bar q_{\rm test}-\bar q_{\rm DeepDive}}
+         {\bar q_{\rm SUSPENSE}-\bar q_{\rm DeepDive}}.
+\end{equation}
+Only $A$ uses the published ages. We fit $B$ freely. The reference abundances from our continuity fits of those eleven objects are $(-0.134,0.113,0.069,0.371)$\,dex in the order of Section~\ref{sec:curvedjw}. We hold them fixed in the resampling.
+
+We first take all 38 remaining galaxies inside the redshift interval of the calibrators, $1.579$--$3.987$. The 19 pairs at $z=1.585$--$3.474$ retain 406--611 common cells and 35\,719 pixels. For the reference time curve $w=0.740$ and $A=1.79\pm0.35$\,Gyr. At this fixed age the measured $B$ is $3.59\pm0.91$\,Gyr. A noiseless population at the same age recovers the input 4.25\,Gyr to 0.01\,Gyr.
+
+% PCG64(20261216) within programmes, PCG64(20261213) for whole pairs. Trial gradients are in [-3,6] Gyr before the burst-age constraint.
+We resample the four and seven calibrators separately and the spectral pairs independently. We use the published central estimates and include all 1000 draws, including 17 with $w>1$. For each draw we interpolate the fitted gradient in $A$ on a 0.1\,Gyr grid from 1 to 3\,Gyr. Doubling the spacing changes $B$ by less than 0.06\,Gyr in 95 per cent of draws. The central estimate uses a direct fit at $A$. The uncertainty rises to 1.44\,Gyr and the upper end of the central 95 per cent interval reaches the trial limit of 6\,Gyr. The straight line in $x$ gives $3.56\pm1.29$\,Gyr. The two alternative time curves give $3.59\pm1.44$ and $3.59\pm1.45$\,Gyr. The error from resampling the calibrators and spectra already exceeds ten per cent. Differences in the age scales of the two programmes would introduce further uncertainty.
+
+Including all 46 test galaxies extends the interval to $z=1.507$--$4.620$. The 23 pairs retain 416--611 cells and 43\,762 pixels. We obtain $A=1.80\pm0.36$\,Gyr and $B=2.52\pm0.96$\,Gyr for the reference shape. At the central $A$, the earliest burst would cross zero age well before the gradient reached the predicted 4.00\,Gyr. Its lower age limit of 6.3\,Myr permits at most 3.55\,Gyr. Only 335 of 1000 resampled calibrations allow the reference gradient, compared with 834 in the restricted interval. Neither test excludes galaxies on their fitted ages.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 
