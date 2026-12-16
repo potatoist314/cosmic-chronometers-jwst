@@ -771,6 +771,21 @@ At $f_0=0.005$ the finite calculation increases the measured $B$ by $6.82\pm2.86
 
 The redshift interval matters in JWST. A linear relation between age and $x$ differs from the age of a coeval population over this interval. For instance, at 2.25\,Gyr the fit recovers 3.53 of the input 3.91\,Gyr. Changing the input reference to 2.80\,Gyr reduces the recovered gradient to 2.42\,Gyr. At 1.80\,Gyr the coeval input would put part of the earliest burst at negative stellar ages. We omit that simulation. The fitted gradient reaches a grid boundary in 12, 20, 21 and 25 per cent of resamples in order of increasing reference age. At 2.80\,Gyr the fitted mean age exceeds $\tu$ for 32 of 57 redshifts. Thus the small errors in the last four rows of Table~\ref{tab:finiteclock} are conditional on both the reference and the allowed range of gradients.
 
+\subsubsection{Separating curvature from the mean stellar age}
+\label{sec:curvedjw}
+
+For the same 57 JWST galaxies we allow the rate of ageing to vary over the redshift interval. For an expansion history $m$, let $b_m$ denote the within-group slope of cosmic time $t_m$ against $x$. We replace $x-\bar x$ in the spectral fit by
+\begin{equation}
+ u_{mi}=\frac{t_m(z_i)-\overline{t_m}}{b_m},\qquad T_i=A+B u_{mi}.
+\end{equation}
+The normalization makes $B$ the within-group slope of $T$ against $x$, in Gyr. The curve specifies a shape. We fit its amplitude independently and apply no upper age limit from $t_m$. We retain the 0.5\,Gyr bursts, 611 matched wavelength cells and 28 groups of Section~\ref{sec:jnresponse}.
+
+At $A=2.25$\,Gyr we recover 3.910, 3.778 and 3.975\,Gyr from noiseless populations with input gradients 3.910, 3.780 and 3.975\,Gyr. Each uses its own shape in the fit, in the order of Table~\ref{tab:gradients}. This removes the shortfall of 0.38\,Gyr for a straight line in the reference simulation. Changing only the input age to 2.05 or 2.80\,Gyr while fitting at 2.25\,Gyr gives 4.50 or 2.71\,Gyr for the same 3.91\,Gyr input with free abundance gradients.
+
+The observed spectra also test the allowed composition. At $A=2.25$\,Gyr with solar carbon and nitrogen ratios at the mean redshift coordinate, the fitted $\nfe$ falls below $-0.3$ at seven redshifts. It reaches $-0.426$ for Archive-36. We therefore impose the abundance and dispersion intervals of Section~\ref{sec:sspequiv} at every redshift. We solve for the six remaining gradients and the interpolation fraction by bounded least squares on each segment. We leave the small velocity shift free. The nitrogen gradient reaches its bound in 938 of 1000 group resamples. The change in $B$ is $-0.009\pm0.010$\,Gyr for the reference shape. With the bounds, replacing the straight line by this curve raises $B$ from $3.57\pm0.26$ to $4.12\pm0.33$\,Gyr. The two alternative shapes give $4.11\pm0.33$ and $4.13\pm0.33$\,Gyr.
+
+We next use the median abundances of the 57 continuity fits with revised velocities, $(\feh,\afe,\cfe,\nfe)=(-0.16,0.27,0.15,0.415)$\,dex. At 2.25\,Gyr the reference shape now gives $4.24\pm0.31$\,Gyr. At the median mass-weighted age of 1.867\,Gyr it gives $3.18\pm0.27$\,Gyr. No resample reaches a nitrogen bound at either age. At 2.80\,Gyr the fitted gradient rises to $5.75\pm0.29$\,Gyr and the mean burst age exceeds $\tu$ in 25 galaxies. The dependence on the assumed stellar age exceeds the differences between the three expansion histories.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 
