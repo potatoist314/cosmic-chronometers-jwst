@@ -278,6 +278,32 @@ def model_gradient_gyr(redshift: np.ndarray, cosmology) -> np.ndarray:
     return age_gradient_gyr(redshift, -lookback)
 
 
+def model_time_coordinate(redshift, cosmology, groups):
+    """Return a centred time curve and the predicted within-group slope in Gyr.
+
+    The curve has unit within-group gradient against -ln(1+z). A free
+    amplitude multiplying it is therefore in the same units for every
+    expansion history. The mean age of the stars remains independent.
+    """
+    x = -np.log1p(np.asarray(redshift, dtype=float))
+    t = -cosmology.lookback_time(redshift).to_value(u.Gyr)
+    prediction = within_group_gradient(x, t[:, None], groups)[0, 0]
+    return (t - t.mean()) / prediction, prediction
+
+
+def gradient_bounds(coordinate, reference, lower, upper):
+    """Bound linear trends about a reference value at the sample mean.
+
+    For each parameter require lower <= reference + slope * dx <= upper
+    over the entire sample. The two extrema of dx suffice.
+    """
+    x = np.asarray(coordinate, dtype=float)
+    left, right = x.min() - x.mean(), x.max() - x.mean()
+    lo = np.asarray(lower) - reference
+    hi = np.asarray(upper) - reference
+    return np.maximum(lo / right, hi / left), np.minimum(hi / right, lo / left)
+
+
 def window_age_iron_response(
     age_a_gyr: np.ndarray,
     age_b_gyr: np.ndarray,
@@ -626,7 +652,8 @@ def differential_spectral_gradient(
 
 
 def nonlinear_spectral_gradient(
-    coordinate, spectra, trial_slopes, *, dispersion=None, aperture=None, groups=None, draws=0, seed=20261213
+    coordinate, spectra, trial_slopes, *, dispersion=None, aperture=None, groups=None,
+    nuisance_bounds=None, draws=0, seed=20261213
 ) -> np.ndarray:
     """Fit the burst-age gradient from spectra at trial slopes, profiling nuisance trends.
 
@@ -635,9 +662,12 @@ def nonlinear_spectral_gradient(
     b, predict the burst at age A + b * (coordinate - mean(coordinate)).
     Column two contains the unused linear age derivative. The remaining
     derivatives describe composition, velocities and any other nuisance terms.
+    Optional nuisance_bounds gives lower and upper limits on these slopes,
+    in derivative order, excluding age. The trial grid bounds the age slope.
     Return the slopes in the same order as differential_spectral_gradient.
     """
     from scipy.linalg import lstsq
+    from scipy.optimize import lsq_linear
 
     data = np.asarray(spectra, dtype=float)
     grid = np.asarray(trial_slopes, dtype=float)
@@ -657,9 +687,35 @@ def nonlinear_spectral_gradient(
             norm = np.sum(step**2, axis=0)
             frac = np.divide(-np.sum(step * start, axis=0), norm, out=np.zeros_like(norm), where=norm > 0)
             frac = np.clip(frac, 0., 1.)
-            best = np.argmin(np.sum((start + step * frac)**2, axis=0))
+            loss = np.sum((start + step * frac)**2, axis=0)
+            best = np.argmin(loss)
             params = np.vstack([grid, coeff])
-            out.append(params[:, best] * (1. - frac[best]) + params[:, best + 1] * frac[best])
+            fitted = params[:, :-1] + np.diff(params, axis=1) * frac
+            if nuisance_bounds is None:
+                out.append(fitted[:, best])
+                continue
+
+            lo, hi = map(np.atleast_1d, nuisance_bounds)
+            valid = np.all((fitted[1:] >= lo[:, None]) & (fitted[1:] <= hi[:, None]), axis=0)
+            # The free loss is a lower bound on each constrained segment.
+            # A bound can change which pair of age trials brackets the minimum.
+            best_loss = np.inf
+            for j in np.argsort(loss):
+                if loss[j] >= best_loss:
+                    break
+                if valid[j]:
+                    solution = fitted[:, j]
+                    break
+                matrix = np.column_stack([nuisance, differences[:, j] - differences[:, j + 1]])
+                fit = lsq_linear(matrix, differences[:, j], bounds=(np.r_[lo, 0.], np.r_[hi, 1.]),
+                                 method="bvls", tol=1.e-11)
+                if not fit.success:
+                    raise RuntimeError(fit.message)
+                if 2. * fit.cost < best_loss:
+                    best_loss = 2. * fit.cost
+                    age_slope = grid[j] + fit.x[-1] * (grid[j + 1] - grid[j])
+                    solution = np.r_[age_slope, fit.x[:-1]]
+            out.append(solution)
     return np.stack(out)
 
 

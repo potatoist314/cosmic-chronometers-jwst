@@ -374,6 +374,10 @@ rates = nonlinear_spectral_gradient(
 
 <p>The fit removes the other stellar responses at each trial and interpolates the residuals between adjacent slopes. The first column gives the burst-age gradient. With a recent component, pass the rates to <code>mixture_age_gradient</code> to get the gradient of formed-mass age. The first row uses the whole sample.</p>
 
+<p>For a curved age relation, use <code>u, prediction = model_time_coordinate(z, cosmology, groups)</code> from <code>src.chronometer</code>. Compute the trial spectra at <code>age + b * u</code> and use <code>u</code> as the regression coordinate. Its within-group slope against <code>−ln(1+z)</code> is one. Both the fitted amplitude and the predicted slope have units of Gyr.</p>
+
+<p>Use <code>nuisance_bounds=gradient_bounds(u, reference, lower, upper)</code> to constrain the abundance and velocity trends at all sample redshifts. Supply each array in derivative order after age. Infinite bounds leave a trend free. If a gradient reaches a limit the solver refits the interpolation fraction and the other gradients together. The best segment can change.</p>
+
 </details>
 
 ## Single-population ages

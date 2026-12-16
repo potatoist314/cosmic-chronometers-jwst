@@ -1900,3 +1900,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer reports the last 2 Gyr of each saved history and the separate constant component. It flags delayed histories near the bounds on onset time, decay time and component fraction.
+
+## [2026-12-16] codebase | Time curves and limits on stellar gradients
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The spectral fit can measure a free amplitude on each normalized time curve and keep linear abundance trends inside the stellar grid at every fitted redshift.

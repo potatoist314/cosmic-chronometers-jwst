@@ -16,6 +16,7 @@ from src.chronometer import (
     fit_age_plane,
     fit_common_age_slope,
     fractional_residuals,
+    gradient_bounds,
     hubble_from_age_difference,
     hubble_from_age_slope,
     hubble_uncertainty_from_age_errors,
@@ -24,6 +25,7 @@ from src.chronometer import (
     mixture_age_gradient,
     mass_interval_age_limit_gyr,
     model_gradient_gyr,
+    model_time_coordinate,
     nonlinear_spectral_gradient,
     project_spectral_response,
     residual_template,
@@ -302,6 +304,55 @@ def test_nonlinear_clock_profiles_composition_and_brackets_the_best_slope():
     np.testing.assert_allclose(result, np.tile([8., -.3], (76, 1)), atol=1.e-9)
     data[:, :, 2] *= 100.
     np.testing.assert_allclose(nonlinear_spectral_gradient(x, data, grid, **options), result)
+
+
+def test_curved_time_has_unit_slope_on_the_actual_groups():
+    from astropy.cosmology import Flatw0waCDM, Planck18
+
+    z = np.array([1.5, 1.7, 2.4, 2.9, 3.0, 3.2, 4.6])
+    groups = np.array([0, 1, 2, 2, 2, 1, 0])
+    x = -np.log1p(z)
+    for cosmo in [Planck18, Flatw0waCDM(H0=68., Om0=.31, w0=-.9, wa=.3)]:
+        curve, predicted = model_time_coordinate(z, cosmo, groups)
+        age = cosmo.age(z).value
+        np.testing.assert_allclose(curve.mean(), 0., atol=1.e-14)
+        np.testing.assert_allclose(curve * predicted, age - age.mean(), atol=1.e-8)
+        trial = np.column_stack([age, 2.25 + 2.1 * curve])
+        np.testing.assert_allclose(within_group_gradient(x, trial, groups)[0], [predicted, 2.1])
+
+
+def test_abundance_slopes_enforce_both_ends_of_asymmetric_interval():
+    x = np.array([4., 5., 9.])
+    ref = [0., .3, 250.]
+    lower, upper = [-.3, -.2, 50.], [1., .6, 600.]
+    lo, hi = gradient_bounds(x, ref, lower, upper)
+    np.testing.assert_allclose(lo, [-.1, -.15, -200./3.])
+    np.testing.assert_allclose(hi, [.15, .1, 100.])
+    for slope in (lo, hi):
+        values = ref + (x - x.mean())[:, None] * slope
+        assert np.all(values >= np.asarray(lower) - 1.e-12)
+        assert np.all(values <= np.asarray(upper) + 1.e-12)
+
+
+def test_composition_limit_changes_best_age_segment_in_each_group_draw():
+    groups = np.repeat(np.arange(5), 2)
+    x = np.tile([-1., 1.], 5)
+    signal = np.ones((len(x), 3))
+    obs = x[:, None] * [3.5, .25, -4.]
+    age = signal * [1., 1., 0.]
+    nitrogen = signal * [1., 0., 0.]
+    velocity = signal * [0., 0., 1.]
+    grid = np.arange(4.)
+    trials = [b * x[:, None] * age for b in grid]
+    data = np.stack([signal, obs, age, nitrogen, velocity, *trials], axis=-1)
+    np.testing.assert_allclose(nonlinear_spectral_gradient(x, data, grid)[0], [.25, 3.25, -4.])
+    # With the first nuisance slope at +0.5, the two age estimates are 3 and .25.
+    bounds = ([-.5, -np.inf], [.5, np.inf])
+    result = nonlinear_spectral_gradient(x, data, grid, nuisance_bounds=bounds, groups=groups, draws=40)
+    np.testing.assert_allclose(result, np.tile([1.625, .5, -4.], (41, 1)))
+    free = ([-np.inf] * 2, [np.inf] * 2)
+    np.testing.assert_allclose(nonlinear_spectral_gradient(x, data, grid, nuisance_bounds=free)[0],
+                               [.25, 3.25, -4.])
 
 
 def test_nonlinear_clock_respects_grid_endpoints_without_other_gradients():
