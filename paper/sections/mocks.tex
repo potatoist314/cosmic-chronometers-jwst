@@ -135,6 +135,20 @@ Holding the iron abundance constant in time reduces the mean ages by $0.401\pm0.
 
 Restricting the fit to the 13 optical transitions of Section~\ref{sec:model} reduces the false slope by $0.085\pm0.030$, about half the change on removing all the lines. The coeval slope also falls, by $0.064\pm0.034$. The two treatments give virtually the same response to a change in true age (Table~\ref{tab:recover}). The large age bias and the weak response therefore persist when we remove most of the emission parameters.
 
+% Re-evaluate all finite nested weights in sdss-noise-clock/{flat,coeval}. The comparison without any lines uses flat-zero1/2 and coeval-zero1/2 as independent refits.
+\subsubsection{Tying hydrogen line fluxes in the posterior}
+\label{sec:simhydrogen}
+
+We test the Case B ratios of Section~\ref{sec:balmerrepeat} in the original joint likelihood. We replace the independent Balmer profiles by their weighted sum in the spectrum and in all photometric bands. We recompute the blended pairs for the reduced line list. At each saved set of stellar and noise parameters $\theta_i$, we integrate over the new non-negative amplitudes and the calibration polynomial. Denote the original and tied likelihoods by ${\cal L}_{\rm ind}$ and ${\cal L}_{\rm B}$. For nested posterior weights $p_i$ we use
+\begin{equation}
+ p'_i \ \propto\ p_i\,{\cal L}_{\rm B}(\theta_i)/{\cal L}_{\rm ind}(\theta_i).
+\end{equation}
+Both likelihoods are evaluated on the same processor. The constant from each flat amplitude prior cancels after normalising the weights within a galaxy. Evidence ratios between these line lists depend on those constants.
+
+For the 20 SDSS hosts we evaluate 302\,900 draws of the constant-age simulations and 302\,600 of the coeval simulations. With all the original weights the two slopes are 0.174 and 0.792. Tying the Balmer fluxes gives $0.128\pm0.119$ and $0.754\pm0.111$. The paired response changes from $0.617\pm0.025$ to $0.625\pm0.023$, a difference of $+0.008\pm0.018$. With $A_V=1$ for the gas we recover $0.623\pm0.023$. The minimum effective sample sizes for the two treatments are 957 and 672. The freedom to fit individual Balmer fluxes does little to explain the compression of the simulated age range.
+
+We can check the effect of poor posterior overlap by removing all emission, since we also have independent nested fits with this setting. The new effective sample size is below 100 in both simulations of 2097-53491-0402, 2240-53823-0236 and 2660-54504-0160. One draw of the first coeval fit carries 27.6 per cent of the weight. The corresponding response is $0.706\pm0.039$ by reweighting, compared with $0.628\pm0.016$ from the independent fits using their full nested weights. We use the direct fits for this comparison.
+
 \subsection{A common recovery test for the four surveys}
 \label{sec:response}
 
@@ -1026,3 +1040,36 @@ For each of 17 fixed fractions from 0 to 2 per cent in steps of 0.125 percentage
 Choosing by the mean repeat $\chi^2$ per pixel selects 1.75 per cent. Tying the Balmer amplitudes on the repeat alone lowers this to 0.75 per cent. Relative to 0.375 per cent, the 1.75 per cent solution improves the score with independent lines by $0.00308\pm0.00053$ per pixel but loses $0.737\pm0.135$ in log predictive density for $u$. Leaving out the entire plate group of each galaxy when selecting the fraction gives the same conflict. The repeat selection improves the optical score over 0.5 per cent by 0.00252 per pixel but loses 0.726 in log predictive density for $u$.
 
 The median age, $\feh$, $\afe$ and $\zh_{\rm MIST}$ at 0.375 per cent are 4.14\,Gyr, $-0.129$, $+0.400$ and $+0.149$\,dex. At 1.75 per cent they are 6.59\,Gyr, $-0.017$, $+0.301$ and $+0.189$\,dex. In the former fit 34 of 62 values of $\afe$ fall within 0.001\,dex of the grid node at $+0.4$\,dex. This count falls to three in the latter fit. The age deficits relative to ELODIE drop from 3.81 to 1.66\,Gyr and those relative to MILES from 5.50 to 3.70\,Gyr. The fraction that best predicts $u$ therefore gives the larger age discrepancies in both comparisons.
+
+\subsubsection{How well does the fraction from photometry transfer?}
+\label{sec:utransfer}
+
+% 62 SDSS training galaxies in 44 connected plate groups. PCG64(20261216) for the training resamples, PCG64(20261213) for the test groups. Match the GAMA reference and all other settings to Table held439.
+We use the fraction selected by the fibre $u$ measurements in the 439 test spectra of Section~\ref{sec:held439}. The mean age, abundances and shape of the residual spectrum still come from the 185 separate GAMA galaxies. We fit a gradient of $f$ about the selected value. For each of 1000 resamples we select a new $f_0$ from the training galaxies, resampling their 44 groups of plates. Independently we resample the 219 groups of test spectra. When the selected fraction is zero we fit only the older component.
+
+\begin{table*}
+\centering
+\caption{Matched SDSS spectra of the 439 galaxies outside the training set. Each pair gives dimensionless $C$ and $B$ in Gyr. Each wavelength cell has a separate intercept per group. Columns five and six add the catalogue log dispersion, and the last two also add the fibre fraction $q_r$. The first row propagates the selection of $f_0$. All other rows hold the indicated reference value fixed during resampling.}
+\label{tab:utransfer}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\hline
+ & & \multicolumn{2}{c}{No further controls} & \multicolumn{2}{c}{Fixed $\sig$} & \multicolumn{2}{c}{Fixed $\sig$, $q_r$}\\
+Reference from & $100 f_0$ & $C$ & $B$ & $C$ & $B$ & $C$ & $B$ \\
+\hline
+Fibre $u$ & 0.375 & $1.044\pm0.150$ & $13.85\pm1.99$ & $1.285\pm0.158$ & $17.05\pm2.09$ & $0.802\pm0.171$ & $10.63\pm2.26$\\
+BOSS comparison & 0.500 & $1.068\pm0.152$ & $14.17\pm2.02$ & $1.319\pm0.158$ & $17.50\pm2.09$ & $0.820\pm0.178$ & $10.88\pm2.36$\\
+Repeat, tied lines & 0.750 & $1.118\pm0.161$ & $14.83\pm2.13$ & $1.388\pm0.165$ & $18.41\pm2.20$ & $0.857\pm0.187$ & $11.37\pm2.48$\\
+Primary spectrum & 1.375 & $1.248\pm0.184$ & $16.55\pm2.44$ & $1.571\pm0.187$ & $20.84\pm2.48$ & $0.954\pm0.212$ & $12.66\pm2.82$\\
+Median of free fits & 1.413 & $1.256\pm0.185$ & $16.66\pm2.46$ & $1.582\pm0.189$ & $20.99\pm2.50$ & $0.960\pm0.214$ & $12.74\pm2.84$\\
+Repeat, free lines & 1.750 & $1.331\pm0.199$ & $17.66\pm2.64$ & $1.689\pm0.202$ & $22.41\pm2.68$ & $1.016\pm0.230$ & $13.47\pm3.05$\\
+\hline
+\end{tabular}
+\end{table*}
+
+The three expansion histories predict $B=13.26$, 13.05 and 13.48\,Gyr. With the fraction from the fibre, the first estimate in Table~\ref{tab:utransfer} differs from the result at 0.5 per cent by $-0.024\pm0.037$ in $C$. It differs from the result at 1.41 per cent by $-0.212\pm0.056$. The first comparison uses the value from \citet{Salvador2020}. The second uses the initial optical fits to the 62 training galaxies. The fitted $f$ spans 0.27--0.48 per cent. The gradients in $\feh$ and $\afe$ against $x$ are $+0.158\pm0.044$ and $+0.026\pm0.046$\,dex at fixed $f_0$. Setting the gradient of $f$ to zero gives $C=1.186\pm0.157$.
+
+The first pair of columns uses no correction for the correlation between dispersion and redshift. With both dispersion and fibre fraction held fixed we find $\mathrm{d}\feh/\mathrm{d}x=+0.239\pm0.060$ and $\mathrm{d}\afe/\mathrm{d}x=-0.071\pm0.067$\,dex. Replacing the independent Balmer columns in the spectral projection by their Case B combination changes $C$ from 1.044 to 1.050 without the two controls, and from 0.802 to 0.787 with both. Eleven test galaxies share a plate with at least one training exposure. Removing their entire groups leaves 417 spectra in 208 groups and gives $1.003\pm0.159$ and $0.729\pm0.177$, respectively.
+
+For the first row the same estimator recovers 12.33 of 13.26\,Gyr in noiseless coeval spectra with the assumed stellar mixture. With both controls it recovers 12.35\,Gyr. The response to a known change is similar, whereas the two observed gradients differ by 3.21\,Gyr. Selecting the reference fraction independently leaves a substantial dependence on which populations we compare.
