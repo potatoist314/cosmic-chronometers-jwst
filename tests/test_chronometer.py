@@ -299,6 +299,21 @@ def test_forward_spectra_project_on_observed_scale_after_binning():
     np.testing.assert_array_equal(result[7], 0.)
 
 
+def test_many_matched_spectra_give_same_gradients_with_a_constant_predictor():
+    rng = np.random.default_rng(428)
+    n = 155
+    x = rng.normal(size=n)
+    groups = rng.permutation(np.arange(n) // 3)
+    spectra = rng.normal(size=(n, 17, 6))
+    spectra[rng.random((n, 17)) < .25] = 0.
+    spectra[:, 3, :] = 0.
+    kwargs = dict(groups=groups, draws=99, seed=713)
+    # A constant dispersion adds no information to the separate group intercepts.
+    actual = differential_spectral_gradient(x, spectra, **kwargs)
+    expected = differential_spectral_gradient(x, spectra, dispersion=np.full(n, 280.), **kwargs)
+    np.testing.assert_allclose(actual, expected, atol=1.e-11, rtol=1.e-11)
+
+
 def test_nonlinear_clock_profiles_composition_and_brackets_the_best_slope():
     rng = np.random.default_rng(115)
     groups = np.repeat(np.arange(30), 2)

@@ -32,6 +32,7 @@ The differential clock measures changes in the 501 SDSS spectra with a reference
 The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) excludes every imaging ID from the previous SDSS selections and the GAMA matches.
 `nonlinear_spectral_gradient` in `src/chronometer.py` compares spectra computed at trial burst ages. See `notes/notebook-map.md` for the projection, time curves and limits on abundance gradients.
 The joint spectral clock (`--joint-gradient`) uses the primary spectra of SDSS repeat galaxies for calibration. It measures changes in the remaining SDSS and GAMA spectra on rest-frame cells shared within each group.
+The [notebook map](notes/notebook-map.md) gives the group sums used to resample the spectra in batches.
 The paper view starts with the same 347 LEGA-C galaxies on the two original age grids, followed by the wide-window test.
 The original SDSS 50 and the independent SDSS correction sample use separate selection records.
 For fixed bins the viewer separates the age slope from changes in the oldest mass fraction and changes in the mean age of the remaining stars.

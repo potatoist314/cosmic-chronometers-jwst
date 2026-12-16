@@ -1932,3 +1932,4 @@
 ## [2026-12-16] codebase | Independent SDSS sample
 
 - The SDSS downloader excludes the previous imaging IDs before selecting the next spectra by redshift and signal-to-noise. It stores the sample apart from the photometric fits.
+- The spectral gradient calculation accumulates the resampling statistics in batches of 64. With group intercepts alone it stores only the centred products.

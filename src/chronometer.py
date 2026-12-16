@@ -764,24 +764,39 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed,
             s = within(s)
         if aperture is not None:
             q = within(q)
-    moments = [w, w * s, w * s**2, w * x, w * x * s, w * x**2]
-    rhs = data[:, :, 1:].copy()
-    # Trial spectra already include the shift from the common reference age.
-    rhs[:, :, 1:1 + n_deriv] *= pivot_offset[:, :, None]
-    rhs *= a[:, :, None]
-    outcomes = [rhs, rhs * s[:, :, None], rhs * x[:, :, None]]
-    if aperture is not None:
-        moments.extend([w * q, w * s * q, w * q**2, w * x * q])
-        outcomes.append(rhs * q[:, :, None])
-    cross = np.concatenate([np.stack(moments, axis=2), *outcomes], axis=2)
-    n_moments, n_outcomes = len(moments), len(outcomes)
-    del moments, outcomes
-    products = cross.reshape(n, -1)
-    if groups is not None:
-        n = len(labels)
-        block_sums = np.zeros((n, products.shape[1]))
-        np.add.at(block_sums, group, products)
-        products = block_sums
+    # Accumulate by group in small batches. Each trial adds one column per
+    # wavelength, so a full copy of every cross product costs several GB.
+    only_groups = groups is not None and dispersion is None and aperture is None
+    n_moments, n_outcomes = (10, 4) if aperture is not None else (6, 3)
+    if only_groups:
+        # x is already orthogonal to the intercept of every group.
+        n_moments, n_outcomes = 1, 1
+    n = len(labels) if groups is not None else len(x)
+    shape = (a.shape[1], n_moments + n_outcomes * (data.shape[2] - 1))
+    products = np.zeros((n, *shape))
+    for i in range(0, len(x), 64):
+        part = slice(i, i + 64)
+        wt, dx, ds = w[part], x[part], s[part]
+        rhs = data[part, :, 1:].copy()
+        # Trial spectra already include the shift from the common reference age.
+        rhs[:, :, 1:1 + n_deriv] *= pivot_offset[part, :, None]
+        rhs *= a[part, :, None]
+        if only_groups:
+            moments = [wt * dx**2]
+            outcomes = [rhs * dx[:, :, None]]
+        else:
+            moments = [wt, wt * ds, wt * ds**2, wt * dx, wt * dx * ds, wt * dx**2]
+            outcomes = [rhs, rhs * ds[:, :, None], rhs * dx[:, :, None]]
+            if aperture is not None:
+                dq = q[part]
+                moments.extend([wt * dq, wt * ds * dq, wt * dq**2, wt * dx * dq])
+                outcomes.append(rhs * dq[:, :, None])
+        cross = np.concatenate([np.stack(moments, axis=2), *outcomes], axis=2)
+        if groups is None:
+            products[part] = cross
+        else:
+            np.add.at(products, group[part], cross)
+    products = products.reshape(n, -1)
     counts = np.ones((1 + draws, n))
     if draws:
         indices = np.random.default_rng(seed).integers(n, size=(draws, n))
@@ -789,28 +804,32 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed,
             counts[i] = np.bincount(sample, minlength=n)
 
     for start in range(0, len(counts), 64):
-        block = (counts[start:start + 64] @ products).reshape(-1, *cross.shape[1:])
-        w0, ws, wss, wx, wxs, wxx = np.moveaxis(block[:, :, :6], 2, 0)
-        det = w0 * wss - ws**2
+        block = (counts[start:start + 64] @ products).reshape(-1, *shape)
+        if only_groups:
+            power = block[:, :, 0]
+            trend = block[:, :, 1:]
+        else:
+            w0, ws, wss, wx, wxs, wxx = np.moveaxis(block[:, :, :6], 2, 0)
+            det = w0 * wss - ws**2
 
-        def regress(y, ys):
-            slope = np.divide(w0 * ys - ws * y, det, out=np.zeros_like(w0), where=det > 1e-12)
-            intercept = np.divide(y - ws * slope, w0, out=np.zeros_like(w0), where=w0 > 0)
-            return intercept, slope
+            def regress(y, ys):
+                slope = np.divide(w0 * ys - ws * y, det, out=np.zeros_like(w0), where=det > 1e-12)
+                intercept = np.divide(y - ws * slope, w0, out=np.zeros_like(w0), where=w0 > 0)
+                return intercept, slope
 
-        intercept, slope = regress(wx, wxs)
-        power = wxx - intercept * wx - slope * wxs
-        b, bs, bx, *extra = np.split(block[:, :, n_moments:], n_outcomes, axis=2)
-        trend = bx - bs * slope[:, :, None] - b * intercept[:, :, None]
-        if aperture is not None:
-            # Remove the part of q orthogonal to the intercept and log dispersion.
-            wq, wqs, wqq, wxq = np.moveaxis(block[:, :, 6:10], 2, 0)
-            offset, tilt = regress(wq, wqs)
-            norm = wqq - offset * wq - tilt * wqs
-            overlap = wxq - intercept * wq - slope * wqs
-            coeff = np.divide(overlap, norm, out=np.zeros_like(norm), where=norm > 1e-12)
-            power -= coeff * overlap
-            trend -= coeff[:, :, None] * (extra[0] - bs * tilt[:, :, None] - b * offset[:, :, None])
+            intercept, slope = regress(wx, wxs)
+            power = wxx - intercept * wx - slope * wxs
+            b, bs, bx, *extra = np.split(block[:, :, n_moments:], n_outcomes, axis=2)
+            trend = bx - bs * slope[:, :, None] - b * intercept[:, :, None]
+            if aperture is not None:
+                # Remove the part of q orthogonal to the intercept and log dispersion.
+                wq, wqs, wqq, wxq = np.moveaxis(block[:, :, 6:10], 2, 0)
+                offset, tilt = regress(wq, wqs)
+                norm = wqq - offset * wq - tilt * wqs
+                overlap = wxq - intercept * wq - slope * wqs
+                coeff = np.divide(overlap, norm, out=np.zeros_like(norm), where=norm > 1e-12)
+                power -= coeff * overlap
+                trend -= coeff[:, :, None] * (extra[0] - bs * tilt[:, :, None] - b * offset[:, :, None])
         trend /= np.sqrt(np.maximum(power, 1e-10))[:, :, None]
         trend[power <= 1e-10] = 0
         yield trend
