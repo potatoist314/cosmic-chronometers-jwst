@@ -334,6 +334,11 @@ In EXCELS 109760 the original grid assigned 95.6 per cent probability to $\feh<-
 
 The original sampler missed high likelihood solutions on the original time grid for EXCELS 109760. Increasing the sampling effort removes most of the apparent response to the time boundaries in this object. The longer runs still place its half-mass age between 0.246 and 0.270\,Gyr at the posterior median, well below the $0.79$\,Gyr from \citet{Leung2026}.
 
+% results/jwst-fixed-clock/edge-check-a/run and edge-check-16/run. Seed 20261120 on both grids.
+We next fit all 16 galaxies at the higher sampling effort on each grid. We use the first seed for all 32 fits, including both objects tested above. The inputs are identical to those of Section~\ref{sec:jw16}. The runs take 116--149 iterations and have at least 10\,776 effective samples. The mean absolute difference in age between grids falls from $0.159\pm0.054$ to $0.049\pm0.012$\,Gyr. On the original grid, increasing the sampling effort changes $C$ by $+0.087\pm0.065$. At the higher effort the original and revised grids give $C=0.569\pm0.219$ and $0.512\pm0.224$. The paired difference is $-0.058\pm0.016$, compared with $+0.018\pm0.111$ at the lower effort. Using medians of the saved equal-weight draws gives $0.574\pm0.223$ and $0.524\pm0.227$. The errors resample galaxies and omit variation between random seeds.
+
+The median $\feh$ values at higher effort are $-0.170$ and $-0.166$\,dex and the median $\afe$ values are $+0.233$ and $+0.216$\,dex. In the seven DeepDive matches, the median absolute differences from the $\feh$ and $\afe$ of \citet[table~4]{Hamadouche2026} are 0.223 and 0.145\,dex on the original grid and 0.256 and 0.153\,dex on the revised grid. For the five EXCELS matches the median central 80 per cent durations remain 2.29 and 2.35\,Gyr against 0.21\,Gyr in \citet[table~2]{Leung2026}. Nine and ten galaxies respectively put more than 10 per cent of their formed mass above the reference age of the Universe. Resolving the alternative solutions therefore leaves a substantial discrepancy in the formation histories.
+
 \subsection{A sampling failure in ID 700}
 \label{sec:modes}
 
