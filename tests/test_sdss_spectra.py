@@ -13,6 +13,20 @@ import sdss_spectra as sdss  # noqa: E402
 TARGET = "0309-51994-0145"
 
 
+def test_control_repeats_retain_multiple_visits_and_missing_ages(monkeypatch):
+    import download_sdss_dr17 as download
+
+    def query(sql):
+        assert "LEFT JOIN sdssEbossFirefly" in sql and "v.sciencePrimary=0" in sql
+        if "s.z >= 0.05" in sql:
+            return [dict(bestObjID=key, specObjID=specid) for key, specid in [("a", "10"), ("a", "8"), ("b", "1")]]
+        return []
+
+    monkeypatch.setattr(download, "cas", query)
+    visits = download.control_repeat_rows([dict(bestObjID="a")])
+    assert [r["specObjID"] for r in visits] == ["8", "10"]
+
+
 def test_control_catalogue_joins_plate_date_and_fibre(monkeypatch, tmp_path):
     import download_sdss_dr17 as download
 

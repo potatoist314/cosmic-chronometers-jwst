@@ -31,6 +31,7 @@ Including the GAMA `sdssphot` arm in the paper view shows separate and joint slo
 The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
 The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) excludes every imaging ID from the previous SDSS selections and the GAMA matches.
 The option `--control-populations` matches those spectra to FIREFLY by plate, MJD and fibre.
+The option `--control-repeats` keeps the repeat spectra apart from the primary observations.
 The independent spectral estimate (`clock_report.py --paper --sdss-control`) uses no age from the test galaxies. The viewer lists the wavelengths retained for each spectrum.
 `nonlinear_spectral_gradient` in `src/chronometer.py` compares spectra computed at trial burst ages. See `notes/notebook-map.md` for the projection, time curves and limits on abundance gradients.
 The joint spectral clock (`--joint-gradient`) uses the primary spectra of SDSS repeat galaxies for calibration. It measures changes in the remaining SDSS and GAMA spectra on rest-frame cells shared within each group.

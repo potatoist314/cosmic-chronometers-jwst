@@ -39,6 +39,7 @@ plate, MJD and fibre for the SDSS and GAMA samples in the clock viewer.
 redshift, excluding all previous SDSS targets and GAMA matches. control.csv
 is separate from the targets*.csv inputs of the photometric fitter.
 --control-populations retrieves FIREFLY fits for control.csv.
+--control-repeats retrieves other SDSS exposures matched to control.csv by bestObjID.
 
 Running this twice downloads nothing the second time.
 """
@@ -326,21 +327,48 @@ def control_firefly():
     write_csv(rows, output)
 
 
-def fetch_control(row):
+def control_repeat_rows(targets):
+    """Raw secondary spectra and the FIREFLY results for these same observations."""
+    keep = {r["bestObjID"] for r in targets}
+    fields = ",".join("f." + k for k in FIREFLY_COLUMNS[3:])
+    cols = ("v.plate,v.mjd,v.fiberID,v.bestObjID,v.run2d,v.snMedian_r,v.snMedian,v.z,v.velDisp,"
+            "v.zWarning,v.sciencePrimary,v.specObjID," + fields)
+    joined = ("JOIN SpecObjAll v ON v.bestObjID=s.bestObjID LEFT JOIN sdssEbossFirefly f "
+              "ON f.PLATE=v.plate AND f.MJD=v.mjd AND f.FIBERID=v.fiberID")
+    source = FROM_WHERE.replace("WHERE s.survey", joined + " WHERE s.survey")
+    visits = []
+    for start in range(5, 30, 5):
+        query = (f"SELECT {cols} {source} AND s.velDisp BETWEEN 250 AND 420 "
+                 f"AND s.z >= {start / 100:.2f} AND s.z < {(start + 5) / 100:.2f} "
+                 "AND v.sciencePrimary=0 AND v.survey='sdss' AND v.zWarning=0 AND v.class='GALAXY'")
+        visits.extend(r for r in retry_sdss(cas, query) if r["bestObjID"] in keep)
+    return sorted(visits, key=lambda r: int(r["specObjID"]))
+
+
+def fetch_control(row, repeats=False):
     plate = f"{int(row['plate']):04d}"
     name = f"spec-{plate}-{row['mjd']}-{int(row['fiberID']):04d}.fits"
     root = "https://data.sdss.org/sas/dr17/sdss/spectro/redux"
-    retry_sdss(fetch, f"{root}/{row['run2d']}/spectra/lite/{plate}/{name}", RAW / "control" / name)
+    directory = RAW / "control"
+    if repeats:
+        directory = directory / "repeats"
+    retry_sdss(fetch, f"{root}/{row['run2d']}/spectra/lite/{plate}/{name}", directory / name)
 
 
-def control_sample():
+def control_sample(repeats=False):
     output = RAW / "control.csv"
     if not output.exists():
         write_csv(control_rows(), output)
     with output.open() as f:
         rows = list(csv.DictReader(f))
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for i, _ in enumerate(pool.map(fetch_control, rows), start=1):
+    if repeats:
+        secondary = RAW / "control_repeats.csv"
+        if not secondary.exists():
+            write_csv(control_repeat_rows(rows), secondary)
+        with secondary.open() as f:
+            rows = list(csv.DictReader(f))
+    with ThreadPoolExecutor(max_workers=2 if repeats else 4) as pool:
+        for i, _ in enumerate(pool.map(fetch_control, rows, [repeats] * len(rows)), start=1):
             if i % 50 == 0 or i == len(rows):
                 print(f"SDSS control spectra {i}/{len(rows)}", flush=True)
 
@@ -355,12 +383,13 @@ def main() -> None:
     parser.add_argument("--apertures", action="store_true", help="match SDSS aperture fluxes and sizes")
     parser.add_argument("--control", action="store_true", help="independent SDSS spectra for the gradient test")
     parser.add_argument("--control-populations", action="store_true", help="FIREFLY matches to control.csv")
+    parser.add_argument("--control-repeats", action="store_true", help="secondary spectra and FIREFLY matches")
     args = parser.parse_args()
     if args.control_populations:
         control_firefly()
         return
-    if args.control:
-        control_sample()
+    if args.control or args.control_repeats:
+        control_sample(repeats=args.control_repeats)
         return
     if args.apertures:
         aperture_matches()
