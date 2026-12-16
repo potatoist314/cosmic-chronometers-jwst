@@ -2531,6 +2531,15 @@ LEGA_TRIALS = np.array([LEGA_REFERENCE, LEGA_REFERENCE + [0., 0., 0., .15, .30],
 LEGA_EDGES = np.arange(3604., 7079.3, CELL_WIDTH)
 
 
+def legac_exposures():
+    from astropy.table import Table
+
+    catalogue = Table.read(ROOT / "data/raw/legac_dr3/legac_DR3.fits", hdu=1).to_pandas()
+    for col in ("SPECT_ID", "Filename"):
+        catalogue[col] = catalogue[col].str.decode("ascii").str.strip()
+    return catalogue
+
+
 def legac_candidates(original_ids):
     """Keep the original exposure per object and add passive objects without requiring a full photometric fit."""
     import pandas as pd
@@ -2538,9 +2547,7 @@ def legac_candidates(original_ids):
     from astropy.table import Table
 
     raw = ROOT / "data/raw"
-    catalogue = Table.read(raw / "legac_dr3/legac_DR3.fits", hdu=1).to_pandas()
-    for col in ("SPECT_ID", "Filename"):
-        catalogue[col] = catalogue[col].str.decode("ascii").str.strip()
+    catalogue = legac_exposures()
     photo = Table.read(raw / "cosmos2015/cosmos2015_legac_dr3_photometry_1arcsec.fits").to_pandas()
     cat = catalogue.join(photo.set_index("LEGAC_INDEX")[["NUVMag", "RMag", "JMag", "Fipap3", "Fzppap3", "FKsap3"]])
     primary = (cat.FLAG_PRIMARY == 1) & (cat.FLAG_SPEC == 0) & (cat.SN > 0)
@@ -2567,6 +2574,22 @@ def legac_candidates(original_ids):
     sample["other_slits"] = sample.slitmask.map(pd.Series(residual, index=other.index).groupby(masks).mean())
     sample["sn_residual"] = np.log10(sample.SN.to_numpy(float)) - np.polyval(coeff, np.log10(sample.Fipap3.to_numpy(float)))
     return sample, coeff, len(other)
+
+
+def legac_visits(selected):
+    """Compare exposures of the same object on the selected redshift and dispersion scale."""
+    catalogue = legac_exposures()
+    valid = (catalogue.FLAG_SPEC == 0) & (catalogue.SN > 0)
+    repeat = catalogue[valid & catalogue.OBJECT.isin(selected.OBJECT) & ~catalogue.SPECT_ID.isin(selected.SPECT_ID)]
+    visits = catalogue[catalogue.SPECT_ID.isin(selected.SPECT_ID) | catalogue.SPECT_ID.isin(repeat.SPECT_ID)]
+    visits = visits[visits.OBJECT.isin(repeat.OBJECT)].copy()
+    visits["initial"] = visits.SPECT_ID.isin(selected.SPECT_ID)
+    visits["own_z"] = visits.Z.copy()
+    first = selected.set_index("OBJECT")
+    for key in ("Z", "SIGMA_STARS_PRIME", "Fipap3"):
+        visits[key] = visits.OBJECT.map(first[key])
+    visits["slitmask"] = visits.SPECT_ID.str.split("_").str[0]
+    return visits.sort_values(["OBJECT", "initial", "SPECT_ID"], ascending=[True, False, True])
 
 
 def legac_spectrum(item):
@@ -2630,12 +2653,19 @@ def matched_legac_groups(z, sigma, coverage, sn=None):
     return groups
 
 
-def legac_inputs(sample):
+def legac_inputs(sample, *, visits=False):
     z = sample.Z.to_numpy(float)
     dispersion = sample.SIGMA_STARS_PRIME.to_numpy(float)
     galaxies = [legac_spectrum(row) for row in sample.itertuples()]
     obs = [(g.spec["wavelength"] / (1. + g.z), g.spec["mask"]) for g in galaxies]
     limits = (LEGA_EDGES[0], LEGA_EDGES[-1])
+    if visits:
+        _, group, n = np.unique(sample.OBJECT, return_inverse=True, return_counts=True)
+        masks, _ = shared_spectral_masks(obs, group, limits, CELL_WIDTH)
+        log_sn = np.log10(sample.SN.to_numpy(float))
+        offset = log_sn - (np.bincount(group, weights=log_sn) / n)[group]
+        injected = offset[:, None] * np.array([0., -3., 3.])
+        return galaxies, obs, group[None, :], [masks], offset, injected
     _, valid = shared_spectral_masks(obs, np.arange(len(z)), limits, CELL_WIDTH)
     groups = [matched_legac_groups(z, dispersion, valid, sn) for sn in (None, sample.SN.to_numpy())]
     masks = [shared_spectral_masks(obs, group, limits, CELL_WIDTH)[0] for group in groups]
@@ -2645,7 +2675,7 @@ def legac_inputs(sample):
     return galaxies, obs, np.stack(groups), masks, x - x.mean(), models - models.mean(axis=0)
 
 
-def write_legac_projections(handle, sample, original):
+def write_legac_projections(handle, sample, original, *, references=LEGA_TRIALS, visits=False):
     """Cache native wavelength cells, trial contrasts and independent input histories."""
     import gc
     import hashlib
@@ -2653,19 +2683,21 @@ def write_legac_projections(handle, sample, original):
     import jax
     from scripts.per_galaxy_diagnostics import legac_gradient_cells
 
-    galaxies, spectra, groups, masks, dx, injected = legac_inputs(sample)
+    galaxies, spectra, groups, masks, dx, injected = legac_inputs(sample, visits=visits)
     manifest = ROOT / "results/legac-wide-clock/part01/run/manifest.json"
     source = json.loads(manifest.read_text())["source"]
     paths = [ROOT / "data/raw/legac_dr3/sp" / f for f in sample.Filename]
     # Require the youngest edge of every trial burst to remain positive.
-    slopes = np.arange(-16., 19. if original else 23.)
+    slopes = np.arange(-7., 7.125, .25) if visits else np.arange(-16., 19. if original else 23.)
     signature = dict(
         target=np.array(sample.SPECT_ID.tolist(), dtype="S"), object_id=sample.OBJECT.values,
         z=sample.Z.to_numpy(float), sigma=sample.SIGMA_STARS_PRIME.to_numpy(float),
-        sn=sample.SN.values, initial=sample.initial.values, group=groups, reference=LEGA_TRIALS,
+        sn=sample.SN.values, initial=sample.initial.values, group=groups, reference=references,
         edges=LEGA_EDGES, shift=dx, trial_slopes=slopes, injected_ages=injected,
         file_sha256=np.array([hashlib.sha256(p.read_bytes()).hexdigest() for p in paths], dtype="S"),
     )
+    if visits:
+        signature["visit_z"] = sample.own_z.to_numpy(float)
     if "done" not in handle:
         for name, data in signature.items():
             handle.create_dataset(name, data=data)
@@ -2673,12 +2705,13 @@ def write_legac_projections(handle, sample, original):
         handle.attrs["shared_code_revision"] = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
         ).strip()
-        handle.attrs["columns"] = ("signal,residual,age,Fe,alpha,C,N,dispersion,velocity,trial slopes,"
-                                   "three expansion histories,other references in cyclic order flat and coeval")
+        tests = ("injected slopes 0,-3,+3 Gyr per dex of S/N" if visits else
+                 "three expansion histories,other references in cyclic order flat and coeval")
+        handle.attrs["columns"] = "signal,residual,age,Fe,alpha,C,N,dispersion,velocity,trial slopes," + tests
         n = len(sample)
-        handle.create_dataset("matched_rest", (2, n), dtype=h5py.vlen_dtype(np.dtype("f8")))
-        size = len(LEGA_EDGES) - 1, 9 + len(slopes) + injected.shape[1] + 2 * (len(LEGA_TRIALS) - 1)
-        handle.create_dataset("cells", (2, len(LEGA_TRIALS), n, *size), "f4", chunks=(1, 1, 1, *size),
+        handle.create_dataset("matched_rest", (len(groups), n), dtype=h5py.vlen_dtype(np.dtype("f8")))
+        size = len(LEGA_EDGES) - 1, 9 + len(slopes) + injected.shape[1] + 2 * (len(references) - 1)
+        handle.create_dataset("cells", (len(groups), len(references), n, *size), "f4", chunks=(1, 1, 1, *size),
                               compression="lzf", shuffle=True)
         handle.create_dataset("done", (n,), dtype="bool")
     else:
@@ -2695,7 +2728,7 @@ def write_legac_projections(handle, sample, original):
     for count, i in enumerate(pending, 1):
         matched = [v[i] for v in masks]
         handle["cells"][:, :, i] = legac_gradient_cells(
-            galaxies[i], matched, LEGA_EDGES, ssp, cn, LEGA_TRIALS, slopes * dx[i], injected[i],
+            galaxies[i], matched, LEGA_EDGES, ssp, cn, references, slopes * dx[i], injected[i],
         )
         for k, mask in enumerate(matched):
             handle["matched_rest"][k, i] = spectra[i][0][mask]
@@ -2710,10 +2743,10 @@ def write_legac_projections(handle, sample, original):
 
 
 def legac_response_fit(handle, mode=0, calibration=0, *, coverage=.2, draws=1000,
-                        dispersion=False, covariate=None, injection=None, weights=None):
+                        dispersion=False, covariate=None, injection=None, weights=None, clusters=None):
     """Fit the same trial spectra after changing one projection or one group-level control."""
     z, sigma = handle["z"][:], handle["sigma"][:]
-    x = -np.log1p(z)
+    x = handle["shift"][:] if "visit_z" in handle else -np.log1p(z)
     ref, grid = handle["reference"][calibration], handle["trial_slopes"][:]
     data = handle["cells"][mode, calibration]
     use = (data[:, :, 0] != 0).mean(axis=0) >= coverage
@@ -2727,18 +2760,13 @@ def legac_response_fit(handle, mode=0, calibration=0, *, coverage=.2, draws=1000
         data = data * np.asarray(weights)[:, None, None]
     fit = nonlinear_spectral_gradient(
         x, data, grid, groups=handle["group"][mode], nuisance_bounds=limits, draws=draws,
-        dispersion=sigma if dispersion else None, aperture=covariate, seed=SEED,
+        dispersion=sigma if dispersion else None, aperture=covariate, seed=SEED, clusters=clusters,
     )
     return fit, use
 
 
-def legac_projection_table(handle, sample, mode, draws=1000):
+def legac_objects(handle, sample, mode, keep):
     z, groups, sn = handle["z"][:], handle["group"][mode], handle["sn"][:]
-    x = -np.log1p(z)
-    prediction = within_group_gradient(x, handle["injected_ages"][:], groups)[0]
-    reference = handle["reference"][0]
-    fit, keep = legac_response_fit(handle, mode, draws=draws)
-    slope = fit[:, 0]
     objects = []
     for i, (item, rest) in enumerate(zip(sample.itertuples(), handle["matched_rest"][mode], strict=True)):
         index = np.searchsorted(LEGA_EDGES, rest, side="right") - 1
@@ -2751,6 +2779,19 @@ def legac_projection_table(handle, sample, mode, draws=1000):
             low=w.min(), high=w.max(), coverage=", ".join(span(part) for part in parts),
             flux=float(item.Fipap3), mask=item.slitmask,
         ))
+        if "visit_z" in handle:
+            objects[-1].update(visit_z=float(item.own_z), label="Selected" if item.initial else "Repeat")
+    return objects
+
+
+def legac_projection_table(handle, sample, mode, draws=1000):
+    z, groups, sn = handle["z"][:], handle["group"][mode], handle["sn"][:]
+    x = -np.log1p(z)
+    prediction = within_group_gradient(x, handle["injected_ages"][:], groups)[0]
+    reference = handle["reference"][0]
+    fit, keep = legac_response_fit(handle, mode, draws=draws)
+    slope = fit[:, 0]
+    objects = legac_objects(handle, sample, mode, keep)
 
     def summary(values):
         b, error = values[0], values[1:].std()
@@ -2815,6 +2856,37 @@ def legac_projection_table(handle, sample, mode, draws=1000):
             "rows": metadata, "objects": objects}
 
 
+def legac_visit_table(handle, sample, draws=1000):
+    """Measure a spurious age change between repeat spectra with one intercept per object."""
+    group = handle["group"][0]
+    blocks = connected_plates(group, sample.slitmask.to_numpy())
+    n = len(np.unique(group))
+    fit, keep = legac_response_fit(handle, draws=draws, clusters=blocks)
+    by_object, _ = legac_response_fit(handle, draws=draws)
+    beta = fit[:, 0]
+    check = [legac_response_fit(handle, draws=0, injection=i)[0][0, 0] for i in range(3)]
+    omit = [legac_response_fit(handle, draws=0, weights=blocks != k)[0][0, 0] for k in np.unique(blocks)]
+    objects = legac_objects(handle, sample, 0, keep)
+    dz = np.abs(handle["z"][:] - handle["visit_z"][:])
+    rows = [
+        row("Change with log₁₀ S/N", f"{beta[0]:+.2f} ± {beta[1:].std():.2f} Gyr per dex · expected zero"),
+        row("Resampling", f"{draws:,} draws of {len(omit)} sets linked by slit mask · seed {SEED}"),
+        row("Omit one set at a time", f"{span(omit, 2)} Gyr per dex"),
+        row("Resample galaxies instead", f"{beta[0]:+.2f} ± {by_object[1:, 0].std():.2f} Gyr per dex"),
+        row("Exposures", f"{len(sample)} spectra of {n} galaxies on {sample.slitmask.nunique()} masks · "
+            f"S/N {span(sample.SN, 1)} per pixel"),
+        row("Matching", "Same DR3 object · selected redshift, dispersion and i+ flux for both visits · "
+            "one intercept per galaxy and wavelength"),
+        row("Spectrum", f"{min(p['low'] for p in objects):.1f}–{max(p['high'] for p in objects):.1f} Å rest · "
+            f"{sum(p['pixels'] for p in objects):,} pixels · {keep.sum()} cells in ≥20% of visits"),
+        row("Reference", "3.044 Gyr with solar C and N · log₁₀ S/N centred within each galaxy"),
+        row("Trial slopes", "−7 to +7 Gyr per dex in steps of 0.25"),
+        row("Recovery · Gyr per dex", " · ".join(f"{a} → {b:+.2f}" for a, b in zip((0, -3, 3), check))),
+        row("Unusual behaviour", f"Largest |Δz| = {dz.max():.5f} in {objects[dz.argmax()]['id']}"),
+    ]
+    return {"title": f"{n} galaxies · repeat observations", "objects": objects, "rows": rows}
+
+
 def legac_gradients(ids, output, draws=1000):
     sample, coeff, count = legac_candidates(ids)
     rows = [
@@ -2840,6 +2912,10 @@ def legac_gradients(ids, output, draws=1000):
         with h5py.File(output / filename, "a") as handle:
             write_legac_projections(handle, selected, original)
             tables.extend(legac_projection_table(handle, selected, mode, draws) for mode in (0, 1))
+    visits = legac_visits(sample)
+    with h5py.File(output / "legac-visits.h5", "a") as handle:
+        write_legac_projections(handle, visits, False, references=LEGA_TRIALS[:1], visits=True)
+        tables.append(legac_visit_table(handle, visits, draws))
     return {"title": "LEGA-C matched spectra", "rows": rows, "tables": tables}
 
 

@@ -435,8 +435,9 @@ function addLegacSamples(control) {
     const found = records.filter(p=>(!flags.checked || p.cells<83) && (!match || String(p.group)===match ||
       (match.length>=3 && p.id.toLowerCase().includes(match))));
     $("legac-total").textContent = found.length+" of "+records.length;
-    $("legac-rows").innerHTML = found.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+(p.initial?"Original":"Added")+
-      '</td><td>'+p.group+'</td><td>'+num(p.z,5)+'</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+
+    $("legac-rows").innerHTML = found.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+esc(p.label || (p.initial?"Original":"Added"))+
+      '</td><td>'+p.group+'</td><td>'+num(p.z,5)+(p.visit_z==null?'':'<br>Visit '+num(p.visit_z,5))+
+      '</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+
       '</td><td>'+num(p.flux,2)+'</td><td>'+p.pixels+'</td><td'+(p.cells<83?' class="flag"':'')+'>'+p.cells+
       '</td><td><details><summary>'+interval(p.low,p.high,1)+'</summary>'+esc(p.coverage)+'</details></td></tr>').join("");
   }

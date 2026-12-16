@@ -253,6 +253,29 @@ def test_legac_finite_fit_uses_only_the_trial_columns_and_selected_cells():
     r, _ = report.legac_response_fit(sample, draws=0, injection=0)
     assert r[0, 0] == pytest.approx(-6.5)
 
+    # Identical redshifts carry no leverage for the visit estimate.
+    sample["visit_z"] = z.copy()
+    sample["shift"] = x - x.mean()
+    sample["z"] = np.full_like(z, .78)
+    r, _ = report.legac_response_fit(sample, draws=12, clusters=pairs // 2)
+    np.testing.assert_allclose(r[:, 0], 6.5, atol=1.e-9)
+
+
+def test_legac_visits_fix_dispersion_and_redshift_to_the_selected_exposure(monkeypatch):
+    import pandas as pd
+
+    catalogue = pd.DataFrame(dict(SPECT_ID=["M3_5", "M1_5", "M6_8", "M5_8", "M4_9"],
+                                  OBJECT=[5, 5, 8, 8, 9], FLAG_SPEC=[0, 0, 0, 1, 0],
+                                  SN=[9., 16., 20., 8., 8.], Z=[.71, .72, .74, .73, .75],
+                                  SIGMA_STARS_PRIME=[199., 210., 220., 219., 210.]))
+    monkeypatch.setattr(report, "legac_exposures", lambda: catalogue)
+    picked = catalogue.iloc[[0, 2]].assign(Fipap3=[12., 15.])
+    visits = report.legac_visits(picked)
+    assert list(visits.SPECT_ID) == ["M3_5", "M1_5"]
+    assert list(visits.Z) == [.71, .71] and list(visits.own_z) == [.71, .72]
+    assert list(visits.SIGMA_STARS_PRIME) == [199., 199.] and list(visits.SN) == [9., 16.]
+    assert list(visits.slitmask) == ["M3", "M1"]
+
 
 def test_native_gama_uses_observed_spectrum_and_heliocentric_clock():
     from astropy.io import fits

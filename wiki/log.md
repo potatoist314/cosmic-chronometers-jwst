@@ -1945,3 +1945,4 @@
 - The SDSS comparison of signal-to-noise selection against random selection holds the quality cuts, parent sample and redshift counts fixed.
 - The spectral comparison resamples connected groups of shared imaging IDs jointly. Each sample has three separate checks of the dependence on fibre flux and signal-to-noise.
 - The SDSS viewer links flagged spectra to their two imaging matches. The second estimate omits all members of affected groups with the redshift pivot and bootstrap weights fixed.
+- LEGA-C repeat spectra now have a separate slope against log S/N. Redshift and dispersion stay fixed within each object. The table gives the result for each omitted set of linked slit masks as a range.

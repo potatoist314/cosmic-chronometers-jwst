@@ -36,6 +36,7 @@ Add `--sdss-random` to `--paper --sdss-control` to compare both selections, resa
 `scripts/download_gama_dr4.py --control` retrieves native AAOmega spectra with the same dispersion and redshift limits as the independent SDSS sample.
 `clock_report.py --paper --aaomega` fits the native GAMA gradient with a change of continuum at the spectrograph join and keeps the two GAMA selections separate.
 `--paper --legac-gradient` compares LEGA-C spectra matched on dispersion alone and on dispersion and S/N. The viewer includes the original 347 galaxies and an extended set using the same passive cuts.
+The repeat table fits the change in age per dex of S/N on the wavelengths shared by both observations of a galaxy. It links slit masks before resampling.
 The JWST continuity fits give a second age estimate using all nested weights. Comparisons keep per-target gas velocities and the manifest of each original fit.
 The option `--control-populations` matches those spectra to FIREFLY by plate, MJD and fibre.
 The option `--control-repeats` keeps the repeat spectra apart from the primary observations.
