@@ -701,6 +701,62 @@ In the wide spectra a reference age of 2.25\,Gyr gives a slope close to one (Tab
 
 In fact, the last two simulated populations in Table~\ref{tab:jnonlin} give similar results at \emph{all four} reference ages. Their predicted gradients differ by less than a third of the individual sampling error at every age. The four measurements use the same spectra. The last three have pairwise correlations above 0.98 in the bootstrap differences between the observations and the $(2.25,3.0)$ simulation. A precise measurement of the spectral change alone leaves the age at which that change occurred poorly determined.
 
+\subsection{Predicting finite changes of age}
+\label{sec:finiteclock}
+
+The first-order expansion in equation~(\ref{eq:diffspec}) can fail even when we know the reference population. We therefore predict spectra at a series of trial age gradients. We keep the same samples, matched cells, instrumental profiles and continuum orders as in Tables~\ref{tab:ecpivot}, \ref{tab:held439}, \ref{tab:lpaired} and \ref{tab:jnonlin}. For a trial gradient $b$ at fixed recent fraction the centre of the main burst is
+\begin{equation}
+ T_i=T_0+\frac{b}{1-f_0}(x_i-\bar x).
+\end{equation}
+Both ends of every burst must lie between 6.3\,Myr and 15\,Gyr. We do not impose a cosmological age limit.
+
+% scripts/per_galaxy_diagnostics.py, burst_spectral_responses(derivative_count=...). src/chronometer.py, project_spectral_response(trials=...) and nonlinear_spectral_gradient.
+We fit the continuum and gas columns of the reference to each trial spectrum. In each cell we divide the summed residual by the summed fitted stellar signal, both in the same weighted units as the observation. Multiplying this fraction by $A_{ij}$ predicts the residual on the scale of the data. We substitute this prediction for the age term in equation~(\ref{eq:diffspec}). At each trial we fit the remaining gradients by linear least squares, including $B_f$ when $f_0>0$. The reported gradient is $B=b+(T_{\rm y}-T_0)B_f$ as in equation~(\ref{eq:younggradient}).
+
+% b in [-18,34] Gyr for GAMA, [-18,36] for SDSS, [-10,24] for LEGA-C, [-3,6] for JWST. Trim where any burst crosses the age bounds.
+We interpolate the projected residuals linearly between trials and minimize their squared norm on every segment. The grid spacing in $b$ is 2\,Gyr for SDSS and GAMA, 1\,Gyr for LEGA-C and 0.25\,Gyr for JWST. Doubling the spacing changes the estimates without a dispersion term by at most 0.40\,Gyr. We resample the matched groups 1000 times with all the reference parameters fixed.
+
+\begin{table*}
+\centering
+\caption{Gradients $B$ in Gyr from a local age derivative and from finite changes of stellar age. The third measured gradient adds the catalogue dispersion term to the finite calculation. The last three columns use noiseless spectra with a common formation time in the reference cosmology and the population of the indicated row. The SDSS repeat sample gives a reference age of 6.27\,Gyr. The other references use the parameters in the preceding comparisons. The observed samples have 180 GAMA, 439 SDSS, 347 LEGA-C and 57 JWST galaxies.}
+\label{tab:finiteclock}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrr}
+\hline
+ & & & \multicolumn{3}{c}{Observed} & \multicolumn{3}{c}{Simulated} \\
+Sample & Reference & $100 f_0$ & Linear & Finite & Finite, fixed $\sig$ & Input & Linear & Finite \\
+\hline
+GAMA & SDSS & 0 & $9.17\pm2.44$ & $13.45\pm2.88$ & $13.73\pm2.75$ & 13.09 & 12.61 & 12.97 \\
+ & SDSS & 0.50 & $7.71\pm3.92$ & $14.54\pm5.55$ & $14.92\pm5.50$ & 13.09 & 12.60 & 13.03 \\
+ & SDSS & 1.50 & $8.99\pm4.50$ & $15.72\pm5.65$ & $16.62\pm5.45$ & 13.09 & 12.79 & 13.02 \\
+\hline
+SDSS & GAMA & 0.50 & $14.17\pm2.02$ & $17.60\pm2.87$ & $22.75\pm2.35$ & 13.26 & 12.45 & 13.35 \\
+ & GAMA & 1.41 & $16.66\pm2.46$ & $19.00\pm2.93$ & $24.30\pm2.44$ & 13.26 & 13.52 & 13.35 \\
+ & SDSS repeats & 1.41 & $17.11\pm2.31$ & $15.49\pm1.94$ & $18.97\pm1.84$ & 13.26 & 14.30 & 13.37 \\
+\hline
+LEGA-C narrow & 4.5 Gyr & 0 & $9.18\pm3.93$ & $10.10\pm4.05$ & $13.92\pm3.38$ & 9.34 & 8.52 & 9.29 \\
+ & Cheng & 0 & $5.26\pm1.76$ & $7.00\pm2.12$ & $8.78\pm1.84$ & 9.34 & 7.48 & 9.24 \\
+ & Cheng, C and N & 0 & $4.65\pm1.60$ & $6.08\pm2.07$ & $7.80\pm1.87$ & 9.34 & 7.60 & 9.25 \\
+\hline
+LEGA-C wide & 4.5 Gyr & 0 & $5.85\pm2.92$ & $7.03\pm3.11$ & $11.47\pm2.67$ & 9.34 & 8.58 & 9.32 \\
+ & Cheng & 0 & $3.66\pm1.36$ & $5.14\pm1.77$ & $7.41\pm1.54$ & 9.34 & 7.46 & 9.27 \\
+ & Cheng, C and N & 0 & $3.42\pm1.25$ & $4.54\pm1.65$ & $6.68\pm1.55$ & 9.34 & 7.59 & 9.27 \\
+\hline
+JWST & 1.80 Gyr & 0 & $3.28\pm0.44$ & $2.59\pm0.26$ & -- & -- & -- & -- \\
+ & 2.05 Gyr & 0 & $4.04\pm0.52$ & $3.21\pm0.26$ & -- & 3.91 & 5.46 & 3.50 \\
+ & 2.25 Gyr & 0 & $5.10\pm0.64$ & $3.63\pm0.26$ & -- & 3.91 & 5.41 & 3.53 \\
+ & 2.80 Gyr & 0 & $7.95\pm1.00$ & $4.75\pm0.24$ & -- & 3.91 & 4.67 & 3.50 \\
+\hline
+\end{tabular}
+\end{table*}
+
+At the reference from \citet{Cheng2025} the narrow LEGA-C fit recovers 9.24 of the input 9.34\,Gyr, compared with 7.48\,Gyr for the linear response. In the two alternative expansion histories of Section~\ref{sec:freeclock}, it recovers 8.82 and 9.59\,Gyr for inputs of 8.92 and 9.70\,Gyr. The observed gradient increases by $1.75\pm0.40$\,Gyr. Changing the input population to the 4.5\,Gyr reference while retaining the Cheng reference in the fit reduces the recovered 9.24 to 5.73\,Gyr. A more accurate calculation of the age dependence leaves a strong sensitivity to the age and abundances at which we evaluate it.
+
+At $f_0=0.005$ the finite calculation increases the measured $B$ by $6.82\pm2.86$\,Gyr in GAMA and $3.43\pm1.53$\,Gyr in SDSS. In the three GAMA tests with different input fractions, the fit at 0.5 per cent recovers 13.14, 13.03 and 12.22\,Gyr for an input of 13.09\,Gyr. Without a recent component in the fit, the same inputs give 12.97, 7.69 and 3.10\,Gyr. In SDSS both references with $f_0=0.0141$ give accurate recovery when used to generate and fit the spectra. Generating the spectra with the repeat sample and fitting them at the GAMA reference gives 16.75\,Gyr for an input of 13.26\,Gyr.
+
+The redshift interval matters in JWST. A linear relation between age and $x$ differs from the age of a coeval population over this interval. For instance, at 2.25\,Gyr the fit recovers 3.53 of the input 3.91\,Gyr. Changing the input reference to 2.80\,Gyr reduces the recovered gradient to 2.42\,Gyr. At 1.80\,Gyr the coeval input would put part of the earliest burst at negative stellar ages. We omit that simulation. The fitted gradient reaches a grid boundary in 12, 20, 21 and 25 per cent of resamples in order of increasing reference age. At 2.80\,Gyr the fitted mean age exceeds $\tu$ for 32 of 57 redshifts. Thus the small errors in the last four rows of Table~\ref{tab:finiteclock} are conditional on both the reference and the allowed range of gradients.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 
@@ -889,11 +945,11 @@ Allowing the young component reduces $\chi^2$ by more than ten in 36 of the 50 c
 We use the 82 repeat spectra of 62 SDSS galaxies in Section~\ref{sec:srepeat}. Five galaxies also belong to the independent sample of 50. We fit the primary spectrum three times, fixing $f=0$, fixing $f=0.005$ or allowing $0\le f\le0.1$. For the corrected spectra we exclude from the 441 training galaxies all plates on which the test galaxy was observed. This leaves 433--441 spectra per template. We apply the same correction to both exposures.
 
 % Keep the primary wavelength grid, redshift, dispersion and model profiles. Match valid repeat pixels by integer index in log wavelength. Fit the continuum and non-negative gas amplitudes on the repeat. Each galaxy contributes the mean over its repeats.
-We transfer the fitted stellar population to the common pixels of the repeat, retaining the redshift, stellar dispersion and instrumental broadening of the primary. Only the polynomial and the non-negative emission line fluxes are fitted again. Our score is $\chi^2$ per common pixel, using the statistical errors of the repeat. We average scores within each galaxy and resample the 44 sets of objects connected by plate number as in Section~\ref{sec:srepeat}.
+We transfer the fitted stellar population to the common pixels of the repeat, retaining the redshift, stellar dispersion and instrumental broadening of the primary. We convert both repeat flux and error from the \href{https://www.sdss4.org/dr17/spectro/spectro_basics/}{SDSS units per \AA} to the model units per Hz at the observed wavelengths. We use the primary Galactic extinction and aperture scale. Only the polynomial and the non-negative emission line fluxes are fitted again. Our score is $\chi^2$ per common pixel, using the statistical errors of the repeat. We average scores within each galaxy and resample the 44 sets of objects connected by plate number as in Section~\ref{sec:srepeat}.
 
-With a polynomial of order ten the mean score on corrected spectra is 0.9889 for the single population, 0.9869 at $f=0.005$ and 0.9847 with $f$ free. The free mixture improves on the single population in 71 of 82 visits and 53 of 62 galaxies. The mean reduction is $0.00424\pm0.00064$. For orders four and twenty it is $0.01375\pm0.00162$ and $0.00312\pm0.00045$. Without the spectral correction the reduction at order ten is $0.00291\pm0.00054$.
+On the original spectra the mean score at order ten is 1.05422 for the single population, 1.05254 at $f=0.005$ and 1.04998 with $f$ free. The free mixture improves on the single population in 72 of 82 visits and 54 of 62 galaxies. The mean reduction is $0.00424\pm0.00059$. Relative to $f=0.005$ the reduction is $0.00256\pm0.00041$.
 
-The free mixture improves on $f=0.005$ by $0.00227\pm0.00039$ on the corrected repeats. Its median fitted recent fraction is $1.34\pm0.05$ per cent. This is evidence for a reproducible difference in spectral shape. A shortcoming of the stellar library could also recur in another exposure. On these 62 primary spectra the corrected age slopes are $0.737\pm0.190$ for the single population and $0.705\pm0.449$ for the free mixture. Their paired difference, $-0.031\pm0.395$, is much less than the change in Table~\ref{tab:ssp50}.
+The corrected primary spectra give a median fitted recent fraction of $1.34\pm0.05$ per cent. The repeat comparison is evidence for a reproducible difference in spectral shape. A shortcoming of the stellar library could also recur in another exposure. On these 62 primary spectra the corrected age slopes are $0.737\pm0.190$ for the single population and $0.705\pm0.449$ for the free mixture. Their paired difference, $-0.031\pm0.395$, is much less than the change in Table~\ref{tab:ssp50}.
 
 \subsubsection{Predicting the SDSS \texorpdfstring{$u$}{u} flux}
 \label{sec:heldphot}
