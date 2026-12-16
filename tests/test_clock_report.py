@@ -261,6 +261,28 @@ def test_legac_finite_fit_uses_only_the_trial_columns_and_selected_cells():
     np.testing.assert_allclose(r[:, 0], 6.5, atol=1.e-9)
 
 
+def test_legac_recovery_compares_the_same_three_inputs_for_each_reference(monkeypatch):
+    refs = report.LEGA_CALIBRATIONS
+    z = np.linspace(.62, .93, 6)
+    signal = np.repeat((-9 * np.log1p(z))[:, None], 3, axis=1)
+    mock = dict(reference=refs, z=z, injected_ages=signal, group=np.repeat(np.arange(3), 2)[None, :])
+
+    def fit(handle, mode, calibration, *, draws, injection=None):
+        order = np.roll(np.arange(len(refs)), -calibration)
+        measured = calibration
+        if injection is not None:
+            if injection:
+                assert injection >= 4 and injection % 2 == 0
+            measured = order[0 if not injection else 1 + (injection - 4) // 2]
+        return np.full((draws + 1, 1), float(measured)), None
+
+    monkeypatch.setattr(report, "legac_response_fit", fit)
+    rows = report.legac_calibration_rows(mock, draws=10)
+    np.testing.assert_allclose(refs[-1], report.LEGA_REFERENCE)
+    assert all(r["value"].endswith("0.00, 1.00, 6.00 Gyr") for r in rows[-3:])
+    assert "ΔB = -6.00" in rows[3]["value"]
+
+
 def test_legac_visits_fix_dispersion_and_redshift_to_the_selected_exposure(monkeypatch):
     import pandas as pd
 

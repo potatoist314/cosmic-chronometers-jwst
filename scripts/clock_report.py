@@ -2529,6 +2529,18 @@ def control_groups(catalogue):
 LEGA_REFERENCE = np.array([3.0436871, -.0997, .2697375, 0., 0.])
 LEGA_TRIALS = np.array([LEGA_REFERENCE, LEGA_REFERENCE + [0., 0., 0., .15, .30], [4.5, -.2, .2, 0., 0.]])
 LEGA_EDGES = np.arange(3604., 7079.3, CELL_WIDTH)
+# Cheng means weighted to the 4 × 4 redshift and dispersion cells of the 529.
+# The other age and composition inputs come from Beverage et al. 2023,
+# Figs 6 and 7 near 205 km/s. [Mg/Fe] is the proxy for [alpha/Fe].
+LEGA_CALIBRATIONS = np.array([
+    [3.14786, -.14297, LEGA_REFERENCE[2], .15, .24],
+    [3.63, -.05, .27, .15, .24],
+    [3.35, -.05, .27, .15, .24],
+    [3.99, -.05, .27, .15, .24],
+    [LEGA_REFERENCE[0], -.05, .27, .15, .24],
+    [3.63, -.05, .27, 0., 0.],
+    LEGA_REFERENCE,
+])
 
 
 def legac_exposures():
@@ -2856,6 +2868,41 @@ def legac_projection_table(handle, sample, mode, draws=1000):
             "rows": metadata, "objects": objects}
 
 
+def legac_calibration_rows(handle, mode=0, draws=1000):
+    """Compare reference choices on identical observed spectra and noiseless inputs."""
+    references = handle["reference"][:]
+    prediction = within_group_gradient(-np.log1p(handle["z"][:]), handle["injected_ages"][:],
+                                       handle["group"][mode])[0, 0]
+    slopes = [legac_response_fit(handle, mode, i, draws=draws)[0][:, 0] for i in range(len(references))]
+    rows = [
+        row("Literature checks", "Cheng et al. 2025 · 307 disjoint galaxies weighted to the redshift and σ★ "
+            "quartiles of the 529 · 84 [Mg/Fe] measurements, all at z < 0.75"),
+        row("Beverage et al. 2023", "Figs 6–7 · 135 UVJ quiescent galaxies at 0.6 < z < 0.75 · "
+            "bin near 205 km/s · [Mg/Fe] proxy for [α/Fe] · single-population age"),
+        row("Reference changes", "Age in Gyr · [Fe/H], [α/Fe], [C/Fe], [N/Fe] in dex · ΔB relative to the original reference"),
+    ]
+    names = ("Weighted Cheng with Beverage C and N", "Beverage", "Lower age", "Upper age",
+             "Cheng age with Beverage abundances", "Beverage with solar C and N")
+    for name, ref, slope in zip(names, references[:-1], slopes[:-1], strict=True):
+        value, err = slope[0], slope[1:].std()
+        difference = slope - slopes[-1]
+        params = f"{ref[0]:.3f} · " + ", ".join(f"{v:+.3f}" for v in ref[1:])
+        rows.append(row(name, f"{params} · B = {value:.2f} ± {err:.2f} Gyr · "
+                        f"B / prediction = {value/prediction:.3f} ± {err/prediction:.3f} · "
+                        f"ΔB = {difference[0]:+.2f} ± {difference[1:].std():.2f} Gyr"))
+    if mode == 0:
+        # Each fit stores the other input populations in cyclic order, flat then coeval.
+        for i, name in ((0, "Weighted Cheng"), (1, "Beverage"), (len(references) - 1, "Original Cheng")):
+            output = []
+            for k in (0, 1, len(references) - 1):
+                injection = 0 if k == i else 2 + 2 * ((k - i) % len(references))
+                recovered = legac_response_fit(handle, mode, i, draws=0, injection=injection)[0][0, 0]
+                output.append(f"{recovered:.2f}")
+            rows.append(row(f"Recovery · {name} fit", f"Input B = {prediction:.2f} Gyr · "
+                            "weighted, Beverage and original inputs give " + ", ".join(output) + " Gyr"))
+    return rows
+
+
 def legac_visit_table(handle, sample, draws=1000):
     """Measure a spurious age change between repeat spectra with one intercept per object."""
     group = handle["group"][0]
@@ -2916,6 +2963,10 @@ def legac_gradients(ids, output, draws=1000):
     with h5py.File(output / "legac-visits.h5", "a") as handle:
         write_legac_projections(handle, visits, False, references=LEGA_TRIALS[:1], visits=True)
         tables.append(legac_visit_table(handle, visits, draws))
+    with h5py.File(output / "legac-calibration.h5", "a") as handle:
+        write_legac_projections(handle, sample, False, references=LEGA_CALIBRATIONS)
+        for mode in (0, 1):
+            tables[mode]["rows"].extend(legac_calibration_rows(handle, mode, draws))
     return {"title": "LEGA-C matched spectra", "rows": rows, "tables": tables}
 
 
