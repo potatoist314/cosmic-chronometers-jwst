@@ -949,6 +949,35 @@ We repeat the test with ages from \citet{Cheng2025}. With an intercept and log d
 
 The larger gradient at fixed $S$ therefore follows a change in the brightness distribution of the comparison galaxies. Neither repeat measurements nor the independent slit-mask estimate support interpreting the full change as a noise bias. We retain the dispersion groups without an $S$ constraint for the primary comparison.
 
+\subsubsection{Which wavelengths constrain the LEGA-C gradient?}
+\label{sec:lbalmer}
+
+% scripts/clock_report.py, gradient_band_tests and legac_response_fit. All omissions act on the slope only.
+At high metallicity H$\delta$ and H$\gamma$ respond more strongly to the abundance ratios than H$\beta$ does \citep{Thomas2004}. We compare the information in these regions by omitting all 4\,\AA\ cells that overlap the central bands of \citet{Worthey1997,Trager1998}. We repeat the test for Fe4383 and Mg~$b$ wherever the fit includes them. The continuum and gas amplitudes retain the full wavelength range of each matched group. Only the slope fit changes. The primary measurement retains all these bands.
+
+\begin{table}
+\centering
+\caption{Omitting regions of the LEGA-C spectrum in the dispersion groups. $B$, the paired change from the first row, and the gradient recovered from an input of 9.18\,Gyr are in Gyr. The last column uses the reference age and composition of the first fit for the input spectra. The 296 cells exclude Mg~$b$.}
+\label{tab:lbalmer}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrc}
+\hline
+Omitted band & Cells left & $B$ & $\Delta B$ & Recovered\\
+\hline
+None & 296 & $8.92\pm1.13$ & --- & 9.05\\
+H$\delta_{\rm A}$ & 286 & $8.31\pm1.16$ & $-0.61\pm0.22$ & 9.05\\
+H$\gamma_{\rm A}$ & 284 & $8.55\pm1.20$ & $-0.37\pm0.30$ & 9.02\\
+Both & 274 & $7.69\pm1.25$ & $-1.23\pm0.43$ & 9.02\\
+H$\beta$ & 288 & $9.07\pm1.13$ & $+0.15\pm0.07$ & 9.04\\
+All three & 266 & $7.76\pm1.26$ & $-1.16\pm0.44$ & 9.01\\
+Fe4383 & 282 & $8.63\pm1.15$ & $-0.29\pm0.14$ & 9.05\\
+\hline
+\end{tabular}
+\end{table}
+
+The higher Balmer lines account for most of the change in Table~\ref{tab:lbalmer}. Omitting both lowers $B/B_{\rm ref}$ from $0.972\pm0.123$ to $0.837\pm0.136$ in the 529 galaxies and from $0.741\pm0.157$ to $0.579\pm0.168$ in the original 347. At the reference composition the noiseless recovery changes by only $-0.03$\,Gyr. In the 529 spectra the change remains $-1.28\pm0.44$\,Gyr at $\cfe=+0.15$ and $\nfe=+0.30$\,dex, and $-1.30\pm0.43$\,Gyr when we include the residual signal-to-noise term of Section~\ref{sec:lsn}. With a separate term in $NUV-r$ it is $-1.41\pm0.43$\,Gyr. The difference between regions persists after these changes. This test measures the influence of the bands without identifying which region gives the less biased age.
+
 \subsection{A nonlinear response at the JWST redshifts}
 \label{sec:jnresponse}
 
