@@ -42,6 +42,8 @@ is separate from the targets*.csv inputs of the photometric fitter.
 --control-repeats retrieves other SDSS exposures matched to control.csv by bestObjID.
 --random-control keeps the same redshift quotas as --control, ranking the
 eligible imaging IDs by a seeded hash. The two samples can overlap.
+--control-imaging records fibre ratios above one and differences between
+the position and flux matches across both selections.
 
 Running this twice downloads nothing the second time.
 """
@@ -336,6 +338,28 @@ def control_firefly():
     write_csv(rows, output)
 
 
+def control_imaging():
+    """Flag the original position matches without substituting a different imaging object."""
+    output = RAW / "control_flags.csv"
+    if output.is_file():
+        return
+    selected = set()
+    for sample in ("control.csv", "control_random.csv"):
+        with (RAW / sample).open() as source:
+            selected.update(r["specObjID"] for r in csv.DictReader(source))
+    fields = ("s.specObjID,s.bestObjID,s.fluxObjID,p.parentID,p.type AS imageType,"
+              "par.nChild AS siblings,p.fiberFlux_r,p.modelFlux_r")
+    joined = FROM_WHERE.replace("WHERE s.survey", "LEFT JOIN PhotoObjAll par ON p.parentID=par.objID WHERE s.survey")
+    rows = []
+    for start in range(5, 30, 5):
+        query = (f"SELECT {fields} {joined} AND s.velDisp BETWEEN 250 AND 420 "
+                 f"AND s.z >= {start / 100:.2f} AND s.z < {(start + 5) / 100:.2f} "
+                 "AND (s.bestObjID <> s.fluxObjID OR p.fiberFlux_r > p.modelFlux_r)")
+        rows.extend(r for r in retry_sdss(cas, query) if r["specObjID"] in selected)
+    write_csv(sorted(rows, key=lambda r: int(r["specObjID"])), output)
+    print(f"{len(rows)} imaging flags in {output}")
+
+
 def control_repeat_rows(targets):
     """Raw secondary spectra and the FIREFLY results for these same observations."""
     keep = {r["bestObjID"] for r in targets}
@@ -394,7 +418,11 @@ def main() -> None:
     parser.add_argument("--control-populations", action="store_true", help="FIREFLY matches to control.csv")
     parser.add_argument("--control-repeats", action="store_true", help="secondary spectra and FIREFLY matches")
     parser.add_argument("--random-control", action="store_true", help="same DR17 quotas, random imaging IDs")
+    parser.add_argument("--control-imaging", action="store_true", help="flags for both DR17 imaging matches")
     args = parser.parse_args()
+    if args.control_imaging:
+        control_imaging()
+        return
     if args.random_control:
         control_sample(randomized=True)
         return

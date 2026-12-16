@@ -457,8 +457,16 @@ function addControlSample(control, visits=false) {
   const native = control.title==="GAMA AAOmega spectra";
   const key = native ? "aaomega-" : random ? "random-" : visits ? "visit-" : "control-";
   const element = id=>$(key+id);
-  const flagged = p=>native ? p.sn<3 || Math.abs(p.velocity)>300 : visits ? Math.abs(p.dz)>.0005 : p.fibre>1;
-  const flagLabel = native ? "S/N below 3 or |V★| above 300 km/s" : visits ? "|Δz| above 0.0005" : "Fibre ratio above 1";
+  const flagged = p=>native ? p.sn<3 || Math.abs(p.velocity)>300 : visits ? Math.abs(p.dz)>.0005 :
+    p.fibre>1 || p.position!==p.flux_match;
+  const flagLabel = native ? "S/N below 3 or |V★| above 300 km/s" : visits ? "|Δz| above 0.0005" :
+    "Fibre ratio above 1 or different imaging matches";
+  function imaging(p) {
+    if (!p.children) return "";
+    const kind = p.position===p.flux_match ? "Shared image" : "Different matches";
+    return '<details><summary class="flag">'+kind+'</summary>'+p.children+' objects in parent image'+
+      '<br>Position ID '+esc(p.position)+'<br>Flux ID '+esc(p.flux_match)+'</details>';
+  }
   const records = [...control.objects].sort((a,b)=>a.group-b.group || a.z-b.z);
   const total = records.length.toLocaleString("en");
   const heading = random ?
@@ -469,7 +477,9 @@ function addControlSample(control, visits=false) {
     "<h3>Repeat visits at fixed redshift</h3><p>Each group contains observations of one galaxy. "+
     "The expected age change across visits is zero.</p>" :
     "<h2>Independent SDSS spectra</h2><p>The slope uses "+total+" other galaxies. "+
-    "Each pair or triple shares the same wavelength cells. The age plot above shows the original 501 fits.</p>";
+    "Each pair or triple shares the same wavelength cells. The age plot above shows the original 501 fits.</p>"+
+    "<p>The fibre flux can include neighbours. The model flux belongs to the object matched by position. "+
+    "Open a flagged ID to compare the position and flux matches.</p>";
   $("spectra").insertAdjacentHTML("afterbegin",heading+list(control.rows)+
     '<details class="control-view" id="'+key+'view"><summary>Inspect all '+total+' spectra</summary>'+
     '<div class="row"><input type="search" id="'+key+'query" placeholder="Spectrum ID or group" aria-label="Spectrum ID or group">'+
@@ -487,9 +497,10 @@ function addControlSample(control, visits=false) {
   function draw() {
     const query = element("query").value.trim();
     const found = records.filter(p=>(!element("flags").checked || flagged(p)) &&
-      (query.length===0 || String(p.group)===query || (query.length>=3 && p.id.includes(query)) || p.cataid===query));
+      (query.length===0 || String(p.group)===query || (query.length>=3 && p.id.includes(query)) ||
+      p.cataid===query || p.position===query || p.flux_match===query));
     const page = found.slice(offset,offset+step);
-    element("rows").innerHTML = page.map(p=>'<tr><td>'+esc(p.id)+(native?'<br>'+esc(p.cataid):'')+
+    element("rows").innerHTML = page.map(p=>'<tr><td>'+esc(p.id)+(native?'<br>'+esc(p.cataid):imaging(p))+
       '</td><td>'+p.group+'</td><td>'+num(p.z,5)+'</td><td>'+num(p.sigma,1)+'</td>'+
       (native?'<td'+(p.sn<3?' class="flag"':'')+'>'+num(p.sn,2)+'</td><td'+
         (Math.abs(p.velocity)>300?' class="flag"':'')+'>'+num(p.velocity,1)+'</td><td>'+num(p.fibre,3):

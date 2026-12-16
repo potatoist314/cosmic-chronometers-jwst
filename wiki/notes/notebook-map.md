@@ -252,6 +252,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
 python3 scripts/download_sdss_dr17.py --control
 python3 scripts/download_sdss_dr17.py --random-control
+python3 scripts/download_sdss_dr17.py --control-imaging
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-random
 python3 scripts/download_gama_dr4.py --control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
@@ -277,7 +278,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p><code>_spectral_trends</code> in <code>src/chronometer.py</code> accumulates the cross products of 64 spectra at a time. After centring the coordinate with the stellar flux squared as weight, the projection of each group intercept is zero. Without further controls, each wavelength cell then needs only the norm of the centred predictor and its inner products with the spectrum and model responses.</p>
 
-<p>The independent SDSS fit uses the same calibration and rest cells as the joint fit. <code>control_spectrum</code> reads each native DR17 spectrum with the 501-object masks. The aperture normalization cancels in <code>project_spectral_response</code>. The matching uses the fibre to model flux ratio. The viewer gives the actual retained intervals for each galaxy and a separate filter for ratios above one.</p>
+<p>The independent SDSS fit uses the same calibration and rest cells as the joint fit. <code>control_spectrum</code> reads each native DR17 spectrum with the 501-object masks. The aperture normalization cancels in <code>project_spectral_response</code>. The matching uses the r fibre to model flux ratio. The viewer gives the actual retained intervals for each galaxy and flags ratios above one or different <a href="https://www.sdss4.org/dr17/algorithms/match/">position and flux matches</a>. <code>control_flags.csv</code> records both IDs and the number of objects in the parent image. The main slope retains every spectrum. A second calculation omits the complete groups of flagged spectra at the same reference age and redshift.</p>
 
 <p><code>write_control_projections</code> writes <code>sdss-control.h5</code> alongside the viewer. The <code>cells</code> axes are reference and recent fraction, galaxy, wavelength and model column. <code>matched_rest</code> records native pixel centres before the minimum coverage cut. <code>complete</code> selects finished projections on a restart. Reuse requires identical spectrum hashes, sample order, calibration and groups. The two ages that set the reference come from the same repeat primaries as in the paper.</p>
 

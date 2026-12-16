@@ -128,11 +128,14 @@ def test_matched_spectral_gradient_recovers_injected_clock_with_controls(tmp_pat
         h["cells"] = np.concatenate([samples, samples[-1:]])
         second, support = report.joint_gradient_rows(
             z, sigma, fibre, groups, selection, h["cells"], reference, draws=16, alternative=reference,
+            flagged=np.arange(len(z)) == 1,
         )
     np.testing.assert_array_equal(support, keep)
     assert second[0] == rows[0]
     alt = next(r["value"] for r in second if r["label"].startswith("Reference age"))
     assert "ΔB = +0.00 ± 0.00" in alt
+    omitted = [r for r in second if "omit 2 members of flagged imaging groups" in r["label"]]
+    assert len(omitted) == 2 and all("12.45 ± 0.00" in r["value"] for r in omitted)
 
 
 def test_matched_catalogue_keeps_only_complete_groups(monkeypatch):
@@ -161,6 +164,21 @@ def test_brightness_calibration_excludes_both_control_samples():
     assert len(old) == 501 and not old.intersection(samples[0] | samples[1])
     assert len(samples[0]) == len(samples[1]) == 5259
     assert len(samples[0] & samples[1]) == 2318
+
+
+def test_control_imaging_flags_keep_large_ids_and_ratios():
+    samples = {r["specObjID"]: r for name in ("control.csv", "control_random.csv")
+               for r in report.table(sdss.RAW / name)}
+    flags = {r["specObjID"]: r for r in report.table(sdss.RAW / "control_flags.csv")}
+    bright = {k for k, r in samples.items() if float(r["fiberFlux_r"]) > float(r["modelFlux_r"])}
+    different = {k for k, r in flags.items() if r["bestObjID"] != r["fluxObjID"]}
+    assert len(bright) == 14 and len(different) == 5 and len(bright & different) == 3
+    assert bright | different == set(flags)
+    for key, row in flags.items():
+        assert row["bestObjID"] == samples[key]["bestObjID"]
+        assert int(row["parentID"]) > 0 and int(row["siblings"]) >= 3
+        for flux in ("fiberFlux_r", "modelFlux_r"):
+            assert float(row[flux]) == pytest.approx(float(samples[key][flux]))
 
 
 def test_control_visits_use_the_same_galaxy_and_link_plates():

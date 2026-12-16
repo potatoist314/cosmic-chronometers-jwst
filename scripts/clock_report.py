@@ -2315,7 +2315,7 @@ def joint_gradient_estimates(x, sigma, fibre, groups, projected, reference, frac
 
 
 def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, draws=1000, *, alternative=None,
-                        aperture_name="fibre ratio", sensitivity=()):
+                        aperture_name="fibre ratio", sensitivity=(), flagged=None):
     """Measure a finite age change on each matched set without using a predicted age slope."""
     x = -np.log1p(z)
     coverage = cells[0, :, :, 0] != 0
@@ -2352,6 +2352,22 @@ def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, dr
         )
         change = adjusted - primary
         windows.append(row(name, f"{fixed(adjusted)} · ΔB = {change[0]:+.2f} ± {change[1:].std():.2f} Gyr"))
+    if flagged is not None and np.any(flagged):
+        # Zero the complete groups, retaining the same pivot and bootstrap multiplicities.
+        reject = np.isin(groups, groups[flagged])
+        subset = preferred[:, keep]
+        subset[reject] = 0.
+        for control, baseline in ((False, primary), (True, controls)):
+            reduced, _ = joint_gradient_estimates(
+                x, sigma, fibre, groups, subset, reference, FIBRE_PREFERRED, draws, controls=control,
+            )
+            delta = reduced - baseline
+            label = "With log σ★ and fibre ratio" if control else "Matched groups"
+            windows.append(row(
+                f"{label} · omit {reject.sum()} members of flagged imaging groups",
+                f"B = {reduced[0]:.2f} ± {reduced[1:].std():.2f} Gyr · ΔB = {delta[0]:+.2f} ± {delta[1:].std():.2f} Gyr",
+            ))
+        del subset
     for threshold in (.5, .8):
         subset = support >= threshold
         narrow, _ = joint_gradient_estimates(
@@ -3033,16 +3049,24 @@ def control_objects(handle, catalogue, keep):
 
 def control_report(handle, catalogue, calibration, draws=1000, *, randomized=False):
     """Read the precomputed model changes a fraction at a time."""
+    from scripts.download_sdss_dr17 import RAW
+
     z, sigma, fibre, selection, groups = control_groups(catalogue)
     reference, _, contributors = calibration
+    imaging = {v["specObjID"]: v for v in table(RAW / "control_flags.csv")}
+    flags = np.array([r["specObjID"] in imaging for r in catalogue])
     slope, intercept = sdss_brightness_calibration()
     sn, flux = (np.log10([float(r[k]) for r in catalogue]) for k in ("snMedian_r", "fiberFlux_r"))
     rows, keep = joint_gradient_rows(
         z, sigma, fibre, groups, selection, handle["cells"], reference, draws, alternative=CONTROL_ALTERNATIVE,
         sensitivity=(("Add log r S/N", sn), ("Add log fibre r flux", flux),
                      ("Add log S/N residual at fixed fibre flux", sn - slope * flux - intercept)),
+        flagged=flags,
     )
     objects = control_objects(handle, catalogue, keep)
+    for item, obj in zip(catalogue, objects, strict=True):
+        if match := imaging.get(item["specObjID"]):
+            obj.update(children=int(match["siblings"]), position=match["bestObjID"], flux_match=match["fluxObjID"])
     meta = [
         row("Selection", f"{len(z):,} DR17 galaxies · z {span(z, 5)} · median r S/N {np.median([p['sn'] for p in objects]):.1f} per pixel"),
         row("Cuts", "Same quality, quiescence and WISE cuts as the 501 · σ★ 250–420 km/s · 0.05 ≤ z < 0.30"),
@@ -3062,7 +3086,9 @@ def control_report(handle, catalogue, calibration, draws=1000, *, randomized=Fal
         row("Alternative reference", f"{CONTROL_ALTERNATIVE[0]:.3f} Gyr · " +
             ", ".join(f"{v:+.3f}" for v in CONTROL_ALTERNATIVE[1:]) + " dex"),
         row("Aperture", "SDSS fibre spectra · r fibre / model ratio for matching · photometry outside the test likelihood"),
-        row("Unusual behaviour", f"{sum(fibre > 1)} fibre ratios above 1 · {sum(p['limited'] for p in objects):,} retained pixels at the library resolution limit"),
+        row("Unusual behaviour", f"{sum(fibre > 1)} fibre ratios above 1 · "
+            f"{sum(p.get('position') != p.get('flux_match') for p in objects)} different imaging matches · "
+            f"{sum(p['limited'] for p in objects):,} retained pixels at the library resolution limit"),
         row("Projection revision", handle.attrs["revision"][:12]),
     ]
     if randomized:
