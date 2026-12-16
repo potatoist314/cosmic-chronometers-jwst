@@ -13,6 +13,21 @@ import sdss_spectra as sdss  # noqa: E402
 TARGET = "0309-51994-0145"
 
 
+def test_control_sample_excludes_shared_objects_before_ranking():
+    from download_sdss_dr17 import control_selection
+
+    rows = [
+        dict(specObjID=i, bestObjID=key, z=z, snMedian_r=sn)
+        for i, (key, z, sn) in enumerate([
+            ("seen", "0.29", 30), ("a", "0.29", 15), ("a", "0.29", 25),
+            ("b", "0.299", 15), ("c", "0.28", 18), ("d", "0.289", 18),
+            ("e", "0.2899", 18), ("f", "0.05", 12),
+        ])
+    ]
+    selected = control_selection(rows[::-1], {"seen"}, per_bin=2)
+    assert [r["specObjID"] for r in selected] == [7, 4, 5, 2, 3]
+
+
 @pytest.fixture(scope="module")
 def row():
     with (sdss.RAW / "targets_sigma250.csv").open() as table:

@@ -35,6 +35,9 @@ age, emission or spectral signal-to-noise a second time.
 --populations matches published FIREFLY and Gallazzi measurements by
 plate, MJD and fibre for the SDSS and GAMA samples in the clock viewer.
 --apertures matches DR17 imaging to the same samples by bestObjID.
+--control takes the next 250 objects by r signal-to-noise per 0.01 of
+redshift, excluding all previous SDSS targets and GAMA matches. control.csv
+is separate from the targets*.csv inputs of the photometric fitter.
 
 Running this twice downloads nothing the second time.
 """
@@ -44,10 +47,14 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import http.client
 import io
 import math
+import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 from itertools import pairwise
 from pathlib import Path
 
@@ -238,6 +245,78 @@ def population_matches() -> None:
     print(result)
 
 
+# Follow the 501-object selection independently of any age measurement.
+CONTROL_COLUMNS = ", ".join([
+    "s.specObjID", "s.bestObjID", "s.plate", "s.mjd", "s.fiberID", "s.run2d",
+    "s.ra", "s.dec", "s.z", "s.zErr", "s.velDisp", "s.velDispErr", "s.snMedian_r",
+    "p.fiberFlux_r", "p.modelFlux_r", "p.extinction_r", "p.petroR50_r",
+    "l.oii_3726_eqw", "l.oii_3729_eqw", "l.oii_3726_eqw_err", "l.oii_3729_eqw_err",
+    "l.oiii_5007_eqw", "l.oiii_5007_eqw_err", "l.h_alpha_eqw", "l.h_alpha_eqw_err",
+])
+
+
+def control_selection(candidates, excluded, per_bin=250):
+    """Top remaining S/N in each redshift bin, one spectrum per imaging object."""
+    used = set(excluded)
+    counts = dict.fromkeys(range(5, 30), 0)
+    chosen = []
+    for row in sorted(candidates, key=lambda r: (-float(r["snMedian_r"]), int(r["specObjID"]))):
+        k = int(Decimal(row["z"]) * 100)
+        if row["bestObjID"] not in used and counts[k] < per_bin:
+            used.add(row["bestObjID"])
+            chosen.append(row)
+            counts[k] += 1
+    return sorted(chosen, key=lambda r: (float(r["z"]), int(r["specObjID"])))
+
+
+def control_rows():
+    """Exclude previously selected galaxies even if they have new plate IDs."""
+    used = set()
+    for path in ("targets.csv", "targets_sigma250.csv", "targets_sigma250_new.csv"):
+        with (RAW / path).open() as f:
+            used.update(r["bestObjID"] for r in csv.DictReader(f))
+    with (RAW.parent / "gama_hunt2026/targets.csv").open() as f:
+        used.update(r["sdss_bestObjID"] for r in csv.DictReader(f))
+    candidates = []
+    for start in range(5, 30, 5):
+        query = (f"SELECT {CONTROL_COLUMNS} {FROM_WHERE} AND s.velDisp BETWEEN 250 AND 420 "
+                 f"AND s.z >= {start / 100:.2f} AND s.z < {(start + 5) / 100:.2f}")
+        rows = retry_sdss(cas, query)
+        print(f"DR17 bin {start / 100:.2f} to {(start + 5) / 100:.2f} · {len(rows)} candidates", flush=True)
+        candidates.extend(rows)
+    return control_selection(candidates, used)
+
+
+def retry_sdss(fn, *args):
+    """SkyServer and SAS occasionally close the connection before a response."""
+    for pause in (5, 15, 30, 60):
+        try:
+            return fn(*args)
+        except (OSError, http.client.HTTPException) as exc:
+            print(f"SDSS · {exc} · retry in {pause} s", flush=True)
+            time.sleep(pause)
+    return fn(*args)
+
+
+def fetch_control(row):
+    plate = f"{int(row['plate']):04d}"
+    name = f"spec-{plate}-{row['mjd']}-{int(row['fiberID']):04d}.fits"
+    root = "https://data.sdss.org/sas/dr17/sdss/spectro/redux"
+    retry_sdss(fetch, f"{root}/{row['run2d']}/spectra/lite/{plate}/{name}", RAW / "control" / name)
+
+
+def control_sample():
+    output = RAW / "control.csv"
+    if not output.exists():
+        write_csv(control_rows(), output)
+    with output.open() as f:
+        rows = list(csv.DictReader(f))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for i, _ in enumerate(pool.map(fetch_control, rows), start=1):
+            if i % 50 == 0 or i == len(rows):
+                print(f"SDSS control spectra {i}/{len(rows)}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--per-bin", type=int, default=2, help="spectra per redshift bin")
@@ -246,7 +325,11 @@ def main() -> None:
     parser.add_argument("--hunt", action="store_true", help="photometry for the GAMA chronometer matches")
     parser.add_argument("--populations", action="store_true", help="match literature ages and metallicities")
     parser.add_argument("--apertures", action="store_true", help="match SDSS aperture fluxes and sizes")
+    parser.add_argument("--control", action="store_true", help="independent SDSS spectra for the gradient test")
     args = parser.parse_args()
+    if args.control:
+        control_sample()
+        return
     if args.apertures:
         aperture_matches()
         return

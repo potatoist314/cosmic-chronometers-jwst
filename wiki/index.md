@@ -29,6 +29,7 @@ The Apertures section compares the same ages at fixed fibre fraction, angular ra
 Including the GAMA `sdssphot` arm in the paper view shows separate and joint slopes before and after changing the GAMA photometry to SDSS and WISE.
 `read_repeat_fnu` converts a second SDSS exposure to the flux and error units of the primary fit (`scripts/sdss_spectra.py`, `notes/notebook-map.md`).
 The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
+The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) excludes every imaging ID from the previous SDSS selections and the GAMA matches.
 `nonlinear_spectral_gradient` in `src/chronometer.py` compares spectra computed at trial burst ages. See `notes/notebook-map.md` for the projection, time curves and limits on abundance gradients.
 The paper view starts with the same 347 LEGA-C galaxies on the two original age grids, followed by the wide-window test.
 The original SDSS 50 and the independent SDSS correction sample use separate selection records.

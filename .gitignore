@@ -45,6 +45,8 @@ data/raw/hst_f814w/
 data/raw/manga_dr17/drpall-v3_1_1.fits
 data/raw/manga_dr17/cubes/
 data/raw/manga_dr17/maps/
+# Independent DR17 spectra (scripts/download_sdss_dr17.py --control)
+data/raw/sdss_dr17/control/
 data/raw/jwst_ito2026/*.tar.gz
 data/raw/jwst_ito2026/*_SEPphot/
 
