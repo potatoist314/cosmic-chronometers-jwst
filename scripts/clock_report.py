@@ -1281,6 +1281,8 @@ def describe(records, stats, sample):
         row("Spectral correction", unique("adjustment")),
         row("Age", "Formed-mass weighted · median [16%, 84%]"),
         row("Star formation", sfh),
+        row("SFH edges (Gyr)", ", ".join(f"{t:.5g}" for t in edges[0]))
+        if values("rate_ratios") and all(np.array_equal(e, edges[0]) for e in edges) else None,
         row("Photometry", photo),
     )
     group(

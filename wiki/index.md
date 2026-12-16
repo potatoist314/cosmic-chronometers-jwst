@@ -39,6 +39,7 @@ For SDSS and GAMA spectra it matches the FIREFLY and Gallazzi catalogues by plat
 For early LEGA-C DR2 fits it reads the original abundance coordinate and prior strings.
 The same module checks whether the time bins can contain a short burst at a given mean age (`mass_interval_age_limit_gyr`).
 At a given half-mass age, `minimum_central_duration_gyr` gives the shortest time to form the middle 60% of the mass.
+The optional `sfh_recent_edges_gyr` setting moves interior edges after 0.1 Gyr while keeping the number of rates fixed.
 The paired wavelength test estimates a log age response to fitted iron and projects the test ages to a reference abundance (`notes/notebook-map.md`).
 The spectral correction divides flux and error by a factor measured on independent spectra (`src/chronometer.py`, `notes/notebook-map.md`).
 The likelihood calculation in `src/chronometer.py` separates changes in posterior mean age by wavelength interval (`notes/notebook-map.md`).

@@ -518,4 +518,6 @@ An input age above the limit rules out simultaneous recovery of that age and the
 
 <code>minimum_central_duration_gyr</code> fixes the median stellar age. It puts as much mass as possible in the containing bin, then puts the remaining mass on each side in the neighbouring bin. This gives the shortest possible interval between the 20 and 80 per cent mass quantiles at constant rates within bins. A median outside the range of the bin centres gives <code>None</code>.
 
+<code>sfh_recent_edges_gyr</code> replaces consecutive interior edges after 0.1 Gyr. It leaves the bin count and oldest age fixed. The fit comparison shows the saved lookback edges when every continuity fit in a run uses the same grid.
+
 </details>

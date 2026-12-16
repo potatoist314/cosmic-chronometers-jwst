@@ -685,6 +685,8 @@ def test_sfh_rate_count_from_posterior(tmp_path, ratios, description):
     settings, _ = report.describe([record], {"slope": None}, {})
     text = next(r["value"] for g in settings for r in g["rows"] if r["label"] == "Star formation")
     assert f"{ratios} rate ratios, {description}" in text
+    grid = next(r["value"] for g in settings for r in g["rows"] if r["label"] == "SFH edges (Gyr)")
+    np.testing.assert_allclose(np.fromstring(grid, sep=","), record.meta["edges"], rtol=5e-5)
 
 
 def test_manifest_to_self_contained_viewer(tmp_path):

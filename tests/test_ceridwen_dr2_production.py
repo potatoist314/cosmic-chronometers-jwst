@@ -478,6 +478,20 @@ def _assembled(request, **settings):
     return env, cells
 
 
+def test_recent_edges_keep_the_same_number_of_rates_and_preserve_older_edges(request):
+    import numpy as np
+
+    original = _assembled(request, sfh_grid_age=5.)[0]
+    recent = [.2, .3, .4, .5, .6, .7]
+    new = _assembled(request, sfh_grid_age=5., sfh_recent_edges_gyr=recent)[0]
+    expected = original["lookback_template"].copy()
+    expected[3:9] = recent
+    np.testing.assert_array_equal(new["lookback_template"], expected)
+    np.testing.assert_allclose(np.asarray(new["joint_csp"].sfh_times) / 1e9, expected)
+    assert new["N_BINS"] == original["N_BINS"] == 14
+    assert new["N_RATIOS"] == original["N_RATIOS"] == 13
+
+
 def test_sfh_old_bins_replace_only_the_oldest_edges(request):
     import numpy as np
 
