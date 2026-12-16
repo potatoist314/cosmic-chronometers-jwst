@@ -1947,3 +1947,4 @@
 - The SDSS viewer links flagged spectra to their two imaging matches. The second estimate omits all members of affected groups with the redshift pivot and bootstrap weights fixed.
 - LEGA-C repeat spectra now have a separate slope against log S/N. Redshift and dispersion stay fixed within each object. The table gives the result for each omitted set of linked slit masks as a range.
 - The reference tests retain every LEGA-C wavelength group and pixel. They vary the reference age, iron, magnesium proxy, carbon and nitrogen together or separately.
+- The joint, SDSS, GAMA and LEGA-C gradient tables show the effects of omitting specific Balmer and metal bands after the continuum and gas fit.

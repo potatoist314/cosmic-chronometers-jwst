@@ -86,6 +86,20 @@ def test_stratified_gradient_groups_do_not_cross_selection_or_quartile():
         assert sorted(z[use]) in [[.08, .30], [.16, .17, .22]]
 
 
+def test_gradient_band_tests_omit_whole_cells_only_in_the_fitted_spectrum():
+    edges = np.arange(4030., 6739., 4.)
+    keep = np.ones(len(edges) - 1, dtype=bool)
+    keep[5] = False
+    (higher, beta, all_three, metals) = [~mask & keep for _, mask in report.gradient_band_tests(edges, keep)]
+    np.testing.assert_array_equal(all_three, higher | beta)
+    assert not (metals & all_three).any()
+    # Both partial cells around the vacuum Hβ limits enter this diagnostic.
+    assert edges[:-1][beta].min() == 4846 and edges[1:][beta].max() == 4878
+    short = dict(report.gradient_band_tests(edges, keep & (edges[1:] < 5000.)))
+    assert all("Mg b" not in name and not mask[5] for name, mask in short.items())
+    assert not list(report.gradient_band_tests(edges, np.zeros_like(keep)))
+
+
 def test_reference_fraction_error_uses_training_and_test_resamples():
     conditional = np.array([[5., 3., 6., 7.], [8., 7., 8., 8.]])
     counts = np.array([1, 3])

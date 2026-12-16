@@ -299,6 +299,23 @@ def diagnostic_bands():
     return dict(zip(names, np.vstack([sides, bands]), strict=True))
 
 
+def gradient_band_tests(edges, keep):
+    """Omit the cells that overlap each set of central bands after fitting the continuum."""
+    bands = diagnostic_bands()
+    for names in (("Hδ A", "Hγ A"), ("Hβ",), ("Hδ A", "Hγ A", "Hβ"), ("Fe4383", "Mg b")):
+        used = []
+        omit = np.zeros_like(keep)
+        for name in names:
+            lo, hi = bands[name]
+            intersects = keep & (edges[:-1] < hi) & (edges[1:] > lo)
+            if intersects.any():
+                used.append(name)
+                omit |= intersects
+        if used:
+            label = f"Omit {', '.join(used)} · {omit.sum()} cells"
+            yield label, keep & ~omit
+
+
 def fitted_fractions(rest, mask):
     """Measure pixel overlap before masking so a rejected pixel keeps its own width."""
     from specutils.spectra import SpectralAxis
@@ -2315,7 +2332,7 @@ def joint_gradient_estimates(x, sigma, fibre, groups, projected, reference, frac
 
 
 def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, draws=1000, *, alternative=None,
-                        aperture_name="fibre ratio", sensitivity=(), flagged=None):
+                        aperture_name="fibre ratio", sensitivity=(), flagged=None, edges=None):
     """Measure a finite age change on each matched set without using a predicted age slope."""
     x = -np.log1p(z)
     coverage = cells[0, :, :, 0] != 0
@@ -2368,14 +2385,16 @@ def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, dr
                 f"B = {reduced[0]:.2f} ± {reduced[1:].std():.2f} Gyr · ΔB = {delta[0]:+.2f} ± {delta[1:].std():.2f} Gyr",
             ))
         del subset
-    for threshold in (.5, .8):
-        subset = support >= threshold
+    subsets = [(f"At least {t:.0%} of each selection", support >= t) for t in (.5, .8)]
+    if edges is not None:
+        subsets.extend(gradient_band_tests(edges, keep))
+    for name, subset in subsets:
         narrow, _ = joint_gradient_estimates(
             x, sigma, fibre, groups, preferred[:, subset], reference, FIBRE_PREFERRED, draws,
         )
         change = narrow - primary
         windows.append(row(
-            f"At least {threshold:.0%} of each selection",
+            name,
             f"{subset.sum()} cells · {fixed(narrow)} · ΔB = {change[0]:+.2f} ± {change[1:].std():.2f} Gyr",
         ))
     if alternative is not None:
@@ -2443,7 +2462,7 @@ def joint_spectral_gradient(sdss, gama):
         if (i + 1) % 25 == 0 or i == len(records) - 1:
             print(f"Projected {i + 1}/{len(records)} matched SDSS and GAMA spectra", flush=True)
 
-    rows, keep = joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference)
+    rows, keep = joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, edges=edges)
     counts, pixels, limits = [], [], []
     for i, (record, mask, (rest, _)) in enumerate(zip(records, masks, spectra, strict=True)):
         wave = rest[mask]
@@ -2755,13 +2774,15 @@ def write_legac_projections(handle, sample, original, *, references=LEGA_TRIALS,
 
 
 def legac_response_fit(handle, mode=0, calibration=0, *, coverage=.2, draws=1000,
-                        dispersion=False, covariate=None, injection=None, weights=None, clusters=None):
+                        dispersion=False, covariate=None, injection=None, weights=None, clusters=None, subset=None):
     """Fit the same trial spectra after changing one projection or one group-level control."""
     z, sigma = handle["z"][:], handle["sigma"][:]
     x = handle["shift"][:] if "visit_z" in handle else -np.log1p(z)
     ref, grid = handle["reference"][calibration], handle["trial_slopes"][:]
     data = handle["cells"][mode, calibration]
     use = (data[:, :, 0] != 0).mean(axis=0) >= coverage
+    if subset is not None:
+        use &= subset
     data = data[:, use, :]
     if injection is not None:
         data[:, :, 1] = data[:, :, 9 + len(grid) + injection]
@@ -2817,6 +2838,7 @@ def legac_projection_table(handle, sample, mode, draws=1000):
     coverage = handle["cells"][mode, 0, :, :, 0] != 0
     tests = [variant("Add log σ★", dispersion=True)]
     if mode == 0:
+        tests.extend(variant(name, subset=subset) for name, subset in gradient_band_tests(LEGA_EDGES, keep))
         tests.extend([
             variant(f"At least 50% coverage · {np.sum(coverage.mean(axis=0) >= .5)} cells", coverage=.5),
             variant("Add S/N", covariate=sn),
@@ -3188,7 +3210,7 @@ def control_report(handle, catalogue, calibration, draws=1000, *, randomized=Fal
         z, sigma, fibre, groups, selection, handle["cells"], reference, draws, alternative=CONTROL_ALTERNATIVE,
         sensitivity=(("Add log r S/N", sn), ("Add log fibre r flux", flux),
                      ("Add log S/N residual at fixed fibre flux", sn - slope * flux - intercept)),
-        flagged=flags,
+        flagged=flags, edges=handle["edges"][:],
     )
     objects = control_objects(handle, catalogue, keep)
     for item, obj in zip(catalogue, objects, strict=True):
@@ -3436,7 +3458,7 @@ def aaomega_gradient(sdss, output, draws=1000):
         )
         rows, keep = joint_gradient_rows(
             z, sigma, aperture, groups, selection, handle["cells"], reference, draws,
-            alternative=CONTROL_ALTERNATIVE, aperture_name="fibre radius / R₅₀",
+            alternative=CONTROL_ALTERNATIVE, aperture_name="fibre radius / R₅₀", edges=edges,
         )
         objects = control_objects(handle, catalogue, keep)
         revision = handle.attrs["revision"][:12]

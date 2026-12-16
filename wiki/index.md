@@ -38,6 +38,7 @@ Add `--sdss-random` to `--paper --sdss-control` to compare both selections, resa
 `--paper --legac-gradient` compares LEGA-C spectra matched on dispersion alone and on dispersion and S/N. The viewer includes the original 347 galaxies and an extended set using the same passive cuts.
 The repeat table fits the change in age per dex of S/N on the wavelengths shared by both observations of a galaxy. It links slit masks before resampling.
 The LEGA-C reference tests use the same 529 spectra for each reference. The recovery rows exchange the input and fitted populations at fixed redshifts.
+The wavelength checks omit shared cells around Hδ and Hγ, Hβ, the three together, or Fe4383 and Mg b. Each change uses the same continuum, emission fit and resampling draws.
 The JWST continuity fits give a second age estimate using all nested weights. Comparisons keep per-target gas velocities and the manifest of each original fit.
 The option `--control-populations` matches those spectra to FIREFLY by plate, MJD and fibre.
 The option `--control-repeats` keeps the repeat spectra apart from the primary observations.
