@@ -851,6 +851,78 @@ We set $\cfe$ and $\nfe$ to zero in the reference, or to $+0.15$ and $+0.30$\,de
 
 The numerical age response also depends on the interval over which we take the derivative. We test the reference from \citet{Cheng2025} with solar carbon and nitrogen ratios. For each galaxy we shift the centre of its reference burst by $\tu-\langle\tu\rangle$, keeping composition fixed. The resulting noiseless spectra have a unit input slope. With half-steps of 1, 0.5 and 0.25\,Gyr, the narrow fits recover 0.807, 1.037 and 1.139 respectively. The observed slopes are $0.562\pm0.188$, $0.715\pm0.241$ and $0.784\pm0.265$. At the original 1\,Gyr half-step, changing the input to a 4.5\,Gyr population of the second row of Table~\ref{tab:lpaired} reduces the recovered slope to 0.459. The inferred rate depends on both the adopted reference and the nonlinearity of the age response.
 
+\subsubsection{Extending the comparison to 529 galaxies}
+\label{sec:lexpand}
+
+% scripts/clock_report.py --paper --legac-gradient. legac-gradient-original.h5 and legac-gradient.h5.
+% Cheng et al. 2025 age_met_cat.dat, arXiv:2505.08858. Match by SPECT_ID, exclude all observations by OBJECT.
+We keep the original 347 spectra and the passive selection of Section~\ref{sec:legac}. For a measurement from spectra alone we can include galaxies without a photometric fit or full coverage of the original window. We take the highest signal-to-noise spectrum of each additional object and apply the same minimum broadening. This adds 182 galaxies, 146 at $z\ge0.8$. The 529 galaxies span $0.6027\le z\le0.9993$ with median redshift 0.748, median dispersion 205\,\kms\ and median signal-to-noise per pixel $S=17.1$.
+
+Within each quartile of dispersion we match the lower and upper redshift halves. We maximise $\sum_{ij} n_{ij}(x_i-x_j)^2$ over disjoint pairs, with $n_{ij}$ the number of shared complete 4\,\AA\ cells. This uses the redshifts and pixel masks before measuring spectral changes. For an odd count we add the middle galaxy to the pair with the largest gain in shared cell count times the sum of squared deviations from the group mean of $x$. We also repeat the matching after splitting each dispersion quartile into quartiles of $S$.
+
+We exclude all observations of the 529 objects from the catalogue of \citet{Cheng2025}. We take medians over repeated observations before taking the median of the 307 remaining galaxies with a dispersion. Their reference age is 3.044\,Gyr and $\feh=-0.100$\,dex. The 84 with magnesium measurements give $[\mathrm{Mg/Fe}]=+0.270$\,dex. We use this as the reference $\afe$ and initially take solar C and N relative to Fe. These are constant across redshift. The published single-population ages have an upper limit 2\,Gyr above the cosmic age at each galaxy's redshift. We transfer a single reference age. We do not transfer the individual limits.
+
+We fit the spectra at finite trial slopes using the same 1\,Gyr burst, masks, continuum and emission treatment as in Section~\ref{sec:ldiff}. We allow linear changes in $\feh$, $\afe$, $\cfe$, $\nfe$, dispersion and velocity. We fit $B$ at intervals of 1\,Gyr from $-16$ to $+18$\,Gyr for 347 galaxies and to $+22$\,Gyr for 529 galaxies. These grids keep the youngest edge positive. We use the fixed 15\,Gyr support and a common distance absorbed in the continuum. We keep cells present in at least 20 per cent of the sample. For the dispersion matches the original and extended measurements use 865\,622 and 1\,037\,371 pixels in 323 and 296 cells respectively. No cell is present in every spectrum.
+
+\begin{table*}
+\centering
+\caption{Finite gradients from LEGA-C spectra. The ratio uses the Planck prediction on the indicated groups. The wavelength limits are the extreme retained rest-frame pixels in \AA. The last two columns give the ratio when we add a continuous log dispersion term, or change the reference to $\cfe=+0.15$ and $\nfe=+0.30$ with the original grouping. We resample whole groups 1000 times at fixed reference.}
+\label{tab:largel}
+\small
+\begin{tabular}{rlrrrccccc}
+\hline
+$N$ & Match & Groups & Wavelengths & Cells/group & $B_{\rm ref}$ & $B$ (Gyr) & $B/B_{\rm ref}$ & With $\log\sig$ & Enhanced C, N\\
+\hline
+347 & $\sig$ & 172 & 3636--5068 & 148--268 & 9.34 & $6.92\pm1.47$ & $0.741\pm0.157$ & $0.752\pm0.152$ & $0.657\pm0.157$\\
+347 & $\sig,S$ & 171 & 3608--5144 & 146--292 & 9.31 & $9.93\pm1.67$ & $1.066\pm0.180$ & $1.131\pm0.174$ & $1.006\pm0.177$\\
+529 & $\sig$ & 263 & 3604--4920 & 66--234 & 9.18 & $8.92\pm1.13$ & $0.972\pm0.123$ & $1.002\pm0.121$ & $0.879\pm0.123$\\
+529 & $\sig,S$ & 260 & 3604--5084 & 71--277 & 9.17 & $12.37\pm1.40$ & $1.349\pm0.152$ & $1.443\pm0.145$ & $1.252\pm0.156$\\
+\hline
+\end{tabular}
+\end{table*}
+
+For the 529 dispersion matches the mean fitted age spans 2.02--3.99\,Gyr. Even the older edge lies below $\tu$ for every galaxy. The fitted mean $\feh$ spans $-0.142$ to $-0.054$ and $\afe$ spans $+0.260$ to $+0.279$\,dex. These imply $\zh=+0.067$ to $+0.141$\,dex. The 311 measurements on the same exposures by \citet{Cheng2025} have median $\feh=-0.034$\,dex and the 104 magnesium measurements have median $[\mathrm{Mg/Fe}]=+0.256$\,dex. The fitted trends describe changes about the external reference and supply no individual abundance estimates.
+
+The three input histories give $B=9.18$, 8.76 and 9.53\,Gyr on these groups. We recover 9.05, 8.63 and 9.38\,Gyr from noiseless spectra at the same composition. The observed gradient falls by $1.76\pm0.16$\,Gyr if we replace finite changes by a derivative. Requiring 50 per cent coverage leaves 158 cells and changes $B$ by $+0.50\pm0.42$\,Gyr. The reference population matters more. The enhanced C and N reference lowers $B$ by $0.85\pm0.20$\,Gyr. The 4.5\,Gyr reference of Table~\ref{tab:lpaired} gives $14.69\pm2.16$\,Gyr. In a separate test we use this older population to generate the input spectra but keep the 3.044\,Gyr reference in the fit. We then recover only 5.34 of the input 9.18\,Gyr. Recovery at the assumed population does not establish an absolute calibration.
+
+\subsubsection{What changes when signal-to-noise is held fixed?}
+\label{sec:lsn}
+
+The signal-to-noise matches in Table~\ref{tab:largel} change both the pairs and the wavelengths. To separate these effects we return to the 263 dispersion groups and hold every fitted pixel fixed. We add a coefficient of $S$ at each wavelength in equation~(\ref{eq:diffspec}). This alone changes $B/B_{\rm ref}$ from $0.972\pm0.123$ to $1.337\pm0.161$, a paired increase of $0.366\pm0.112$. Matching on $S$ gives a similar result. A change of retained wavelengths is therefore unnecessary for this shift.
+
+We test whether the shift follows the apparent flux of the galaxy or the variation of $S$ at a given flux. We take the 3\,arcsec aperture fluxes from \citet{Laigle2016}. For 2310 other primary LEGA-C spectra with zero spectral flag, positive $S$ and positive $i^+$ flux, we fit
+\begin{equation}
+ \log_{10}S = 0.2874 + 0.9838\log_{10}(F_{i^+}/\mu{\rm Jy})+\epsilon.
+\end{equation}
+These spectra represent 2095 distinct objects outside the 529. Within the test sample the correlation of the two logarithms is 0.898. Their gradients against $\tu$ within the dispersion groups are $0.292\pm0.015$ and $0.282\pm0.014$\,dex per Gyr. The corresponding gradient in $\epsilon$ is $0.014\pm0.009$. As a separate measure of observing conditions, we average $\epsilon$ over the other primary spectra on the same slit mask. Each of the 32 masks has at least 23 such spectra.
+
+\begin{table*}
+\centering
+\caption{Changing a single term in the spectral regression on the same LEGA-C dispersion groups. Fluxes and signal-to-noise enter as base-ten logarithms. $B$ and paired differences from the first row are in Gyr. The last column uses noiseless spectra with an input of 9.18\,Gyr on the extended sample. The 347 galaxies are a subset of the 529.}
+\label{tab:lsn}
+\small
+\begin{tabular}{lccccc}
+\hline
+ & \multicolumn{2}{c}{347 galaxies} & \multicolumn{3}{c}{529 galaxies}\\
+Extra term & $B$ & $\Delta B$ & $B$ & $\Delta B$ & Recovered\\
+\hline
+None & $6.92\pm1.47$ & --- & $8.92\pm1.13$ & --- & 9.05\\
+Signal-to-noise & $9.21\pm1.77$ & $+2.29\pm1.02$ & $12.80\pm1.57$ & $+3.87\pm1.18$ & 9.08\\
+$i^+$ flux & $8.76\pm1.88$ & $+1.84\pm1.10$ & $12.89\pm1.47$ & $+3.97\pm1.13$ & 9.09\\
+$z^{++}$ flux & $7.80\pm1.70$ & $+0.88\pm0.73$ & $11.07\pm1.33$ & $+2.15\pm0.82$ & 9.07\\
+$K_s$ flux & $6.75\pm1.68$ & $-0.17\pm0.58$ & $9.30\pm1.31$ & $+0.38\pm0.68$ & 9.06\\
+$\epsilon$ & $6.66\pm1.55$ & $-0.26\pm0.36$ & $8.96\pm1.16$ & $+0.04\pm0.25$ & 9.05\\
+Mean $\epsilon$ on other slits & $6.92\pm1.50$ & $-0.01\pm0.17$ & $9.09\pm1.14$ & $+0.17\pm0.14$ & 9.05\\
+\hline
+\end{tabular}
+\end{table*}
+
+In the extended sample the difference between the $i^+$ and $S$ controls is $+0.10\pm0.87$\,Gyr. Replacing $\log_{10} S$ with $\epsilon$ lowers $B$ by $3.83\pm1.14$\,Gyr. Giving each spectrum an additional weight proportional to $S^2$ also raises $B$, by $3.50\pm1.10$\,Gyr. None of these choices improves the sampling precision. In the noiseless test, all the changes in Table~\ref{tab:lsn} are below 0.05\,Gyr.
+
+We repeat the test with ages from \citet{Cheng2025}. With an intercept and log dispersion term, the 311 matched ages give $C=1.181\pm0.135$. Adding log $S$ gives $1.797\pm0.166$, a paired increase of $0.616\pm0.126$ over 2000 galaxy resamples. Adding log $i^+$ flux instead gives $1.670\pm0.162$. We then compare the coefficient of log $S$ at fixed $x$ and log dispersion to that from repeated measurements at fixed galaxy. In the full published catalogue 61 galaxies have two observations each, of which 40 also occur in the 311 matches. We regress their age differences on their differences in log $S$ through the origin. We resample the union of 332 galaxy identifiers 10\,000 times, keeping all measurements of a common object together. The coefficient is $-2.96\pm0.53$\,Gyr per dex between galaxies and $-0.25\pm0.60$\,Gyr per dex within galaxies. The difference is $-2.71\pm0.80$\,Gyr per dex. Using only the 40 overlapping objects for the repeat measurement gives $-0.32\pm0.61$\,Gyr per dex.
+
+The larger gradient at fixed $S$ therefore follows a change in the brightness distribution of the comparison galaxies. Neither repeat measurements nor the independent slit-mask estimate support interpreting the full change as a noise bias. We retain the dispersion groups without an $S$ constraint for the primary comparison.
+
 \subsection{A nonlinear response at the JWST redshifts}
 \label{sec:jnresponse}
 
