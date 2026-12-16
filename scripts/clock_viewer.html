@@ -452,14 +452,18 @@ function addLegacSamples(control) {
 
 function addControlSample(control, visits=false) {
   if (control.visits) addControlSample(control.visits, true);
+  if (control.random) addControlSample(control.random);
+  const random = control.title==="Random SDSS selection";
   const native = control.title==="GAMA AAOmega spectra";
-  const key = native ? "aaomega-" : visits ? "visit-" : "control-";
+  const key = native ? "aaomega-" : random ? "random-" : visits ? "visit-" : "control-";
   const element = id=>$(key+id);
   const flagged = p=>native ? p.sn<3 || Math.abs(p.velocity)>300 : visits ? Math.abs(p.dz)>.0005 : p.fibre>1;
   const flagLabel = native ? "S/N below 3 or |V★| above 300 km/s" : visits ? "|Δz| above 0.0005" : "Fibre ratio above 1";
   const records = [...control.objects].sort((a,b)=>a.group-b.group || a.z-b.z);
   const total = records.length.toLocaleString("en");
-  const heading = native ?
+  const heading = random ?
+    "<h3>Random SDSS selection</h3><p>The sample keeps the same count in every redshift interval. "+
+    "The draw uses the imaging ID and seed 20261216.</p>" : native ?
     "<h2>GAMA AAOmega spectra</h2><p>The clock uses "+total+" galaxies observed through 2″ fibres. "+
     "The age plot above uses the GAMA selection observed by SDSS.</p>" : visits ?
     "<h3>Repeat visits at fixed redshift</h3><p>Each group contains observations of one galaxy. "+

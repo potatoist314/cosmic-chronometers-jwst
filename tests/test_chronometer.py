@@ -372,6 +372,22 @@ def test_repeat_observations_keep_distinct_intercepts_under_plate_resampling():
     np.testing.assert_allclose(nonlinear_spectral_gradient(x, finite, grid, **options)[:, 0], expected, atol=1e-12)
 
 
+def test_overlapping_samples_resample_the_same_connected_components():
+    # The catalogues share components 3, 4 and 5, and have different private ones.
+    draws = np.random.default_rng(8).integers(8, size=(20, 8))
+    for ids in [np.arange(6), np.arange(3, 8)]:
+        slopes = np.linspace(-1., 1., 8)
+        x = np.tile([-1., 1.], len(ids))
+        cluster = np.repeat(ids, 2)
+        col = np.ones((len(x), 4))
+        data = np.stack([col, col * (x * slopes[cluster])[:, None], col, col * np.arange(4),
+                         col * (-2 * x[:, None]), col * (2 * x[:, None])], axis=-1)
+        answer = nonlinear_spectral_gradient(x, data, [-2., 2.], groups=cluster, clusters=cluster,
+                                             cluster_count=8, draws=20, seed=8)
+        expected = [slopes[ids].mean()] + [slopes[row[np.isin(row, ids)]].mean() for row in draws]
+        np.testing.assert_allclose(answer[:, 0], expected, atol=1e-12)
+
+
 def test_curved_time_has_unit_slope_on_the_actual_groups():
     from astropy.cosmology import Flatw0waCDM, Planck18
 

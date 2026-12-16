@@ -31,6 +31,7 @@ Including the GAMA `sdssphot` arm in the paper view shows separate and joint slo
 The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
 The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) excludes every imaging ID from the previous SDSS selections and the GAMA matches.
 `--random-control` uses the same pool and count per redshift bin. It ranks each unique imaging ID by a seeded hash in place of signal-to-noise.
+Add `--sdss-random` to `--paper --sdss-control` to compare both selections, resampling groups linked by shared galaxies together.
 `scripts/download_gama_dr4.py --control` retrieves native AAOmega spectra with the same dispersion and redshift limits as the independent SDSS sample.
 `clock_report.py --paper --aaomega` fits the native GAMA gradient with a change of continuum at the spectrograph join and keeps the two GAMA selections separate.
 `--paper --legac-gradient` compares LEGA-C spectra matched on dispersion alone and on dispersion and S/N. The viewer includes the original 347 galaxies and an extended set using the same passive cuts.

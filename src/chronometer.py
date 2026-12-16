@@ -670,7 +670,7 @@ def differential_spectral_gradient(
 
 def nonlinear_spectral_gradient(
     coordinate, spectra, trial_slopes, *, dispersion=None, aperture=None, groups=None,
-    nuisance_bounds=None, draws=0, seed=20261213, clusters=None
+    nuisance_bounds=None, draws=0, seed=20261213, clusters=None, cluster_count=None
 ) -> np.ndarray:
     """Fit the burst-age gradient from spectra at trial slopes, profiling nuisance trends.
 
@@ -682,6 +682,8 @@ def nonlinear_spectral_gradient(
     Optional nuisance_bounds gives lower and upper limits on these slopes,
     in derivative order, excluding age. The trial grid bounds the age slope.
     Clusters and slope order are as in differential_spectral_gradient.
+    To resample two overlapping catalogues together, number their joint
+    clusters from zero and pass the same cluster_count and seed to both.
     """
     from scipy.linalg import lstsq
     from scipy.optimize import lsq_linear
@@ -689,7 +691,8 @@ def nonlinear_spectral_gradient(
     data = np.asarray(spectra, dtype=float)
     grid = np.asarray(trial_slopes, dtype=float)
     n_deriv = data.shape[2] - 2 - len(grid)
-    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture, clusters)
+    trends = _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture, clusters,
+                              cluster_count)
     out = []
     for block in trends:
         for v in block:
@@ -736,7 +739,8 @@ def nonlinear_spectral_gradient(
     return np.stack(out)
 
 
-def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture=None, clusters=None):
+def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed, aperture=None, clusters=None,
+                     cluster_count=None):
     """Yield projected changes in wavelength cells, one block of resamples at a time."""
     x = np.asarray(coordinate, dtype=float)
     x = (x - x.mean())[:, None]
@@ -809,9 +813,11 @@ def _spectral_trends(coordinate, data, n_deriv, dispersion, groups, draws, seed,
     products = products.reshape(n, -1)
     counts = np.ones((1 + draws, n))
     if draws:
-        indices = np.random.default_rng(seed).integers(n, size=(draws, n))
+        size = n if cluster_count is None else cluster_count
+        indices = np.random.default_rng(seed).integers(size, size=(draws, size))
         for i, sample in enumerate(indices, start=1):
-            counts[i] = np.bincount(sample, minlength=n)
+            multiplicity = np.bincount(sample, minlength=size)
+            counts[i] = multiplicity if cluster_count is None else multiplicity[labels]
 
     for start in range(0, len(counts), 64):
         block = (counts[start:start + 64] @ products).reshape(-1, *shape)

@@ -45,6 +45,12 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--legac-gradient"])
     report.main()
     assert calls[-1][10]
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control", "--sdss-random"])
+    report.main()
+    assert calls[-1][11]
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-random"])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--legac-gradient", str(first)])
     with pytest.raises(SystemExit):
         report.main()
@@ -143,6 +149,18 @@ def test_matched_catalogue_keeps_only_complete_groups(monkeypatch):
     assert "11 valid matches · 10 in 5 complete groups" in rows[0]["value"]
     assert "C = 1.000 ± 0.000" in rows[1]["value"]
     assert "C = 0.500 ± 0.000" in rows[2]["value"]
+
+
+def test_brightness_calibration_excludes_both_control_samples():
+    slope, intercept = report.sdss_brightness_calibration()
+    np.testing.assert_allclose([slope, intercept], [.428814, .689472], atol=.000001)
+    old = {r["bestObjID"] for name in ("targets_sigma250.csv", "targets_sigma250_new.csv")
+           for r in report.table(sdss.RAW / name)}
+    samples = [{r["bestObjID"] for r in report.table(sdss.RAW / name)}
+               for name in ("control.csv", "control_random.csv")]
+    assert len(old) == 501 and not old.intersection(samples[0] | samples[1])
+    assert len(samples[0]) == len(samples[1]) == 5259
+    assert len(samples[0] & samples[1]) == 2318
 
 
 def test_control_visits_use_the_same_galaxy_and_link_plates():

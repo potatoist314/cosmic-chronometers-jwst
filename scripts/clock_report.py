@@ -6,6 +6,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-random
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --legac-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
@@ -2299,21 +2300,22 @@ def calibration_mixture(gradients, counts):
     return probabilities @ samples[:, 0], np.sqrt(within + between), np.sqrt(between)
 
 
-def joint_gradient_estimates(x, sigma, fibre, groups, projected, reference, fraction, draws, *, controls=False):
+def joint_gradient_estimates(x, sigma, fibre, groups, projected, reference, fraction, draws, *, controls=False,
+                             extra=None, clusters=None, cluster_count=None):
     limits = joint_gradient_bounds(x, sigma, reference, fraction)
     if fraction == 0.:
         # At zero recent mass no linear trend is nonnegative on both sides of the pivot.
         projected = np.delete(projected, 9, axis=2)
     slopes = nonlinear_spectral_gradient(
         x, projected, JOINT_SLOPES, groups=groups, draws=draws, seed=SEED,
-        dispersion=sigma if controls else None, aperture=fibre if controls else None,
-        nuisance_bounds=limits,
+        dispersion=sigma if controls else None, aperture=fibre if controls else extra,
+        nuisance_bounds=limits, clusters=clusters, cluster_count=cluster_count,
     )
     return mixture_age_gradient(slopes, reference[0], fraction), slopes[0]
 
 
 def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, draws=1000, *, alternative=None,
-                        aperture_name="fibre ratio"):
+                        aperture_name="fibre ratio", sensitivity=()):
     """Measure a finite age change on each matched set without using a predicted age slope."""
     x = -np.log1p(z)
     coverage = cells[0, :, :, 0] != 0
@@ -2344,6 +2346,12 @@ def joint_gradient_rows(z, sigma, fibre, groups, selection, cells, reference, dr
     # Hold the continuum projection fixed and tighten the wavelength requirement in the slope only.
     windows = []
     preferred = cells[np.flatnonzero(FIBRE_FRACTIONS == FIBRE_PREFERRED)[0]]
+    for name, values in sensitivity:
+        adjusted, _ = joint_gradient_estimates(
+            x, sigma, fibre, groups, preferred[:, keep], reference, FIBRE_PREFERRED, draws, extra=values,
+        )
+        change = adjusted - primary
+        windows.append(row(name, f"{fixed(adjusted)} · ΔB = {change[0]:+.2f} ± {change[1:].std():.2f} Gyr"))
     for threshold in (.5, .8):
         subset = support >= threshold
         narrow, _ = joint_gradient_estimates(
@@ -3023,18 +3031,24 @@ def control_objects(handle, catalogue, keep):
     return objects
 
 
-def control_report(handle, catalogue, calibration, draws=1000):
+def control_report(handle, catalogue, calibration, draws=1000, *, randomized=False):
     """Read the precomputed model changes a fraction at a time."""
     z, sigma, fibre, selection, groups = control_groups(catalogue)
     reference, _, contributors = calibration
+    slope, intercept = sdss_brightness_calibration()
+    sn, flux = (np.log10([float(r[k]) for r in catalogue]) for k in ("snMedian_r", "fiberFlux_r"))
     rows, keep = joint_gradient_rows(
         z, sigma, fibre, groups, selection, handle["cells"], reference, draws, alternative=CONTROL_ALTERNATIVE,
+        sensitivity=(("Add log r S/N", sn), ("Add log fibre r flux", flux),
+                     ("Add log S/N residual at fixed fibre flux", sn - slope * flux - intercept)),
     )
     objects = control_objects(handle, catalogue, keep)
     meta = [
         row("Selection", f"{len(z):,} DR17 galaxies · z {span(z, 5)} · median r S/N {np.median([p['sn'] for p in objects]):.1f} per pixel"),
         row("Cuts", "Same quality, quiescence and WISE cuts as the 501 · σ★ 250–420 km/s · 0.05 ≤ z < 0.30"),
-        row("Independence", "Exclude prior SDSS and GAMA imaging IDs · up to 250 remaining per Δz = 0.01 by r S/N"),
+        row("Selection order", "Exclude prior SDSS and GAMA imaging IDs · up to 250 remaining per Δz = 0.01 by " +
+            ("seeded hash of imaging ID" if randomized else "r S/N")),
+        row("log₁₀ S/N calibration", f"Original 501 galaxies · {intercept:.4f} + {slope:.4f} log₁₀ fibre r flux in nanomaggies"),
         row("Matching", "Opposite redshift ranks within σ★ quartiles and then r fibre / model quartiles"),
         row("Spectrum", f"{min(p['low'] for p in objects):.1f}–{max(p['high'] for p in objects):.1f} Å rest · "
             f"{sum(p['pixels'] for p in objects):,} pixels · {span([p['cells'] for p in objects], 0)} matched cells per galaxy"),
@@ -3051,8 +3065,10 @@ def control_report(handle, catalogue, calibration, draws=1000):
         row("Unusual behaviour", f"{sum(fibre > 1)} fibre ratios above 1 · {sum(p['limited'] for p in objects):,} retained pixels at the library resolution limit"),
         row("Projection revision", handle.attrs["revision"][:12]),
     ]
-    return {"title": "Independent SDSS spectra", "rows": rows + meta + control_catalogue_rows(catalogue, z, groups, draws),
-            "objects": objects}
+    if randomized:
+        return {"title": "Random SDSS selection", "rows": rows + meta, "objects": objects}
+    return {"title": "Independent SDSS spectra",
+            "rows": rows + meta + control_catalogue_rows(catalogue, z, groups, draws), "objects": objects}
 
 
 # The independent SDSS repeat test uses a separate intercept per galaxy.
@@ -3179,7 +3195,50 @@ def visit_result(handle, catalogue, repeats, draws=1000):
     return {"rows": rows + visit_catalogue_rows(catalogue, repeats), "objects": objects}
 
 
-def independent_sdss_gradient(sdss, output, visits=False):
+def sdss_brightness_calibration():
+    """Predict log r S/N using the original galaxies, outside both DR17 selections."""
+    from scripts.download_sdss_dr17 import RAW
+
+    old = sorted(table(RAW / "targets_sigma250.csv") + table(RAW / "targets_sigma250_new.csv"), key=control_target)
+    imaging = {r["target"]: r for r in table(ROOT / "results/chronometer-results/SDSS-apertures.csv")}
+    flux = [float(imaging[control_target(r)]["fiberFlux_r"]) for r in old]
+    sn = [float(r["snMedian_r"]) for r in old]
+    return np.polyfit(np.log10(flux), np.log10(sn), 1)
+
+
+def selection_difference(catalogues, handles, reference, draws=1000):
+    """Link both complete wavelength groups whenever a galaxy occurs in both SDSS selections."""
+    sample = [control_groups(cat) for cat in catalogues]
+    counts = [len(cat) for cat in catalogues]
+    links = [[p["bestObjID"] for p in cat] for cat in catalogues]
+    group = np.concatenate([sample[0][-1], sample[1][-1] + 1 + max(sample[0][-1])])
+    linked = connected_plates(group, links[0] + links[1])
+    n = len(np.unique(linked))
+    clusters = np.split(linked, counts[:1])
+    support = [(handle["cells"][0, :, :, 0] != 0).mean(axis=0) >= .2 for handle in handles]
+    shared = support[0] & support[1]
+    index = list(FIBRE_FRACTIONS).index(FIBRE_PREFERRED)
+    slopes, ratios = [], []
+    for (z, sigma, aperture, _, groups), handle, cluster in zip(sample, handles, clusters, strict=True):
+        x = -np.log1p(z)
+        prediction = within_group_gradient(x, Planck18.age(z).value[:, None], groups)[0, 0]
+        beta, _ = joint_gradient_estimates(
+            x, sigma, aperture, groups, handle["cells"][index][:, shared], reference, FIBRE_PREFERRED, draws,
+            clusters=cluster, cluster_count=n,
+        )
+        slopes.append(beta)
+        ratios.append(beta / prediction)
+    db, dr = slopes[1] - slopes[0], ratios[1] - ratios[0]
+    return [
+        row("Overlap", f"{len(set(links[0]) & set(links[1])):,} shared imaging IDs · {n:,} connected sets of groups"),
+        row("Selection contrast", f"{draws:,} joint draws · {shared.sum()} cells above the coverage threshold in both "
+            f"selections · recent fraction {FIBRE_PREFERRED:.3%} at the pivot"),
+        row("Random minus high S/N", f"ΔB = {db[0]:+.2f} ± {db[1:].std():.2f} Gyr · "
+            f"Δ(B / prediction) = {dr[0]:+.3f} ± {dr[1:].std():.3f}"),
+    ]
+
+
+def independent_sdss_gradient(sdss, output, visits=False, randomized=False):
     from scripts.download_sdss_dr17 import RAW
 
     train, _ = repeat_primaries(sdss)
@@ -3192,6 +3251,15 @@ def independent_sdss_gradient(sdss, output, visits=False):
     with h5py.File(output / "sdss-control.h5", "a") as handle:
         write_control_projections(handle, catalogue, paths, calibration, train, edges, groups, -np.log1p(z))
         result = control_report(handle, catalogue, calibration)
+        if randomized:
+            other = sorted(table(RAW / "control_random.csv"), key=control_target)
+            files = [RAW / "control" / f"spec-{control_target(r)}.fits" for r in other]
+            z2, _, _, _, groups2 = control_groups(other)
+            with h5py.File(output / "sdss-random.h5", "a") as second:
+                write_control_projections(second, other, files, calibration, train, edges, groups2, -np.log1p(z2))
+                random = control_report(second, other, calibration, randomized=True)
+                random["rows"][:0] = selection_difference([catalogue, other], [handle, second], calibration[0])
+                result["random"] = random
     if visits:
         repeats = table(RAW / "control_repeats.csv")
         visits, paths, group, offset = control_visits(catalogue, repeats)
@@ -3244,7 +3312,7 @@ def aaomega_gradient(sdss, output, draws=1000):
 
 
 def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False, joint_gradient=False,
-          sdss_control=False, sdss_visits=False, aaomega=False, legac_gradient=False):
+          sdss_control=False, sdss_visits=False, aaomega=False, legac_gradient=False, sdss_random=False):
     series = []
     spectra = {}
     gradient_inputs = {}
@@ -3301,7 +3369,7 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
             settings.append({"title": "SDSS and GAMA with the same photometry", "rows": rows})
     if sdss_control:
         records, settings = joint["age15_nad"]
-        settings.append(independent_sdss_gradient(records, output, sdss_visits))
+        settings.append(independent_sdss_gradient(records, output, sdss_visits, sdss_random))
     if aaomega:
         gama_settings.append(aaomega_gradient(joint["age15_nad"][0], output))
     if joint_gradient:
@@ -3352,6 +3420,8 @@ def main():
                         help="Measure the clock in native GAMA DR4 AAOmega spectra with --paper")
     parser.add_argument("--legac-gradient", action="store_true",
                         help="Compare matched LEGA-C spectra on the original and extended samples with --paper")
+    parser.add_argument("--sdss-random", action="store_true",
+                        help="Compare random and high signal-to-noise selections with --sdss-control")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_intermixed_args()
     if args.sdss_gradient and not args.paper:
@@ -3364,6 +3434,8 @@ def main():
         parser.error("--aaomega requires --paper")
     if args.legac_gradient and not args.paper:
         parser.error("--legac-gradient requires --paper")
+    if args.sdss_random and not args.sdss_control:
+        parser.error("--sdss-random requires --sdss-control")
     if args.joint_gradient and not (args.paper and args.runs):
         parser.error("--joint-gradient needs --paper and the GAMA sdssphot fits")
     if args.paper and args.sample:
@@ -3380,7 +3452,7 @@ def main():
         output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
     build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None,
           args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits, args.aaomega,
-          args.legac_gradient)
+          args.legac_gradient, args.sdss_random)
 
 
 if __name__ == "__main__":

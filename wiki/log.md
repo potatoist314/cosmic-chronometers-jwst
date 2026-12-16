@@ -1943,3 +1943,4 @@
 - LEGA-C spectral comparisons retain the original galaxy IDs. Each sample has separate wavelength matches by dispersion and by dispersion with signal-to-noise, plus tests of apparent flux and residual signal-to-noise.
 - JWST continuity fits show both saved-draw and fully weighted estimates. The GAMA four-way comparison uses each earlier fit at identical inputs once per arm.
 - The SDSS comparison of signal-to-noise selection against random selection holds the quality cuts, parent sample and redshift counts fixed.
+- The spectral comparison resamples connected groups of shared imaging IDs jointly. Each sample has three separate checks of the dependence on fibre flux and signal-to-noise.

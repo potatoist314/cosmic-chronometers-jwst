@@ -51,7 +51,11 @@ are saved in `sdss-control.h5` in the viewer directory. Keep the single
 gradient of the 5,259 spectra separate from the catalogue ages of their
 FIREFLY matches and the 501 previously fitted galaxies.
 Add `--sdss-visits` after `python3 scripts/download_sdss_dr17.py --control-repeats`
-for the same-galaxy test. Use `--paper --aaomega` after
+for the same-galaxy test. Add `--sdss-random` after
+`python3 scripts/download_sdss_dr17.py --random-control` to compare the
+same redshift counts with random selection. Link groups by overlapping
+imaging IDs when reporting the uncertainty of that difference.
+Use `--paper --aaomega` after
 `python3 scripts/download_gama_dr4.py --control` for the native GAMA spectra.
 The GAMA Hunt selection uses SDSS spectra. Keep the instruments separate.
 Use `--paper --legac-gradient` to compare the original 347 LEGA-C galaxies
