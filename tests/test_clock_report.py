@@ -549,6 +549,43 @@ def test_matched_slope_and_comparison_use_group_intercepts(tmp_path):
     assert report.compare(matched, partial)["matched"] == [second, first]
 
 
+def test_stronger_sampler_groups_verify_individual_velocities(monkeypatch):
+    def cell(name, velocity, num):
+        return None, dict(arm="base_1500_a", priors={}, seed=1, target=name,
+                          settings=dict(data_source="jwst_ito2026", stellar_redshifts={name: 2.1},
+                                        gas_kinematics={name: velocity}, sampler={"num_live": num})), "rev"
+
+    setups = [cell("A", -25., 1500), cell("B", 80., 1500)]
+    monkeypatch.setattr(report, "revised_jwst", lambda folder, targets: setups)
+    combined = list(report.strong_jwst_cells({"base_1500_a": setups}))
+    assert combined == [("base_1500_a", "jwst-fixed-clock", setups)]
+    with pytest.raises(ValueError, match="gas_kinematics"):
+        list(report.strong_jwst_cells({"base_1500_a": [setups[0], cell("B", 90., 1500)]}))
+    with pytest.raises(ValueError, match="Mixed settings"):
+        list(report.strong_jwst_cells({"base_1500_a": [setups[0], cell("B", 80., 500)]}))
+
+
+def test_galex_histories_combine_only_identical_repeat_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    for parent in ("galex", "recent-galex"):
+        (tmp_path / parent).mkdir()
+        np.savez(tmp_path / parent / "A.npz", flux=[1., 3.])
+
+    def group(arm, names):
+        return [(None, dict(arm=arm, target=k, seed=10, priors={},
+                            settings=dict(mock_data=("galex/" if arm=="galex" else "recent-galex/") + k + ".npz")),
+                 "rev") for k in names]
+
+    data = {1: group("galex", ["A", "C"]), 2: group("recent_galex", ["A", "B"]),
+            3: group("continuity_galex", ["B"])}
+    report.complete_galex_comparison(data)
+    assert [c["target"] for _, c, _ in data[3]] == ["B", "A"]
+    data[3] = group("continuity_galex", ["B"])
+    np.savez(tmp_path / "galex" / "A.npz", flux=[1., 2.])
+    with pytest.raises(ValueError, match="Different GALEX"):
+        report.complete_galex_comparison(data)
+
+
 def test_revised_jwst_uses_gas_measurements_only_on_matched_targets(tmp_path, monkeypatch):
     def completed(path):
         part = path.parent.parent.name
@@ -714,6 +751,7 @@ def test_weighted_history_uses_all_draws_and_analytic_delayed_times(monkeypatch)
     weights = np.array([.2, .8])
     basis, q = report.history_quantiles(edges, None, {"logsfr_ratios": np.array([[0], [1]])}, weights)
     assert "Nested" in basis
+    np.testing.assert_allclose(q["nested_age"], [.5, .875, 1.3])
     np.testing.assert_allclose(q["t50"], [.5, .875, 1.3])
     np.testing.assert_allclose(q["d60"], .6)
     samples = {"tau_gyr": np.array([.4]), "onset_gyr": np.array([1.])}

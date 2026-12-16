@@ -540,11 +540,14 @@ def history_quantiles(edges, fractions, samples=None, weights=None):
             return np.percentile(values, [16, 50, 84])
         return np.array([weighted_quantile(values, weights, q) for q in (.16, .5, .84)])
 
-    return basis, {
+    result = {
         "t50": interval(times[.5]),
         "d60": interval(times[.2] - times[.8]),
         "d80": interval(times[.1] - times[.9]),
     }
+    if samples is not None and "logsfr_ratios" in samples:
+        result["nested_age"] = interval(fractions @ ((edges[:-1] + edges[1:]) / 2.))
+    return basis, result
 
 
 def posterior(path, mask, config, edges, fractions):
@@ -608,6 +611,7 @@ def posterior(path, mask, config, edges, fractions):
         # Use all weights for the JWST comparisons to published formation times.
         source = samples if config.get("data_source") == "jwst_ito2026" else None
         data["history_basis"], data["history"] = history_quantiles(edges, fractions, source, weights)
+        data["nested_age"] = data["history"].pop("nested_age", None)
     return med, data
 
 
@@ -700,6 +704,8 @@ def read_fit(manifest, cell, revision, output):
             **measured,
         )
         point["flags"] = flags(point, diagnostics["passed"], meta["delta"], meta["tol"])
+        if meta.get("nested_age") is not None:
+            point["nested_age"] = meta["nested_age"][1]
         extras = [
             row("Arm", cell["arm"]),
             row("Fitted bands", ", ".join(b["name"] for b in point["bands"] if b["used"])),
@@ -711,6 +717,8 @@ def read_fit(manifest, cell, revision, output):
             row("Resolution", meta["resolution"]),
             row("SFH edges (Gyr)", ", ".join(f"{x:.5g}" for x in edges)),
             row("Formation times", meta["history_basis"]),
+            *([row("Mass-weighted age · all nested weights (Gyr)", "{1:.3f} [{0:.3f}, {2:.3f}]".format(
+                *meta["nested_age"]))] if "nested_age" in point else []),
             *(row(HISTORY[key], f"{mid:.3f} [{lo:.3f}, {hi:.3f}]")
               for key, (lo, mid, hi) in meta["history"].items()),
             row("Mass above Planck18 age", f"{over:.1%}"),
@@ -1446,6 +1454,12 @@ def describe(records, stats, sample):
                 r.point["wavelength_group"] = r.meta["pair"]
         within = grouped_clock(points) if matched else []
         labels = [p["wavelength_group"] for p in points] if within else None
+        if all("nested_age" in p for p in points):
+            alternate = clock(z, [p["nested_age"] for p in points], [p["universe"] for p in points], include_curve=False)
+            if alternate["se"] is not None:
+                within.append(row("Full nested weights",
+                                  f"C = {alternate['slope']:.3f} ± {alternate['se']:.3f} · "
+                                  f"B = {alternate['b']:.3f} ± {alternate['bse']:.3f} Gyr"))
         group(
             "Clock",
             row("C = dT/dtᵁ", estimate("slope", "se")),
@@ -1825,6 +1839,53 @@ def original_legac(targets):
     return cells
 
 
+def complete_galex_comparison(groups):
+    """Fill the 22-object comparison with the six identical inputs previously fitted in the larger run."""
+    arms = {group[0][1]["arm"]: group for group in groups.values()}
+    if not {"galex", "continuity_galex", "recent_galex"} <= arms.keys():
+        return
+    combined = arms["continuity_galex"]
+    wanted = {c["target"] for _, c, _ in arms["recent_galex"]}
+    present = {c["target"] for _, c, _ in combined}
+    template = combined[0][1]
+    for entry in arms["galex"]:
+        cell = entry[1]
+        if cell["target"] not in wanted - present:
+            continue
+        old = ROOT / cell["settings"]["mock_data"]
+        new = ROOT / Path(template["settings"]["mock_data"]).parent / old.name
+        with np.load(old) as a, np.load(new) as b:
+            if set(a) != set(b) or any(not np.array_equal(a[k], b[k], equal_nan=True) for k in a):
+                raise ValueError(f"Different GALEX comparison inputs for {cell['target']}")
+        matched = dict(cell, arm=template["arm"], settings=dict(cell["settings"], mock_data=str(new.relative_to(ROOT))))
+        if setting_key(matched) != setting_key(template):
+            raise ValueError(f"Different continuity fit for {cell['target']}")
+        combined.append(entry)
+    if len(combined) != len(wanted) or {c["target"] for _, c, _ in combined} != wanted:
+        raise ValueError("Incomplete four-way GALEX comparison")
+
+
+def strong_jwst_cells(groups):
+    """Check each target against the kinematics of its original fit before combining runs."""
+    folder = ROOT / "results/jwst-fixed-clock"
+    original = {c["target"] for _, c, _ in groups["base_1500_a"]}
+    baseline = revised_jwst(folder, original)
+    kinematics = {c["target"]: c["settings"] for _, c, _ in baseline}
+    for arm, group in groups.items():
+        setups = set()
+        for _, cell, _ in group:
+            target = cell["target"]
+            settings = dict(cell["settings"])
+            for key in ("stellar_redshifts", "gas_kinematics"):
+                value = (settings.pop(key, None) or {}).get(target)
+                if value != (kinematics[target].get(key) or {}).get(target):
+                    raise ValueError(f"Different {key} for {target}")
+            setups.add(setting_key(dict(cell, settings=settings)))
+        if len(setups) != 1 or len(group) != len({c["target"] for _, c, _ in group}):
+            raise ValueError(f"Mixed settings or repeated IDs in {arm}")
+        yield arm, folder.name, group
+
+
 def grouped_runs(inputs, arms, paper):
     if paper:
         repeats = []
@@ -1863,14 +1924,22 @@ def grouped_runs(inputs, arms, paper):
                 )
         if len(repeats) == len({galaxy_id(c) for _, c, _ in repeats}) == 60:
             yield "wide15 · repeat", "legac-wide-clock", repeats
+    sampler = defaultdict(list)
+    jwst_parts = {ROOT / "results/jwst-fixed-clock" / part for part in ("edge-check-a", "edge-check-16", "sampler-check-57")}
+    combine = paper and jwst_parts <= {p.resolve() for p in inputs} and (not arms or "base_1500_a" in arms)
     for root in inputs:
         groups = defaultdict(list)
         manifests = [root] if root.is_file() else sorted(root.rglob("manifest.json"))
         for path in manifests:
             for cell, revision in manifest_cells(path):
                 if not arms or cell["arm"] in arms:
+                    if combine and root.resolve() in jwst_parts and cell["arm"] in {"base_1500_a", "recent_1500_a"}:
+                        sampler[cell["arm"]].append((path, cell, revision))
+                        continue
                     repeat = galaxy_id(cell) != cell["target"]
                     groups[setting_key(cell), repeat].append((path, cell, revision))
+        if paper and root.resolve() == ROOT / "results/gama-hunt-clock":
+            complete_galex_comparison(groups)
         for group in sorted(groups.values(), key=len, reverse=True):
             arm = group[0][1]["arm"]
             if galaxy_id(group[0][1]) != group[0][1]["target"]:
@@ -1882,6 +1951,8 @@ def grouped_runs(inputs, arms, paper):
             # The matched experiments in three surveys all use paired_cells/paired.
             origin = source.parent.name if source.name == "paired_cells" else source.name
             yield arm, origin, group
+    if sampler:
+        yield from strong_jwst_cells(sampler)
 
 
 def compare(a, b, spectra=None):
@@ -1926,6 +1997,12 @@ def compare(a, b, spectra=None):
                 if stats[name] is not None:
                     suffix = f" ± {stats[err]:.3f}" if stats[err] is not None else ""
                     rows.append(row(label, f"{stats[name]:+.3f}" + suffix))
+            if all("nested_age" in d[k] for d in (x, y) for k in ids):
+                dt = delta("nested_age")
+                weighted = clock([x[k]["z"] for k in ids], dt, [x[k]["universe"] for k in ids], include_curve=False)
+                rows.append(row("Mean |ΔT| · all nested weights", f"{np.mean(np.abs(dt)):.3f} Gyr"))
+                if weighted["se"] is not None:
+                    rows.append(row("Paired ΔC · all nested weights", f"{weighted['slope']:+.3f} ± {weighted['se']:.3f}"))
             # Use all members of a verified grouping, never an incomplete intersection.
             grouped = [d for d in (x, y) if "wavelength_group" in next(iter(d.values()))]
             layouts = {tuple(d[k]["wavelength_group"] for k in ids) for d in grouped}

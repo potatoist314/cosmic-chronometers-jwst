@@ -254,6 +254,8 @@ python3 scripts/download_sdss_dr17.py --control
 python3 scripts/download_gama_dr4.py --control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --legac-gradient
+ceridwen/.venv/bin/python scripts/clock_report.py --paper results/jwst-fixed-clock/{edge-check-a,edge-check-16,sampler-check-57} --arm base_1500_a --arm recent_1500_a
+ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm galex --arm recent --arm recent_galex --arm continuity_galex
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
 python3 scripts/download_sdss_dr17.py --control-repeats
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
@@ -294,6 +296,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p><code>control_visits</code> uses the primary redshift, dispersion and foreground correction at every visit. <code>project_visits</code> keeps cells shared by all visits to each galaxy and uses the deviation of r signal-to-noise from the galaxy mean. In <code>src/chronometer.py</code> the <code>groups</code> argument sets the wavelength intercepts. The separate <code>clusters</code> argument sets the resampling units. Here <code>connected_plates</code> links galaxies on a shared plate, including indirect links through other galaxies.</p>
 
 <p><code>--sdss-visits</code> adds <code>sdss-visits.h5</code> and a second table under Independent SDSS spectra. Select a group number to compare the native wavelengths of all visits. The redshift column gives the primary redshift used throughout. Visit Δz is the catalogue difference from the primary. The flag selects absolute differences above 0.0005. The second estimate leaves out all visits of the flagged galaxies. <code>visit_catalogue_rows</code> uses changes in published mass-weighted age between visits, with the contribution of each pair divided by the number of usable pairs for that galaxy.</p>
+
+<p><code>strong_jwst_cells</code> combines three runs after comparing the stellar redshift and gas settings for each galaxy to the first fit. The age plot retains the median of the saved draws. The second clock uses weighted medians of the mass-weighted ages from all nested samples. The corresponding age interval appears in each galaxy's parameters. <code>complete_galex_comparison</code> adds six earlier continuity fits to the sixteen new ones only when the input arrays and inference settings agree. Each point links to the run that produced it.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --control-populations</code> writes <code>control_firefly.csv</code>. The <a href="https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/">DR16 catalogue</a> identifies the same exposure by plate, MJD and fibre number. Only positive ages and metallicities of galaxies contribute. A missing value leaves an empty field for that library.</p>
 
