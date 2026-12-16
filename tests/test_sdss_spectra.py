@@ -27,6 +27,20 @@ def processed(row, photometry, directory, monkeypatch):
     return record, fits.getheader(path), Table.read(path, "SPECTRUM"), Table.read(path, "PHOTOMETRY")
 
 
+def test_repeat_flux_and_error_use_the_observed_frequency_density(row):
+    path = sdss.RAW / "spectra" / f"spec-{TARGET}.fits"
+    ebv = float(row["extinction_r"]) / sdss.SF11_R
+    wave, flux, err, valid, width = sdss.read_coadd(path, ebv)
+    wave2, fnu, noise, ok, lsf = sdss.read_repeat_fnu(path, ebv, 1.9)
+    np.testing.assert_array_equal(wave, wave2)
+    np.testing.assert_array_equal(valid, ok)
+    np.testing.assert_array_equal(width, lsf)
+    scale = 1.9e-17 * wave**2 / (sdss.C_KMS * 1e13)
+    np.testing.assert_allclose(fnu, flux * scale, rtol=1e-12, atol=0.)
+    np.testing.assert_allclose(noise, err * scale, rtol=1e-12, atol=0.)
+    np.testing.assert_allclose(fnu[valid] / noise[valid], flux[valid] / err[valid])
+
+
 def test_model_photometry_and_spectrum_scale(row, tmp_path, monkeypatch):
     record, header, spectrum, photometry = processed(row, "model", tmp_path / "model", monkeypatch)
     _, _, cmodel_spectrum, cmodel_photometry = processed(row, "cmodel", tmp_path / "cmodel", monkeypatch)

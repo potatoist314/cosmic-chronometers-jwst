@@ -1890,3 +1890,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The wide fixed-grid results show observed age slopes and the response to a unit change in simulated slope at the same three likelihood weights. Each simulated host links to the two input histories and posterior files.
+
+## [2026-12-16] codebase | SDSS repeat spectra
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- Repeat flux and uncertainty use the primary extinction and aperture factor, with conversion to flux per unit frequency on the native observed grid.

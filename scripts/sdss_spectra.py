@@ -98,6 +98,20 @@ def read_coadd(path: Path, ebv: float):
     return wave, flux, error, valid, lsf_sigma
 
 
+def read_repeat_fnu(path, ebv: float, aperture_scale: float):
+    """Read a repeat observation in the flux units of the Ceridwen fit.
+
+    Use the primary galaxy's extinction and aperture factor. Convert both
+    flux and uncertainty on the repeat's native observed wavelength grid.
+    The processed input files themselves remain in flux per Angstrom.
+    """
+    wave, flux, error, valid, lsf = read_coadd(path, ebv)
+    flam = 1e-17 * u.erg / (u.s * u.cm**2 * u.AA)
+    fnu = u.erg / (u.s * u.cm**2 * u.Hz)
+    scale = aperture_scale * flam.to_value(fnu, equivalencies=u.spectral_density(wave * u.AA))
+    return wave, flux * scale, error * scale, valid, lsf
+
+
 def photometry_table(row: dict, photometry: str) -> Table:
     bands, filters, maggies, maggie_errors = [], [], [], []
     for band, name in SDSS_BANDS.items():
