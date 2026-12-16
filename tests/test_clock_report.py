@@ -25,13 +25,19 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
         str(second), "--arm", "highz", "--output", str(tmp_path),
     ])
     report.main()
-    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False)]
+    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False, False)]
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-gradient"])
     report.main()
-    assert calls[-1][-2:] == (True, False)
+    assert calls[-1][-3:] == (True, False, False)
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", str(first), "--arm", "sdssphot", "--joint-gradient"])
     report.main()
-    assert calls[-1][-2:] == (False, True)
+    assert calls[-1][-3:] == (False, True, False)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-control"])
+    report.main()
+    assert calls[-1][-3:] == (False, False, True)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", str(first), "--sdss-control"])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--joint-gradient", str(first)])
     with pytest.raises(SystemExit):
         report.main()
@@ -65,7 +71,7 @@ def test_reference_fraction_error_uses_training_and_test_resamples():
     assert extra == pytest.approx(full[:, 1:].mean(axis=1).std())
 
 
-def test_matched_spectral_gradient_recovers_injected_clock_with_controls():
+def test_matched_spectral_gradient_recovers_injected_clock_with_controls(tmp_path):
     rng = np.random.default_rng(123)
     groups = np.repeat(np.arange(40), 2)
     z = rng.uniform(.06, .29, len(groups))
@@ -93,6 +99,45 @@ def test_matched_spectral_gradient_recovers_injected_clock_with_controls():
     assert not keep[0] and keep[1:].all()
     assert "12.45 ± 0.00 Gyr" in rows[0]["value"]
     assert report.FIBRE_SELECTIONS.sum() == 10_000
+    with h5py.File(tmp_path / "observations.h5", "w") as h:
+        h["cells"] = np.concatenate([samples, samples[-1:]])
+        second, support = report.joint_gradient_rows(
+            z, sigma, fibre, groups, selection, h["cells"], reference, draws=16, alternative=reference,
+        )
+    np.testing.assert_array_equal(support, keep)
+    assert second[0] == rows[0]
+    alt = next(r["value"] for r in second if r["label"].startswith("Reference age"))
+    assert "ΔB = +0.00 ± 0.00" in alt
+
+
+def test_matched_catalogue_keeps_only_complete_groups(monkeypatch):
+    ids = [dict(plate="334", mjd="51919", fiberID=str(k)) for k in range(12)]
+    z = np.linspace(.065, .27, len(ids))
+    ages = Planck18.age(z).value
+    matches = [
+        dict(target=report.control_target(item), MILES_age_gyr=str(t-3.), MILES_log_z_solar="0.12",
+             ELODIE_age_gyr=str(.5*t), ELODIE_log_z_solar="0.1" if i else "")
+        for i, (item, t) in enumerate(zip(ids, ages))
+    ]
+    monkeypatch.setattr(report, "table", lambda path: matches)
+    rows = report.control_catalogue_rows(ids, z, np.arange(len(ids)) % 6, draws=16)
+    assert "11 valid matches · 10 in 5 complete groups" in rows[0]["value"]
+    assert "C = 1.000 ± 0.000" in rows[1]["value"]
+    assert "C = 0.500 ± 0.000" in rows[2]["value"]
+
+
+def test_control_native_pixels_use_the_original_masks():
+    item = report.table(sdss.RAW / "targets_sigma250.csv")[0]
+    path = sdss.RAW / "spectra" / f"spec-{report.control_target(item)}.fits"
+    galaxy = report.control_spectrum(item, path)
+    mask = galaxy.spec["mask"]
+    wave = galaxy.spec["wavelength"]
+    rest = wave / (1. + galaxy.z)
+    assert not np.any(mask & ((rest < 3604.) | (rest > 7079.3)))
+    assert not np.any(mask & (rest > 4207.) & (rest < 4249.))
+    assert not np.any(mask & (rest > 5879.) & (rest < 5911.))
+    assert not np.any(mask & (wave > 7593.) & (wave < 7662.))
+    assert np.sum(mask & (rest > 4030.) & (rest < 6738.)) > 1500
 
 
 def test_spectral_reference_excludes_a_shared_object_on_another_plate(monkeypatch):

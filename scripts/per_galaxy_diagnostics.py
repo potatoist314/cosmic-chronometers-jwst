@@ -812,6 +812,7 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
     The last two response columns are the recent mass fraction and the
     amplitude of a rest-frame fractional residual. Keep the total mean age
     fixed when moving the reference mass between the burst and recent stars.
+    The reference may be one vector or one vector per fraction.
     If supplied, shifts gives a list of changes in burst age in Gyr.
     The projected trial spectra follow the derivative columns.
     """
@@ -840,8 +841,11 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
     cn = copy(response)
     cn.sigma_catalog = sigma
     rest = data["wavelength"] / (1. + z)
-    age, *abundances = reference
-    bursts = [((age - f * 1.00315) / (1. - f), .5, *abundances) for f in recent_fractions]
+    references = np.broadcast_to(reference, (len(recent_fractions), 5))
+    bursts = [
+        ((age - f * 1.00315) / (1. - f), .5, *abundances)
+        for (age, *abundances), f in zip(references, recent_fractions, strict=True)
+    ]
     # Ceridwen checks the last template edge even for a central difference.
     # Use the same fixed time support as the saved fit. The predictor fixes the distance.
     om = Cosmology.planck18().Om0

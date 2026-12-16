@@ -1934,3 +1934,4 @@
 - The SDSS downloader excludes the previous imaging IDs before selecting the next spectra by redshift and signal-to-noise. It stores the sample apart from the photometric fits.
 - The spectral gradient calculation accumulates the resampling statistics in batches of 64. With group intercepts alone it stores only the centred products.
 - The independent sample has separate DR16 FIREFLY matches for both stellar libraries, with ages in Gyr and metallicities in dex relative to solar.
+- The independent spectral calculation uses two CPU processes. The output HDF5 records each spectrum's matched pixels, its group and the model changes at every trial slope.

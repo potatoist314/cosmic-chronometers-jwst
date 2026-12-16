@@ -250,6 +250,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/com
 ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
+python3 scripts/download_sdss_dr17.py --control
+ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
 <p>In <code>scripts/clock_report.py</code>, <code>read_fit</code> adds the formed mass in the last 2 Gyr in each saved draw, counting a crossing bin in proportion to the time inside the interval. The galaxy view gives the median as a percentage. For the delayed model with a second component, a separate percentage gives the mass assigned to its constant rate from 6.3 Myr to 2 Gyr. The delayed component can also form stars in the last 2 Gyr.</p>
@@ -265,6 +267,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p>Within each pair or triple the stellar continuum and gas fit uses the intersection of the valid 4 Å cells from 4030 to 6738 Å. The gradient uses cells with at least 20% coverage in each selection. Two further estimates raise that fraction to 50% and 80% with the same continuum. <code>sdss_gradient_cells</code> integrates the formed mass on the SSP age grid for each trial before applying instrumental and stellar broadening. <code>nonlinear_spectral_gradient</code> fits these spectra and their nuisance responses against −ln(1 + z).</p>
 
 <p><code>_spectral_trends</code> in <code>src/chronometer.py</code> accumulates the cross products of 64 spectra at a time. After centring the coordinate with the stellar flux squared as weight, the projection of each group intercept is zero. Without further controls, each wavelength cell then needs only the norm of the centred predictor and its inner products with the spectrum and model responses.</p>
+
+<p>The independent SDSS fit uses the same calibration and rest cells as the joint fit. <code>control_spectrum</code> reads each native DR17 spectrum with the 501-object masks. The aperture normalization cancels in <code>project_spectral_response</code>. The matching uses the fibre to model flux ratio. The viewer gives the actual retained intervals for each galaxy and a separate filter for ratios above one.</p>
+
+<p><code>write_control_projections</code> writes <code>sdss-control.h5</code> alongside the viewer. The <code>cells</code> axes are reference and recent fraction, galaxy, wavelength and model column. <code>matched_rest</code> records native pixel centres before the minimum coverage cut. <code>complete</code> selects finished projections on a restart. Reuse requires identical spectrum hashes, sample order, calibration and groups. The two ages that set the reference come from the same repeat primaries as in the paper.</p>
 
 <p>The reference age and abundances are the calibration sample medians. <code>FIBRE_SELECTIONS</code> gives the counts at steps of 0.125 percentage points in recent formed mass, starting at zero. Each count comes from the fibre u prediction on 10,000 draws of the 44 groups of plates in the paper. <code>calibration_mixture</code> adds the variance between the conditional means to the average variance within the conditional distributions. It holds the reference age, abundances and residual spectrum fixed.</p>
 

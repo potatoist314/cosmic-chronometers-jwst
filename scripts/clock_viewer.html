@@ -103,6 +103,11 @@ dd {margin:0}
 .flag {color:var(--accent)}
 #flag-counts b {color:var(--accent); text-align:right; font-weight:550}
 .scroll {overflow-x:auto; max-width:100%; margin:10px 0}
+#control-view table {font-variant-numeric:tabular-nums}
+#control-view td:first-child,#control-view td summary {white-space:nowrap}
+#control-view td details {border:0; margin:0; padding:0}
+#control-view td details[open] {width:240px}
+#control-view td summary {font-size:inherit; padding:0; letter-spacing:0}
 table {border-collapse:collapse; width:100%; font-size:15px}
 th,td {text-align:right; padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top}
 th {font-weight:500; color:var(--muted)}
@@ -408,21 +413,60 @@ function choose(index, fromTable=false) {
   }
 }
 
+function addControlSample(control) {
+  const records = [...control.objects].sort((a,b)=>a.group-b.group || a.z-b.z);
+  const total = records.length.toLocaleString("en");
+  $("spectra").insertAdjacentHTML("afterbegin",
+    "<h2>Independent SDSS spectra</h2><p>The slope uses "+total+" other galaxies. "+
+    "Each pair or triple shares the same wavelength cells. The age plot above shows the original 501 fits.</p>"+
+    list(control.rows)+
+    '<details id="control-view"><summary>Inspect all '+total+' spectra</summary>'+
+    '<div class="row"><input type="search" id="control-query" placeholder="Spectrum ID or group" aria-label="Spectrum ID or group">'+
+    '<label><input type="checkbox" id="control-flags"> Fibre ratio above 1</label>'+
+    '<button type="button" id="control-prev">Previous</button><span id="control-total" aria-live="polite"></span>'+
+    '<button type="button" id="control-next">Next</button></div>'+
+    '<div class="scroll" tabindex="0" role="region" aria-label="Independent SDSS sample"><table>'+
+    '<thead><tr><th>ID</th><th>Group</th><th>z</th><th>σ★ (km/s)</th><th>r S/N</th><th>Fibre ratio</th>'+
+    '<th>Pixels</th><th>Cells</th><th>Rest Å</th><th>At resolution limit</th></tr></thead><tbody id="control-rows"></tbody>'+
+    '</table></div></details>');
+  const step = 30;
+  let offset = 0;
+  function draw() {
+    const query = $("control-query").value.trim();
+    const found = records.filter(p=>(!$("control-flags").checked || p.fibre>1) &&
+      (query.length===0 || String(p.group)===query || (query.length>=3 && p.id.includes(query))));
+    const page = found.slice(offset,offset+step);
+    $("control-rows").innerHTML = page.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+p.group+'</td><td>'+num(p.z,5)+
+      '</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+'</td><td'+(p.fibre>1?' class="flag"':'')+'>'+num(p.fibre,3)+
+      '</td><td>'+p.pixels+'</td><td>'+p.cells+'</td><td><details><summary>'+interval(p.low,p.high,1)+
+      '</summary>'+esc(p.coverage)+(p.telluric?'<br>Telluric 7590–7660 Å observed air':'')+'</details></td><td>'+
+      p.limited+'</td></tr>').join("");
+    $("control-total").textContent = found.length ? (offset+1)+"–"+(offset+page.length)+" of "+found.length : "No matches";
+    $("control-prev").disabled = offset===0;
+    $("control-next").disabled = offset+step>=found.length;
+  }
+  $("control-prev").onclick = ()=>{offset-=step;draw()};
+  $("control-next").onclick = ()=>{offset+=step;draw()};
+  $("control-query").oninput = $("control-flags").onchange = ()=>{offset=0;draw()};
+  draw();
+}
+
 function settings() {
   const groups = run.settings;
   const first = groups.find(g=>g.title==="Fit settings");
   const literature = groups.find(g=>g.title==="Literature");
   const spectral = groups.find(g=>g.title==="Differential spectra");
   const combined = groups.find(g=>g.title==="SDSS and GAMA · matched spectra");
+  const control = groups.find(g=>g.title==="Independent SDSS spectra");
   const aperture = groups.find(g=>g.title==="Aperture sensitivity");
   const joint = groups.find(g=>g.title==="SDSS and GAMA with the same photometry");
   const recovery = groups.find(g=>g.title==="Clock recovery");
   const isSource = g => /^(?:run files|provenance|source files|run record)$/i.test(g.title);
-  const rest = groups.filter(g=>![first,literature,spectral,combined,aperture,joint,recovery].includes(g) && !isSource(g));
+  const rest = groups.filter(g=>![first,literature,spectral,combined,control,aperture,joint,recovery].includes(g) && !isSource(g));
   $("recovery").hidden = !recovery;
   $("recovery").innerHTML = recovery ?
     "<h2>Age recovery in simulations</h2><p>The input slope changes from 0 to 1. A calibrated clock recovers a change of 1. Each row applies the same likelihood weight to the real and simulated data. The plot above keeps the original fitted ages.</p>"+list(recovery.rows) : "";
-  $("spectra").hidden = !spectral && !combined;
+  $("spectra").hidden = !spectral && !combined && !control;
   $("spectra").innerHTML = spectral ?
     "<h2>Clock from changes in the spectra</h2><p>The three reference populations differ in the fraction of mass formed recently. The plot above uses the individual galaxy ages.</p>"+list(spectral.rows) : "";
   if (combined) {
@@ -430,6 +474,7 @@ function settings() {
       "The fit measures changes in age against −ln(1+z). The prediction uses Planck18 at the same redshifts.</p>" +
       list(combined.rows) + $("spectra").innerHTML;
   }
+  if (control) addControlSample(control);
   $("apertures").hidden = !aperture;
   $("apertures").innerHTML = aperture ?
     "<h2>Apertures and galaxy size</h2><p>SDSS imaging measures the light inside the fibre. The age estimates above stay fixed.</p>"+list(aperture.rows) : "";

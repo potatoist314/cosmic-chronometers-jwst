@@ -45,6 +45,11 @@ Use `--paper results/gama-hunt-clock --arm sdssphot --joint-gradient`
 for the joint clock from 439 SDSS and 165 GAMA spectra. The 62 SDSS
 calibrators stay outside these groups. Report fixed and resampled recent
 mass fractions separately, along with the wavelength coverage tests.
+For the independent SDSS sample use `--paper --sdss-control` after
+`python3 scripts/download_sdss_dr17.py --control`. The projected spectra
+are saved in `sdss-control.h5` in the viewer directory. Keep the single
+gradient of the 5,259 spectra separate from the catalogue ages of their
+FIREFLY matches and the 501 previously fitted galaxies.
 For matched wavelength groups also report the slope
 with one intercept per group and resample whole groups. Take each setting
 from the fit, its pinned manifest or the sample definition. Leave unrecorded
