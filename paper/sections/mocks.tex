@@ -805,6 +805,20 @@ The coefficients are $-0.106\pm0.040$ and $-0.112\pm0.032$\,Gyr for MILES and EL
 
 We next exclude all 281 plates of the 405 galaxies from the redshift comparison and keep complete groups. In the remaining 3626 galaxies, $S$ rises by $8.83\pm0.08$ per Gyr of $\tu$. The age slopes are $-0.445\pm0.087$ and $-0.344\pm0.080$. If the response within galaxies transferred linearly to this sample, its contributions would be $-0.93\pm0.35$ and $-0.99\pm0.28$. Repeating the calculation with $\ln S$ gives $-0.71\pm0.28$ and $-0.82\pm0.23$. The dependence seen at fixed galaxy is large enough to affect the sign of the catalogue slope. The visits also differ in observing conditions and calibration, so we do not subtract either estimate.
 
+\subsection{An independent spectrograph in GAMA}
+\label{sec:aaomega}
+
+% scripts/download_gama_dr4.py --control and scripts/clock_report.py --paper --aaomega.
+% DR4 schema files: data/cat/SpecCat/v27/SpecAllv27.par, SpecLineSFR/v05/GaussFitSimplev05.par,
+% gkvInputCat/v02/gkvInputCatv02.par, VelocityDispersions/v02/VelocityDispersionsv02.notes and .par.
+The two selections in Table~\ref{tab:match604} both use SDSS spectra. We repeat the measurement on observations through the 2\,arcsec fibres of AAOmega. We use the GAMA DR4 pilot cuts with $0.05\le z<0.30$ and $250\le\sig\le420$\,\kms\ and retain every qualifying galaxy. We take the best spectrum with redshift quality at least 3, the dispersion homogenised to the SDSS scale and the quality cuts of the DR4 dispersion catalogue \citep{Driver2022,Dogruel2024}. We require continuum signal-to-noise above 10 in \texttt{GaussFitSimplev05}, a summed [O\,\textsc{ii}] equivalent width below 5\,\AA\ and absolute equivalent widths below three times their errors for [O\,\textsc{ii}], [O\,\textsc{iii}] and H$\alpha$. The [O\,\textsc{ii}] errors add in quadrature. We require a unique unmasked galaxy in \texttt{gkvInputCatv02} and signal-to-noise above 5 in W1 and W2.
+
+The 1017 galaxies span $0.08848\le z\le0.29994$ with median redshift 0.254 and median dispersion 276\,\kms. Three appeared in the ten-object AAOmega pilot. None lies within 3 arcsec of the 501 SDSS galaxies, the independent 5259 or the 190 GAMA galaxies with SDSS spectra. We match on dispersion and the ratio of the fibre radius to the angular semi-major axis enclosing half the light \citep{Bellstedt2020}. We use quartiles and opposite redshift ranks as in Section~\ref{sec:match604}. This gives 498 pairs and seven triples. The predicted gradients for the three expansion histories are 12.89, 12.62 and 13.16\,Gyr.
+
+We use the heliocentric redshift for $x$. For each spectrum we divide $1+z$ by $1+v_{\rm hel}/c$, with the correction from its FITS header. The result agrees with the observed redshift in \texttt{GaussFitSimplev05} to within 0.15\,\kms\ in every case. We take the instrumental FWHM from \citet[table~3]{Dogruel2024}, interpolating from 4.8\,\AA\ at 4800\,\AA\ to 4.5\,\AA\ at 7250\,\AA\ and keeping the nearest value outside. The two arms meet at 5700\,\AA. We allow the continuum level and its first derivative to change independently at this join. We also mask the bright sky line at 5577\,\AA\ over 5571--5583\,\AA, approximately three instrumental standard deviations on either side \citep[section~3.1]{Hopkins2013}. These instrument wavelengths are in observed air.
+
+The other masks and the two reference populations are those of Section~\ref{sec:match604}. We fit 2\,975\,212 pixels from 4030 to 6738\,\AA\ in the rest frame. The groups share 594--640 of the 657 cells used for the gradient. Of these, 162 occur in every spectrum. The signal-to-noise in the separate rest-frame interval 4000--5200\,\AA\ falls below 3 per \AA\ in 27 spectra. Four have absolute stellar velocity offsets above 300\,\kms\ in the dispersion catalogue. We keep these galaxies in the measurement.
+
 \subsection{The same wavelength cells in LEGA-C}
 \label{sec:ldiff}
 
