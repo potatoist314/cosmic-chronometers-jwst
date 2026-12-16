@@ -894,3 +894,37 @@ We transfer the fitted stellar population to the common pixels of the repeat, re
 With a polynomial of order ten the mean score on corrected spectra is 0.9889 for the single population, 0.9869 at $f=0.005$ and 0.9847 with $f$ free. The free mixture improves on the single population in 71 of 82 visits and 53 of 62 galaxies. The mean reduction is $0.00424\pm0.00064$. For orders four and twenty it is $0.01375\pm0.00162$ and $0.00312\pm0.00045$. Without the spectral correction the reduction at order ten is $0.00291\pm0.00054$.
 
 The free mixture improves on $f=0.005$ by $0.00227\pm0.00039$ on the corrected repeats. Its median fitted recent fraction is $1.34\pm0.05$ per cent. This is evidence for a reproducible difference in spectral shape. A shortcoming of the stellar library could also recur in another exposure. On these 62 primary spectra the corrected age slopes are $0.737\pm0.190$ for the single population and $0.705\pm0.449$ for the free mixture. Their paired difference, $-0.031\pm0.395$, is much less than the change in Table~\ref{tab:ssp50}.
+
+\subsubsection{Predicting the SDSS \texorpdfstring{$u$}{u} flux}
+\label{sec:heldphot}
+
+% Same 62 primary spectra as Section youngrepeat. SDSS DR17 PhotoObjAll, bestObjID, fiberFlux and modelFlux.
+% For each fitted parameter vector reconstruct the native spectrum, checking the original profiled chi-square, then project the uncalibrated model into ugriz.
+We can test the recent stellar component with a measurement that did not enter the spectral fit. We use the \href{https://www.sdss4.org/dr17/algorithms/magnitudes/}{3\,arcsec fibre fluxes} of Section~\ref{sec:fibresize} in all five SDSS bands. We retain the stellar age, composition, dispersion and recent fraction fitted to each primary spectrum. We constrain dust and normalization with $griz$ alone and predict $u$. We repeat the test with the SDSS model fluxes. Both sets use the same Galactic extinction and \href{https://www.sdss4.org/dr17/algorithms/fluxcal/}{AB corrections} and a 5 per cent error floor added in quadrature. We include the gas fluxes fitted to the primary spectrum, scaling them by $q_r$ for the fibre photometry.
+
+We use the attenuation law of Section~\ref{sec:model} with uniform priors on diffuse optical depth from 0 to 1, slope change from $-1$ to $+0.4$ and bump amplitude from 0 to 6. The ratio of birth cloud to diffuse optical depth has a normal prior with mean 1 and standard deviation 0.3 truncated to $[0,2]$. We integrate over these four quantities with 1024 scrambled Sobol points and over a uniform prior on $\log_{10}(M_{\rm formed}/\mathrm{M}_{\odot})$ from 8 to 13 with 32 Gauss--Legendre points. The polynomial fitted to the spectrum does not enter the photometry.
+
+% scipy.stats.qmc.Sobol(4,scramble=True,seed=20261215). Integrate in linear flux amplitude about the constrained optimum, Delta chi-square < 100, including the inverse-amplitude Jacobian.
+% 10000 draws of 44 sets of linked plates, PCG64(20261213).
+For a fixed stellar solution $s$ our score is $\ln p(u\mid griz,s)$, the log ratio of the two marginal photometric likelihoods with and without $u$. Higher scores indicate better predictions. For a signed residual we subtract the predicted mean flux from the measurement and divide by the quadrature sum of the measurement error and the conditional standard deviation of the predicted flux. The latter includes uncertainty in attenuation and normalization at fixed $s$. We use the same 44 groups of plates for the uncertainties in Table~\ref{tab:heldphot} as for the repeat spectra.
+
+\begin{table*}
+\centering
+\caption{Prediction of the omitted $u$ band for 62 SDSS galaxies. The first three numbers are mean signed residuals. The last two columns give paired mean differences in log predictive density per galaxy. The correction acts only on the spectrum used to estimate the stellar population.}
+\label{tab:heldphot}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Flux & Spectrum & $f=0$ & $f=0.005$ & Free $f$ & $0.005$ minus zero & Free minus $0.005$ \\
+\hline
+Fibre & Original & $+0.33$ & $-0.07$ & $-0.89$ & $+0.025\pm0.051$ & $-0.521\pm0.115$\\
+Fibre & Corrected & $+0.40$ & $-0.06$ & $-0.91$ & $+0.047\pm0.056$ & $-0.550\pm0.103$\\
+Model & Original & $-0.11$ & $-0.58$ & $-1.50$ & $-0.144\pm0.078$ & $-1.078\pm0.162$\\
+Model & Corrected & $-0.03$ & $-0.57$ & $-1.54$ & $-0.146\pm0.090$ & $-1.134\pm0.144$\\
+\hline
+\end{tabular}
+\end{table*}
+
+For the original spectra the free mixture predicts too much $u$ light in 52 of 62 fibres. In 48 the prediction scores below that at $f=0.005$. The mean signed residual is $-0.886\pm0.106$ for the free mixture and $-0.072\pm0.107$ at $f=0.005$. Only 0419-51879-0576 exceeds three in absolute value in the fibre, with $-3.45$ for the free mixture. Six model fluxes exceed that threshold for the free mixture, with the largest residual of $-4.39$ for 0550-51959-0279. All galaxies enter the comparison.
+
+Using 512 dust samples or omitting gas gives mean score differences of $-0.525$ and $-0.561$ for the free mixture relative to $f=0.005$ in the fibre. Holding out $g$ and conditioning on $uriz$ gives $-0.244\pm0.059$. The free mixture predicts the repeat spectrum better but the omitted fluxes worse. The fibre $u$ data alone do not distinguish the two fixed fractions.
