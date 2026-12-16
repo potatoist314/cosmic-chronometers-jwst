@@ -749,6 +749,16 @@ The change of reference gives a paired difference of $0.06\pm0.80$\,Gyr in the j
 
 We test sensitivity to the reference using noiseless spectra at the same redshifts. With the reference composition and recent fraction, the two fits recover 13.19 and 13.20\,Gyr from an input of 13.15\,Gyr. Exchanging the two input populations gives 13.37 and 12.86\,Gyr. Changing the true recent fraction to 0.015 at fixed mean age instead gives 11.61 and 12.57\,Gyr. A zero input gradient with constant composition and fraction gives zero in both fits. The agreement in Table~\ref{tab:match604} is conditional on the calibration of recent mass. Neither estimate yet has ten per cent precision.
 
+\subsection{An independent SDSS sample}
+\label{sec:control5259}
+
+% scripts/download_sdss_dr17.py --control and --control-populations, data/raw/sdss_dr17/{control,control_firefly}.csv.
+We apply the quality and emission cuts of Section~\ref{sec:sdss} at $0.05\leq z<0.30$ and $250\leq\sig\leq420$\,\kms. We first exclude the 696 distinct SDSS imaging identifiers of the earlier SDSS selections and the 192 GAMA candidates. In each interval of width 0.01 we take the 250 remaining galaxies of highest $r$ signal-to-noise, or all if fewer remain. This leaves 5259 distinct galaxies at $0.0635<z<0.3000$ with median redshift 0.1943. Their median dispersion is 274\,\kms\ and their median $r$ signal-to-noise per pixel is 20.5. Six have $q_r>1$. We retain all six.
+
+We form groups as in Section~\ref{sec:match604}, giving 2613 pairs and 11 triples. The median absolute differences between the lowest and highest redshift members are 0.091 in redshift, 0.0079\,dex in dispersion and 0.020 in $q_r$. The median absolute difference in signal-to-noise is 8.84 per pixel. The three expansion histories predict $B=13.12$, 12.88 and 13.35\,Gyr for these groups. We fixed the sample and the spectral calibration before measuring its age gradient.
+
+The first check uses the published \textsc{Firefly} fits of Section~\ref{sec:firefly}. We find 5251 matching spectra and 5208 with positive mass-weighted ages and metallicities in both libraries. All 5208 redshifts agree with ours to catalogue precision. Keeping complete groups gives 5157 galaxies in 2573 groups. The median ages are 10.88 and 9.48\,Gyr for MILES and ELODIE. The corresponding median $\zh$ values are $+0.258$ and $+0.200$\,dex. The ages exceed $\tu$ in 2254 and 1365 cases. With one intercept per group and 1000 resamples of whole groups, these ages give $C=-0.449\pm0.071$ and $-0.312\pm0.069$. Higher redshift members are assigned older ages in both regressions. The agreement in median metallicity between libraries does not identify a usable age gradient.
+
 \subsection{The same wavelength cells in LEGA-C}
 \label{sec:ldiff}
 
@@ -1196,6 +1206,18 @@ For each of 17 fixed fractions from 0 to 2 per cent in steps of 0.125 percentage
 Choosing by the mean repeat $\chi^2$ per pixel selects 1.75 per cent. Tying the Balmer amplitudes on the repeat alone lowers this to 0.75 per cent. Relative to 0.375 per cent, the 1.75 per cent solution improves the score with independent lines by $0.00308\pm0.00053$ per pixel but loses $0.737\pm0.135$ in log predictive density for $u$. Leaving out the entire plate group of each galaxy when selecting the fraction gives the same conflict. The repeat selection improves the optical score over 0.5 per cent by 0.00252 per pixel but loses 0.726 in log predictive density for $u$.
 
 The median age, $\feh$, $\afe$ and $\zh_{\rm MIST}$ at 0.375 per cent are 4.14\,Gyr, $-0.129$, $+0.400$ and $+0.149$\,dex. At 1.75 per cent they are 6.59\,Gyr, $-0.017$, $+0.301$ and $+0.189$\,dex. In the former fit 34 of 62 values of $\afe$ fall within 0.001\,dex of the grid node at $+0.4$\,dex. This count falls to three in the latter fit. The age deficits relative to ELODIE drop from 3.81 to 1.66\,Gyr and those relative to MILES from 5.50 to 3.70\,Gyr. The fraction that best predicts $u$ therefore gives the larger age discrepancies in both comparisons.
+
+\subsubsection{A single age for the young stars}
+\label{sec:young77}
+
+We replace the constant rate by a 77\,Myr population of solar composition. This is the age in the two-population fit to the BOSS stack at $280$--$300$\,\kms\ in \citet[Supplementary Table~2]{Salvador2020}. The median dispersion of our 62 galaxies is 284\,\kms. We use their fitted fraction of 0.103 per cent as a comparison. Their stack has mean redshift 0.383, above the redshifts of the primary spectra.
+
+% 19 percentages: 0, .025, .05, .075, .1, .103, .125, .15, .175, .2, .25, .3, .35, .4, .5, .75, 1, 1.5, 2.
+The old population retains free abundances. Both populations have the same stellar dispersion. We refit all 166\,104 primary pixels at each of 19 fractions from zero to two per cent. We use the same repeat exposures, emission fit and integration over dust and mass as above. As a numerical check, at zero young mass the two implementations agree in age to 0.0021\,Gyr or better.
+
+The best common fraction is $0.050$ per cent from the omitted fibre $u$ flux and $0.300$ per cent from the repeats. The central 95 per cent ranges from resampling the 44 plate groups are 0--0.075 and 0.250--0.300 per cent. Tying Balmer lines on the repeats gives 0.250 per cent. The respective median mass-weighted ages for the first two selections are 4.09 and 7.47\,Gyr. The medians of $(\feh,\afe,\cfe,\nfe)$ change from $(-0.125,0.400,0.266,0.388)$ to $(-0.006,0.286,0.239,0.339)$\,dex. The number within 0.001\,dex of $\afe=+0.4$ falls from 31 to two.
+
+We choose the fraction again for each galaxy after excluding its plate group. Relative to choosing by $u$, choosing by the repeats lowers the repeat $\chi^2$ per pixel by $0.00449\pm0.00062$ but lowers $\ln p(u\mid griz)$ by $1.227\pm0.175$. The signed $u$ residual changes from $+0.05$ to $-1.47$ measurement errors. Comparing the two histories with each fraction chosen by repeats, the 77\,Myr population lowers the repeat $\chi^2$ per pixel by $0.00154\pm0.00027$ relative to a constant rate. It loses $0.490\pm0.055$ in the $u$ score. The preference for more young stars in the repeat spectra persists under both histories.
 
 \subsubsection{How well does the fraction from photometry transfer?}
 \label{sec:utransfer}
