@@ -13,6 +13,27 @@ import sdss_spectra as sdss  # noqa: E402
 TARGET = "0309-51994-0145"
 
 
+def test_control_catalogue_joins_plate_date_and_fibre(monkeypatch, tmp_path):
+    import download_sdss_dr17 as download
+
+    download.write_csv([dict(plate="311", mjd="51501", fiberID="11", z="0.101")], tmp_path / "control.csv")
+    monkeypatch.setattr(download, "RAW", tmp_path)
+
+    def query(sql):
+        assert all(f"f.{k}=s.{k}" in sql.lower() for k in ("plate", "mjd", "fiberid"))
+        return [dict(PLATE="311", MJD=mjd, FIBERID="11", Z_NOQSO="0.101", CLASS_NOQSO="GALAXY",
+                     Chabrier_MILES_age_massW=age, Chabrier_MILES_metallicity_massW="1",
+                     Chabrier_ELODIE_age_massW="-1", Chabrier_ELODIE_metallicity_massW="1")
+                for mjd, age in [("51501", "7e9"), ("51502", "9e9")]]
+
+    monkeypatch.setattr(download, "cas", query)
+    download.control_firefly()
+    with (tmp_path / "control_firefly.csv").open() as f:
+        r, = csv.DictReader(f)
+    assert r["target"] == "0311-51501-0011"
+    assert (r["MILES_age_gyr"], r["MILES_log_z_solar"], r["ELODIE_age_gyr"]) == ("7.0", "0.0", "")
+
+
 def test_control_sample_excludes_shared_objects_before_ranking():
     from download_sdss_dr17 import control_selection
 

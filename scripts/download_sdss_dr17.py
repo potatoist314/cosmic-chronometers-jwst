@@ -38,6 +38,7 @@ plate, MJD and fibre for the SDSS and GAMA samples in the clock viewer.
 --control takes the next 250 objects by r signal-to-noise per 0.01 of
 redshift, excluding all previous SDSS targets and GAMA matches. control.csv
 is separate from the targets*.csv inputs of the photometric fitter.
+--control-populations retrieves FIREFLY fits for control.csv.
 
 Running this twice downloads nothing the second time.
 """
@@ -143,6 +144,11 @@ def hunt_photometry() -> None:
     write_csv(sorted(rows, key=lambda row: int(row["CATAID"])), output)
 
 
+FIREFLY_COLUMNS = ["PLATE", "MJD", "FIBERID", "Z_NOQSO", "CLASS_NOQSO"] + [
+    f"Chabrier_{lib}_{field}_massW" for lib in ("MILES", "ELODIE") for field in ("age", "metallicity")
+]
+
+
 def firefly(rows: list[dict]) -> dict:
     """DR16 v1_1_1, served in DR17 CAS. Comparat et al. (2017), appendix on the catalogue units."""
     result = {}
@@ -221,13 +227,11 @@ def population_matches() -> None:
     keys = sorted(set(lookup.values()))
     # The official DR16 release warns that SPECOBJID is corrupted.
     # https://www.sdss4.org/dr17/spectro/eboss-firefly-value-added-catalog/
-    cols = ["PLATE", "MJD", "FIBERID", "Z_NOQSO", "CLASS_NOQSO"]
-    cols.extend(f"Chabrier_{lib}_{field}_massW" for lib in ("MILES", "ELODIE") for field in ("age", "metallicity"))
     ff = {}
     for first in range(0, len(keys), 65):
         subset = keys[first:first + 65]
         where = " OR ".join(f"(PLATE={p} and MJD={m} and FIBERID={f})" for p, m, f in subset)
-        ff.update(firefly(cas(f"SELECT {','.join(cols)} FROM sdssEbossFirefly WHERE {where}")))
+        ff.update(firefly(cas(f"SELECT {','.join(FIREFLY_COLUMNS)} FROM sdssEbossFirefly WHERE {where}")))
     base = "https://wwwmpa.mpa-garching.mpg.de/SDSS/DR4/Data/Gallazzi/"
     dr4 = {}
     for k, filename in [("r_age_gyr", "all_stat_age.dat.gz"), ("log_z_solar", "all_stat_z_log.dat.gz")]:
@@ -298,6 +302,30 @@ def retry_sdss(fn, *args):
     return fn(*args)
 
 
+def control_firefly():
+    """The DR16 catalogue requires the observing coordinates for a unique match."""
+    output = RAW / "control_firefly.csv"
+    if output.exists():
+        return
+    with (RAW / "control.csv").open() as f:
+        redshifts = {tuple(int(r[k]) for k in ("plate", "mjd", "fiberID")): r["z"] for r in csv.DictReader(f)}
+    join = "JOIN sdssEbossFirefly f ON f.PLATE=s.plate AND f.MJD=s.mjd AND f.FIBERID=s.fiberID"
+    columns = ",".join("f." + k for k in FIREFLY_COLUMNS)
+    source = FROM_WHERE.replace("WHERE s.survey", join + " WHERE s.survey")
+    matches = {}
+    for start in range(5, 30, 5):
+        query = (f"SELECT {columns} {source} AND s.velDisp BETWEEN 250 AND 420 "
+                 f"AND s.z >= {start / 100:.2f} AND s.z < {(start + 5) / 100:.2f}")
+        matches.update(firefly(retry_sdss(cas, query)))
+    fields = ("z_firefly", "MILES_age_gyr", "MILES_log_z_solar", "ELODIE_age_gyr", "ELODIE_log_z_solar")
+    rows = []
+    for key in sorted(redshifts.keys() & matches.keys()):
+        p, m, f = key
+        rows.append(dict(target=f"{p:04d}-{m}-{f:04d}", z=redshifts[key],
+                         **{k: matches[key].get(k) for k in fields}))
+    write_csv(rows, output)
+
+
 def fetch_control(row):
     plate = f"{int(row['plate']):04d}"
     name = f"spec-{plate}-{row['mjd']}-{int(row['fiberID']):04d}.fits"
@@ -326,7 +354,11 @@ def main() -> None:
     parser.add_argument("--populations", action="store_true", help="match literature ages and metallicities")
     parser.add_argument("--apertures", action="store_true", help="match SDSS aperture fluxes and sizes")
     parser.add_argument("--control", action="store_true", help="independent SDSS spectra for the gradient test")
+    parser.add_argument("--control-populations", action="store_true", help="FIREFLY matches to control.csv")
     args = parser.parse_args()
+    if args.control_populations:
+        control_firefly()
+        return
     if args.control:
         control_sample()
         return
