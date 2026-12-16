@@ -1916,3 +1916,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer reports the mass beyond the bound with and without bins that straddle it. The flag uses only bins entirely above the bound.
+
+## [2026-12-16] codebase | Time resolution at a given half-mass age
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The time resolution check gives the minimum central duration on a grid with constant rates between successive lookback times.

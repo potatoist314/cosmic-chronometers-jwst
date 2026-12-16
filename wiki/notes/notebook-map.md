@@ -500,19 +500,22 @@ The sum estimates the change in posterior mean age in Gyr. The division by wavel
 
 ## Time resolution
 
-`src/chronometer.py` · `mass_interval_age_limit_gyr`
+`src/chronometer.py` · `mass_interval_age_limit_gyr` and `minimum_central_duration_gyr`
 
 ```python
-from src.chronometer import mass_interval_age_limit_gyr
+from src.chronometer import mass_interval_age_limit_gyr, minimum_central_duration_gyr
 
 limit = mass_interval_age_limit_gyr(edges_gyr, width_gyr, fraction=0.8)
+shortest = minimum_central_duration_gyr(edges_gyr, half_mass_age_gyr)
 ```
 
 <details>
 <summary>Can the bins represent a short burst at the input age?</summary>
 
-The function maximizes the mean age over non-negative bin masses. An interval of the specified width must contain at least the requested mass fraction. At fixed masses, the enclosed fraction is linear between positions where a window boundary meets a bin edge.
+<code>mass_interval_age_limit_gyr</code> maximizes the mean age over non-negative bin masses. An interval of the specified width must contain at least the requested mass fraction. At fixed masses, the enclosed fraction is linear between positions where a window boundary meets a bin edge.
 
 An input age above the limit rules out simultaneous recovery of that age and the specified duration. A value below the limit does not ensure recovery. The function returns <code>None</code> when no window can enclose the requested fraction.
+
+<code>minimum_central_duration_gyr</code> fixes the median stellar age. It puts as much mass as possible in the containing bin, then puts the remaining mass on each side in the neighbouring bin. This gives the shortest possible interval between the 20 and 80 per cent mass quantiles at constant rates within bins. A median outside the range of the bin centres gives <code>None</code>.
 
 </details>

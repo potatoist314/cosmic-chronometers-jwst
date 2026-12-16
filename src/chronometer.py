@@ -860,6 +860,36 @@ def age_change_by_likelihood_term_gyr(
     return weight.sum(axis=1) @ b - weight.sum(axis=0) @ a
 
 
+def minimum_central_duration_gyr(
+    edges_gyr: np.ndarray, half_mass_age_gyr: float, fraction: float = 0.6
+) -> float | None:
+    """Shortest central mass interval at a fixed median stellar age.
+
+    Rates are constant and nonnegative in each lookback bin. Each side
+    of the median has half the mass. The longer side of its bin limits
+    the density there. Put each side's remaining mass in the adjacent
+    bin. Increasing the central density then moves both quantiles inward.
+    Return None if no distribution on the grid has the given median.
+    """
+    edges = np.asarray(edges_gyr, dtype=float)
+    t = half_mass_age_gyr
+    if t < (edges[0] + edges[1]) / 2 or t > (edges[-2] + edges[-1]) / 2:
+        return None
+    j = np.searchsorted(edges, t, side="right") - 1
+    left, right = t - edges[j], edges[j + 1] - t
+    rate = .5 / max(left, right)
+    half = fraction / 2
+
+    def distance(length, neighbor):
+        if half / rate <= length:
+            return half / rate
+        mass = rate * length
+        width = edges[neighbor + 1] - edges[neighbor]
+        return length + width * (half - mass) / (.5 - mass)
+
+    return distance(left, j - 1) + distance(right, j + 1)
+
+
 def mass_interval_age_limit_gyr(
     edges_gyr: np.ndarray, width_gyr: float, fraction: float = 0.8
 ) -> float | None:

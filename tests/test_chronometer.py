@@ -25,6 +25,7 @@ from src.chronometer import (
     mixture_age_gradient,
     mass_interval_age_limit_gyr,
     matter_age_bound_gyr,
+    minimum_central_duration_gyr,
     model_gradient_gyr,
     model_time_coordinate,
     nonlinear_spectral_gradient,
@@ -496,6 +497,33 @@ def test_cancelling_likelihood_terms_at_equal_odds():
     np.testing.assert_allclose(parts, [1, -1])
     exact = age_change_by_likelihood_term_gyr([1.0], [5.0], [[0]], [[1e4]])
     np.testing.assert_allclose(exact, [4.0])
+
+
+def test_minimum_central_duration_at_a_median_and_at_a_bin_edge():
+    e = np.array([0., 1., 3., 6.])
+    assert minimum_central_duration_gyr(e, .49) is None
+    assert minimum_central_duration_gyr(e, 4.51) is None
+    assert minimum_central_duration_gyr(e, .5) == pytest.approx(.6)
+    assert minimum_central_duration_gyr(e, 4.5) == pytest.approx(1.8)
+    assert minimum_central_duration_gyr(e, 2., fraction=.8) == pytest.approx(1.6)
+    # Half of the mass in each bin touching the median. Use 60% of each bin.
+    assert minimum_central_duration_gyr(e, 3.) == pytest.approx(3.)
+    assert minimum_central_duration_gyr(e * 2., 6.) == pytest.approx(6.)
+
+
+def test_minimum_central_duration_for_deepdive_106():
+    edges = np.r_[0., .03000544, np.geomspace(.1, 4.25, 12), 5.]
+    median = .385859
+    minimum = minimum_central_duration_gyr(edges, median)
+    assert minimum == pytest.approx(.161919, abs=2.e-6)
+    # Independently invert the cumulative mass of the extremal history.
+    j = np.searchsorted(edges, median) - 1
+    centre_mass = .5 * (edges[j + 1] - edges[j]) / (median - edges[j])
+    t20, t50, t80 = np.interp([.2, .5, .8], [0., centre_mass, 1.], edges[j:j + 3])
+    assert t50 == pytest.approx(median)
+    assert t80 - t20 == pytest.approx(minimum)
+    fine = np.r_[0., .03000544, np.linspace(.1, 5., 50)]
+    assert minimum_central_duration_gyr(fine, median) < .130 < minimum
 
 
 def test_mass_interval_age_limit_and_units():
