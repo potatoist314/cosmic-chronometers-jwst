@@ -566,6 +566,21 @@ def save_target(path, arm, target, z, age, number):
     }
 
 
+def test_recent_component_keeps_the_measured_nuv_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    monkeypatch.setattr(report, "survey_properties", lambda source: {})
+    root = tmp_path / "results/gama-hunt-clock/recent-galex"
+    cell = save_target(root / "run", "recent_galex", "hunt-123", .08, 8., 123)
+    source = root / "hunt-123.npz"
+    np.savez(source, photometry_flux=np.array([2.e-9, np.nan]))
+    cell["settings"].update(data_source="gama_dr4", mock_data=str(source.relative_to(tmp_path)))
+    record = report.read_fit(root / "run/manifest.json", cell, "rev", tmp_path)
+    assert "GalexMainv02 NUV" in record.meta["photo"]
+    assert "truth" not in record.meta
+    assert report.row("Photometry", record.meta["photo"]) in record.point["parameters"]
+    assert any(f["label"] == "Fit inputs" for f in record.point["files"])
+
+
 def test_original_sdss_membership_and_independent_sample(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "ROOT", tmp_path)
     monkeypatch.setattr(report, "members", report.members.__wrapped__)

@@ -713,7 +713,10 @@ def read_fit(manifest, cell, revision, output):
                 meta["subset"] = "Independent test · 10 per Δz=0.05 bin from 0.05 to 0.30"
             elif location == "sdss-noise-clock/correct10":
                 meta["subset"] = "Pilot · 2 per Δz=0.05 bin from 0.05 to 0.30"
-        if location in {"gama-hunt-clock/galex", "gama-hunt-clock/replication", "gama-hunt-clock/badg"}:
+        if location in {
+            "gama-hunt-clock/galex", "gama-hunt-clock/replication", "gama-hunt-clock/badg",
+            "gama-hunt-clock/recent-galex",
+        }:
             meta["photo"] = "GAMA GKV total with GalexMainv02 NUV flux and uncertainty"
         elif location == "gama-hunt-clock/preferred":
             meta["photo"] = "GAMA GKV total · preferred gkvGamaIIMatchesv01 tile"
