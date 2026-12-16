@@ -63,6 +63,21 @@ For each draw we sum the mass in bins whose younger edge exceeds the bound. This
 
 In the joint low-redshift sample all 666 median ages satisfy the bound. The full histories give a different result. Even the whole-bin sum exceeds ten per cent in 130 galaxies, although only four do so in more than 95 per cent of draws. Integrating the fitted rates above the ages of the two alternative $w_0w_a$ models gives 647 and 642 cases, respectively. The density assumption matters. Lowering $\omega_{\rm cb}$ to 0.12 in equation~(\ref{eq:matterbound}) reduces the whole-bin counts to 14 in the joint sample and 288 in the original LEGA-C interval. These are tests of the fitted age distributions at a specified density. We do not infer a density from them.
 
+\subsubsection{How much of the slope comes from the oldest stars?}
+\label{sec:excessage}
+
+For LEGA-C the largest upper bound in equation~(\ref{eq:matterbound}) occurs at $z=0.6027$ and equals $U=8.533$\,Gyr. We use this single value at every redshift. For a bin with formed mass fraction $m_j$ and age limits $l_j,h_j$, the contribution to the mean age from time in excess of $U$ is
+\begin{equation}
+ E_j=m_j\,\frac{[h_j-U]_+^2-[l_j-U]_+^2}{2(h_j-l_j)},
+ \qquad [y]_+=\max(y,0).
+\end{equation}
+This integrates the constant rate in each bin. Replacing each stellar age $t$ by $\min(t,U)$ reduces the mass-weighted age by $\sum_j E_j$. We keep the mass of every star and the posterior weights fixed.
+
+% All finite log weights for the two fixed grids, ordered by ID. Resample 347 galaxies with replacement (PCG64 20261213, 10000 multinomial count vectors).
+We use all 5\,459\,400 nested draws for the original interval and 6\,426\,000 for the wide interval. For posterior means in the original interval we find $C=0.972\pm0.215$. The excess term contributes $+0.353\pm0.077$, leaving $0.619\pm0.143$. The oldest bin alone contributes $+0.265\pm0.058$ of the excess. For posterior medians the slope falls from $0.970\pm0.220$ to $0.614\pm0.147$, a paired change of $-0.357\pm0.078$. In the wide interval the excess term contributes $-0.224\pm0.078$ to the slope of the posterior means. The remaining slope is still negative, $-0.358\pm0.163$.
+
+This decomposition does not give a correction. The input bursts in the 36 wide LEGA-C simulations of Section~\ref{sec:response} lie entirely below $U$. Even so, the fitted excess term carries $0.201\pm0.020$ of the response to the input age difference. Removing it reduces the response of the posterior mean from $0.807\pm0.047$ to $0.606\pm0.032$. At the JWST limit of 4.36\,Gyr the same excess contributes only $0.008\pm0.003$ to the observed fixed-grid slope.
+
 \subsection{Comparison with published chronometers}
 
 For SDSS, the BC03 calibration of \citet{Moresco2012} gives $75\pm4$ and $75\pm5$\,\Hu\ at $z=0.1791$ and 0.1993. \citet{Alvarez2025} use a cosmographic expansion of $H(z)$ with SDSS galaxies at $0.05<z<0.35$ and infer $H_0=70.0^{+4.1}_{-7.6}$\,\Hu\ from statistical errors alone. That extrapolation and our interval gradient are different observables. The formal fractional uncertainty of our broad SDSS gradient is of a comparable size even before the sensitivities of Section~\ref{sec:noise} are included. The fractional sampling error on $B$ is 21 per cent in GAMA. The paired change caused by the photometry alone is about as large as the measured GAMA gradient. We cannot claim a smaller uncertainty than \citet{Hunt2026} from this comparison.

@@ -154,6 +154,22 @@ For the 60 observed SDSS galaxies of Section~\ref{sec:noise} we raise the likeli
 
 At $\lambda=1/2$ the smallest effective sample size for unattenuated line ratios is 176. The difference in slopes of posterior medians increases in magnitude from $0.641\pm0.077$ to $0.716\pm0.084$. The signed change is $-0.075\pm0.022$ or $-0.081\pm0.029$ at fixed log dispersion and fibre fraction with plate resampling. At $\lambda=1$ the effective sample size falls below 100 in nine original fits. One draw of 0909-52379-0033 carries 35.2 per cent of the weight. The well-sampled part of this change in emission model increases the sensitivity to the spectral errors.
 
+\subsubsection{A known spectral change added to the observations}
+\label{sec:realperturb}
+
+The sensitivity of a fitted age to a change of flux can differ between real and simulated galaxies. For each SDSS host in Section~\ref{sec:sdssmock} we take the difference $D$ between the noise-free fluxes for common formation time and for constant age. The two inputs differ by one unit of $C$ across the sample. We add $\epsilon D$ to the observed fluxes $F$, keeping the uncertainties, spectral masks and filters fixed. The derivative of the posterior mean age at $\epsilon=0$ is
+\begin{equation}
+ \frac{\partial\langle T\rangle}{\partial\epsilon}
+  ={\rm Cov}\!\left[T,\left.\frac{\partial}{\partial\epsilon}
+  \ln{\cal L}(F+\epsilon D\mid\theta)\right|_0\right].
+\end{equation}
+The covariance uses the original posterior at $F$. We take the slope of these derivatives against $\tu$ and resample the same hosts across all tests.
+
+% JAX 64 bit. Age of the original continuity fits. Retain normalized weights above 1e-30 and use paired resamples in target ID order. Check against central differences at 2e-5.
+For the 20 observations and 40 simulations we differentiate the joint likelihood on 656\,090 nested draws. The omitted posterior weight per fit is below $10^{-25}$. A symmetric difference at $\epsilon=\pm 2\times10^{-5}$ agrees with the calculated age derivative to $10^{-5}$\,Gyr in every fit. At the two simulated endpoints the responses are $0.624\pm0.019$ and $0.602\pm0.031$. Their average differs by $-0.015\pm0.022$ from the direct finite response of $0.628\pm0.027$ using the full nested weights.
+
+All 20 observed galaxies respond with the sign of their input age change. Their local response is $0.752\pm0.052$, higher than the mean of the two simulated responses by $0.139\pm0.045$. The spectral pixels contribute $0.749\pm0.053$ and the photometric bands $0.003\pm0.011$. Splitting the spectrum at the edges of the original LEGA-C window gives $-0.091\pm0.033$ to the blue, $+0.338\pm0.030$ inside and $+0.502\pm0.040$ to the red. These terms are derivatives from one joint fit. The small direct photometric term does not measure the effect of replacing a catalogue.
+
 \subsection{A common recovery test for the four surveys}
 \label{sec:response}
 
