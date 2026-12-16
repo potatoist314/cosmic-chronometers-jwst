@@ -249,6 +249,7 @@ After a successful run, <code>scripts/experiment.py</code> calls <code>scripts/c
 ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2 --output results/comparison
 ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
+ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells</code></pre>
 
 <p>In <code>scripts/clock_report.py</code>, <code>read_fit</code> adds the formed mass in the last 2 Gyr in each saved draw, counting a crossing bin in proportion to the time inside the interval. The galaxy view gives the median as a percentage. For the delayed model with a second component, a separate percentage gives the mass assigned to its constant rate from 6.3 Myr to 2 Gyr. The delayed component can also form stars in the last 2 Gyr.</p>
@@ -258,6 +259,12 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p><code>history_comparison</code> uses the central 60% of the formed mass for <a href="https://arxiv.org/pdf/2602.02485#page=13">DeepDive, table 3</a> and the central 80% for <a href="https://arxiv.org/pdf/2602.05934#page=9">EXCELS, table 2</a>. The comparison subtracts the published formation time from the cosmic age at the published redshift in each paper’s cosmology. DD-80 and EXCELS 50789 identify the same object. A time-bin flag compares the minimum duration at the published median half-mass age with the published median duration.</p>
 
 <p>The onset time, decay time and logarithmic component fraction use the same prior check as the abundances. A median within 2% of the prior width of either bound appears under unusual behaviour. Flagged galaxies remain in the slope.</p>
+
+<p><code>--joint-gradient</code> selects the 62 SDSS calibration galaxies by <code>SPECOBJ.NSPECOBS &gt; 1</code> in the primary files. These IDs match the repeat sample in the paper. <code>joint_spectral_inputs</code> removes shared imaging IDs from the second selection. It groups the remaining records by selection, dispersion quartile and then fibre-to-model flux quartile in the SDSS r band. <code>redshift_pairs</code> matches opposite ranks in each group.</p>
+
+<p>Within each pair or triple the stellar continuum and gas fit uses the intersection of the valid 4 Å cells from 4030 to 6738 Å. The gradient uses cells with at least 20% coverage in each selection. Two further estimates raise that fraction to 50% and 80% with the same continuum. <code>sdss_gradient_cells</code> integrates the formed mass on the SSP age grid for each trial before applying instrumental and stellar broadening. <code>nonlinear_spectral_gradient</code> fits these spectra and their nuisance responses against −ln(1 + z).</p>
+
+<p>The reference age and abundances are the calibration sample medians. <code>FIBRE_SELECTIONS</code> gives the counts at steps of 0.125 percentage points in recent formed mass, starting at zero. Each count comes from the fibre u prediction on 10,000 draws of the 44 groups of plates in the paper. <code>calibration_mixture</code> adds the variance between the conditional means to the average variance within the conditional distributions. It holds the reference age, abundances and residual spectrum fixed.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --apertures</code> matches the SDSS and GAMA samples to <a href="https://www.sdss4.org/dr17/algorithms/magnitudes/">DR17 imaging</a> by <code>bestObjID</code>. The viewer reads <code>results/chronometer-results/SDSS-apertures.csv</code> offline. It flags galaxies whose \(r\)-band fibre flux exceeds the model flux.</p>
 

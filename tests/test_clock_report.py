@@ -25,13 +25,74 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
         str(second), "--arm", "highz", "--output", str(tmp_path),
     ])
     report.main()
-    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False)]
+    assert calls == [([first, second], tmp_path, ["lowz", "highz"], True, None, False, False)]
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--sdss-gradient"])
     report.main()
-    assert calls[-1][-1] is True
+    assert calls[-1][-2:] == (True, False)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", str(first), "--arm", "sdssphot", "--joint-gradient"])
+    report.main()
+    assert calls[-1][-2:] == (False, True)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--joint-gradient", str(first)])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--sdss-gradient", str(first)])
     with pytest.raises(SystemExit):
         report.main()
+
+
+def test_stratified_gradient_groups_do_not_cross_selection_or_quartile():
+    # Four dispersions, each with four fibre ratios and five redshifts per ratio.
+    z = np.tile([.17, .08, .16, .30, .22], 32)
+    sigma = np.tile(np.repeat([255., 265., 280., 310.], 20), 2)
+    fibre = np.tile(np.repeat([.15, .25, .4, .6], 5), 8)
+    sample = np.repeat([0, 1], 80)
+    groups = report.stratified_groups(z, sigma, fibre, sample)
+    assert len(np.unique(groups)) == 64
+    for i in np.unique(groups):
+        use = groups == i
+        for control in (sigma, fibre, sample):
+            assert np.ptp(control[use]) == 0
+        assert sorted(z[use]) in [[.08, .30], [.16, .17, .22]]
+
+
+def test_reference_fraction_error_uses_training_and_test_resamples():
+    conditional = np.array([[5., 3., 6., 7.], [8., 7., 8., 8.]])
+    counts = np.array([1, 3])
+    mean, error, extra = report.calibration_mixture(conditional, counts)
+    full = np.repeat(conditional, counts, axis=0)
+    assert mean == pytest.approx(full[:, 0].mean())
+    assert error == pytest.approx(full[:, 1:].std())
+    assert extra == pytest.approx(full[:, 1:].mean(axis=1).std())
+
+
+def test_matched_spectral_gradient_recovers_injected_clock_with_controls():
+    rng = np.random.default_rng(123)
+    groups = np.repeat(np.arange(40), 2)
+    z = rng.uniform(.06, .29, len(groups))
+    x = -np.log1p(z)
+    sigma = rng.uniform(250., 310., len(x))
+    fibre = rng.uniform(.1, .5, len(x))
+    selection = groups // 20
+    reference = np.array([8.5, -.1, .3, .2, .25])
+    signal = rng.uniform(.7, 1.3, (len(x), 22))
+    response = rng.normal(size=(9, *signal.shape))
+    dx = (x - x.mean())[:, None]
+    baseline = signal * rng.normal(size=(40, 22))[groups]
+    obs = baseline + dx * (12.5 * response[0] - .15 * response[1])
+    trials = [dx * response[0] * b for b in report.JOINT_SLOPES]
+    data = np.stack([signal, obs, *response, *trials], axis=-1)
+    data[selection == 1, 0] = 0.
+    for fraction in (0., .00375):
+        y, pars = report.joint_gradient_estimates(
+            x, sigma, fibre, groups, data, reference, fraction, 16, controls=True,
+        )
+        np.testing.assert_allclose(y, 12.5 * (1. - fraction), atol=1.e-9)
+        assert pars[1] == pytest.approx(-.15)
+    samples = np.stack([data] * (len(report.FIBRE_FRACTIONS) + 1))
+    rows, keep = report.joint_gradient_rows(z, sigma, fibre, groups, selection, samples, reference, draws=16)
+    assert not keep[0] and keep[1:].all()
+    assert "12.45 ± 0.00 Gyr" in rows[0]["value"]
+    assert report.FIBRE_SELECTIONS.sum() == 10_000
 
 
 def test_spectral_reference_excludes_a_shared_object_on_another_plate(monkeypatch):

@@ -1924,6 +1924,11 @@
 - The optional recent edges in the joint notebook leave the oldest edge and number of rates fixed. The viewer compares the common edges saved by each continuity fit.
 - The viewer shows the median half-mass age and two formation durations for each galaxy. The DeepDive and EXCELS comparisons count overlaps of the 68% intervals separately and identify published central values outside the fitted time resolution.
 
+## [2026-12-16] codebase | Joint SDSS and GAMA spectral gradients
+
+- The joint calculation in `scripts/clock_report.py` matches dispersion and aperture before redshift. The viewer identifies each calibrator and each group's retained pixels.
+- The calculation carries the empirical distribution of the recent mass fraction into the gradient uncertainty. The coverage tests vary the number of contributing galaxies required per wavelength cell.
+
 ## [2026-12-16] codebase | Independent SDSS sample
 
 - The SDSS downloader excludes the previous imaging IDs before selecting the next spectra by redshift and signal-to-noise. It stores the sample apart from the photometric fits.

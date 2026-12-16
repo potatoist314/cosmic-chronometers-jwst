@@ -700,7 +700,7 @@ def single_population_predictor(ssp, observation, cn_response, grid_cosmology,
 
 def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, redshift,
                              dispersion_kms, rest_wave, references, *, recent_fractions=None,
-                             derivative_count=None):
+                             derivative_count=None, on_ssp_grid=False):
     """Ceridwen spectra and local derivatives on the observed pixels.
 
     Each reference is (age Gyr, width Gyr, Fe/H, alpha/Fe, C/Fe, N/Fe).
@@ -712,6 +712,8 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     appends the derivative with respect to that fraction at fixed burst age.
     Set derivative_count to the number of leading references that need
     derivatives. Subsequent trials return (spectrum, None) on the same grid.
+    For many trials, on_ssp_grid integrates each burst directly on the SSP
+    age cells. Its spectra are evaluated in batches of sixteen.
     """
     import jax
     import jax.numpy as jnp
@@ -747,9 +749,17 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     lo, hi = pars[:, 0] - width / 2, pars[:, 0] + width / 2
     # A common step grid represents every burst edge, including those
     # in the central difference. CSPBasis_afe uses Gyr for edges and yr for rates.
-    edges = np.unique(np.round(np.r_[0., lo, hi, max(hi) + 0.2], 9))
-    if recent_fractions is not None:
-        edges = np.unique(np.r_[edges, .0063, 2.])
+    if on_ssp_grid:
+        # The fitted step basis assigns masses to the nearest SSP age.
+        # Integrate every trial on the same SSP cells before broadening.
+        nodes = 10. ** np.asarray(ssp.ssp_lg_age_gyr, dtype=float)
+        mid = (nodes[:-1] + nodes[1:]) / 2.
+        end = max(hi) + .2
+        edges = np.r_[0., mid[mid < end], end]
+    else:
+        edges = np.unique(np.round(np.r_[0., lo, hi, max(hi) + 0.2], 9))
+        if recent_fractions is not None:
+            edges = np.unique(np.r_[edges, .0063, 2.])
     duration = np.diff(np.clip(edges, lo[:, None], hi[:, None]), axis=1)
     masses = duration / width[:, None]
     if recent_fractions is not None:
@@ -772,7 +782,13 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
         lumdist_mpc=1000., broaden_photometry=False,
         kinematics=Kinematics(sigma_gal="sigma_smooth", sigma_max=float(dispersion_kms) + 25),
     )
-    flux = np.asarray(jax.jit(jax.vmap(lambda row: model.predict(row)["spectrum"]))(batch))
+    def predict(row):
+        return model.predict(row)["spectrum"]
+
+    if on_ssp_grid:
+        flux = np.asarray(jax.jit(lambda b: jax.lax.map(predict, b, batch_size=16))(batch))
+    else:
+        flux = np.asarray(jax.jit(jax.vmap(predict))(batch))
     responses = []
     split = derivative_count * count
     references_flux = flux[:split].reshape(-1, count, len(rest_wave))
@@ -790,12 +806,14 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     return responses
 
 
-def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fractions, residual):
+def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fractions, residual, *, shifts=None):
     """Project SDSS spectra on matched cells at a common, independently measured population.
 
     The last two response columns are the recent mass fraction and the
     amplitude of a rest-frame fractional residual. Keep the total mean age
     fixed when moving the reference mass between the burst and recent stars.
+    If supplied, shifts gives a list of changes in burst age in Gyr.
+    The projected trial spectra follow the derivative columns.
     """
     import jax.numpy as jnp
     from ceridwen import Cosmology
@@ -828,17 +846,26 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
     # Use the same fixed time support as the saved fit. The predictor fixes the distance.
     om = Cosmology.planck18().Om0
     h0 = brentq(lambda h: float(age_gyr(z, Cosmology.flat(h, om))) - galaxy.sfh_edges_gyr[-1], 10., 200.)
+    n = len(bursts)
+    fractions = list(recent_fractions)
+    if shifts is not None:
+        for age0, width, *chem in bursts[:n]:
+            bursts.extend((age0 + shift, width, *chem) for shift in shifts)
+        fractions.extend(np.repeat(recent_fractions, len(shifts)))
     models = burst_spectral_responses(
         ssp, spectrum, cn, Cosmology.flat(round(h0, 4), om), z, sigma, rest, bursts,
-        recent_fractions=recent_fractions,
+        recent_fractions=fractions, derivative_count=n, on_ssp_grid=shifts is not None,
     )
     template = spectral_divisor(rest, *residual) - 1.
+    trials = [None] * n
+    if shifts is not None:
+        trials = np.stack([p[0] for p in models[n:]]).reshape(n, len(shifts), -1)
     return np.stack([
         project_spectral_response(
             rest, data["flux"], data["uncertainty"], mask, star,
-            np.column_stack((derivatives, star * template)), gas, edges,
+            np.column_stack((derivatives, star * template)), gas, edges, trials=trial,
         ).astype(np.float32)
-        for star, derivatives in models
+        for (star, derivatives), trial in zip(models[:n], trials, strict=True)
     ])
 
 

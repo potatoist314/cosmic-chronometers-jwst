@@ -41,6 +41,10 @@ with those samples. Use `--paper --sdss-gradient` to recompute the separate
 SDSS clock from matched spectral changes with a disjoint GAMA reference.
 This step evaluates new stellar spectra for 501 galaxies on the CPU. Keep
 its gradients separate from the regression of individual posterior ages.
+Use `--paper results/gama-hunt-clock --arm sdssphot --joint-gradient`
+for the joint clock from 439 SDSS and 165 GAMA spectra. The 62 SDSS
+calibrators stay outside these groups. Report fixed and resampled recent
+mass fractions separately, along with the wavelength coverage tests.
 For matched wavelength groups also report the slope
 with one intercept per group and resample whole groups. Take each setting
 from the fit, its pinned manifest or the sample definition. Leave unrecorded
