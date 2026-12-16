@@ -416,6 +416,20 @@ In the 28 LEGA-C hosts matched to \citet{Cheng2025}, the median signed age discr
 The JWST slope falls by $0.138\pm0.057$ while its sampling error shrinks (Table~\ref{tab:realhistory}). Relative to the single-population fits of the seven DeepDive galaxies in \citet{Hamadouche2026}, the median absolute age difference falls from 0.31 to 0.10\,Gyr. The median absolute differences in $\feh$ and $\afe$ rise from 0.24 to 0.29 and from 0.18 to 0.30\,dex respectively. Using the analytic age of the delayed history and imposing the upper limit on $A$ as in Section~\ref{sec:response} changes $C$ by $-0.009\pm0.014$ in the reference cosmology. The changes are $-0.011$ and $-0.008$ in the other two cosmologies. All fits retain over 210 effective samples. Imposing an age limit cannot account for the small measured gradient of these fits.
 
 
+\subsubsection{Does a second component explain the GAMA ultraviolet flux?}
+\label{sec:gamarecent}
+
+% results/gama-hunt-clock/recent1, recent1-finish and recent2. Same 22 IDs and seed 20260832 as dedreal1 and dedreal2.
+We add the constant component of Section~\ref{sec:delayed} to the delayed fits for the same 22 GAMA galaxies. The likelihood retains all 54\,048 spectral pixels of the delayed fits, the same Na\,D mask and the same 12 photometric measurements per object. The first and last fitted pixel centres span 3673.0--3673.8 and 6750.4--6828.9\,\AA\ in the rest frame. The upper age is 15\,Gyr throughout, compared with $\tu=9.37$--$13.25$\,Gyr. The sampler uses 500 live points, 100 deletions and 33 inner steps. All fits reach the stopping threshold of $-5$ after 131--210 iterations, with at least 3540 effective samples.
+
+The additional component removes all 13 NUV discrepancies above $3\sigma$. It reduces the sum of squared photometric residuals by 633, of which 519 comes from NUV. The spectral $\chi^2$ per pixel also falls in every galaxy. The log evidence increases in all 22, by a median of 26.3 relative to the delayed model. Relative to the continuity model the median gain is only 1.6 and eight log evidences fall.
+
+The median mass fraction of the added component is 1.58 per cent. The median fraction formed in the last 2\,Gyr, counting both components, is 1.61 per cent, down from 2.59 per cent in the delayed fit. Five medians of $\tau_{\rm SFH}$ fall between the lower bound and 0.041\,Gyr. The mean paired age increase is $2.90\pm0.44$\,Gyr and the median age reaches 6.29\,Gyr. The fitted $C$ rises by $0.392\pm0.374$ to $0.360\pm0.567$. Taking medians of the analytic ages with the full nested weights gives 0.368. The error on $B=5.06\pm7.49$\,Gyr exceeds the measured gradient.
+
+The median $(\feh,\afe,\cfe,\nfe)$ is $(-0.007,0.273,0.220,0.258)$\,dex. The median total abundance from equation~(\ref{eq:mist}) is $+0.198$\,dex. The median stellar dispersion is 269\,\kms\ and the median dust optical depth is 0.257. Two galaxies still have appreciable mass older than $\tu$, 52 per cent in GAMA 220919 and 35 per cent in 23905. The other twenty have less than ten per cent.
+
+The FUV flux tests this interpretation outside the fitted bands. In GAMA 47674 the extra component reduces the NUV residual from $+8.77$ to $+0.19$ measurement errors. The FUV prediction rises from 14.62 to $49.87\,\mu{\rm Jy}$. The global catalogue gives $47.40\,\mu{\rm Jy}$, yet GalexMain gives 8.99 and the 12 arcsec aperture gives $11.28\,\mu{\rm Jy}$. Across the sample the absolute FUV error decreases in 12 of 22 global measurements, eight of 20 GalexMain matches and eight of 22 aperture sums. The latter two median changes in absolute error are $+0.45\pm0.50$ and $+0.59\pm0.47\,\mu{\rm Jy}$ respectively. The reductions use the same images. The NUV improvement alone gives no reliable estimate of the fraction of young stars.
+
 \section{A clock from differential spectra}
 \label{sec:difspec}
 
