@@ -473,6 +473,33 @@ The median $(\feh,\afe,\cfe,\nfe)$ is now $(-0.008,0.307,0.239,0.306)$\,dex, wit
 
 The new $C=-0.198\pm0.471$ differs by $-0.557\pm0.371$ from the fit with global-sky NUV. The corresponding $B=-2.32\pm6.29$\,Gyr has reference value 13.06\,Gyr. Omitting each galaxy in turn gives changes in $C$ from $-0.725$ to $-0.400$. The NUV measurement has a clear effect on absolute ages. These 22 pairs provide a much weaker constraint on its effect on the slope.
 
+\subsubsection{Interchanging the NUV flux and the star formation history}
+\label{sec:gamafour}
+
+% The same 22 spectra. The continuity fits with GalexMain combine six in galex and sixteen in galex-histories at 4e59b4e65f.
+We now compare four fits to each of the same 22 galaxies. Each combines one of the two NUV measurements with either the continuity prior or the delayed history plus a recent component. Six of the continuity fits with GalexMain were already in Section~\ref{sec:ugalex}. The other sixteen use the same settings. We keep the 15\,Gyr limit, seed and sampler of Section~\ref{sec:gamarecent}. The 22 continuity fits with GalexMain stop after 125--237 iterations with at least 3717 effective samples. All four fits use identical pixel masks and resolution. Fluxes and uncertainties outside NUV agree to relative precision better than $10^{-8}$.
+
+\begin{table}
+\centering
+\caption{Changing from global-sky to GalexMain NUV for the same galaxies. $\Delta T$ is the mean difference in posterior medians in Gyr. The third row subtracts the first row from the second within each galaxy before resampling.}
+\label{tab:gamafour}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccc}
+\hline
+History & $\Delta T$ & $\Delta C$ & $\Delta B$ (Gyr)\\
+\hline
+Continuity & $-0.48\pm0.14$ & $+0.078\pm0.138$ & $+0.97\pm1.83$\\
+Two components & $-2.00\pm0.48$ & $-0.557\pm0.371$ & $-7.39\pm4.85$\\
+Difference & $-1.52\pm0.40$ & $-0.635\pm0.274$ & $-8.36\pm3.59$\\
+\hline
+\end{tabular}
+\end{table}
+
+The response of the slope to NUV depends on the history (Table~\ref{tab:gamafour}). The 95 per cent interval for the difference in $\Delta C$ is $[-1.18,-0.10]$ in 10\,000 paired galaxy resamples. Dropping any one galaxy gives a difference between $-0.77$ and $-0.51$. Taking posterior means with all the nested weights gives $-0.569\pm0.252$. An additive correction to the clock for the choice of catalogue would miss this dependence.
+
+With GalexMain the continuity fit gives $C=0.408\pm0.440$ and $B=5.67\pm5.73$\,Gyr. Its median age is 9.06\,Gyr, compared with 4.35\,Gyr for the two components. The continuity fit gives median $(\feh,\afe,\cfe,\nfe)=(-0.049,0.299,0.240,0.264)$\,dex, total abundance $+0.174$\,dex, dispersion 269\,\kms\ and dust optical depth 0.226. GAMA 494010 has slightly subsolar total abundance ($-0.009$\,dex). In 21 galaxies more than ten per cent of the mass lies above $\tu$. The median difference in log evidence between the two histories at fixed GalexMain flux is $-0.05$ in the sense of two components minus continuity. Each history is favoured in eleven galaxies. The two-component fit predicts the 12 arcsec FUV flux more closely in 13 of 22 cases. These tests leave the history of the older stars poorly determined.
+
 \section{A clock from differential spectra}
 \label{sec:difspec}
 
