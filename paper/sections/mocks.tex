@@ -149,6 +149,11 @@ For the 20 SDSS hosts we evaluate 302\,900 draws of the constant-age simulations
 
 We can check the effect of poor posterior overlap by removing all emission, since we also have independent nested fits with this setting. The new effective sample size is below 100 in both simulations of 2097-53491-0402, 2240-53823-0236 and 2660-54504-0160. One draw of the first coeval fit carries 27.6 per cent of the weight. The corresponding response is $0.706\pm0.039$ by reweighting, compared with $0.628\pm0.016$ from the independent fits using their full nested weights. We use the direct fits for this comparison.
 
+% Re-evaluate 1,118,700 original and 881,400 enlarged-error draws for the same 60 SDSS spectra, PCG64(20261213).
+For the 60 observed SDSS galaxies of Section~\ref{sec:noise} we raise the likelihood ratio to a power $\lambda$. At $\lambda=0$ the derivative of the posterior mean age is its covariance with $\ln({\cal L}_{\rm B}/{\cal L}_{\rm ind})$. We compute this derivative using all 2\,000\,100 nested draws from the fits with the original and enlarged spectral errors. As $\lambda$ increases from zero, the difference in mean-age slopes, enlarged minus original, changes at a rate of $-0.194\pm0.042$ per unit $\lambda$. Taking $A_V=1$ gives $-0.218\pm0.046$.
+
+At $\lambda=1/2$ the smallest effective sample size for unattenuated line ratios is 176. The difference in slopes of posterior medians increases in magnitude from $0.641\pm0.077$ to $0.716\pm0.084$. The signed change is $-0.075\pm0.022$ or $-0.081\pm0.029$ at fixed log dispersion and fibre fraction with plate resampling. At $\lambda=1$ the effective sample size falls below 100 in nine original fits. One draw of 0909-52379-0033 carries 35.2 per cent of the weight. The well-sampled part of this change in emission model increases the sensitivity to the spectral errors.
+
 \subsection{A common recovery test for the four surveys}
 \label{sec:response}
 

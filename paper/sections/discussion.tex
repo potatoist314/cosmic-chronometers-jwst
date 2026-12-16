@@ -25,6 +25,44 @@ The matched SDSS spectra give $C=0.924\pm0.139$ for a reference with 0.5 per cen
 
 Each test addresses a different source of uncertainty. The simulations use the same stellar library to generate and fit spectra. They test recovery under controlled histories and noise. A residual at the same rest wavelength in two surveys can be absent from both sets of simulated spectra. Repeat observations test sensitivity to measurement errors while retaining common model errors. An abundance comparison on the same galaxies controls for sample selection but retains differences in the models, priors and definitions of age. None of these comparisons establishes a universal formation time for galaxies selected at different redshifts.
 
+\subsection{Can a change in dark energy accommodate the oldest stars?}
+\label{sec:matterbound}
+
+The fixed grids permit a test independent of the form of the dark energy equation of state. Assume a flat expanding universe with conserved pressureless matter and nonnegative densities. Write $H_{100}=100$\,\Hu, $h=H_0/H_{100}$ and $\omega_{\rm cb}=h^2(\Omega_{\rm b}+\Omega_{\rm c})$ for the physical baryon and cold dark matter density. Dropping all other components from the Friedmann equation \citep{Linder2003} gives
+\begin{align}
+ H^2(z)&\ge H_{100}^2\,\omega_{\rm cb}(1+z)^3,\\
+ t_{\rm U}(z)&=\int_z^\infty \frac{{\rm d}z'}{(1+z')H(z')}
+ \le \frac{2}{3H_{100}\sqrt{\omega_{\rm cb}}(1+z)^{3/2}} .
+ \label{eq:matterbound}
+\end{align}
+We use $\omega_{\rm cb}=0.14176$ from the \href{https://docs.astropy.org/en/stable/api/astropy.cosmology.realizations.Planck18.html}{\textsc{astropy} Planck18 parameters}, excluding neutrinos. The bound is then $17.31(1+z)^{-3/2}$\,Gyr. We apply it to the saved histories after fitting.
+
+% src/chronometer.py matter_age_bound_gyr, scripts/clock_report.py mass_above_ages. Fraction of formed mass in each of the 400 stored histories.
+\begin{table}
+\centering
+\caption{Numbers of galaxies in which the posterior median fraction of mass formed before each time limit exceeds ten per cent. The first two counts integrate the fitted rates above the reference age and the upper bound in equation~(\ref{eq:matterbound}). The last column counts only bins entirely above the bound. All fits use fixed upper ages. The joint row overlaps the SDSS and GAMA rows and uses the same photometric bands for both selections.}
+\label{tab:bound}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\hline
+Selection & $N$ & Planck18 & Bound & Whole bins \\
+\hline
+LEGA-C, original & 347 & 345 & 341 & 335 \\
+LEGA-C, wide & 347 & 290 & 271 & 239 \\
+SDSS & 501 & 488 & 252 & 110 \\
+GAMA & 190 & 188 & 97 & 35 \\
+SDSS and GAMA & 666 & 644 & 322 & 130 \\
+JWST & 57 & 43 & 42 & 33 \\
+JWST, revised velocities & 57 & 41 & 39 & 30 \\
+\hline
+\end{tabular}
+\end{table}
+
+For each draw we sum the mass in bins whose younger edge exceeds the bound. This gives a lower limit for any distribution of mass within the bins. We then take the median over draws. In the original LEGA-C interval, 335 of the 347 fixed-grid histories still exceed the ten per cent threshold by this test (Table~\ref{tab:bound}). In 200 galaxies the fraction exceeds ten per cent in more than 95 per cent of draws. The near-unit slope in this window coexists with a large excess of old mass.
+
+In the joint low-redshift sample all 666 median ages satisfy the bound. The full histories give a different result. Even the whole-bin sum exceeds ten per cent in 130 galaxies, although only four do so in more than 95 per cent of draws. Integrating the fitted rates above the ages of the two alternative $w_0w_a$ models gives 647 and 642 cases, respectively. The density assumption matters. Lowering $\omega_{\rm cb}$ to 0.12 in equation~(\ref{eq:matterbound}) reduces the whole-bin counts to 14 in the joint sample and 288 in the original LEGA-C interval. These are tests of the fitted age distributions at a specified density. We do not infer a density from them.
+
 \subsection{Comparison with published chronometers}
 
 For SDSS, the BC03 calibration of \citet{Moresco2012} gives $75\pm4$ and $75\pm5$\,\Hu\ at $z=0.1791$ and 0.1993. \citet{Alvarez2025} use a cosmographic expansion of $H(z)$ with SDSS galaxies at $0.05<z<0.35$ and infer $H_0=70.0^{+4.1}_{-7.6}$\,\Hu\ from statistical errors alone. That extrapolation and our interval gradient are different observables. The formal fractional uncertainty of our broad SDSS gradient is of a comparable size even before the sensitivities of Section~\ref{sec:noise} are included. The fractional sampling error on $B$ is 21 per cent in GAMA. The paired change caused by the photometry alone is about as large as the measured GAMA gradient. We cannot claim a smaller uncertainty than \citet{Hunt2026} from this comparison.
