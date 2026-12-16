@@ -31,4 +31,40 @@ For SDSS, the BC03 calibration of \citet{Moresco2012} gives $75\pm4$ and $75\pm5
 
 The LEGA-C gradient changes sign after the iron adjustment. Its 15 per cent formal error omits uncertainty in the choice of calibration and in the evolution of the reference population. The reference catalogue itself imposes an age limit. We cannot establish an improvement over \citet{Borghi2022b,Jiao2023,Jimenez2023}. In JWST the ages grow at about half the reference rate. Inverting these gradients would conflate population evolution with expansion.
 
+\subsubsection{Comparing median age differences}
+\label{sec:medianbins}
+
+We test the dependence on the choice of estimator before any inversion to $H(z)$. We use the four fixed redshift bins and two dispersion groups of the method in \citet[sections~5.1--5.2]{Jiao2023}. Our LEGA-C bins have width 0.1 over $0.6\leq z<1.0$. Within each dispersion group we compare bins 1 and 3, then 2 and 4. For both low-redshift selections we use the edges of Section~\ref{sec:magphys} and compare bins 1 and 3 as in \citet[table~4]{Hunt2026}. We split at the median catalogue dispersion of each parent sample and assign equality to the lower group. No aperture term enters these comparisons.
+
+For each disjoint pair $j$, we subtract the median at higher redshift from the median at lower redshift. We regress the bin medians with a separate intercept for each pair and weight each bin by its count. For coordinate $u=\tu$ or $x$, the resulting slope is
+\begin{equation}
+ \frac{\sum_j w_j\Delta u_j\Delta T_j}{\sum_j w_j(\Delta u_j)^2},
+ \qquad w_j=\frac{N_{j1}N_{j2}}{N_{j1}+N_{j2}}.
+\end{equation}
+This keeps the weights independent of the fitted ages. We resample galaxies within each bin and dispersion group 100\,000 times. We use the same draws for every fit of those galaxies.
+
+% PCG64(20261213), ID order, lower dispersion first, then pairs 1-3 and 2-4. The two GAMA selections share data.
+\begin{table*}
+\centering
+\caption{Gradients from the medians of individual ages. $N$ counts the galaxies entering differences out of the full selection. The dispersion split is in \kms. The GAMA rows with 165 galaxies exclude the five objects in SDSS. The last two rows use the selection with \textsc{Magphys} ages, which overlaps the preceding GAMA selection.}
+\label{tab:bincheck}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Selection & Ages or photometry & $N$ & Split & $C$ & $B$ (Gyr) & Reference $B$ (Gyr) \\
+\hline
+LEGA-C & Original, Planck bins & 347/347 & 201.2 & $0.929\pm0.111$ & $8.62\pm1.02$ & 9.25 \\
+ & Original, 15\,Gyr & 347/347 & 201.2 & $1.218\pm0.328$ & $11.30\pm3.03$ & 9.25 \\
+ & Wide, 15\,Gyr & 347/347 & 201.2 & $-0.712\pm0.356$ & $-6.75\pm3.28$ & 9.25 \\
+SDSS & SDSS and WISE & 291/501 & 281.6 & $1.381\pm0.105$ & $18.24\pm1.38$ & 13.20 \\
+GAMA & GAMA & 81/165 & 267.4 & $0.324\pm0.231$ & $4.24\pm3.04$ & 13.09 \\
+ & SDSS and WISE & 81/165 & 267.4 & $1.219\pm0.254$ & $15.95\pm3.34$ & 13.09 \\
+GAMA & GAMA & 90/189 & 270.1 & $0.553\pm0.225$ & $7.23\pm2.95$ & 13.09 \\
+ & \textsc{Magphys} & 90/189 & 270.1 & $1.153\pm0.133$ & $15.10\pm1.75$ & 13.09 \\
+\hline
+\end{tabular}
+\end{table*}
+
+With the original LEGA-C window the change from the Planck to the fixed grid is $+0.289\pm0.271$ in $C$ (Table~\ref{tab:bincheck}). Only six galaxies occupy the highest redshift bin below the dispersion split. The original window with the fixed grid gives a non-positive age difference in 6.9 per cent of the lower dispersion comparisons of bins 1 and 3. On the same 81 GAMA galaxies, replacing the photometry increases $C$ by $0.895\pm0.223$. In the larger comparison with catalogue ages the sampling error of the full-spectrum gradient $B$ exceeds that of the catalogue by a factor of 1.69.
+
 A fit that uses a trial cosmology to limit the ages must include the response to this limit in the model for the age differences. Otherwise part of the predicted signal is imposed by the prior. Equation~(\ref{eq:freeclock}) permits comparisons with other expansion histories without imposing their age limits on the fits. Changing the dark energy parameters in the two examples does little to the discrepancies in Table~\ref{tab:gradients}. A cosmological fit would also require a model for the selection and the variation of formation time within each survey.
