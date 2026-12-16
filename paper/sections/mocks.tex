@@ -168,7 +168,7 @@ The covariance uses the original posterior at $F$. We take the slope of these de
 % JAX 64 bit. Age of the original continuity fits. Retain normalized weights above 1e-30 and use paired resamples in target ID order. Check against central differences at 2e-5.
 For the 20 observations and 40 simulations we differentiate the joint likelihood on 656\,090 nested draws. The omitted posterior weight per fit is below $10^{-25}$. A symmetric difference at $\epsilon=\pm 2\times10^{-5}$ agrees with the calculated age derivative to $10^{-5}$\,Gyr in every fit. At the two simulated endpoints the responses are $0.624\pm0.019$ and $0.602\pm0.031$. Their average differs by $-0.015\pm0.022$ from the direct finite response of $0.628\pm0.027$ using the full nested weights.
 
-All 20 observed galaxies respond with the sign of their input age change. Their local response is $0.752\pm0.052$, higher than the mean of the two simulated responses by $0.139\pm0.045$. The spectral pixels contribute $0.749\pm0.053$ and the photometric bands $0.003\pm0.011$. Splitting the spectrum at the edges of the original LEGA-C window gives $-0.091\pm0.033$ to the blue, $+0.338\pm0.030$ inside and $+0.502\pm0.040$ to the red. These terms are derivatives from one joint fit. The small direct photometric term does not measure the effect of replacing a catalogue.
+All 20 observed galaxies respond with the sign of their input age change. Their local response is $0.752\pm0.052$, higher than the mean of the two simulated responses by $0.139\pm0.045$. The spectral pixels contribute $0.749\pm0.053$ and the photometric bands $0.003\pm0.011$. Splitting the spectrum at the edges of the original LEGA-C window gives $-0.091\pm0.033$ to the blue, $+0.338\pm0.030$ inside and $+0.502\pm0.040$ to the red. These terms are derivatives from one joint fit. The small direct photometric term does not measure the effect of replacing a catalogue. We also subtract from $D$ its projection onto the constant-age spectrum and photometry with the inverse observational variances as weights. Removing a common change of amplitude gives $0.742\pm0.050$. Removing separate changes of amplitude in spectrum and photometry gives $0.744\pm0.051$.
 
 \subsection{A common recovery test for the four surveys}
 \label{sec:response}
@@ -690,6 +690,40 @@ We also form pairs separately on each side of the median dispersion of 280.8\,\k
 At $f_0=0.0141$ with the GAMA reference and opposite redshift ranks, the fitted recent mass fraction ranges from 1.02 to 1.80 per cent. The $\feh$ and $\afe$ gradients against $-\ln(1+z)$ are $+0.126\pm0.047$ and $+0.035\pm0.050$\,dex.
 
 The 62 primary spectra give a median mass-weighted age of 6.27\,Gyr and median $\feh$, $\afe$, $\cfe$ and $\nfe$ of $-0.067$, $+0.312$, $+0.215$ and $+0.276$\,dex. Using these values at fixed recent fraction changes the first estimate in the second row of Table~\ref{tab:held439} by $+0.034\pm0.076$. In the 61 matches to \textsc{Firefly}, the two-component ages have median offsets of $-1.65$ and $-3.00$\,Gyr from ELODIE and MILES, respectively. The repeat observations constrain the spectral shape more directly than the time distribution of star formation.
+
+\subsection{Matched SDSS spectra in both low-redshift selections}
+\label{sec:match604}
+
+We use the 62 galaxies with repeat observations to set the reference before measuring a gradient. The test set contains 439 other SDSS galaxies and 165 distinct GAMA galaxies from Section~\ref{sec:jointslope}. The sets share eleven plates. To compare galaxies with similar dispersion and aperture coverage we divide each selection into quartiles of catalogue dispersion, then into quartiles of $q_r$ within each dispersion quartile. We match opposite redshift ranks in each of these 32 subsets, keeping a central triple for odd counts. This gives 215 groups in SDSS and 80 in GAMA. The median absolute difference between the extreme members of a group is 0.011 and 0.005\,dex in dispersion, and 0.023 and 0.020 in $q_r$, respectively.
+
+We fit a common slope to the previously measured ages with an intercept per group, a log dispersion term and a fibre fraction term. The ages with SDSS and WISE photometry give $C=1.183\pm0.111$ and $1.133\pm0.144$ separately, and $1.164\pm0.088$ together. Restoring the GAMA photometry reduces the latter selection's slope to $0.525\pm0.137$. The common slope falls to $0.948\pm0.087$. We resample whole groups 10\,000 times. The median $\feh$ and $\afe$ for the common photometry are $-0.041$ and $+0.283$\,dex. The spectra retain a trend of $7.33\pm0.26$ in signal-to-noise per Gyr of $\tu$ at fixed dispersion and fibre fraction.
+
+We then measure spectral changes directly. Each group uses the intersection of its retained rest-frame 4\,\AA\ cells. The continuum and emission projection of Section~\ref{sec:difspec} uses 1\,202\,597 pixels. We keep cells present in at least 20 per cent of each selection for the gradient. This leaves 657 cells from 4030 to 6738\,\AA, 495--655 per group and 1\,202\,500 pixels. The fixed gaps in this set of cells are 4206--4250 and 5878--5914\,\AA. The first retained pixels range from 4030.0 to 4062.3\,\AA\ and the last from 6565.7 to 6738.0\,\AA. The fitted cells match within a group.
+
+We use the finite changes of Section~\ref{sec:finiteclock}. The two reference ages and compositions come from different fits to the same 62 calibration galaxies. The medians of the continuity fits are $8.589$\,Gyr and $(-0.070,0.307,0.241,0.313)$\,dex in $\feh$, $\afe$, $\cfe$ and $\nfe$. The burst and recent component fits of Section~\ref{sec:held439} give $6.265$\,Gyr and $(-0.067,0.312,0.215,0.276)$\,dex. For both we use $f_0=0.00375$ selected by fibre photometry in Section~\ref{sec:predictfraction}. We centre the 0.5\,Gyr burst to preserve the reference mean age. We fit the slope of the burst age against $x$ on a grid of $-14$ to $28$\,Gyr with spacing 2\,Gyr and interpolate the projected spectra. Linear trends in the four abundances, dispersion, velocity, recent mass fraction and amplitude of the calibration residual enter together. We use only the 62 calibration galaxies for the residual in equation~(\ref{eq:residualtemplate}). We require the trends to keep the abundances within the limits of Section~\ref{sec:curvedjw}, the dispersion between 50 and 600\,\kms\ and $0\le f\le0.1$. We convert the fitted burst gradient to the gradient of mean age with equation~(\ref{eq:younggradient}).
+
+% Opposite redshift ranks after sorting each selection by target ID. PCG64(20261213), same 1000 draws of groups for every spectrum of a given sample.
+\begin{table*}
+\centering
+\caption{Finite changes fitted to the SDSS spectra of two disjoint selections. Both calibrations use the same test pixels. $B_{\rm ref}$ is the within-group prediction, held fixed in the ratios. Gradients are in Gyr. The last line includes continuous log dispersion and $q_r$ terms in each wavelength cell in addition to grouping. All errors resample whole groups 1000 times at fixed calibration.}
+\label{tab:match604}
+\small
+\begin{tabular}{lrrrcccc}
+\hline
+ & & & & \multicolumn{2}{c}{8.589\,Gyr reference} & \multicolumn{2}{c}{6.265\,Gyr reference} \\
+Selection & $N$ & Groups & $B_{\rm ref}$ & $B$ & $B/B_{\rm ref}$ & $B$ & $B/B_{\rm ref}$ \\
+\hline
+SDSS & 439 & 215 & 13.22 & $12.84\pm2.84$ & $0.971\pm0.215$ & $13.28\pm2.18$ & $1.004\pm0.165$ \\
+GAMA & 165 & 80 & 13.02 & $12.51\pm3.72$ & $0.961\pm0.286$ & $13.39\pm2.78$ & $1.028\pm0.214$ \\
+Both & 604 & 295 & 13.15 & $13.35\pm2.26$ & $1.015\pm0.172$ & $13.40\pm1.72$ & $1.019\pm0.131$ \\
+Both, $\log\sig$ and $q_r$ & 604 & 295 & 13.15 & $13.12\pm2.49$ & $0.997\pm0.190$ & $13.05\pm1.93$ & $0.992\pm0.147$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+The change of reference gives a paired difference of $0.06\pm0.80$\,Gyr in the joint gradient. The three expansion histories predict 13.15, 12.92 and 13.38\,Gyr. Tying the Balmer fluxes at the older reference changes $B$ by $-0.13\pm0.37$\,Gyr. The two joint fits give mean ages spanning 6.19--10.18 and 3.86--7.86\,Gyr respectively. In both cases even the older edge of the burst lies below $\tu$ in all 604 galaxies. The fitted $\feh$ spans $-0.084$ to $-0.061$\,dex at the older reference, and $\afe$ spans $+0.306$ to $+0.307$\,dex. These ranges describe the fitted mean trends around a fixed reference. They do not measure the scatter in the individual abundances.
+
+We test sensitivity to the reference using noiseless spectra at the same redshifts. With the reference composition and recent fraction, the two fits recover 13.19 and 13.20\,Gyr from an input of 13.15\,Gyr. Exchanging the two input populations gives 13.37 and 12.86\,Gyr. Changing the true recent fraction to 0.015 at fixed mean age instead gives 11.61 and 12.57\,Gyr. A zero input gradient with constant composition and fraction gives zero in both fits. The agreement in Table~\ref{tab:match604} is conditional on the calibration of recent mass. Neither estimate yet has ten per cent precision.
 
 \subsection{The same wavelength cells in LEGA-C}
 \label{sec:ldiff}
