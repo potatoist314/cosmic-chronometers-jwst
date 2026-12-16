@@ -1072,6 +1072,18 @@ There is a separate empirical test of the aperture interpretation. In the 252 SD
 
 The dependence on the weight of the spectrum survives both controls. In the 60 direct refits of Section~\ref{sec:noise}, enlarging only the spectral errors at fixed dispersion and $q_r$ gives $\Delta C=-0.719\pm0.108$. Applying the joint likelihood powers to those same galaxies gives $-0.720\pm0.123$. The paired difference is $-0.001\pm0.051$. All three estimates use medians from the full nested weights. In all 501 galaxies the corresponding change for the joint likelihood is $-0.645\pm0.046$.
 
+\subsubsection{One slope for the two selections}
+\label{sec:jointslope}
+
+% scripts/clock_report.py, joint_aperture_rows. The GAMA sdssphot arm retains the GAMA spectral calibration.
+The two selections contain 666 distinct galaxies with SDSS spectra and SDSS model $ugriz$ plus forced WISE W1 and W2 photometry. We count the five shared imaging IDs in SDSS. The spectral limits still differ. The blue and red edges of the unmasked rest wavelengths span 3604.0--4029.9 and 6868.6--7079.3\,\AA\ in SDSS, compared with 3673.0--3673.8 and 6778.7--6829.0\,\AA\ in the 165 GAMA matches. We retain the spectral normalisation of each sample.
+
+We fit the same age slope with a separate intercept and separate coefficients of $\log\sig$ and $q_r$ in each selection. Thirteen plates contribute to both samples. Each of 10\,000 resamples of the 405 distinct plates gives each shared plate the same weight in both selections. Over the full redshift range ($z=0.0385$--$0.4003$) the common slope is $C=1.126\pm0.081$ (95 per cent interval 0.970--1.286), compared with $1.250\pm0.068$ with separate intercepts alone. Restricting both selections to $0.05\leq z<0.30$ gives $1.179\pm0.089$ for 646 galaxies. Omitting the 19 SDSS galaxies on shared plates instead gives $1.136\pm0.082$.
+
+We also allow the slopes to differ. The GAMA slope minus the SDSS slope is $-0.057\pm0.170$. Using the original GAMA photometry for the same 165 galaxies changes this difference to $-0.623\pm0.171$. Imposing a common slope in that case gives $0.945\pm0.083$. A value close to one can thus result from combining samples with discrepant slopes.
+
+With the same photometric bands the fit against $-\ln(1+z)$ gives $B=14.75\pm1.06$\,Gyr. The three expansion histories predict 13.15, 12.92 and 13.38\,Gyr with the same predictors. The median $\feh$ and $\afe$ are $-0.044$ and $+0.284$\,dex. In 644 of the 666 fits, over ten per cent of the mass forms before the start of the reference Universe. The median fraction is 0.312. Agreement of the two selections therefore leaves an absolute age problem in a common set of observations and models.
+
 \subsection{The near-ultraviolet measurement}
 \label{sec:uv}
 
