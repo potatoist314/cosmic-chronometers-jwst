@@ -251,6 +251,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-clock --arm sdssphot --joint-gradient
 python3 scripts/download_sdss_dr17.py --control
+python3 scripts/download_gama_dr4.py --control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
 python3 scripts/download_sdss_dr17.py --control-repeats
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
@@ -277,6 +278,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p>The reference age and abundances are the calibration sample medians. <code>FIBRE_SELECTIONS</code> gives the counts at steps of 0.125 percentage points in recent formed mass, starting at zero. Each count comes from the fibre u prediction on 10,000 draws of the 44 groups of plates in the paper. <code>calibration_mixture</code> adds the variance between the conditional means to the average variance within the conditional distributions. It holds the reference age, abundances and residual spectrum fixed.</p>
 
 <p><code>python3 scripts/download_sdss_dr17.py --control-repeats</code> retrieves secondary galaxy spectra in <code>SpecObjAll</code> with the same imaging ID and zero redshift warning. The primary defines the selection. <code>control_repeats.csv</code> keeps every secondary exposure, its redshift and the two catalogue fits where present. Spectra are in <code>data/raw/sdss_dr17/control/repeats/</code>.</p>
+
+<p>The native GAMA selection in <code>data/raw/gama_dr4/control.csv</code> uses the AAOmega pilot's emission, quality and imaging cuts, with 0.05 ≤ z &lt; 0.30 and 250–420 km/s in the <a href="https://www.gama-survey.org/dr4/data/cat/VelocityDispersions/v02/VelocityDispersionsv02.par">homogenised dispersion</a>. It keeps all qualifying rows. The pilot and control read the same <code>spectra/</code> directory. The Hunt selection uses the SDSS observations in a different directory.</p>
 
 <p><code>control_visits</code> uses the primary redshift, dispersion and foreground correction at every visit. <code>project_visits</code> keeps cells shared by all visits to each galaxy and uses the deviation of r signal-to-noise from the galaxy mean. In <code>src/chronometer.py</code> the <code>groups</code> argument sets the wavelength intercepts. The separate <code>clusters</code> argument sets the resampling units. Here <code>connected_plates</code> links galaxies on a shared plate, including indirect links through other galaxies.</p>
 

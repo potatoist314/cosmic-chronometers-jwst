@@ -47,6 +47,9 @@ data/raw/manga_dr17/cubes/
 data/raw/manga_dr17/maps/
 # Independent DR17 spectra (scripts/download_sdss_dr17.py --control)
 data/raw/sdss_dr17/control/
+# Native AAOmega comparison spectra (scripts/download_gama_dr4.py --control)
+data/raw/gama_dr4/spectra/*.fit
+data/raw/gama_dr4/spectra/*.fit.part
 data/raw/jwst_ito2026/*.tar.gz
 data/raw/jwst_ito2026/*_SEPphot/
 

@@ -8,6 +8,28 @@ from specutils.utils.wcs_utils import air_to_vac
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import gama_spectra as gama  # noqa: E402
+import download_gama_dr4 as download  # noqa: E402
+
+
+def test_aaomega_control_preserves_pilot_and_uses_all_matching_rows(tmp_path, monkeypatch):
+    pilot = tmp_path / "targets.csv"
+    pilot.write_text("pilot\n")
+    monkeypatch.setattr(download, "RAW", tmp_path)
+    queries, files = [], []
+
+    def query(sql):
+        queries.append(sql)
+        return [dict(SPECID="G09_test", URL="http://example.org/spectrum.fit")]
+
+    monkeypatch.setattr(download, "gama_sql", query)
+    monkeypatch.setattr(download, "fetch", lambda url, path: files.append((url, path)))
+    download.aaomega_control()
+    download.aaomega_control()
+    assert pilot.read_text() == "pilot\n"
+    assert len(queries) == 1
+    assert download.FROM_WHERE in queries[0] and "LIMIT" not in queries[0]
+    assert "s.Z >= 0.05 AND s.Z < 0.30 AND v.SIG_STARCORR BETWEEN 250 AND 420" in queries[0]
+    assert files == [("https://example.org/spectrum.fit", tmp_path / "spectra/G09_test.fit")] * 2
 
 
 def test_lsf_matches_dogruel_table_3():

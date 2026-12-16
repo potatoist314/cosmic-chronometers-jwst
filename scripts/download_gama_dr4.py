@@ -31,7 +31,9 @@ filters/omegacam_<band>.par (wavelength in A, transmission).
 Output in data/raw/gama_dr4/: counts.csv (galaxies passing the cuts per bin), targets.csv
 (SQL rows of the selected spectra), spectra/<SPECID>.fit (SpecAllv27 URL) and filters/.
 
-Running this twice downloads nothing the second time.
+--control selects all native AAOmega spectra with the same emission and quality cuts
+in the dispersion and redshift ranges of the independent SDSS test. This writes a
+separate control.csv and reuses the spectra already present from the pilot.
 
 --hunt retrieves alternative photometry for the processed Hunt selection.
 Join by the release's preferred GAMA III identifier (gkvGamaIIMatchesv01).
@@ -47,6 +49,7 @@ import io
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -136,11 +139,37 @@ WHERE m.CATAID IN ({",".join(map(str, ids))}) ORDER BY m.CATAID
     write_csv(rows, path)
 
 
+def aaomega_control():
+    """Preserve the ten-object pilot while sampling an independent instrument."""
+    path = RAW / "control.csv"
+    if not path.exists():
+        columns = (COLUMNS + ", v.SIG_STAR, v.SIGERR_STAR, v.V_STAR, v.VERR_STAR, v.CHI2, v.SNR_REST,"
+                   " k.R50, k.R90, g.OIIB_EW_ERR, g.OIIR_EW_ERR")
+        selection = FROM_WHERE + " AND s.Z >= 0.05 AND s.Z < 0.30 AND v.SIG_STARCORR BETWEEN 250 AND 420"
+        rows = gama_sql(f"SELECT {columns} {selection} ORDER BY s.SPECID, k.uberID")
+        write_csv(rows, path)
+    with path.open() as source:
+        rows = list(csv.DictReader(source))
+
+    def spectrum(row):
+        name = row["SPECID"] + ".fit"
+        fetch(row["URL"].replace("http://", "https://"), RAW / "spectra" / name)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for i, _ in enumerate(pool.map(spectrum, rows), 1):
+            if i % 50 == 0 or i == len(rows):
+                print(f"{i}/{len(rows)} AAOmega spectra", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--per-bin", type=int, default=2, help="spectra per redshift bin")
     parser.add_argument("--hunt", action="store_true", help="alternative photometry of the Hunt selection")
+    parser.add_argument("--control", action="store_true", help="AAOmega sample at 250–420 km/s for the independent clock")
     args = parser.parse_args()
+    if args.control:
+        aaomega_control()
+        return
     if args.hunt:
         hunt_photometry()
         return

@@ -30,6 +30,7 @@ Including the GAMA `sdssphot` arm in the paper view shows separate and joint slo
 `read_repeat_fnu` converts a second SDSS exposure to the flux and error units of the primary fit (`scripts/sdss_spectra.py`, `notes/notebook-map.md`).
 The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
 The independent SDSS selection (`scripts/download_sdss_dr17.py --control`) excludes every imaging ID from the previous SDSS selections and the GAMA matches.
+`scripts/download_gama_dr4.py --control` retrieves native AAOmega spectra with the same dispersion and redshift limits as the independent SDSS sample.
 The option `--control-populations` matches those spectra to FIREFLY by plate, MJD and fibre.
 The option `--control-repeats` keeps the repeat spectra apart from the primary observations.
 `control_visits` fixes the redshift and velocity dispersion to the primary observation of each galaxy. Observations on a common plate stay together in resamples.
