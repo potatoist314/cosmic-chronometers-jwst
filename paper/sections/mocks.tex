@@ -901,6 +901,16 @@ For the 529 dispersion matches the mean fitted age spans 2.02--3.99\,Gyr. Even t
 
 The three input histories give $B=9.18$, 8.76 and 9.53\,Gyr on these groups. We recover 9.05, 8.63 and 9.38\,Gyr from noiseless spectra at the same composition. The observed gradient falls by $1.76\pm0.16$\,Gyr if we replace finite changes by a derivative. Requiring 50 per cent coverage leaves 158 cells and changes $B$ by $+0.50\pm0.42$\,Gyr. The reference population matters more. The enhanced C and N reference lowers $B$ by $0.85\pm0.20$\,Gyr. The 4.5\,Gyr reference of Table~\ref{tab:lpaired} gives $14.69\pm2.16$\,Gyr. In a separate test we use this older population to generate the input spectra but keep the 3.044\,Gyr reference in the fit. We then recover only 5.34 of the input 9.18\,Gyr. Recovery at the assumed population does not establish an absolute calibration.
 
+\subsubsection{What age and composition should the reference have?}
+\label{sec:lreference}
+
+% scripts/clock_report.py --paper --legac-gradient. SPECT_ID to OBJECT from DR3, medians over exposures. PCG64(20261216).
+The reference describes the population at the mean $x$ of the 529 galaxies, equivalent to $z=0.783$. The 307 other galaxies of \citet{Cheng2025} have a lower mean redshift of 0.749. We divide the 529 galaxies at the quartiles of redshift and, separately, at the quartiles of dispersion. We assign the 307 to the same 16 cells, extending the outer cells to include all measurements. Each contains 7--42 comparison galaxies. We take the mean age and iron abundance within each cell and weight these means by the fraction of the 529 in the cell. We resample the comparison galaxies within each cell 10\,000 times.
+
+Before weighting, the means are $3.257\pm0.076$\,Gyr and $\feh=-0.129\pm0.010$\,dex. Weighting gives $3.148\pm0.066$\,Gyr and $-0.143\pm0.011$\,dex. With three intervals in each variable the values are $3.156\pm0.069$\,Gyr and $-0.140\pm0.010$\,dex. All 84 magnesium measurements are at $z<0.75$. We keep the median $[\mathrm{Mg/Fe}]=+0.270$\,dex across the full range.
+
+We also compare with the 135 quiescent galaxies selected by rest-frame $UVJ$ colours at $0.6<z<0.75$ by \citet{Beverage2023}. At the bin nearest the dispersion of our sample we read $\feh=-0.05$, $[\mathrm{Mg/Fe}]=+0.27$, $\cfe=+0.15$ and $\nfe=+0.24$\,dex from their fig.~6. Their fig.~7 gives $\log_{10}(\mathrm{age/yr})\simeq9.560$, or 3.63\,Gyr, with error bars at 3.35 and 3.99\,Gyr. We use the carbon and nitrogen ratios with the weighted reference. For a sensitivity test we also take all five quantities together. The latter age refers to a single population at lower redshift. Only 271 of our 529 galaxies are in that redshift interval and we have no object-level match to those bins.
+
 \subsubsection{What changes when signal-to-noise is held fixed?}
 \label{sec:lsn}
 
