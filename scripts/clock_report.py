@@ -1093,7 +1093,7 @@ def aperture_clock(records, imaging, plates, draws=DRAWS):
     return rows
 
 
-def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS):
+def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS, *, gama_catalogue=None):
     """Fit one age slope with separate offsets and covariates in the two selections."""
     seen = {imaging[r.point["id"]]["objID"] for r in sdss}
     other = [r for r in gama if imaging[r.point["id"]]["objID"] not in seen]
@@ -1113,9 +1113,27 @@ def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS):
     def estimate(values):
         return f"{values[0]:.3f} ± {values[1:].std():.3f}"
 
-    c = fit(t, age, controls)[:, 0]
-    # The interaction coefficient measures the difference with the same plate draws.
-    delta = fit(k * (t - t.mean()), age, [*controls, t])[:, 0]
+    # Keep the galaxies, plate draws and aperture terms fixed when changing photometry.
+    ages = age[:, None]
+    if gama_catalogue is not None:
+        original = {r.point["id"]: r.point["age"] for r in gama_catalogue}
+        mixed = [original[r.point["id"]] if is_gama else r.point["age"]
+                 for r, is_gama in zip(records, k)]
+        ages = np.column_stack([age, mixed])
+    together = fit(t, ages, controls)
+    c = together[:, 0]
+    interaction = k * (t - t.mean())
+    sdss_slope = fit(t, age, [*controls, interaction])[:, 0]
+    delta = fit(interaction, ages, [*controls, t])
+    gama_slope = sdss_slope[:, None] + delta
+    comparison = []
+    if gama_catalogue is not None:
+        comparison = [
+            row("GAMA with original photometry", f"C = {estimate(gama_slope[:, 1])} · same {len(other)} galaxies"),
+            row("Joint with original GAMA photometry", f"C = {estimate(together[:, 1])} · GAMA − SDSS = {estimate(delta[:, 1])}"),
+            row("Switch GAMA to SDSS and WISE",
+                f"Paired ΔC · GAMA {estimate(delta[:, 0] - delta[:, 1])} · joint {estimate(c - together[:, 1])}"),
+        ]
     common = (z >= .05) & (z < .30)
     matched = fit(t, age, controls, common)[:, 0]
     x = -np.log1p(z)
@@ -1128,11 +1146,13 @@ def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS):
         row("GAMA fitted edges", coverage(other)[0]),
         row("Regression", "Separate intercept, log₁₀ σ★ and r fibre / model coefficients for each selection"),
         row("Joint slope", f"C = {estimate(c)} · 95% interval {span(np.percentile(c[1:], [2.5, 97.5]), 3)}"),
-        row("Separate slopes", f"GAMA − SDSS · ΔC = {estimate(delta)}"),
+        row("Separate slopes", f"SDSS {estimate(sdss_slope)} · GAMA {estimate(gama_slope[:, 0])}"),
+        row("GAMA − SDSS", f"ΔC = {estimate(delta[:, 0])}"),
         row("0.05 ≤ z < 0.30", f"{common.sum()} galaxies · C = {estimate(matched)}"),
         row("Against −ln(1+z)", f"B = {b[0]:.2f} ± {b[1:].std():.2f} Gyr · Planck18 {ref[0]:.2f} Gyr"),
         row("Predicted B · (w₀, wₐ)", f"(−0.9, +0.3) {plus[0]:.2f} Gyr · (−1.1, −0.3) {minus[0]:.2f} Gyr"),
         row("Mass older than Planck18", f"Median {np.median(old):.1%} · {(old > .10).sum()} above 10%"),
+        *comparison,
         row("Uncertainties", f"{draws:,} resamples of {len(set(plate))} plates · shared plates drawn together · seed {SEED}"),
     ]
 
@@ -1938,6 +1958,7 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
     series = []
     spectra = {}
     gradient_inputs = {}
+    gama_catalogue = None
     joint = {}
     for arm, name, cells in grouped_runs(inputs, arms, paper):
         print(f"Reading {arm} · {len(cells)} fits", flush=True)
@@ -1956,6 +1977,8 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
             arm += f" · {records[0].meta['input']}"
         if sdss_gradient and name in {"sdss-500-2026-11-26", "gama-hunt-clock"} and arm in {"age15_nad", "hunt15"}:
             gradient_inputs[arm] = records
+        if paper and (name, arm) == ("gama-hunt-clock", "hunt15"):
+            gama_catalogue = records
         if paper and (name, arm, len(records)) in {
             ("sdss-500-2026-11-26", "age15_nad", 501), ("gama-hunt-clock", "sdssphot", 170),
         }:
@@ -1979,7 +2002,8 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
         raise ValueError("No completed Ceridwen fits in the selected run(s) and arm(s)")
     if len(joint) == 2 and all("fibre_ratio" in r.point for records, _ in joint.values() for r in records):
         imaging = {r["target"]: r for r in table(ROOT / "results/chronometer-results/SDSS-apertures.csv")}
-        rows = joint_aperture_rows(joint["age15_nad"][0], joint["sdssphot"][0], imaging)
+        rows = joint_aperture_rows(joint["age15_nad"][0], joint["sdssphot"][0], imaging,
+                                   gama_catalogue=gama_catalogue)
         for _, settings in joint.values():
             settings.append({"title": "SDSS and GAMA with the same photometry", "rows": rows})
     if sdss_gradient:

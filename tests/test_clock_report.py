@@ -441,10 +441,22 @@ def test_joint_apertures_share_plates_and_drop_repeated_imaging_ids():
     assert "81 SDSS + 80 GAMA" in values["Distinct galaxies"]
     assert "1.100 ± 0.000" in values["Joint slope"]
     assert "1.100 ± 0.000" in values["0.05 ≤ z < 0.30"]
-    assert "0.000 ± 0.000" in values["Separate slopes"]
+    assert values["Separate slopes"] == "SDSS 1.100 ± 0.000 · GAMA 1.100 ± 0.000"
+    assert "0.000 ± 0.000" in values["GAMA − SDSS"]
+    assert "GAMA with original photometry" not in values
     assert "41 plates" in values["Uncertainties"]
     assert "161 above 10%" in values["Mass older than Planck18"]
     assert "3673.0 Å" in values["GAMA fitted edges"]
+
+    # The catalogue has a different order and omits the duplicate imaging ID.
+    original = [SimpleNamespace(point=dict(r.point, age=r.point["age"] - .4 * r.point["universe"]))
+                for r in reversed(gama) if r.point["id"] != "1-3"]
+    rows = report.joint_aperture_rows(sdss, gama, imaging, draws=50, gama_catalogue=original)
+    paired = {r["label"]: r["value"] for r in rows}
+    assert paired["Joint slope"] == values["Joint slope"]
+    assert "0.700 ± 0.000" in paired["GAMA with original photometry"]
+    assert "GAMA − SDSS = -0.400 ± 0.000" in paired["Joint with original GAMA photometry"]
+    assert "GAMA 0.400 ± 0.000" in paired["Switch GAMA to SDSS and WISE"]
 
 
 def test_joint_likelihood_power_recovers_fixed_prior_and_known_age_quantiles(tmp_path, monkeypatch):
