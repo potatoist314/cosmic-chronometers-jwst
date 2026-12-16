@@ -790,6 +790,22 @@ We form groups as in Section~\ref{sec:match604}, giving 2613 pairs and 11 triple
 
 The first check uses the published \textsc{Firefly} fits of Section~\ref{sec:firefly}. We find 5251 matching spectra and 5208 with positive mass-weighted ages and metallicities in both libraries. All 5208 redshifts agree with ours to catalogue precision. Keeping complete groups gives 5157 galaxies in 2573 groups. The median ages are 10.88 and 9.48\,Gyr for MILES and ELODIE. The corresponding median $\zh$ values are $+0.258$ and $+0.200$\,dex. The ages exceed $\tu$ in 2254 and 1365 cases. With one intercept per group and 1000 resamples of whole groups, these ages give $C=-0.449\pm0.071$ and $-0.312\pm0.069$. Higher redshift members are assigned older ages in both regressions. The agreement in median metallicity between libraries does not identify a usable age gradient.
 
+\subsubsection{Selection by signal-to-noise}
+\label{sec:random5259}
+
+% Frozen selection 105b2fbf and estimation 2c2ec0be before measuring either spectral gradient.
+We repeat the selection with the same counts in all 24 occupied redshift intervals. We retain the observation with highest $r$ signal-to-noise for each of the 14\,335 eligible imaging objects in both selections. For the second sample we rank galaxies within each interval by the SHA-256 hash of the imaging identifier with seed 20261216. This removes the preference for higher signal-to-noise among different galaxies. The median signal-to-noise per pixel drops from 20.5 to 17.5 and the median dispersion from 274 to 270\,\kms. Five spectra have signal-to-noise below 5. The second sample also gives 2613 pairs and 11 triples. The median differences between the extreme members are 0.097 in redshift, 0.0069\,dex in dispersion and 0.023 in $q_r$.
+
+There are 2318 galaxies in both samples. Each has identical input data but can have different neighbours in the matching. For the difference between the two gradients we link groups that share a galaxy and resample the resulting 2940 sets together. The largest contains 26 entries, counting both appearances of each shared galaxy. We fix $f_0=0.00375$ and require at least 20 per cent coverage in both samples for this comparison.
+
+We keep the groups and pixels fixed for a second test. We allow a separate dependence at each wavelength on $\log_{10}S$, on $\log_{10}F_r$, or on the residual
+\begin{equation}
+ \delta_S=\log_{10}S-0.68947-0.42881\log_{10}F_r,
+\end{equation}
+where $S$ is the median $r$ signal-to-noise per pixel and $F_r$ is the $r$ fibre flux in nanomaggies. We fit these coefficients to the original 501 galaxies. The correlations of $\log_{10}S$ with $\log_{10}F_r$ in the two new selections are 0.944 and 0.942.
+
+Among the 8200 distinct objects, 14 have $q_r>1$. In all 14 cases the \href{https://www.sdss4.org/dr17/algorithms/magnitudes/}{fibre aperture} measures light on a parent image containing several objects. The model flux refers to one of them. In five spectra the \href{https://www.sdss4.org/dr17/algorithms/match/}{position and flux matches} differ. These include all three spectra with $q_r>2$. For example, 0828-52317-0386 has $q_r=48.76/4.66=10.46$ and 33 objects in its parent image. We keep the position matches. A separate calculation omits the seven groups with either flag in the first sample and the 15 in the second.
+
 \subsubsection{Does the same galaxy change age with signal-to-noise?}
 \label{sec:controlvisits}
 
