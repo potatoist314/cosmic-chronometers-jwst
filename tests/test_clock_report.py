@@ -42,6 +42,12 @@ def test_command_accepts_filters_between_run_paths(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--aaomega"])
     report.main()
     assert calls[-1][5:10] == (False, False, False, False, True)
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--paper", "--legac-gradient"])
+    report.main()
+    assert calls[-1][10]
+    monkeypatch.setattr("sys.argv", ["clock_report.py", "--legac-gradient", str(first)])
+    with pytest.raises(SystemExit):
+        report.main()
     monkeypatch.setattr("sys.argv", ["clock_report.py", "--aaomega", str(first)])
     with pytest.raises(SystemExit):
         report.main()
@@ -165,6 +171,51 @@ def test_visit_catalogue_uses_the_same_galaxy_within_each_pair():
     assert "149 linked plate groups" in rows[0]["value"]
     assert rows[1]["value"].startswith("-0.106 ± ")
     assert rows[2]["value"].startswith("-0.112 ± ")
+
+
+def test_legac_matching_preserves_strata_and_selects_shared_wavelengths():
+    # Four sets of five. In each, opposite ranks would share no wavelength.
+    z = np.tile([.61, .68, .73, .83, .94], 4)
+    sigma = np.repeat([160., 190., 220., 250.], 5)
+    coverage = np.tile([[1, 0], [0, 1], [1, 1], [1, 0], [0, 1]], (4, 1)).astype(bool)
+    groups = report.matched_legac_groups(z, sigma, coverage)
+    assert len(set(groups)) == 8
+    for group in set(groups):
+        indices = groups == group
+        assert np.ptp(sigma[indices]) == 0 and indices.sum() in (2, 3)
+        assert coverage[indices].all(axis=0).sum() == 1
+    z = np.tile([.61, .68, .83, .94], 16)
+    sigma = np.repeat([160., 190., 220., 250.], 16)
+    sn = np.tile(np.repeat([10., 15., 21., 38.], 4), 4)
+    groups = report.matched_legac_groups(z, sigma, np.ones((64, 4), bool), sn)
+    for group in set(groups):
+        indices = groups == group
+        assert np.ptp(sigma[indices]) == np.ptp(sn[indices]) == 0.
+        assert np.ptp(z[indices]) == pytest.approx(.15) or np.ptp(z[indices]) == pytest.approx(.33)
+
+
+def test_legac_finite_fit_uses_only_the_trial_columns_and_selected_cells():
+    rng = np.random.default_rng(16)
+    pairs = np.repeat(np.arange(20), 2)
+    z = rng.uniform(.61, .94, len(pairs))
+    x = -np.log1p(z)
+    grid = np.arange(-16., 23.)
+    model = rng.normal(size=(1, 1, len(z), 10, 9 + len(grid) + 7))
+    a = model[0, 0]
+    a[..., 0] = 1.
+    a[..., 2:9] = rng.normal(size=(1, 10, 7))
+    a[..., 1] = (x - x.mean())[:, None] * a[..., 2] * 6.5
+    a[..., 9:9+len(grid)] = a[..., 1, None] * (grid / 6.5)
+    a[..., 9+len(grid)] = a[..., 1] * -1.
+    a[6:, 0, :] = 0.
+    a[:6, 0, 1] = 1000.
+    sample = dict(z=z, sigma=np.full(len(z), 200.), reference=report.LEGA_TRIALS, trial_slopes=grid,
+                  cells=model, group=pairs[None, :])
+    r, cells = report.legac_response_fit(sample, draws=12)
+    assert cells.sum() == 9
+    np.testing.assert_allclose(r[:, 0], 6.5, atol=1.e-9)
+    r, _ = report.legac_response_fit(sample, draws=0, injection=0)
+    assert r[0, 0] == pytest.approx(-6.5)
 
 
 def test_native_gama_uses_observed_spectrum_and_heliocentric_clock():

@@ -253,6 +253,7 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/gama-hunt-cloc
 python3 scripts/download_sdss_dr17.py --control
 python3 scripts/download_gama_dr4.py --control
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
+ceridwen/.venv/bin/python scripts/clock_report.py --paper --legac-gradient
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
 python3 scripts/download_sdss_dr17.py --control-repeats
 ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
@@ -275,6 +276,10 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 <p>The independent SDSS fit uses the same calibration and rest cells as the joint fit. <code>control_spectrum</code> reads each native DR17 spectrum with the 501-object masks. The aperture normalization cancels in <code>project_spectral_response</code>. The matching uses the fibre to model flux ratio. The viewer gives the actual retained intervals for each galaxy and a separate filter for ratios above one.</p>
 
 <p><code>write_control_projections</code> writes <code>sdss-control.h5</code> alongside the viewer. The <code>cells</code> axes are reference and recent fraction, galaxy, wavelength and model column. <code>matched_rest</code> records native pixel centres before the minimum coverage cut. <code>complete</code> selects finished projections on a restart. Reuse requires identical spectrum hashes, sample order, calibration and groups. The two ages that set the reference come from the same repeat primaries as in the paper.</p>
+
+<p>Under LEGA-C, <code>--legac-gradient</code> adds a selector for the sample and grouping. <code>legac_candidates</code> preserves all 347 original observations, then chooses one exposure per remaining object by S/N. <code>matched_legac_groups</code> assigns the two redshift halves of each stratum to maximise common cell count times squared separation in ln(1+z). An odd middle galaxy joins the pair with the largest gain in this quantity after centring. The first grouping uses dispersion quartiles. The second divides each quartile by S/N before assignment.</p>
+
+<p><code>legac_gradient_cells</code> in <code>scripts/per_galaxy_diagnostics.py</code> evaluates the trial bursts and three expansion histories. The reference is the median of disjoint objects in the <a href="https://arxiv.org/abs/2505.08858">Cheng et al. catalogue</a>. <code>legac-gradient.h5</code> and <code>legac-gradient-original.h5</code> keep the two groupings, retained pixels, observed residuals, trial changes and noiseless controls. The i+ flux test uses the 3 arcsec COSMOS2015 aperture. The residual is log S/N minus its prediction from log i+ flux on other primary spectra. The slitmask control averages that residual over those other spectra on the same mask.</p>
 
 <p>The reference age and abundances are the calibration sample medians. <code>FIBRE_SELECTIONS</code> gives the counts at steps of 0.125 percentage points in recent formed mass, starting at zero. Each count comes from the fibre u prediction on 10,000 draws of the 44 groups of plates in the paper. <code>calibration_mixture</code> adds the variance between the conditional means to the average variance within the conditional distributions. It holds the reference age, abundances and residual spectrum fixed.</p>
 

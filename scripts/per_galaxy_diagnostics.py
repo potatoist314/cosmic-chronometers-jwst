@@ -806,16 +806,8 @@ def burst_spectral_responses(ssp, observation, cn_response, grid_cosmology, reds
     return responses
 
 
-def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fractions, residual, *, shifts=None):
-    """Project SDSS spectra on matched cells at a common, independently measured population.
-
-    The last two response columns are the recent mass fraction and the
-    amplitude of a rest-frame fractional residual. Keep the total mean age
-    fixed when moving the reference mass between the burst and recent stars.
-    The reference may be one vector or one vector per fraction.
-    If supplied, shifts gives a list of changes in burst age in Gyr.
-    The projected trial spectra follow the derivative columns.
-    """
+def _gradient_spectrum(galaxy, response):
+    """Observed instrument, nuisance lines and fixed-age grid for a differential fit."""
     import jax.numpy as jnp
     from ceridwen import Cosmology
     from ceridwen.broadening import Instrument
@@ -823,7 +815,6 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
     from ceridwen.likelihood import EmissionLineColumns
     from ceridwen.observation import Spectrum
     from scipy.optimize import brentq
-    from src.chronometer import project_spectral_response, spectral_divisor
 
     data = galaxy.spec
     kind, value, wave = data["instrument"]
@@ -841,15 +832,64 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
     cn = copy(response)
     cn.sigma_catalog = sigma
     rest = data["wavelength"] / (1. + z)
+    # Ceridwen checks the last template edge even for a central difference.
+    # Use the same fixed time support as the saved fit. The predictor fixes the distance.
+    om = Cosmology.planck18().Om0
+    h0 = brentq(lambda h: float(age_gyr(z, Cosmology.flat(h, om))) - galaxy.sfh_edges_gyr[-1], 10., 200.)
+    return spectrum, cn, Cosmology.flat(round(h0, 4), om), rest, gas
+
+
+def legac_gradient_cells(galaxy, masks, edges, ssp, response, references, shifts, histories):
+    """Evaluate each one-Gyr burst once for both LEGA-C wavelength groupings."""
+    from src.chronometer import project_spectral_response
+
+    spectrum, cn, grid, rest, gas = _gradient_spectrum(galaxy, response)
+    data = galaxy.spec
+    bursts = [(age, 1., *chem) for age, *chem in references]
+    trials = [(age + dt, width, *chem) for age, width, *chem in bursts for dt in np.r_[shifts, histories]]
+    n = len(bursts)
+    models = burst_spectral_responses(
+        ssp, spectrum, cn, grid, galaxy.z, galaxy.sigma_star_kms, rest, bursts + trials,
+        derivative_count=n, on_ssp_grid=True,
+    )
+    predicted = np.stack([v[0] for v in models[n:]]).reshape(n, len(shifts) + len(histories), -1)
+    # The last columns test a flat and a coeval population at each other reference.
+    zero = np.argmin(abs(shifts))
+    comparisons = []
+    for i in range(n):
+        alternate = np.roll(np.arange(n), -i)[1:]
+        cross = predicted[alternate][:, [zero, len(shifts)]].reshape(-1, len(rest))
+        comparisons.append(np.vstack([predicted[i], cross]))
+    return np.stack([
+        np.stack([
+            project_spectral_response(
+                rest, data["flux"], data["uncertainty"], mask, star, responses, gas, edges, trials=predictions,
+            ).astype(np.float32)
+            for (star, responses), predictions in zip(models[:n], comparisons, strict=True)
+        ]) for mask in masks
+    ])
+
+
+def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fractions, residual, *, shifts=None):
+    """Project SDSS spectra on matched cells at a common, independently measured population.
+
+    The last two response columns are the recent mass fraction and the
+    amplitude of a rest-frame fractional residual. Keep the total mean age
+    fixed when moving the reference mass between the burst and recent stars.
+    The reference may be one vector or one vector per fraction.
+    If supplied, shifts gives a list of changes in burst age in Gyr.
+    The projected trial spectra follow the derivative columns.
+    """
+    from src.chronometer import project_spectral_response, spectral_divisor
+
+    spectrum, cn, grid, rest, gas = _gradient_spectrum(galaxy, response)
+    data = galaxy.spec
+    z, sigma = galaxy.z, galaxy.sigma_star_kms
     references = np.broadcast_to(reference, (len(recent_fractions), 5))
     bursts = [
         ((age - f * 1.00315) / (1. - f), .5, *abundances)
         for (age, *abundances), f in zip(references, recent_fractions, strict=True)
     ]
-    # Ceridwen checks the last template edge even for a central difference.
-    # Use the same fixed time support as the saved fit. The predictor fixes the distance.
-    om = Cosmology.planck18().Om0
-    h0 = brentq(lambda h: float(age_gyr(z, Cosmology.flat(h, om))) - galaxy.sfh_edges_gyr[-1], 10., 200.)
     n = len(bursts)
     fractions = list(recent_fractions)
     if shifts is not None:
@@ -857,7 +897,7 @@ def sdss_gradient_cells(galaxy, mask, edges, ssp, response, reference, recent_fr
             bursts.extend((age0 + shift, width, *chem) for shift in shifts)
         fractions.extend(np.repeat(recent_fractions, len(shifts)))
     models = burst_spectral_responses(
-        ssp, spectrum, cn, Cosmology.flat(round(h0, 4), om), z, sigma, rest, bursts,
+        ssp, spectrum, cn, grid, z, sigma, rest, bursts,
         recent_fractions=fractions, derivative_count=n, on_ssp_grid=shifts is not None,
     )
     template = spectral_divisor(rest, *residual) - 1.

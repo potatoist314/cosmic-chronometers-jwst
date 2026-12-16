@@ -413,6 +413,43 @@ function choose(index, fromTable=false) {
   }
 }
 
+function addLegacSamples(control) {
+  const table = control.tables.map((v,i)=>'<option value="'+i+'">'+esc(v.title)+'</option>').join("");
+  $("spectra").insertAdjacentHTML("afterbegin",
+    '<h2>Matched LEGA-C spectra</h2><p>The clock measures the change in stellar spectra across redshift. '+
+    'The age plot above shows the individual fits to the original 347 galaxies.</p>'+
+    '<label>Sample and matching <select id="legac-sample">'+table+'</select></label>'+
+    '<div id="legac-summary"></div><details class="control-view"><summary>Inspect the spectra</summary>'+
+    '<div class="row"><input type="search" id="legac-query" placeholder="Spectrum ID or group" aria-label="Spectrum ID or group">'+
+    '<label><input type="checkbox" id="legac-flags"> Below 83 cells</label>'+
+    '<span id="legac-total" aria-live="polite"></span></div>'+
+    '<div class="scroll" tabindex="0" role="region" aria-label="LEGA-C spectra"><table>'+
+    '<thead><tr><th>ID</th><th>Sample</th><th>Group</th><th>z</th><th>σ★ (km/s)</th><th>S/N</th>'+
+    '<th>i+ (µJy)</th><th>Pixels</th><th>Cells</th><th>Rest Å</th></tr></thead>'+
+    '<tbody id="legac-rows"></tbody></table></div></details>'+
+    '<details><summary>Reference, selection and model</summary>'+list(control.rows)+'</details>');
+  const select = $("legac-sample"), query = $("legac-query"), flags = $("legac-flags");
+  let records;
+  function draw() {
+    const match = query.value.trim().toLowerCase();
+    const found = records.filter(p=>(!flags.checked || p.cells<83) && (!match || String(p.group)===match ||
+      (match.length>=3 && p.id.toLowerCase().includes(match))));
+    $("legac-total").textContent = found.length+" of "+records.length;
+    $("legac-rows").innerHTML = found.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+(p.initial?"Original":"Added")+
+      '</td><td>'+p.group+'</td><td>'+num(p.z,5)+'</td><td>'+num(p.sigma,1)+'</td><td>'+num(p.sn,1)+
+      '</td><td>'+num(p.flux,2)+'</td><td>'+p.pixels+'</td><td'+(p.cells<83?' class="flag"':'')+'>'+p.cells+
+      '</td><td><details><summary>'+interval(p.low,p.high,1)+'</summary>'+esc(p.coverage)+'</details></td></tr>').join("");
+  }
+  select.onchange = ()=>{
+    const sample = control.tables[Number(select.value)];
+    $("legac-summary").innerHTML = list(sample.rows);
+    records = [...sample.objects].sort((a,b)=>a.group-b.group || a.z-b.z);
+    draw();
+  };
+  query.oninput = flags.onchange = draw;
+  select.onchange();
+}
+
 function addControlSample(control, visits=false) {
   if (control.visits) addControlSample(control.visits, true);
   const native = control.title==="GAMA AAOmega spectra";
@@ -474,15 +511,17 @@ function settings() {
   const spectral = groups.find(g=>g.title==="Differential spectra");
   const combined = groups.find(g=>g.title==="SDSS and GAMA · matched spectra");
   const control = groups.find(g=>g.title==="Independent SDSS spectra" || g.title==="GAMA AAOmega spectra");
+  const legac = run.survey==="LEGA-C DR3" && run.points.length===347 &&
+    series.find(s=>s.arm==="Wide test · fixed 15 Gyr")?.settings.find(g=>g.title==="LEGA-C matched spectra");
   const aperture = groups.find(g=>g.title==="Aperture sensitivity");
   const joint = groups.find(g=>g.title==="SDSS and GAMA with the same photometry");
   const recovery = groups.find(g=>g.title==="Clock recovery");
   const isSource = g => /^(?:run files|provenance|source files|run record)$/i.test(g.title);
-  const rest = groups.filter(g=>![first,literature,spectral,combined,control,aperture,joint,recovery].includes(g) && !isSource(g));
+  const rest = groups.filter(g=>![first,literature,spectral,combined,control,legac,aperture,joint,recovery].includes(g) && !isSource(g));
   $("recovery").hidden = !recovery;
   $("recovery").innerHTML = recovery ?
     "<h2>Age recovery in simulations</h2><p>The input slope changes from 0 to 1. A calibrated clock recovers a change of 1. Each row applies the same likelihood weight to the real and simulated data. The plot above keeps the original fitted ages.</p>"+list(recovery.rows) : "";
-  $("spectra").hidden = !spectral && !combined && !control;
+  $("spectra").hidden = !spectral && !combined && !control && !legac;
   $("spectra").innerHTML = spectral ?
     "<h2>Clock from changes in the spectra</h2><p>The three reference populations differ in the fraction of mass formed recently. The plot above uses the individual galaxy ages.</p>"+list(spectral.rows) : "";
   if (combined) {
@@ -491,6 +530,7 @@ function settings() {
       list(combined.rows) + $("spectra").innerHTML;
   }
   if (control) addControlSample(control);
+  if (legac) addLegacSamples(legac);
   $("apertures").hidden = !aperture;
   $("apertures").innerHTML = aperture ?
     "<h2>Apertures and galaxy size</h2><p>SDSS imaging measures the light inside the fibre. The age estimates above stay fixed.</p>"+list(aperture.rows) : "";

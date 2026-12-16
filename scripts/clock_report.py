@@ -7,6 +7,7 @@
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --sdss-control --sdss-visits
     ceridwen/.venv/bin/python scripts/clock_report.py --paper --aaomega
+    ceridwen/.venv/bin/python scripts/clock_report.py --paper --legac-gradient
     ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clock/paired_cells
 
 Give manifest files, run directories or directories of split runs. Repeat --arm
@@ -2421,6 +2422,326 @@ def control_groups(catalogue):
     return z, sigma, ratio, selection, stratified_groups(z, sigma, ratio, selection)
 
 
+# Non-overlapping Cheng et al. 2025 objects, age_met_cat.dat from arXiv:2505.08858.
+# SHA256 ea7655105a6bb40a825a3887ebdbc1f5723ae9e886eb0c7d38f6821f2d1dabd6.
+# Medians after taking one median per galaxy (307 ages and Fe, 84 Mg).
+LEGA_REFERENCE = np.array([3.0436871, -.0997, .2697375, 0., 0.])
+LEGA_TRIALS = np.array([LEGA_REFERENCE, LEGA_REFERENCE + [0., 0., 0., .15, .30], [4.5, -.2, .2, 0., 0.]])
+LEGA_EDGES = np.arange(3604., 7079.3, CELL_WIDTH)
+
+
+def legac_candidates(original_ids):
+    """Keep the original exposure per object and add passive objects without requiring a full photometric fit."""
+    import pandas as pd
+    from astropy.constants import c
+    from astropy.table import Table
+
+    raw = ROOT / "data/raw"
+    catalogue = Table.read(raw / "legac_dr3/legac_DR3.fits", hdu=1).to_pandas()
+    for col in ("SPECT_ID", "Filename"):
+        catalogue[col] = catalogue[col].str.decode("ascii").str.strip()
+    photo = Table.read(raw / "cosmos2015/cosmos2015_legac_dr3_photometry_1arcsec.fits").to_pandas()
+    cat = catalogue.join(photo.set_index("LEGAC_INDEX")[["NUVMag", "RMag", "JMag", "Fipap3", "Fzppap3", "FKsap3"]])
+    primary = (cat.FLAG_PRIMARY == 1) & (cat.FLAG_SPEC == 0) & (cat.SN > 0)
+    galaxy = primary & (cat.FLAG_MORPH == 0) & cat.SIGMA_STARS_PRIME.notna() & (cat.Z >= .6) & (cat.Z < 1.)
+    colour = cat.NUVMag - cat.RMag
+    passive = (cat[["NUVMag", "RMag", "JMag"]] > -40).all(axis=1)
+    passive &= (colour > 3.1) & (colour > 3. * (cat.RMag - cat.JMag) + 1.)
+    passive &= (cat.OII_3727_EW < 5) | cat.OII_3727_EW.isna()
+    for line in ("OII_3727", "OIII_5007"):
+        passive &= ~((cat[line + "_EW"] / cat[line + "_EW_ERR"]).abs() >= 3.)
+    sample = cat[galaxy & passive].copy()
+    sample["initial"] = sample.SPECT_ID.isin(original_ids)
+    sample = sample.sort_values(["initial", "SN", "SPECT_ID"], ascending=[False, False, True])
+    sample = sample.drop_duplicates("OBJECT").sort_values("SPECT_ID")
+    # Same library-width exclusion as in the original 347.
+    instrument = c.to_value("km/s") / 2500 / np.sqrt(8 * np.log(2.))
+    sample = sample[np.hypot(sample.SIGMA_STARS_PRIME, instrument) >= 100.].copy()
+    # Estimate the relation of S/N to apparent i+ flux on other primary spectra.
+    other = cat[primary & (cat.Fipap3 > 0) & ~cat.OBJECT.isin(sample.OBJECT)]
+    coeff = np.polyfit(np.log10(other.Fipap3.to_numpy(float)), np.log10(other.SN.to_numpy(float)), 1)
+    residual = np.log10(other.SN.to_numpy(float)) - np.polyval(coeff, np.log10(other.Fipap3.to_numpy(float)))
+    masks = other.SPECT_ID.str.split("_").str[0]
+    sample["slitmask"] = sample.SPECT_ID.str.split("_").str[0]
+    sample["other_slits"] = sample.slitmask.map(pd.Series(residual, index=other.index).groupby(masks).mean())
+    sample["sn_residual"] = np.log10(sample.SN.to_numpy(float)) - np.polyval(coeff, np.log10(sample.Fipap3.to_numpy(float)))
+    return sample, coeff, len(other)
+
+
+def legac_spectrum(item):
+    """Native LEGA-C DR3 pixels, in the units and masks of the wide fits."""
+    from astropy.io import fits
+    from specutils.utils.wcs_utils import air_to_vac
+
+    with fits.open(ROOT / "data/raw/legac_dr3/sp" / item.Filename) as hdus:
+        wave, flux, error, quality = (hdus[1].data[k][0] for k in ("WAVE", "FLUX", "ERR", "QUAL"))
+        resolution = float(hdus[0].header["SPEC_RES"])
+    z = float(item.Z)
+    wavelength = air_to_vac(wave * u.AA)
+    unit = 1.e-19 * u.erg / u.s / u.cm**2 / u.AA
+    flux, error = [(v * unit).to_value(u.erg / u.s / u.cm**2 / u.Hz, equivalencies=u.spectral_density(wavelength))
+                   for v in (flux, error)]
+    wave = wavelength.to_value(u.AA).astype(float)
+    valid = (quality == 0) & np.isfinite(flux) & np.isfinite(error) & (error > 0.)
+    error = np.where(valid, error, 1.)
+    rest = wave / (1. + z)
+    valid &= (rest >= 3604.) & (rest <= 7079.3)
+    windows = mask_windows((3934.77, 3966.6, 3973.3, 4227.92), ("NaD",), (("Telluric", 7590., 7660.),))
+    for _, lo, hi, observed in windows:
+        coord = wave if observed else rest
+        valid &= (coord < lo) | (coord > hi)
+    return ControlSpectrum(z, float(item.SIGMA_STARS_PRIME), dict(
+        wavelength=wave, flux=np.nan_to_num(flux), uncertainty=error, mask=valid,
+        instrument=("R_fwhm", resolution, None),
+    ))
+
+
+def matched_legac_groups(z, sigma, coverage, sn=None):
+    """Maximise redshift leverage times common coverage across the two halves of each stratum."""
+    import pandas as pd
+    from scipy.optimize import linear_sum_assignment
+
+    x = -np.log1p(z)
+    bins = pd.qcut(sigma, 4, labels=False)
+    if sn is not None:
+        for i in range(4):
+            subset = np.flatnonzero(bins == i)
+            bins[subset] += 4 * pd.qcut(sn[subset], 4, labels=False)
+    count = 0
+    groups = np.full(len(x), -1)
+    pixels = coverage.astype(np.int32)
+    weight = (x[:, None] - x[None, :])**2 * (pixels @ pixels.T)
+    for b in np.unique(bins):
+        sub = np.flatnonzero(bins == b)
+        sub = sub[np.argsort(z[sub], kind="stable")]
+        half = len(sub) // 2
+        low, high = sub[:half], sub[-half:]
+        i, j = linear_sum_assignment(weight[np.ix_(low, high)], maximize=True)
+        a, c = low[i], high[j]
+        groups[a] = groups[c] = np.arange(count, count + half)
+        if len(sub) % 2:
+            # Add the middle galaxy where the gain in within-group variance is largest.
+            m = sub[half]
+            cells = (coverage[a] & coverage[c] & coverage[m]).sum(1)
+            power = ((x[a] - x[c])**2 + (x[a] - x[m])**2 + (x[c] - x[m])**2) / 3.
+            groups[m] = groups[a[np.argmax(cells * power - weight[a, c] / 2.)]]
+        count += half
+    return groups
+
+
+def legac_inputs(sample):
+    z = sample.Z.to_numpy(float)
+    dispersion = sample.SIGMA_STARS_PRIME.to_numpy(float)
+    galaxies = [legac_spectrum(row) for row in sample.itertuples()]
+    obs = [(g.spec["wavelength"] / (1. + g.z), g.spec["mask"]) for g in galaxies]
+    limits = (LEGA_EDGES[0], LEGA_EDGES[-1])
+    _, valid = shared_spectral_masks(obs, np.arange(len(z)), limits, CELL_WIDTH)
+    groups = [matched_legac_groups(z, dispersion, valid, sn) for sn in (None, sample.SN.to_numpy())]
+    masks = [shared_spectral_masks(obs, group, limits, CELL_WIDTH)[0] for group in groups]
+    x = -np.log1p(z)
+    histories = [Planck18, *(model for _, _, model in expansion_models())]
+    models = np.stack([-m.lookback_time(z).value for m in histories], axis=1)
+    return galaxies, obs, np.stack(groups), masks, x - x.mean(), models - models.mean(axis=0)
+
+
+def write_legac_projections(handle, sample, original):
+    """Cache native wavelength cells, trial contrasts and independent input histories."""
+    import gc
+    import hashlib
+    import subprocess
+    import jax
+    from scripts.per_galaxy_diagnostics import legac_gradient_cells
+
+    galaxies, spectra, groups, masks, dx, injected = legac_inputs(sample)
+    manifest = ROOT / "results/legac-wide-clock/part01/run/manifest.json"
+    source = json.loads(manifest.read_text())["source"]
+    paths = [ROOT / "data/raw/legac_dr3/sp" / f for f in sample.Filename]
+    # Require the youngest edge of every trial burst to remain positive.
+    slopes = np.arange(-16., 19. if original else 23.)
+    signature = dict(
+        target=np.array(sample.SPECT_ID.tolist(), dtype="S"), object_id=sample.OBJECT.values,
+        z=sample.Z.to_numpy(float), sigma=sample.SIGMA_STARS_PRIME.to_numpy(float),
+        sn=sample.SN.values, initial=sample.initial.values, group=groups, reference=LEGA_TRIALS,
+        edges=LEGA_EDGES, shift=dx, trial_slopes=slopes, injected_ages=injected,
+        file_sha256=np.array([hashlib.sha256(p.read_bytes()).hexdigest() for p in paths], dtype="S"),
+    )
+    if "done" not in handle:
+        for name, data in signature.items():
+            handle.create_dataset(name, data=data)
+        handle.attrs["grid"] = source["grid_sha256"]
+        handle.attrs["shared_code_revision"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+        ).strip()
+        handle.attrs["columns"] = ("signal,residual,age,Fe,alpha,C,N,dispersion,velocity,trial slopes,"
+                                   "three expansion histories,other references in cyclic order flat and coeval")
+        n = len(sample)
+        handle.create_dataset("matched_rest", (2, n), dtype=h5py.vlen_dtype(np.dtype("f8")))
+        size = len(LEGA_EDGES) - 1, 9 + len(slopes) + injected.shape[1] + 2 * (len(LEGA_TRIALS) - 1)
+        handle.create_dataset("cells", (2, len(LEGA_TRIALS), n, *size), "f4", chunks=(1, 1, 1, *size),
+                              compression="lzf", shuffle=True)
+        handle.create_dataset("done", (n,), dtype="bool")
+    else:
+        if handle.attrs["grid"] != source["grid_sha256"]:
+            raise ValueError("The LEGA-C stellar grid has changed")
+        for name, data in signature.items():
+            if not np.array_equal(handle[name][:], data):
+                raise ValueError(f"Different {name} in {handle.filename}. Use a separate --output directory.")
+    pending = np.flatnonzero(~handle["done"][:])
+    if not len(pending):
+        return
+    jax.config.update("jax_enable_x64", True)
+    ssp, cn = stellar_grid_for_gradient(manifest, source["experiment"][0]["settings"]["abundance_response"])
+    for count, i in enumerate(pending, 1):
+        matched = [v[i] for v in masks]
+        handle["cells"][:, :, i] = legac_gradient_cells(
+            galaxies[i], matched, LEGA_EDGES, ssp, cn, LEGA_TRIALS, slopes * dx[i], injected[i],
+        )
+        for k, mask in enumerate(matched):
+            handle["matched_rest"][k, i] = spectra[i][0][mask]
+        handle.flush()
+        handle["done"][i] = True
+        handle.flush()
+        if count % 6 == 0:
+            jax.clear_caches()
+            gc.collect()
+        if count % 20 == 0 or count == len(pending):
+            print(f"Projected {count}/{len(pending)} pending LEGA-C spectra", flush=True)
+
+
+def legac_response_fit(handle, mode=0, calibration=0, *, coverage=.2, draws=1000,
+                        dispersion=False, covariate=None, injection=None, weights=None):
+    """Fit the same trial spectra after changing one projection or one group-level control."""
+    z, sigma = handle["z"][:], handle["sigma"][:]
+    x = -np.log1p(z)
+    ref, grid = handle["reference"][calibration], handle["trial_slopes"][:]
+    data = handle["cells"][mode, calibration]
+    use = (data[:, :, 0] != 0).mean(axis=0) >= coverage
+    data = data[:, use, :]
+    if injection is not None:
+        data[:, :, 1] = data[:, :, 9 + len(grid) + injection]
+    # Zero young fraction leaves just the six nuisance slopes in this model.
+    limits = tuple(v[:-1] for v in joint_gradient_bounds(x, sigma, ref, 0.))
+    data = data[:, :, :9 + len(grid)]
+    if weights is not None:
+        data = data * np.asarray(weights)[:, None, None]
+    fit = nonlinear_spectral_gradient(
+        x, data, grid, groups=handle["group"][mode], nuisance_bounds=limits, draws=draws,
+        dispersion=sigma if dispersion else None, aperture=covariate, seed=SEED,
+    )
+    return fit, use
+
+
+def legac_projection_table(handle, sample, mode, draws=1000):
+    z, groups, sn = handle["z"][:], handle["group"][mode], handle["sn"][:]
+    x = -np.log1p(z)
+    prediction = within_group_gradient(x, handle["injected_ages"][:], groups)[0]
+    reference = handle["reference"][0]
+    fit, keep = legac_response_fit(handle, mode, draws=draws)
+    slope = fit[:, 0]
+    objects = []
+    for i, (item, rest) in enumerate(zip(sample.itertuples(), handle["matched_rest"][mode], strict=True)):
+        index = np.searchsorted(LEGA_EDGES, rest, side="right") - 1
+        used = keep[index]
+        w, index = rest[used], index[used]
+        parts = np.split(w, np.flatnonzero(np.diff(index) > 1) + 1)
+        objects.append(dict(
+            id=item.SPECT_ID, group=int(groups[i]) + 1, z=z[i], sigma=float(item.SIGMA_STARS_PRIME),
+            sn=float(sn[i]), pixels=len(w), cells=len(np.unique(index)), initial=bool(item.initial),
+            low=w.min(), high=w.max(), coverage=", ".join(span(part) for part in parts),
+            flux=float(item.Fipap3), mask=item.slitmask,
+        ))
+
+    def summary(values):
+        b, error = values[0], values[1:].std()
+        return f"B = {b:.2f} ± {error:.2f} Gyr · B / prediction = {b/prediction[0]:.3f} ± {error/prediction[0]:.3f}"
+
+    def variant(label, **kw):
+        beta, _ = legac_response_fit(handle, mode, draws=draws, **kw)
+        change = beta[:, 0] - slope
+        return row(label, f"{summary(beta[:, 0])} · ΔB = {change[0]:+.2f} ± {change[1:].std():.2f} Gyr")
+
+    coverage = handle["cells"][mode, 0, :, :, 0] != 0
+    tests = [variant("Add log σ★", dispersion=True)]
+    if mode == 0:
+        tests.extend([
+            variant(f"At least 50% coverage · {np.sum(coverage.mean(axis=0) >= .5)} cells", coverage=.5),
+            variant("Add S/N", covariate=sn),
+            variant("Add log S/N", covariate=np.log10(sn)),
+            variant("Add log i+ flux", covariate=np.log10(sample.Fipap3.to_numpy(float))),
+            variant("Add log z++ flux", covariate=np.log10(sample.Fzppap3.to_numpy(float))),
+            variant("Add log Kₛ flux", covariate=np.log10(sample.FKsap3.to_numpy(float))),
+            variant("Add log S/N residual at fixed i+", covariate=sample.sn_residual.to_numpy()),
+            variant("Add mean residual of other slits", covariate=sample.other_slits.to_numpy()),
+            variant("Multiply spectral weights by (S/N)²", weights=sn / np.median(sn)),
+        ])
+    tests.extend([
+        variant("Reference [C/Fe] +0.15, [N/Fe] +0.30", calibration=1),
+        variant("Reference 4.5 Gyr, [Fe/H] −0.20, [α/Fe] +0.20", calibration=2),
+    ])
+    if mode == 0:
+        recovery = [legac_response_fit(handle, mode, injection=i, draws=0)[0][0, 0] for i in range(7)]
+        tests.extend([
+            row("Recovery · three input histories", " · ".join(
+                f"{a:.2f} → {b:.2f} Gyr" for a, b in zip(prediction, recovery[:3], strict=True))),
+            row("Input with enhanced C and N", f"Flat → {recovery[3]:.2f} · coeval → {recovery[4]:.2f} Gyr"),
+            row("Input with the 4.5 Gyr reference", f"Flat → {recovery[5]:.2f} · coeval → {recovery[6]:.2f} Gyr"),
+        ])
+    dx = x - x.mean()
+    age = reference[0] + dx * slope[0]
+    chemistry = reference[1:] + dx[:, None] * fit[0, 1:5]
+    grid = handle["trial_slopes"][:]
+    n = len(np.unique(groups))
+    support = [p["cells"] for p in objects]
+    metadata = [
+        row("Spectral gradient", summary(slope)),
+        row("Sample", f"{len(z)} galaxies · z {span(z, 4)} · {n} groups · median S/N {np.median(sn):.1f} per pixel"),
+        row("Pairing", "Dispersion quartiles" + (" then S/N quartiles" if mode else "") +
+            " · maximise shared cell count × squared difference in ln(1+z) across redshift halves"),
+        row("Spectrum", f"{min(p['low'] for p in objects):.1f}–{max(p['high'] for p in objects):.1f} Å rest · "
+            f"{sum(p['pixels'] for p in objects):,} pixels · {span(support, 0)} matched 4 Å cells per galaxy"),
+        row("Coverage", f"{keep.sum()} cells in ≥20% of galaxies · {coverage.all(axis=0).sum()} in all"),
+        row("Mean age", f"{span(age, 2)} Gyr · {np.sum(age + .5 > Planck18.age(z).value)} older burst edges above Planck18"),
+        row("Mean abundance trends", " · ".join(f"{key} {span(values, 3)}" for key, values in zip(
+            ("[Fe/H]", "[α/Fe]", "[C/Fe]", "[N/Fe]"), chemistry.T, strict=True))),
+        row("Mean [Z/H] · MIST", span(mist_metallicity(chemistry[:, 0], chemistry[:, 1]), 3) + " dex"),
+        row("Trial slopes", f"{grid[0]:g} to {grid[-1]:g} Gyr in 1 Gyr steps · {draws:,} group draws · seed {SEED}"),
+        row("Predicted B · Planck18", f"{prediction[0]:.3f} Gyr"),
+        *expansion_rows(z, groups, within_only=True),
+        *tests,
+        row("Unusual behaviour", f"{sum(q < 83 for q in support)} spectra below the original narrow minimum of 83 cells"),
+    ]
+    return {"title": f"{len(z)} galaxies · " + ("dispersion and S/N" if mode else "dispersion"),
+            "rows": metadata, "objects": objects}
+
+
+def legac_gradients(ids, output, draws=1000):
+    sample, coeff, count = legac_candidates(ids)
+    rows = [
+        row("Selection", "LEGA-C DR3 primary · FLAG_SPEC = FLAG_MORPH = 0 · 0.6 ≤ z < 1 · finite σ★ · positive S/N"),
+        row("Quiescence", "COSMOS2015 NUV − r > 3.1 and > 3(r − J) + 1 · [O II] EW < 5 Å or missing · "
+            "no ≥3σ [O II] or [O III] detection"),
+        row("Exposures", f"Keep the {len(ids)} original spectra · add the highest S/N per other object · "
+            "combined broadening ≥100 km/s"),
+        row("Masks", "DR3 quality · Ca II H and K, 3973.3 Å, Ca I 4227 · telluric 7590–7660 Å observed air"),
+        row("Estimator", "One intercept per group and cell · uniform 1 Gyr burst · mean age against −ln(1+z)"),
+        row("Spectral model", "Free gas amplitudes and order 10 continuum · abundance, dispersion and velocity trends"),
+        row("Reference", "Cheng et al. 2025 · 307 disjoint galaxies · 3.044 Gyr · [Fe/H] −0.100 · "
+            "84 [Mg/Fe] measurements give [α/Fe] proxy +0.270 · solar C and N ratios"),
+        row("Time support", "15 Gyr · distance fixed at 1000 Mpc · expansion histories used for comparison and recovery"),
+        row("Imaging", "Spectra only · COSMOS2015 3″ fluxes in µJy used to test brightness selection"),
+        row("log₁₀ S/N calibration", f"{count} other primary spectra · {coeff[1]:.4f} + {coeff[0]:.4f} log₁₀ i+ flux"),
+    ]
+    output.mkdir(parents=True, exist_ok=True)
+    tables = []
+    for original in (False, True):
+        selected = sample[sample.initial] if original else sample
+        filename = "legac-gradient-original.h5" if original else "legac-gradient.h5"
+        with h5py.File(output / filename, "a") as handle:
+            write_legac_projections(handle, selected, original)
+            tables.extend(legac_projection_table(handle, selected, mode, draws) for mode in (0, 1))
+    return {"title": "LEGA-C matched spectra", "rows": rows, "tables": tables}
+
+
 def aaomega_inputs():
     """Native GAMA spectra. Rank by dispersion and fibre radius in units of R50."""
     from scripts.download_gama_dr4 import RAW
@@ -2846,7 +3167,7 @@ def aaomega_gradient(sdss, output, draws=1000):
 
 
 def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False, joint_gradient=False,
-          sdss_control=False, sdss_visits=False, aaomega=False):
+          sdss_control=False, sdss_visits=False, aaomega=False, legac_gradient=False):
     series = []
     spectra = {}
     gradient_inputs = {}
@@ -2872,6 +3193,8 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
         if paper and (name, arm) == ("gama-hunt-clock", "hunt15"):
             gama_catalogue = records
             gama_settings = settings
+        if legac_gradient and (name, arm) == ("legac-wide-clock", "Wide test · fixed 15 Gyr"):
+            settings.append(legac_gradients({p["id"] for p in points}, output))
         if paper and (name, arm, len(records)) in {
             ("sdss-500-2026-11-26", "age15_nad", 501), ("gama-hunt-clock", "sdssphot", 170),
         }:
@@ -2950,6 +3273,8 @@ def main():
                         help="Test signal-to-noise changes within galaxies from --sdss-control")
     parser.add_argument("--aaomega", action="store_true",
                         help="Measure the clock in native GAMA DR4 AAOmega spectra with --paper")
+    parser.add_argument("--legac-gradient", action="store_true",
+                        help="Compare matched LEGA-C spectra on the original and extended samples with --paper")
     parser.add_argument("--sample", type=Path, help="JSON selection and aperture details for supplied runs")
     args = parser.parse_intermixed_args()
     if args.sdss_gradient and not args.paper:
@@ -2960,6 +3285,8 @@ def main():
         parser.error("--sdss-visits requires --sdss-control")
     if args.aaomega and not args.paper:
         parser.error("--aaomega requires --paper")
+    if args.legac_gradient and not args.paper:
+        parser.error("--legac-gradient requires --paper")
     if args.joint_gradient and not (args.paper and args.runs):
         parser.error("--joint-gradient needs --paper and the GAMA sdssphot fits")
     if args.paper and args.sample:
@@ -2975,7 +3302,8 @@ def main():
     else:
         output = args.runs[0].parent if args.runs[0].is_file() else args.runs[0]
     build(args.runs, output, args.arm, args.paper, json.loads(args.sample.read_text()) if args.sample else None,
-          args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits, args.aaomega)
+          args.sdss_gradient, args.joint_gradient, args.sdss_control, args.sdss_visits, args.aaomega,
+          args.legac_gradient)
 
 
 if __name__ == "__main__":

@@ -50,6 +50,14 @@ For the independent SDSS sample use `--paper --sdss-control` after
 are saved in `sdss-control.h5` in the viewer directory. Keep the single
 gradient of the 5,259 spectra separate from the catalogue ages of their
 FIREFLY matches and the 501 previously fitted galaxies.
+Add `--sdss-visits` after `python3 scripts/download_sdss_dr17.py --control-repeats`
+for the same-galaxy test. Use `--paper --aaomega` after
+`python3 scripts/download_gama_dr4.py --control` for the native GAMA spectra.
+The GAMA Hunt selection uses SDSS spectra. Keep the instruments separate.
+Use `--paper --legac-gradient` to compare the original 347 LEGA-C galaxies
+with the extended selection. Report the dispersion matches, the S/N
+matches and the apparent-flux controls together. These fits measure changes
+in the spectra and provide no individual posterior ages.
 For matched wavelength groups also report the slope
 with one intercept per group and resample whole groups. Take each setting
 from the fit, its pinned manifest or the sample definition. Leave unrecorded
