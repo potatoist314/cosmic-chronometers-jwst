@@ -614,7 +614,7 @@ Applying the upper cut of 420\,\kms\ used for the new galaxies to the original 5
 \subsubsection{A recent fraction from galaxies outside the test sample}
 \label{sec:held439}
 
-We estimate the recent fraction from the primary spectra of the 62 galaxies with repeat observations (Section~\ref{sec:youngrepeat}). We then exclude these galaxies and apply the differential estimator to the other 439. We use the original fluxes in both samples. The fitted recent fraction exceeds 0.5 per cent in 61 of the 62 primary spectra. Its median is $1.41\pm0.05$ per cent. The median redshifts are 0.203 and 0.169 for the training and test sets. Giving each of the five redshift intervals the same relative weight as in the test set gives a median fraction of 1.41 per cent. Only three training galaxies have $z<0.10$.
+We set the reference fraction from the initial fit to the primary spectra of the 62 galaxies with repeat observations (Section~\ref{sec:youngrepeat}). We then exclude these galaxies and apply the differential estimator to the other 439. We use the original fluxes in both samples. In these initial fits the recent fraction exceeds 0.5 per cent in 61 of the 62 primary spectra. Its median is $1.41\pm0.05$ per cent. The median redshifts are 0.203 and 0.169 for the training and test sets. Giving each of the five redshift intervals the same relative weight as in the test set gives a median fraction of 1.41 per cent. Only three training galaxies have $z<0.10$.
 
 % 439 ordered by target. PCG64(20261213), 1000 common resamples within each design. No ages of test galaxies set the reference.
 We form 218 pairs and one triple from opposite redshift ranks. The groups retain 553--665 common cells. For comparison the original individual ages on these galaxies give $C=1.295\pm0.086$, or $1.293\pm0.085$ with an intercept for each group. We estimate the reference age and composition from GAMA as in Table~\ref{tab:gxsdss}. Changing only the reference recent fraction from 0.5 to 1.41 per cent raises $C$ by $0.188\pm0.035$ (Table~\ref{tab:held439}). The measured $B$ increases from $14.17\pm2.02$ to $16.66\pm2.46$\,Gyr, compared with a prediction of 13.26\,Gyr. The increase in the age gradient of the main burst alone is 2.46\,Gyr. Converting to a mass-weighted gradient adds only 0.04\,Gyr to the difference.
@@ -942,14 +942,16 @@ Allowing the young component reduces $\chi^2$ by more than ten in 36 of the 50 c
 \subsubsection{Does the extra component predict another observation?}
 \label{sec:youngrepeat}
 
-We use the 82 repeat spectra of 62 SDSS galaxies in Section~\ref{sec:srepeat}. Five galaxies also belong to the independent sample of 50. We fit the primary spectrum three times, fixing $f=0$, fixing $f=0.005$ or allowing $0\le f\le0.1$. For the corrected spectra we exclude from the 441 training galaxies all plates on which the test galaxy was observed. This leaves 433--441 spectra per template. We apply the same correction to both exposures.
+We use the 82 repeat spectra of 62 SDSS galaxies in Section~\ref{sec:srepeat}. Five galaxies also belong to the independent sample of 50. The primary spectra span $z=0.0755$--0.2999 and $250<\sig<372$\,\kms. We use all 166\,104 fitted pixels. The first retained centres lie at 3604.0--3604.8\,\AA\ and the last at 7014.3--7079.2\,\AA. We fit the primary spectrum three times, fixing $f=0$, fixing $f=0.005$ or allowing $0\le f\le0.1$. For the corrected spectra we exclude from the 441 training galaxies all plates on which the test galaxy was observed. This leaves 433--441 spectra per template. We apply the same correction to both exposures.
+
+For the prediction tests we restart the free fit at both fixed solutions and the initial free solution and retain the smallest $\chi^2$ across all trials. Before this step, a nominally free solution could fit worse than a fixed one. The restart changes the median recent fraction on the original spectra by less than 0.001 percentage points. It lowers the number above $f=0.005$ from 61 to 60. We keep the original reference values in Table~\ref{tab:held439}.
 
 % Keep the primary wavelength grid, redshift, dispersion and model profiles. Match valid repeat pixels by integer index in log wavelength. Fit the continuum and non-negative gas amplitudes on the repeat. Each galaxy contributes the mean over its repeats.
 We transfer the fitted stellar population to the common pixels of the repeat, retaining the redshift, stellar dispersion and instrumental broadening of the primary. We convert both repeat flux and error from the \href{https://www.sdss4.org/dr17/spectro/spectro_basics/}{SDSS units per \AA} to the model units per Hz at the observed wavelengths. We use the primary Galactic extinction and aperture scale. Only the polynomial and the non-negative emission line fluxes are fitted again. Our score is $\chi^2$ per common pixel, using the statistical errors of the repeat. We average scores within each galaxy and resample the 44 sets of objects connected by plate number as in Section~\ref{sec:srepeat}.
 
-On the original spectra the mean score at order ten is 1.05422 for the single population, 1.05254 at $f=0.005$ and 1.04998 with $f$ free. The free mixture improves on the single population in 72 of 82 visits and 54 of 62 galaxies. The mean reduction is $0.00424\pm0.00059$. Relative to $f=0.005$ the reduction is $0.00256\pm0.00041$.
+On the original spectra the mean score at order ten is 1.05422 for the single population, 1.05254 at $f=0.005$ and 1.04999 with $f$ free. The free mixture improves on the single population in 72 of 82 visits and 54 of 62 galaxies. The mean reduction is $0.00423\pm0.00059$. Relative to $f=0.005$ the reduction is $0.00255\pm0.00041$. At orders four and twenty the reductions relative to the single population are $0.00651\pm0.00130$ and $0.00202\pm0.00038$.
 
-The corrected primary spectra give a median fitted recent fraction of $1.34\pm0.05$ per cent. The repeat comparison is evidence for a reproducible difference in spectral shape. A shortcoming of the stellar library could also recur in another exposure. On these 62 primary spectra the corrected age slopes are $0.737\pm0.190$ for the single population and $0.705\pm0.449$ for the free mixture. Their paired difference, $-0.031\pm0.395$, is much less than the change in Table~\ref{tab:ssp50}.
+The corrected primary spectra give a median fitted recent fraction of $1.33\pm0.06$ per cent, resampling the same groups of plates. On the corrected repeats the mean reductions relative to zero and 0.5 per cent are $0.00558\pm0.00070$ and $0.00294\pm0.00042$ at order ten. The repeat comparison is evidence for a reproducible difference in spectral shape. A shortcoming of the stellar library could also recur in another exposure. On these 62 primary spectra the corrected age slopes are $0.737\pm0.190$ for the single population and $0.691\pm0.451$ for the free mixture. Their paired difference, $-0.046\pm0.396$, is much less than the change in Table~\ref{tab:ssp50}.
 
 \subsubsection{Predicting the SDSS \texorpdfstring{$u$}{u} flux}
 \label{sec:heldphot}
@@ -973,14 +975,54 @@ For a fixed stellar solution $s$ our score is $\ln p(u\mid griz,s)$, the log rat
 \hline
 Flux & Spectrum & $f=0$ & $f=0.005$ & Free $f$ & $0.005$ minus zero & Free minus $0.005$ \\
 \hline
-Fibre & Original & $+0.33$ & $-0.07$ & $-0.89$ & $+0.025\pm0.051$ & $-0.521\pm0.115$\\
-Fibre & Corrected & $+0.40$ & $-0.06$ & $-0.91$ & $+0.047\pm0.056$ & $-0.550\pm0.103$\\
-Model & Original & $-0.11$ & $-0.58$ & $-1.50$ & $-0.144\pm0.078$ & $-1.078\pm0.162$\\
-Model & Corrected & $-0.03$ & $-0.57$ & $-1.54$ & $-0.146\pm0.090$ & $-1.134\pm0.144$\\
+Fibre & Original & $+0.33$ & $-0.07$ & $-0.88$ & $+0.025\pm0.051$ & $-0.518\pm0.116$\\
+Fibre & Corrected & $+0.40$ & $-0.06$ & $-0.91$ & $+0.047\pm0.056$ & $-0.546\pm0.103$\\
+Model & Original & $-0.11$ & $-0.58$ & $-1.50$ & $-0.144\pm0.078$ & $-1.069\pm0.162$\\
+Model & Corrected & $-0.03$ & $-0.57$ & $-1.54$ & $-0.146\pm0.090$ & $-1.131\pm0.144$\\
 \hline
 \end{tabular}
 \end{table*}
 
-For the original spectra the free mixture predicts too much $u$ light in 52 of 62 fibres. In 48 the prediction scores below that at $f=0.005$. The mean signed residual is $-0.886\pm0.106$ for the free mixture and $-0.072\pm0.107$ at $f=0.005$. Only 0419-51879-0576 exceeds three in absolute value in the fibre, with $-3.45$ for the free mixture. Six model fluxes exceed that threshold for the free mixture, with the largest residual of $-4.39$ for 0550-51959-0279. All galaxies enter the comparison.
+For the original spectra the free mixture predicts too much $u$ light in 52 of 62 fibres. In 48 the prediction scores below that at $f=0.005$. The mean signed residual is $-0.881\pm0.106$ for the free mixture and $-0.072\pm0.107$ at $f=0.005$. Only 0419-51879-0576 exceeds three in absolute value in the fibre, with $-3.46$ for the free mixture. Six model fluxes exceed that threshold for the free mixture, with the largest residual of $-4.39$ for 0550-51959-0279. All galaxies enter the comparison.
 
-Using 512 dust samples or omitting gas gives mean score differences of $-0.525$ and $-0.561$ for the free mixture relative to $f=0.005$ in the fibre. Holding out $g$ and conditioning on $uriz$ gives $-0.244\pm0.059$. The free mixture predicts the repeat spectrum better but the omitted fluxes worse. The fibre $u$ data alone do not distinguish the two fixed fractions.
+Using 512 dust samples or omitting gas gives mean score differences of $-0.521$ and $-0.558$ for the free mixture relative to $f=0.005$ in the fibre. Holding out $g$ and conditioning on $uriz$ gives $-0.244\pm0.059$. The free mixture predicts the repeat spectrum better but the omitted fluxes worse. The fibre $u$ data alone do not distinguish the two fixed fractions.
+
+\subsubsection{Hydrogen emission and the young component}
+\label{sec:balmerrepeat}
+
+% PyNeb 1.1.32, h_i_rec_SH95.hdf5, transitions 3_2 through 10_2. Use the covered subset of the original line columns in energy flux.
+The free mixture can fit strong stellar absorption together with emission in the same lines. We test the emission with the ratios for hydrogen recombination in Case B from \citet{Storey1995}, evaluated with \textsc{PyNeb} \citep{Luridiana2015} at $10^4$\,K and an electron density of $100\,{\rm cm}^{-3}$. The predicted energy fluxes of H$\alpha$, H$\gamma$ and H$\delta$ relative to H$\beta$ are 2.863, 0.468 and 0.259. We use these values to test the consistency of the fitted fluxes.
+
+Both H$\alpha$ and H$\beta$ contribute to the fit in 59 of the 62 primary spectra. In 53 the non-negative solution has $F_\alpha<2.863F_\beta$. To measure the discrepancy near zero flux we fix the stellar solution and refit the continuum and all lines allowing either sign. We divide $F_\alpha-2.863F_\beta$ by its error from the full linear covariance at fixed stellar parameters. Its mean is $-1.80\pm0.17$, with ten values below $-3$ and none above $+3$. The largest deficit is $-5.49$ in 0960-52425-0106. These are conditional residuals. Uncertainty in the stellar absorption is absent from the denominator.
+
+\begin{table*}
+\centering
+\caption{Fitting the same 62 primary spectra with the recent fraction free. Columns two to nine give medians in per cent, Gyr, dex and \kms, with total abundance from equation~(\ref{eq:mist}). The next column is the mean signed residual of the omitted fibre $u$ flux. The last column gives the mean difference in log predictive density for $u$ between free $f$ and $f=0.005$, with the same emission model in both fits.}
+\label{tab:balmerrepeat}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+Balmer amplitudes & $100 f$ & $\tmw$ & $\feh$ & $\afe$ & $\cfe$ & $\nfe$ & $\zh_{\rm MIST}$ & $\sig$ & $u$ residual & $\Delta\ln p(u\mid griz)$\\
+\hline
+Independent & $1.41\pm0.05$ & 6.26 & $-0.067$ & $+0.312$ & $+0.215$ & $+0.276$ & $+0.162$ & 280 & $-0.88$ & $-0.518\pm0.116$\\
+Case B & $1.01\pm0.09$ & 6.28 & $-0.108$ & $+0.348$ & $+0.212$ & $+0.308$ & $+0.133$ & 287 & $-0.62$ & $-0.274\pm0.077$\\
+Case B, $A_V=1$ & $0.99\pm0.08$ & 6.28 & $-0.110$ & $+0.351$ & $+0.212$ & $+0.309$ & $+0.128$ & 288 & $-0.63$ & $-0.264\pm0.077$\\
+Zero & $0.99\pm0.06$ & 6.28 & $-0.123$ & $+0.347$ & $+0.204$ & $+0.312$ & $+0.118$ & 290 & $-0.67$ & $-0.295\pm0.079$\\
+\hline
+\end{tabular}
+\end{table*}
+
+We refit all 62 spectra, replacing the independent Balmer amplitudes by one non-negative amplitude multiplying the Case B ratios. We leave the other emission lines, stellar parameters, pixels and weights unchanged. We also test one magnitude of extinction in the gas with $R_V=3.1$ \citep{Cardelli1989} and a fit with no Balmer emission (Table~\ref{tab:balmerrepeat}). Tying the lines reduces the mean recent fraction by $0.399\pm0.039$ percentage points. The change of mean age is $-0.20\pm0.09$\,Gyr. The mean log score for the omitted fibre $u$ flux improves by $0.238\pm0.052$, with gains in 47 galaxies. The fixed fraction of 0.5 per cent still predicts that flux better. For the 61 \textsc{Firefly} matches the median age differences from ELODIE and MILES are now $-2.02$ and $-3.15$\,Gyr.
+
+A separate test changes only the emission amplitudes fitted on the repeat. We transfer exactly the same primary stellar solutions in both cases. With independent repeat amplitudes the free mixture improves on $f=0.005$ by $0.00255\pm0.00041$ per pixel. Tying the repeat amplitudes reduces this gain to $0.00029\pm0.00043$. The paired reduction is $0.00226\pm0.00033$. Much of the predictive advantage in the optical spectrum depends on the freedom to fit different emission fluxes to the individual Balmer lines.
+
+\subsubsection{Choosing a common recent fraction before measuring the slope}
+\label{sec:predictfraction}
+
+% 62 original primaries, 17 fixed fractions, optical fits from 3.75 Gyr, 10.35 Gyr and nearest earlier solution in f, retaining the earlier fixed solutions at the two anchors if better.
+For each of 17 fixed fractions from 0 to 2 per cent in steps of 0.125 percentage points we refit the optical spectra of the 62 training galaxies. We use the original pixels and independent emission amplitudes. We select a common fraction by the mean log predictive density of the omitted fibre $u$ measurement. The age slope does not enter the choice. The best value is 0.375 per cent, with a standard deviation of 0.146 percentage points from 10\,000 resamples of the 44 groups of plates. The mean signed residual is $+0.038\pm0.107$. The gains in log score over zero and 0.5 per cent are only $0.034\pm0.038$ and $0.009\pm0.014$. Omitting each group in turn selects either 0.25 or 0.375 per cent. Replacing fibre by model fluxes selects zero.
+
+Choosing by the mean repeat $\chi^2$ per pixel selects 1.75 per cent. Tying the Balmer amplitudes on the repeat alone lowers this to 0.75 per cent. Relative to 0.375 per cent, the 1.75 per cent solution improves the score with independent lines by $0.00308\pm0.00053$ per pixel but loses $0.737\pm0.135$ in log predictive density for $u$. Leaving out the entire plate group of each galaxy when selecting the fraction gives the same conflict. The repeat selection improves the optical score over 0.5 per cent by 0.00252 per pixel but loses 0.726 in log predictive density for $u$.
+
+The median age, $\feh$, $\afe$ and $\zh_{\rm MIST}$ at 0.375 per cent are 4.14\,Gyr, $-0.129$, $+0.400$ and $+0.149$\,dex. At 1.75 per cent they are 6.59\,Gyr, $-0.017$, $+0.301$ and $+0.189$\,dex. In the former fit 34 of 62 values of $\afe$ fall within 0.001\,dex of the grid node at $+0.4$\,dex. This count falls to three in the latter fit. The age deficits relative to ELODIE drop from 3.81 to 1.66\,Gyr and those relative to MILES from 5.50 to 3.70\,Gyr. The fraction that best predicts $u$ therefore gives the larger age discrepancies in both comparisons.
