@@ -372,14 +372,18 @@ def coverage(records):
     return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
 
 
-def expansion_rows(z, groups=None, *, within_only=False):
-    """Predict the fixed-bin gradient for the two flat expansion histories in the paper."""
-    rows = []
+def expansion_models():
     for w0, wa in [(-0.9, 0.3), (-1.1, -0.3)]:
-        model = Flatw0waCDM(
+        yield w0, wa, Flatw0waCDM(
             H0=Planck18.H0, Om0=Planck18.Om0, Tcmb0=Planck18.Tcmb0,
             Neff=Planck18.Neff, m_nu=Planck18.m_nu, w0=w0, wa=wa,
         )
+
+
+def expansion_rows(z, groups=None, *, within_only=False):
+    """Predict the fixed-bin gradient for the two flat expansion histories in the paper."""
+    rows = []
+    for w0, wa, model in expansion_models():
         predicted = "" if within_only else f"{model_gradient_gyr(z, model):.3f} Gyr"
         if groups is not None:
             elapsed = -model.lookback_time(z).to_value(u.Gyr)
@@ -1084,6 +1088,50 @@ def aperture_clock(records, imaging, plates, draws=DRAWS):
     rows.append(row("Controls", "Catalogue log₁₀ σ★ · r fibre / model · log₁₀ radius in arcsec or Planck18 kpc"))
     rows.append(row("Uncertainties", f"{draws:,} paired plate resamples · seed {SEED}"))
     return rows
+
+
+def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS):
+    """Fit one age slope with separate offsets and covariates in the two selections."""
+    seen = {imaging[r.point["id"]]["objID"] for r in sdss}
+    other = [r for r in gama if imaging[r.point["id"]]["objID"] not in seen]
+    records = sorted([*sdss, *other], key=lambda r: r.point["id"])
+    ids = {r.point["id"] for r in other}
+    k = np.array([r.point["id"] in ids for r in records])
+    plate = np.array([int(imaging[r.point["id"]]["plate"]) for r in records])
+    z, t, age, fibre, old = (np.array([r.point[key] for r in records])
+                             for key in ("z", "universe", "age", "fibre_ratio", "over"))
+    sigma = np.log10([r.meta["catalogue_sigma"] / 250. for r in records])
+    controls = [k, (~k) * sigma, (~k) * fibre, k * sigma, k * fibre]
+
+    def fit(x, y, terms, keep=slice(None)):
+        return conditional_age_gradients(x[keep], y[keep], [v[keep] for v in terms], plate[keep],
+                                         draws=draws, seed=SEED)
+
+    def estimate(values):
+        return f"{values[0]:.3f} ± {values[1:].std():.3f}"
+
+    c = fit(t, age, controls)[:, 0]
+    # The interaction coefficient measures the difference with the same plate draws.
+    delta = fit(k * (t - t.mean()), age, [*controls, t])[:, 0]
+    common = (z >= .05) & (z < .30)
+    matched = fit(t, age, controls, common)[:, 0]
+    x = -np.log1p(z)
+    alternatives = [-model.lookback_time(z).to_value(u.Gyr) for _, _, model in expansion_models()]
+    b, ref, plus, minus = fit(x, np.column_stack([age, t, *alternatives]), controls).T
+    return [
+        row("Distinct galaxies", f"{len(sdss)} SDSS + {len(other)} GAMA · {len(gama) - len(other)} shared IDs counted in SDSS"),
+        row("Observations", f"z = {span(z, 4)} · SDSS spectra · SDSS model ugriz and forced WISE W1, W2"),
+        row("SDSS fitted edges", coverage(sdss)[0]),
+        row("GAMA fitted edges", coverage(other)[0]),
+        row("Regression", "Separate intercept, log₁₀ σ★ and r fibre / model coefficients for each selection"),
+        row("Joint slope", f"C = {estimate(c)} · 95% interval {span(np.percentile(c[1:], [2.5, 97.5]), 3)}"),
+        row("Separate slopes", f"GAMA − SDSS · ΔC = {estimate(delta)}"),
+        row("0.05 ≤ z < 0.30", f"{common.sum()} galaxies · C = {estimate(matched)}"),
+        row("Against −ln(1+z)", f"B = {b[0]:.2f} ± {b[1:].std():.2f} Gyr · Planck18 {ref[0]:.2f} Gyr"),
+        row("Predicted B · (w₀, wₐ)", f"(−0.9, +0.3) {plus[0]:.2f} Gyr · (−1.1, −0.3) {minus[0]:.2f} Gyr"),
+        row("Mass older than Planck18", f"Median {np.median(old):.1%} · {(old > .10).sum()} above 10%"),
+        row("Uncertainties", f"{draws:,} resamples of {len(set(plate))} plates · shared plates drawn together · seed {SEED}"),
+    ]
 
 
 def published_sdss_ages(points):
@@ -1887,6 +1935,7 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
     series = []
     spectra = {}
     gradient_inputs = {}
+    joint = {}
     for arm, name, cells in grouped_runs(inputs, arms, paper):
         print(f"Reading {arm} · {len(cells)} fits", flush=True)
         records = [read_fit(*cell, output) for cell in cells]
@@ -1904,6 +1953,10 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
             arm += f" · {records[0].meta['input']}"
         if sdss_gradient and name in {"sdss-500-2026-11-26", "gama-hunt-clock"} and arm in {"age15_nad", "hunt15"}:
             gradient_inputs[arm] = records
+        if paper and (name, arm, len(records)) in {
+            ("sdss-500-2026-11-26", "age15_nad", 501), ("gama-hunt-clock", "sdssphot", 170),
+        }:
+            joint[arm] = records, settings
         key = f"arm-{len(series) + 1}"
         spectra[key] = {r.point["galaxy"]: r.meta for r in records}
         series.append(
@@ -1921,6 +1974,11 @@ def build(inputs, output, arms=(), paper=False, sample=None, sdss_gradient=False
         )
     if not series:
         raise ValueError("No completed Ceridwen fits in the selected run(s) and arm(s)")
+    if len(joint) == 2 and all("fibre_ratio" in r.point for records, _ in joint.values() for r in records):
+        imaging = {r["target"]: r for r in table(ROOT / "results/chronometer-results/SDSS-apertures.csv")}
+        rows = joint_aperture_rows(joint["age15_nad"][0], joint["sdssphot"][0], imaging)
+        for _, settings in joint.values():
+            settings.append({"title": "SDSS and GAMA with the same photometry", "rows": rows})
     if sdss_gradient:
         sdss_run = next(s for s in series if s["origin"] == "sdss-500-2026-11-26")
         sdss_run["settings"].append(sdss_spectral_gradient(gradient_inputs["age15_nad"], gradient_inputs["hunt15"]))

@@ -1905,3 +1905,8 @@
 
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The spectral fit can measure a free amplitude on each normalized time curve and keep linear abundance trends inside the stellar grid at every fitted redshift.
+
+## [2026-12-16] codebase | Joint SDSS and GAMA aperture comparison
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer fits a common age gradient using both selections with SDSS and WISE photometry. The regression keeps the aperture terms separate and uses the same resampling weights for shared plates.

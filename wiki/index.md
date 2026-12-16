@@ -24,6 +24,7 @@ The offline fit viewer compares fitted wavelengths, fluxes, errors and photometr
 The viewer separates all mass formed in the last 2 Gyr from the share assigned to an additional constant rate.
 Age recovery compares the observed slopes with a known change in the simulated ages at three likelihood weights. The wide fixed-grid samples use the same hosts in both simulations.
 The Apertures section compares the same ages at fixed fibre fraction, angular radius or physical radius. It resamples whole SDSS plates. The differential clock can also hold fibre fraction and dispersion fixed within each wavelength cell.
+Including the GAMA `sdssphot` arm in the paper view adds a joint age slope for the two selections with SDSS and WISE photometry.
 `read_repeat_fnu` converts a second SDSS exposure to the flux and error units of the primary fit (`scripts/sdss_spectra.py`, `notes/notebook-map.md`).
 The differential clock measures changes in the 501 SDSS spectra with a reference population drawn from 185 other galaxies in GAMA (`--paper --sdss-gradient`). Both dispersion treatments and all three expansion histories use the same redshift groups.
 `nonlinear_spectral_gradient` in `src/chronometer.py` compares spectra computed at trial burst ages. See `notes/notebook-map.md` for the projection, time curves and limits on abundance gradients.

@@ -413,9 +413,10 @@ function settings() {
   const literature = groups.find(g=>g.title==="Literature");
   const spectral = groups.find(g=>g.title==="Differential spectra");
   const aperture = groups.find(g=>g.title==="Aperture sensitivity");
+  const joint = groups.find(g=>g.title==="SDSS and GAMA with the same photometry");
   const recovery = groups.find(g=>g.title==="Clock recovery");
   const isSource = g => /^(?:run files|provenance|source files|run record)$/i.test(g.title);
-  const rest = groups.filter(g=>![first,literature,spectral,aperture,recovery].includes(g) && !isSource(g));
+  const rest = groups.filter(g=>![first,literature,spectral,aperture,joint,recovery].includes(g) && !isSource(g));
   $("recovery").hidden = !recovery;
   $("recovery").innerHTML = recovery ?
     "<h2>Age recovery in simulations</h2><p>The input slope changes from 0 to 1. A calibrated clock recovers a change of 1. Each row applies the same likelihood weight to the real and simulated data. The plot above keeps the original fitted ages.</p>"+list(recovery.rows) : "";
@@ -425,6 +426,12 @@ function settings() {
   $("apertures").hidden = !aperture;
   $("apertures").innerHTML = aperture ?
     "<h2>Apertures and galaxy size</h2><p>SDSS imaging measures the light inside the fibre. The age estimates above stay fixed.</p>"+list(aperture.rows) : "";
+  if (joint) {
+    const other = run.arm==="sdssphot" ? "sdss-500-2026-11-26/age15_nad" : "gama-hunt-clock/sdssphot";
+    const name = run.arm==="sdssphot" ? "SDSS" : "GAMA";
+    $("apertures").innerHTML += group(joint) +
+      '<a href="#run='+encodeURIComponent(other)+'&amp;section=apertures">View '+name+' fits</a>';
+  }
   $("settings").hidden = !first;
   $("settings").innerHTML = first ? "<h2>Fit settings</h2>"+list(first.rows) : "";
   $("more").hidden = !rest.length;

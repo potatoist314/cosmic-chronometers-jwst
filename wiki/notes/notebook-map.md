@@ -259,6 +259,8 @@ ceridwen/.venv/bin/python scripts/clock_report.py --paper results/sdss-noise-clo
 
 <p>Apertures compares regressions of the same saved ages. It uses all 501 SDSS galaxies and the 165 separate GAMA galaxies with both sets of photometry. Each draw resamples whole plates. The angular radius encloses half the Petrosian flux. The physical radius uses the Planck18 angular diameter distance.</p>
 
+<p>With <code>--paper results/gama-hunt-clock --arm sdssphot</code>, Apertures also fits a common slope to the two selections using SDSS and WISE photometry. Five repeated imaging IDs enter only through SDSS. Each selection has its own constant and coefficients for log dispersion and fibre fraction. The two selections share the weights for any plate in both samples. The second estimate restricts both to the SDSS redshift interval.</p>
+
 <p>SDSS repeat spectra use <code>scripts/sdss_spectra.py:read_repeat_fnu</code>. It applies the primary extinction and aperture factor. It converts the repeat flux and error from the <a href="https://www.sdss4.org/dr17/spectro/spectro_basics/">SDSS spectral units</a> to \(\mathrm{erg\,s^{-1}\,cm^{-2}\,Hz^{-1}}\) at the observed wavelengths. The main fit notebook makes the same conversion in <code>flam_to_fnu_cgs</code>.</p>
 
 <p>Age recovery in <code>--paper</code> uses the short-burst simulations for the wide fixed grids. The two histories have the same host and noise, with input age slopes of zero and one. The measured response is the slope of their paired age differences. The simulated samples have 20 SDSS, 22 GAMA, 36 LEGA-C and 10 JWST hosts. Each host links to both sets of fit files.</p>

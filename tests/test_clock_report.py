@@ -415,6 +415,38 @@ def test_aperture_clock_recovers_partial_slope_for_known_age_dependence():
     assert "ΔC = -" in rows[6]["value"]
 
 
+def test_joint_apertures_share_plates_and_drop_repeated_imaging_ids():
+    rng = np.random.default_rng(19)
+    imaging = {}
+
+    def sample(k):
+        records = []
+        z = np.linspace(.04, .36, 81)
+        for i, (v, t) in enumerate(zip(z, Planck18.age(z).value)):
+            ident = f"{k}-{i}"
+            imaging[ident] = {"objID": str(1237651752415133845 + i + k * 100), "plate": i // 2}
+            s, q = rng.uniform(0., .15), rng.uniform(.1, .45)
+            age = 1.1 * t - 4. + k + (2. - k) * s + (3. * k - 2.) * q
+            point = dict(id=ident, z=v, universe=t, age=age, fibre_ratio=q, over=.2,
+                         wmin=3604. + 69. * k, wmax=7079. - 250. * k)
+            meta = dict(catalogue_sigma=250. * 10.**s, step=1., origin=k, cells=[i, i+1])
+            records.append(SimpleNamespace(point=point, meta=meta))
+        return records
+
+    sdss, gama = sample(0), sample(1)
+    imaging["1-3"]["objID"] = imaging["0-0"]["objID"]
+    gama[3].point["age"] = -1000.
+    rows = report.joint_aperture_rows(sdss, gama, imaging, draws=50)
+    values = {r["label"]: r["value"] for r in rows}
+    assert "81 SDSS + 80 GAMA" in values["Distinct galaxies"]
+    assert "1.100 ± 0.000" in values["Joint slope"]
+    assert "1.100 ± 0.000" in values["0.05 ≤ z < 0.30"]
+    assert "0.000 ± 0.000" in values["Separate slopes"]
+    assert "41 plates" in values["Uncertainties"]
+    assert "161 above 10%" in values["Mass older than Planck18"]
+    assert "3673.0 Å" in values["GAMA fitted edges"]
+
+
 def test_joint_likelihood_power_recovers_fixed_prior_and_known_age_quantiles(tmp_path, monkeypatch):
     edges = np.array([0., 1., 3.])
     # In units of solar masses per year each row forms one solar mass.
