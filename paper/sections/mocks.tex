@@ -872,6 +872,37 @@ We resample the four and seven calibrators separately and the spectral pairs ind
 
 Including all 46 test galaxies extends the interval to $z=1.507$--$4.620$. The 23 pairs retain 416--611 cells and 43\,762 pixels. We obtain $A=1.80\pm0.36$\,Gyr and $B=2.52\pm0.96$\,Gyr for the reference shape. At the central $A$, the earliest burst would cross zero age well before the gradient reached the predicted 4.00\,Gyr. Its lower age limit of 6.3\,Myr permits at most 3.55\,Gyr. Only 335 of 1000 resampled calibrations allow the reference gradient, compared with 834 in the restricted interval. Neither test excludes galaxies on their fitted ages.
 
+\subsubsection{Changing the duration at fixed mass-weighted age}
+\label{sec:jwshape}
+
+A different way to measure the effect of history is to let the spectra set both the reference age and the gradient. We fit two independent burst ages at the extreme redshifts of the sample. We interpolate in the normalised coordinate of Section~\ref{sec:curvedjw}. Each endpoint lies between 0.2563 and 4.75\,Gyr, with a 0.05\,Gyr grid above 0.3\,Gyr. The burst lasts 0.5\,Gyr. We interpolate each projected spectrum on a 0.025\,Gyr age grid and remove a constant fractional residual in each common wavelength cell of each pair. We minimise the sum of squared differences between the projected data and templates after this removal. Each pair has its own linear differences in the four abundances, dispersion and velocity about the reference composition of Section~\ref{sec:jcalibration} and 250\,\kms. We keep the abundance and dispersion changes within the same bounds as before. We allow either sign of $B$.
+
+For each galaxy we average the mass fractions of the 400 saved histories. We generate a spectrum with these fractions and another with the same mass and mean age in a single burst. Each spectrum has the median composition and dispersion from that galaxy's fit, constant composition across stellar ages, and the same wavelength grid, instrumental broadening and weights. These are dust-free stellar spectra. The mean age of the input histories gives a within-pair slope against $x$ of $1.72\pm0.45$\,Gyr across the 46 targets. All five versions of the simulated history have this same input gradient.
+
+\begin{table}
+\centering
+\caption{Age gradients $B$ in Gyr from the two free endpoints. The 38 galaxies within the calibrator redshift range are a subset of the 46. The three intermediate rows retain the indicated part of each input history and concentrate the older stars in a burst centred on their original mean age. Errors resample whole pairs 1000 times.}
+\label{tab:jhistory}
+\small
+\begin{tabular}{lrr}
+\hline
+Spectra & 23 pairs & 19 pairs \\
+\hline
+Single burst & $2.16\pm0.68$ & $3.11\pm1.26$\\
+Retain ages below 0.100\,Gyr & $2.36\pm0.66$ & $3.78\pm1.65$\\
+Retain ages below 0.550\,Gyr & $0.74\pm0.21$ & $1.13\pm0.51$\\
+Retain ages below 1.087\,Gyr & $0.61\pm0.16$ & $0.85\pm0.28$\\
+Full input history & $0.61\pm0.13$ & $0.66\pm0.25$\\
+Median predicted flux & $0.61\pm0.13$ & $0.66\pm0.28$\\
+Observed flux & $0.68\pm0.22$ & $0.85\pm0.51$\\
+\hline
+\end{tabular}
+\end{table}
+
+In the 23 pairs the full histories lower $B$ by $1.55\pm0.62$\,Gyr relative to the bursts. Retaining star formation back to 550 instead of 100\,Myr accounts for a change of $-1.62\pm0.62$\,Gyr. The median mass fractions younger than these two ages are 12.34 and 0.085 per cent. Using the observed flux instead of the median predicted flux changes $B$ by $+0.07\pm0.19$\,Gyr. A straight line in $x$ gives $0.87\pm0.29$\,Gyr from the observations. With the reference shape six pairs reach an abundance limit.
+
+For noiseless bursts at the reference composition and dispersion with mean age 2.25\,Gyr, we recover 4.05 of the input 4.00\,Gyr. Giving the same bursts the individual fitted compositions and dispersions changes the recovered gradient to $4.59\pm0.55$\,Gyr. The test in Table~\ref{tab:jhistory} shows how extended star formation can suppress the measured gradient even at fixed input ages. The same observations supplied the histories and the comparison spectra. The experiment does not establish that the galaxies formed their stars over those durations.
+
 \subsection{Fitting the age of each spectrum}
 \label{sec:sspequiv}
 

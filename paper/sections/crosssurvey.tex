@@ -255,6 +255,32 @@ Five more galaxies match EXCELS \citep[table~2]{Leung2026}. We compare the look-
 
 For EXCELS 55410 at $z=3.195$ we infer $t_{50}=2.76$\,Gyr against 1.69\,Gyr from \citet{Leung2026}. In our fit 70 per cent of the stellar mass is older than the reference cosmic age of 2.00\,Gyr. The nearby object in redshift, 57000, has $t_{50}=0.49$ against 0.30\,Gyr. This is archival ID 270, one of the six galaxies near the limit of the dust prior. \citet{Leung2026} also find evidence of ongoing star formation in 57000. A common age offset would leave the relative ages of these two galaxies discrepant.
 
+\subsubsection{Half-mass ages and durations in DeepDive}
+\label{sec:deepduration}
+
+We can test the shape of the fitted history separately from its mean age. For the seven DeepDive matches we use the fiducial \textsc{Bagpipes} results of \citet[tables~2 and 3]{Hamadouche2026}. We convert their formation times to lookback times with their flat cosmology ($H_0=70$\,\Hu, $\Omega_{\rm m}=0.3$) at their spectroscopic redshifts. Write $Q_p$ for the lookback age below which the fraction $p$ of the formed mass lies. We compare the half-mass age $Q_{0.5}$ and the time $D_{60}=Q_{0.8}-Q_{0.2}$ to form the central 60 per cent of the mass.
+
+% DD IDs 80,96,106,134,170,179,196. Same saved flux, errors, mask and fitted wavelengths, revised stellar velocity and separate gas profile for 170 in both arms. Full nested weights.
+Using all nested weights, the median absolute differences in $Q_{0.5}$ are 0.083\,Gyr for the revised continuity fits and 0.095\,Gyr for the delayed fits. The durations differ more. The median published duration is 168\,Myr. The continuity fit gives a longer duration for every galaxy, with a sample median of 717\,Myr. Its central 68 per cent interval overlaps the published interval twice. The analytic delayed histories give shorter durations in all seven, with a median of 48\,Myr and no interval overlap. Integrating the delayed histories on the actual time bins used for the spectra raises their median duration to 75\,Myr. Each remains shorter than the corresponding fiducial estimate. The published duration depends on the adopted history as well. For the same seven objects the median is 203\,Myr with \textsc{Dense Basis} and 82\,Myr with a double power law.
+
+A simple bound separates the role of the bins from that of the prior. Suppose $Q_{0.5}$ is inside a bin, at distances $a,b$ from the edges. Normalise the formed mass to one. At a constant rate in the bin, its longer side can contain at most half the mass. The greatest possible rate is therefore $r=1/[2\max(a,b)]$. For a side of length $s$ with adjacent bin of width $w$, the least distance from the median needed to enclose a further 0.3 of the mass is
+\begin{equation}
+ d(s,w)=
+ \begin{cases}
+ 0.3/r & rs\ge0.3,\\
+ s+w(0.3-rs)/(0.5-rs)&rs<0.3.
+ \end{cases}
+\end{equation}
+Putting all remaining mass on that side in the adjacent bin gives the second line. Both distances decrease or stay fixed as the rate in the central bin increases. Adding the two distances gives the minimum $D_{60}$ over all nonnegative bin rates.
+
+% src/chronometer.py minimum_central_duration_gyr. Interpolate the cumulative mass linearly inside each constant-rate bin. Ages from arXiv:2602.02485, tables 2 and 3.
+At the published central half-mass ages, the 14 continuity bins cannot represent the reported durations of DD-96, DD-106, DD-134 and DD-196. For DD-106 the minimum is 162\,Myr at $Q_{0.5}=0.386$\,Gyr, compared with $130^{+8}_{-22}$\,Myr. It stays above 157\,Myr across the quoted central interval in half-mass age. For the other three objects the minimum duration enters the published interval at some ages within the quoted range.
+
+We keep 14 rates, the 5\,Gyr upper edge and the first two bins. We replace the next six internal edges by 0.2 to 0.7\,Gyr in steps of 0.1\,Gyr, using the spacing of the delayed grid. For DD-106 the minimum duration falls to 118\,Myr. We find positive bin masses reproducing each of the seven central pairs by linear programming. We fix the 20, 50 and 80 per cent quantiles and vary the position of the median within the published duration. The largest adjacent log rate ratio in absolute value is less than 3\,dex.
+
+% PCG64(20261213), 100 blocks, each 10,000 by 13 Student-t draws, then 10,000 independent uniform onset and decay draws each. Normalise log rates plus log widths with log-sum-exp.
+For a million paired draws from the Student-$t$ prior we count histories inside both published marginal 68 per cent intervals. The count for DD-106 rises from zero to 196. For DD-196 it increases from five to 442. The count falls from 7557 to 5835 for DD-170. The revised grid permits all seven central measurements, but the prior still gives little weight to several of them.
+
 \subsection{A sampling failure in ID 700}
 \label{sec:modes}
 
