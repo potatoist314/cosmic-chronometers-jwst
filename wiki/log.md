@@ -1911,3 +1911,8 @@
 - Pages include `notes/notebook-map.md` and `index.md`.
 - The viewer fits a common age gradient using both selections with SDSS and WISE photometry. The regression keeps the aperture terms separate and uses the same resampling weights for shared plates.
 - The same panel shows both individual slopes and the paired changes in the GAMA and joint slopes when the photometry changes.
+
+## [2026-12-16] codebase | An age bound at fixed matter density
+
+- Pages include `notes/notebook-map.md` and `index.md`.
+- The viewer reports the mass beyond the bound with and without bins that straddle it. The flag uses only bins entirely above the bound.

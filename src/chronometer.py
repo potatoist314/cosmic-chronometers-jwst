@@ -268,6 +268,16 @@ def age_gradient_gyr(redshift: np.ndarray, age_gyr: np.ndarray) -> np.ndarray:
         return np.sum(x * y, axis=-1) / np.sum(x * x, axis=-1)
 
 
+def matter_age_bound_gyr(redshift, omega_cb):
+    """Maximum age in Gyr at fixed physical baryon and cold dark matter density.
+
+    In a flat expanding model with other densities nonnegative, keeping only
+    conserved matter gives H(z) >= H100 sqrt(omega_cb) (1+z)^(3/2).
+    Integrate dz / [(1+z) H(z)] from the observed redshift to infinity.
+    """
+    return 2 * GYR_INV_TO_KM_S_MPC / (300 * np.sqrt(omega_cb) * (1 + np.asarray(redshift))**1.5)
+
+
 def model_gradient_gyr(redshift: np.ndarray, cosmology) -> np.ndarray:
     """Predict B on exactly the observed redshifts for an Astropy cosmology.
 

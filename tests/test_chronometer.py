@@ -24,6 +24,7 @@ from src.chronometer import (
     inverse_variance_combine,
     mixture_age_gradient,
     mass_interval_age_limit_gyr,
+    matter_age_bound_gyr,
     model_gradient_gyr,
     model_time_coordinate,
     nonlinear_spectral_gradient,
@@ -42,6 +43,21 @@ NOTEBOOK_PATH = (
     / "ceridwen_cosmic_chronometer.ipynb"
 )
 SUMMARY_PATH = NOTEBOOK_PATH.with_name("ceridwen_cosmic_chronometer_summary.h5")
+
+
+def test_matter_age_bound_equals_flat_matter_only_age_at_fixed_physical_density():
+    from astropy.cosmology import FlatLambdaCDM, Flatw0waCDM, Planck18
+
+    z = np.array([0., .05, .3, .8, 2., 4.62])
+    omega_cb = Planck18.Om0 * Planck18.h**2
+    bound = matter_age_bound_gyr(z, omega_cb)
+    pure = FlatLambdaCDM(H0=100 * np.sqrt(omega_cb), Om0=1., Tcmb0=0.)
+    np.testing.assert_allclose(bound, pure.age(z).value, atol=1.e-10, rtol=0.)
+    assert bound[0] == pytest.approx(17.31334, abs=.00001)
+    for w0, wa in [(-.9, .3), (-1.1, -.3)]:
+        other = Flatw0waCDM(H0=Planck18.H0, Om0=Planck18.Om0, w0=w0, wa=wa)
+        assert np.all(bound > other.age(z).value)
+    np.testing.assert_allclose(matter_age_bound_gyr(z, omega_cb / 4), 2 * bound)
 
 
 def test_spectral_adjustment_has_one_vote_per_galaxy_and_preserves_signal_to_noise():

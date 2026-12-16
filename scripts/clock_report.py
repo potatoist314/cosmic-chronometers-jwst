@@ -46,12 +46,13 @@ from scripts.per_galaxy_diagnostics import (
 )
 from src.chronometer import (
     age_gradient_gyr, conditional_age_gradients, differential_spectral_gradient, fractional_residuals, mixture_age_gradient,
-    model_gradient_gyr, redshift_pairs, residual_template, shared_spectral_masks, within_group_gradient,
+    matter_age_bound_gyr, model_gradient_gyr, redshift_pairs, residual_template, shared_spectral_masks, within_group_gradient,
 )
 
 SEED = 20261213
 DRAWS = 10_000
 CELL_WIDTH = 4.0
+OMEGA_CB = Planck18.Om0 * Planck18.h**2
 DERIVED = "ceridwen_derived_outputs.h5"
 POSTERIOR = "ceridwen_result.h5"
 SURVEYS = {
@@ -249,6 +250,9 @@ def flags(point, passed, delta, tol):
         add("Age", f"T exceeds Planck18 by {point['age'] - point['universe']:.2f} Gyr")
     if point["over"] > 0.10:
         add("Old mass", f"{point['over']:.1%} of formed mass above the Planck18 age (>10%)")
+    if point["whole_above_bound"] > 0.10:
+        add("Age bound", f"{point['whole_above_bound']:.1%} in bins entirely older than "
+            f"{point['age_bound']:.2f} Gyr (>10%, flat model at ωcb = {OMEGA_CB:.5f})")
     if not passed:
         add("Diagnostics", "Fit diagnostics failed")
     if delta is not None and tol is not None and delta > tol:
@@ -370,6 +374,21 @@ def coverage(records):
     if parts:
         return bounds, "Matched 4 Å cells across spectra"
     return bounds, "Common endpoints to one pixel" if matching else "Individual endpoints"
+
+
+def mass_above_ages(edges, fractions, limits):
+    """Median formed fraction older than each age, with and without partial bins."""
+    limits = np.atleast_1d(limits)
+    parts = np.clip((edges[1:, None] - limits) / np.diff(edges)[:, None], 0., 1.)
+    whole = edges[:-1, None] >= limits
+    return np.median(fractions @ parts, axis=0), np.median(fractions @ whole, axis=0)
+
+
+def bound_summary(points):
+    over = sum(p["above_bound"] > .10 for p in points)
+    whole = sum(p["whole_above_bound"] > .10 for p in points)
+    return row("Over 10% beyond the age bound",
+               f"{over}/{len(points)} at the fitted rates · {whole}/{len(points)} counting only whole bins")
 
 
 def expansion_models():
@@ -549,7 +568,8 @@ def read_fit(manifest, cell, revision, output):
         low, age, high = np.percentile(draws, [16, 50, 84])
         edges = f["sfh/lookback_time_gyr"][:]
         fractions = f["sfh/mass_fraction_draws"][:]
-        over = np.median(fractions @ np.clip((edges[1:] - age_ref) / np.diff(edges), 0, 1))
+        bound = matter_age_bound_gyr(z, OMEGA_CB)
+        (over, above_bound), (_, whole_above_bound) = mass_above_ages(edges, fractions, [age_ref, bound])
         # The main component can also form stars during the recent interval.
         recent = fractions @ (np.diff(np.clip(edges, 0, 2.0)) / np.diff(edges))
         meta_recent = {"last_two_gyr": float(np.median(recent))}
@@ -604,6 +624,9 @@ def read_fit(manifest, cell, revision, output):
             hi=high,
             universe=age_ref,
             over=over,
+            age_bound=bound,
+            above_bound=above_bound,
+            whole_above_bound=whole_above_bound,
             feh=values.get("logzsol") if model["iron"] else None,
             alpha=values.get("afe"),
             zh=values.get("zh"),
@@ -627,6 +650,8 @@ def read_fit(manifest, cell, revision, output):
             row("Resolution", meta["resolution"]),
             row("SFH edges (Gyr)", ", ".join(f"{x:.5g}" for x in edges)),
             row("Mass above Planck18 age", f"{over:.1%}"),
+            row("Flat model age bound", f"{bound:.2f} Gyr at ωcb = {OMEGA_CB:.5f}"),
+            row("Mass beyond bound", f"{above_bound:.1%} at the fitted rates · {whole_above_bound:.1%} in whole bins"),
             *(row(RECENT_MASS[k], f"{val:.3%}") for k, val in meta_recent.items()),
             row("Iterations", meta["steps"]),
             row("Seed", meta["seed"]),
@@ -1152,6 +1177,7 @@ def joint_aperture_rows(sdss, gama, imaging, draws=DRAWS, *, gama_catalogue=None
         row("Against −ln(1+z)", f"B = {b[0]:.2f} ± {b[1:].std():.2f} Gyr · Planck18 {ref[0]:.2f} Gyr"),
         row("Predicted B · (w₀, wₐ)", f"(−0.9, +0.3) {plus[0]:.2f} Gyr · (−1.1, −0.3) {minus[0]:.2f} Gyr"),
         row("Mass older than Planck18", f"Median {np.median(old):.1%} · {(old > .10).sum()} above 10%"),
+        bound_summary([r.point for r in records]),
         *comparison,
         row("Uncertainties", f"{draws:,} resamples of {len(set(plate))} plates · shared plates drawn together · seed {SEED}"),
     ]
@@ -1312,6 +1338,9 @@ def describe(records, stats, sample):
         row("Planck18 age", " · ".join(f"{t:.2f} Gyr at z={a:.4f}" for a, t in zip(zref, times, strict=True))),
         row("Luminosity distance", distance_text),
         row("Mass above Planck18 age", f"Median {np.median([p['over'] for p in points]):.1%}"),
+        row("Flat model age bound", f"{span([p['age_bound'] for p in points], 2)} Gyr · "
+            f"ωcb = Ωcb h² = {OMEGA_CB:.5f} · other densities nonnegative"),
+        bound_summary(points),
     )
     if any(m["iron"] for m in metadata):
         conversion = "MIST · [Fe/H] + log₁₀(1 − x + x × 10^[α/Fe]), x = 0.68749037712"

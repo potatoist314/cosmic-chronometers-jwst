@@ -22,6 +22,7 @@ The measured age gradient and its prediction for a trial cosmology use the same 
 The viewer compares fixed-grid age gradients with the two flat dark energy models in the paper, including within matched wavelength groups.
 The offline fit viewer compares fitted wavelengths, fluxes, errors and photometry. It measures slopes within matched wavelength groups. Bookmarks retain the selected runs and section (`scripts/clock_report.py`, `notes/notebook-map.md`).
 The viewer separates all mass formed in the last 2 Gyr from the share assigned to an additional constant rate.
+It checks how much mass falls in bins entirely beyond the maximum age of a flat universe at the reference matter density.
 Age recovery compares the observed slopes with a known change in the simulated ages at three likelihood weights. The wide fixed-grid samples use the same hosts in both simulations.
 The Apertures section compares the same ages at fixed fibre fraction, angular radius or physical radius. It resamples whole SDSS plates. The differential clock can also hold fibre fraction and dispersion fixed within each wavelength cell.
 Including the GAMA `sdssphot` arm in the paper view shows separate and joint slopes before and after changing the GAMA photometry to SDSS and WISE.

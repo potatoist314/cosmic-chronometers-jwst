@@ -346,7 +346,7 @@ def test_abundance_and_flags_are_measurements():
     p = {
         "age": 7.0,
         "universe": 6.0,
-        "over": 0.11,
+        "over": 0.11, "whole_above_bound": 0.10, "age_bound": 6.4,
         "zh": -0.1,
         "bands": [{"name": "NUV", "used": True, "pull": -3.0}, {"name": "FUV", "used": False, "pull": 15.0}],
     }
@@ -362,6 +362,18 @@ def test_abundance_and_flags_are_measurements():
     ]
     p.update(age=5, over=0.1, zh=0, bands=[])
     assert report.flags(p, True, -5.1, -5.0) == []
+    p.update(age=5, over=.3, whole_above_bound=.15)
+    warnings = report.flags(p, True, -5.1, -5.0)
+    assert [r["type"] for r in warnings] == ["Old mass", "Age bound"]
+    assert "15.0%" in warnings[-1]["text"] and "6.40 Gyr" in warnings[-1]["text"]
+
+
+def test_mass_beyond_age_limit_counts_whole_bins_separately():
+    edges = np.array([0., 1., 3., 5.])
+    masses = np.array([[.1, .6, .3], [.4, .5, .1], [.3, .4, .3]])
+    all_bins, whole = report.mass_above_ages(edges, masses, [0., 1., 2., 4., 5., 7.])
+    np.testing.assert_allclose(all_bins, [1., .7, .50, .15, 0., 0.])
+    np.testing.assert_allclose(whole, [1., .7, .3, 0., 0., 0.])
 
 
 def test_apertures_match_by_large_object_id_and_retain_the_flagged_fit(tmp_path, monkeypatch):
@@ -428,6 +440,7 @@ def test_joint_apertures_share_plates_and_drop_repeated_imaging_ids():
             s, q = rng.uniform(0., .15), rng.uniform(.1, .45)
             age = 1.1 * t - 4. + k + (2. - k) * s + (3. * k - 2.) * q
             point = dict(id=ident, z=v, universe=t, age=age, fibre_ratio=q, over=.2,
+                         above_bound=.15, whole_above_bound=.03,
                          wmin=3604. + 69. * k, wmax=7079. - 250. * k)
             meta = dict(catalogue_sigma=250. * 10.**s, step=1., origin=k, cells=[i, i+1])
             records.append(SimpleNamespace(point=point, meta=meta))
@@ -446,6 +459,7 @@ def test_joint_apertures_share_plates_and_drop_repeated_imaging_ids():
     assert "GAMA with original photometry" not in values
     assert "41 plates" in values["Uncertainties"]
     assert "161 above 10%" in values["Mass older than Planck18"]
+    assert values["Over 10% beyond the age bound"] == "161/161 at the fitted rates · 0/161 counting only whole bins"
     assert "3673.0 Å" in values["GAMA fitted edges"]
 
     # The catalogue has a different order and omits the duplicate imaging ID.
