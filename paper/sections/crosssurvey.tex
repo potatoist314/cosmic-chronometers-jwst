@@ -281,6 +281,49 @@ We keep 14 rates, the 5\,Gyr upper edge and the first two bins. We replace the n
 % PCG64(20261213), 100 blocks, each 10,000 by 13 Student-t draws, then 10,000 independent uniform onset and decay draws each. Normalise log rates plus log widths with log-sum-exp.
 For a million paired draws from the Student-$t$ prior we count histories inside both published marginal 68 per cent intervals. The count for DD-106 rises from zero to 196. For DD-196 it increases from five to 442. The count falls from 7557 to 5835 for DD-170. The revised grid permits all seven central measurements, but the prior still gives little weight to several of them.
 
+A direct check of the published durations is possible for ZF-UDS-6496, which is both DD-80 \citep[section~4.1 and table~3]{Hamadouche2026} and EXCELS 50789 \citep[table~2 and fig.~8]{Leung2026}. This galaxy is in addition to the five archive matches. We count it once in the sample. The central 60 per cent of the formed mass spans $200^{+88}_{-61}$\,Myr in the fiducial DeepDive history. EXCELS gives $34^{+59}_{-23}$\,Myr for the central 80 per cent. In any one history $Q_{0.9}-Q_{0.1}\geq Q_{0.8}-Q_{0.2}$. The upper end of the EXCELS interval, 93\,Myr, is below the lower end of the DeepDive interval, 139\,Myr. No history has both durations within these two marginal intervals. The inferred half-mass ages differ by only 0.070\,Gyr.
+
+\subsubsection{Refitting the 16 galaxies with published ages}
+\label{sec:jw16}
+
+% results/jwst-fixed-clock/recent-edges/run, 89829f2c, seed 20261120. Paired with revised_jwst, which uses gas18 for five of these targets and stellar for the remaining eleven. Compare the mask, instrument profile, redshift, observed spectrum, uncertainties, filter names and photometry on each pair.
+We repeat the fits on the revised time grid for all seven DeepDive galaxies, the four in SUSPENSE and the five additional EXCELS matches. We retain the stellar redshifts and gas profiles of Table~\ref{tab:kinclock}. Five galaxies use a separate gas velocity. The same 22\,255 spectral pixels and 134 photometric measurements enter both fits. The first retained rest wavelengths range from 3604 to 3840\,\AA\ and the last from 6955 to 7079\,\AA. We use the same masks, spectral calibration, photometric apertures and priors on the 13 log rate ratios. The time grid changes the implied prior on the mass per bin.
+
+We use 500 live points, 100 deletions per update and 33 slice steps, with seed 20261120. The new fits stop after 115--156 updates with $\ln(Z_{\rm live}/Z)$ between $-5.17$ and $-5.01$. The smallest effective posterior sample is 3591. The fits span $1.579\le z\le4.620$, where $\tu$ ranges from 4.08 to 1.29\,Gyr. The upper edge is 5\,Gyr in both fits.
+
+\begin{table}
+\centering
+\caption{Moving six bin edges in the same 16 JWST galaxies. The errors on the gradients resample galaxies. Abundances and mass fractions are sample medians. The duration comparisons use the indicated subsets of unique objects.}
+\label{tab:edges16}
+\small
+\begin{tabular}{lrr}
+\hline
+Quantity & Original & Revised\\
+\hline
+$C$ & $0.482\pm0.223$ & $0.501\pm0.194$\\
+$B$ (Gyr) & $1.77\pm0.70$ & $1.87\pm0.58$\\
+$\feh$ (dex) & $-0.156$ & $-0.168$\\
+$\afe$ (dex) & $+0.226$ & $+0.200$\\
+$\cfe$ (dex) & $+0.071$ & $+0.069$\\
+$\nfe$ (dex) & $+0.393$ & $+0.424$\\
+$\zh_{\rm MIST}$ (dex) & $+0.036$ & $+0.060$\\
+$\sig$ (\kms) & 250 & 244\\
+Mass older than $\tu$ & 17.2\% & 11.4\%\\
+DeepDive $D_{60}$ (7, Myr) & 717 & 408\\
+EXCELS $D_{80}$ (5, Myr) & 2869 & 2186\\
+\hline
+\end{tabular}
+\end{table}
+
+The difference of sample medians for $D_{60}$ is $-309$\,Myr, whereas the median change within a galaxy is only $-8$\,Myr. The duration decreases by 486\,Myr in DD-170 but increases by 518\,Myr in DD-96. The median absolute difference from the published values changes from 297 to 290\,Myr. The 68 per cent intervals overlap in three galaxies on the revised grid. The half-mass ages agree more closely, with a median absolute difference of 36\,Myr and six overlapping intervals. The median absolute differences in $\feh$ and $\afe$ on the revised grid are 0.23 and 0.16\,dex.
+
+For the five archive matches to EXCELS we compare $D_{80}=Q_{0.9}-Q_{0.1}$ with the same interval in \citet[table~2]{Leung2026}. The published median is 211\,Myr. The intervals overlap in zero, one and four of the five galaxies for the original, revised and analytic delayed histories, respectively. The delayed histories give a median of 171\,Myr here, but the SUSPENSE to DeepDive age difference for the same model is only 0.63\,Gyr.
+
+% PCG64(20261213). Compare ages at the same stellar redshifts. Galaxy draws for slopes, separate within-programme draws for the difference of means.
+The change of $C$ in Table~\ref{tab:edges16} is $+0.019\pm0.106$. The change of $B$ is $+0.10\pm0.38$\,Gyr, compared with the predicted $B$ of 3.59\,Gyr. For the nine galaxies outside DeepDive, whose published measurements did not set the new edges, $C$ changes by $+0.094\pm0.123$. The mean SUSPENSE to DeepDive age difference falls from 1.22 to 1.09\,Gyr, a change of $-0.13\pm0.09$\,Gyr. Eleven galaxies on the original grid and eight on the revised grid have more than ten per cent of their mass older than $\tu$.
+
+The change in slope is sensitive to EXCELS 109760, the highest-redshift galaxy. The two fits use 1224 pixels and 12 bands. Neither covers the H$\beta$ index. Its mass-weighted age changes from 1.22 to 0.33\,Gyr and $\feh$ from $-0.91$ to $-0.34$\,dex. Omitting this object changes the paired difference of slopes to $-0.051\pm0.066$. We retain it in the table.
+
 \subsection{A sampling failure in ID 700}
 \label{sec:modes}
 
