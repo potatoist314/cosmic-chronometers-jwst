@@ -309,3 +309,4 @@ host_id,outcome,gpu,date,run,reason
 406325,good,RTX 5090,2026-12-16,results/gama-hunt-clock/recent2/run/manifest.json,instance 66130224 finished 12 fits in the run
 220936,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent-galex/run/manifest.json,instance 66136130 became unavailable after 3 fits
 539620,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent-galex/run/manifest.json,instance 66139894 closed SSH after 2 fits
+762484,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent-galex/run/manifest.json,instance 66141587 became unavailable with 2 fits retrieved and next fit still remote
