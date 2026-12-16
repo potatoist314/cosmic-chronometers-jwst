@@ -573,6 +573,18 @@ We also compare the two observed spectra directly. We fit a polynomial $p$ of th
 \end{equation}
 The mean sum of squares per degree of freedom is $0.958\pm0.022$. Splitting at the median redshift of 0.203 gives $0.876\pm0.020$ below the median and $1.040\pm0.026$ above. The mean product of adjacent $d_k$ divided by the mean square within each pair is $0.110\pm0.005$. We exclude gaps when forming adjacent products. The repeat differences include changes in spectral resolution and calibration. A single rescaling of independent pixel errors cannot describe both their variance and their correlation.
 
+\subsubsection{Which likelihood weight predicts the repeat?}
+\label{sec:repweight}
+
+We now compare the five likelihood powers of Sections~\ref{sec:sdsspower} and~\ref{sec:uniformpower}, without using any measured age slope to choose a power. We condition on the primary fit and predict the repeat spectrum at its own instrumental resolution. For each power we average the predicted stellar spectra after dividing each by its median flux in the common pixels. Only the Chebyshev coefficients and non-negative gas fluxes are fitted to the repeat. The score is $\chi^2$ per common pixel with the repeat's statistical errors. We use all 216\,693 common pixels in the 82 comparisons, average within galaxy and resample the same 44 groups of plates.
+
+% Stratified points at midpoints of 1024 equal intervals in the mixture CDF of nested samples. Same 82 visits as above. Recompute the gas columns, polynomial and resolution on each repeat. PCG64(20261213), 10000 draws.
+To reduce sampling differences between predictions we use common stellar models for all powers. We average the five sets of normalized weights and take the midpoints of 1024 equal probability intervals under this mixture. We weight each prediction by the ratio of its weight at the chosen power to the mixture weight.
+
+At polynomial order ten, full weight gives a mean score of 1.05098. Halving the weight increases it by $0.00121\pm0.00015$. Full weight predicts 75 of 82 repeat spectra and 55 of 62 galaxies better. Using alternating sets of 512 draws gives 0.00121 and 0.00122 for the difference. Averaging in flux units without normalizing the spectra gives 0.00121. The increases at $\bar\eta$, $1/4$ and $\eta_i$ are $0.00207\pm0.00025$, $0.00293\pm0.00036$ and $0.00264\pm0.00048$, respectively.
+
+We also divide the repeat flux and its error by $1+r_j$ from equation~(\ref{eq:residualtemplate}), excluding all plates of each galaxy when estimating $r_j$. This lowers the full-weight score to 0.98608. Half weight still increases it by $0.00042\pm0.00010$. The size of the effect depends on the continuum fit. With orders four and twenty, half minus full weight gives $+0.00026\pm0.00032$ and $+0.00063\pm0.00012$ on the original spectra, and $-0.00077\pm0.00044$ and $+0.00020\pm0.00008$ with the correction. The order-ten repeat test favours full weight. This comparison tests the stellar spectral shape at the noise level of a new exposure. It has no independent measurement of the galaxy's age.
+
 \subsubsection{In which frame does the mismatch repeat?}
 \label{sec:rframe}
 
