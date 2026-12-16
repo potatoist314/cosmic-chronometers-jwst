@@ -324,6 +324,16 @@ The change of $C$ in Table~\ref{tab:edges16} is $+0.019\pm0.106$. The change of 
 
 The change in slope is sensitive to EXCELS 109760, the highest-redshift galaxy. The two fits use 1224 pixels and 12 bands. Neither covers the H$\beta$ index. Its mass-weighted age changes from 1.22 to 0.33\,Gyr and $\feh$ from $-0.91$ to $-0.34$\,dex. Omitting this object changes the paired difference of slopes to $-0.051\pm0.066$. We retain it in the table.
 
+\subsubsection{Are the differences between time grids reproducible?}
+\label{sec:edgesampling}
+
+% results/jwst-fixed-clock/edge-check-{a,b}/run, 89829f2c. Differences are revised minus original.
+We first repeat both fits for the two galaxies with the largest changes of log evidence in opposite directions. We increase the number of live points from 500 to 1500, deletions from 100 to 300 and inner steps from 33 to 99. We retain the stopping threshold of $-5$ and use seeds 20261120 and 20261216 separately on both grids. The eight fits take 128--134 iterations and give at least 10\,749 effective samples. We check that the retained pixels, fluxes, errors, resolution, photometric filters and priors agree with the earlier fits. For these numerical comparisons we take weighted medians over all nested samples.
+
+In EXCELS 109760 the original grid assigned 95.6 per cent probability to $\feh<-0.6$\,dex. With the longer runs this falls to 10.0 and 11.8 per cent. The maximum sampled log likelihood rises by 4.54 and 4.43. Evaluating the top 128 samples of each of these three fits on the same CPU gives increases of 4.57 and 4.46. No individual value in this check changes by more than 0.044. The two grids initially gave an age difference of $-0.901$\,Gyr and an iron difference of $+0.566$\,dex. The longer runs give differences of $-0.036$ and $-0.046$\,Gyr, and $+0.013$ and $+0.012$\,dex. The difference of log evidences falls from $+4.49$ to $-0.03$ and $+0.25$. In DD-196 it changes from $-4.02$ to $-0.003$ and $-0.36$. The final age differences in DD-196 are $-0.007$ and $+0.003$\,Gyr.
+
+The original sampler missed high likelihood solutions on the original time grid for EXCELS 109760. Increasing the sampling effort removes most of the apparent response to the time boundaries in this object. The longer runs still place its half-mass age between 0.246 and 0.270\,Gyr at the posterior median, well below the $0.79$\,Gyr from \citet{Leung2026}.
+
 \subsection{A sampling failure in ID 700}
 \label{sec:modes}
 
