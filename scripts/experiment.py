@@ -243,6 +243,29 @@ def notebook_has_figures(path):
                for cell in document.get('cells', []) for output in cell.get('outputs', []))
 
 
+def record_started_by(output):
+    """Save the board card of the agent that started the run, for the wiki run register.
+
+    A file of its own: a key in the manifest's `source` would make a resume refuse it.
+    """
+    path = output / 'started-by.json'
+    if os.environ.get('JOB_CARD') and not path.exists():
+        path.write_text(json.dumps({'card': os.environ['JOB_CARD']}) + '\n')
+
+
+def rebuild_run_register():
+    """Rewrite wiki/notes/run-register.md after a run; best-effort, never fails the run.
+
+    Called after the run's lock is released: the register leaves out runs whose lock is held.
+    """
+    try:
+        subprocess.run([str(ROOT / 'ceridwen/.venv/bin/python'), 'scripts/run_register.py'],
+                       cwd=ROOT, check=True, capture_output=True, text=True, timeout=1800)
+        engine.log('wiki run register rebuilt')
+    except (subprocess.SubprocessError, OSError) as error:
+        engine.log(f'wiki run register not rebuilt: {error}')
+
+
 def build_clock_report(output):
     """Render the offline report after teardown without changing any retrieved fits."""
     try:
@@ -786,6 +809,7 @@ def main(argv=None):
         return 0
     args.output.mkdir(parents=True, exist_ok=True)
     engine.log(f"committed source {source['commit'][:12]}; output {args.output}")
+    record_started_by(args.output)
     with (args.output / '.lock').open('w') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -803,7 +827,9 @@ def main(argv=None):
         if code == 0:
             build_clock_report(args.output)
             regenerate_figures(args.output)
-        return code
+    if code == 0:
+        rebuild_run_register()
+    return code
 
 
 if __name__ == '__main__':

@@ -527,7 +527,11 @@ def test_main_rebuilds_figures_only_after_success(tmp_path, monkeypatch, code):
     out.mkdir()
     monkeypatch.setattr(exp, 'preflight', lambda *a, **kw: {'commit': 'abc'})
     monkeypatch.setattr(exp, 'Run', lambda args, source: SimpleNamespace(execute=lambda: code))
-    calls = []
+    calls, registers = [], []
     monkeypatch.setattr(exp, 'regenerate_figures', lambda output: calls.append(output))
+    monkeypatch.setattr(exp, 'rebuild_run_register', lambda: registers.append(True))
+    monkeypatch.setenv('JOB_CARD', 't_test')
     assert exp.main(['run', 'config.json', '--gpu', 'RTX 5090', '--backend', 'vast', '--output', str(out)]) == code
     assert calls == ([out] if code == 0 else [])
+    assert registers == ([True] if code == 0 else [])
+    assert json.loads((out / 'started-by.json').read_text()) == {'card': 't_test'}
