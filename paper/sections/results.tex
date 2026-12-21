@@ -3,12 +3,13 @@
 
 % source: tab_clock.tex (scripts/run_register.py) for the LEGA-C Planck and t90 values, SDSS 501, GAMA pilot and JWST Planck; dr3_cn_free_w and dr3_cn_free_age15 for LEGA-C.
 %   SDSS 50 cosmology independent: tab_tests.tex; GAMA 190: results/gama-hunt-clock; JWST cosmology independent: results/jwst-fixed-clock/{pilot,part1,part2,part3}
+%   GAMA 190 and JWST t90 cosmology independent: record/sections/mocks.tex, tab:quantclock
 %   full account: record/sections/tocome.tex, tab:gradients, and record/sections/results.tex
 Table~\ref{tab:headline} gives the clock values of the full samples in both bin sets. LEGA-C over the fixed rest-frame window 4074.5--4666.1\,\AA\ is the only sample whose value agrees with one within its error in both bin sets, with $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent). The large SDSS sample lies above one, and the GAMA and JWST samples lie below it.
 
 \begin{table*}
 \centering
-\caption{Clock values of the full samples. Narrow is the rest-frame window 4074.5--4666.1\,\AA\ and wide is 3604.0--7079.3\,\AA, or 3673--6829\,\AA\ for the 190 GAMA galaxies. A dash marks a combination without a value.}
+\caption{Clock values of the full samples. Narrow is the rest-frame window 4074.5--4666.1\,\AA\ and wide is 3604.0--7079.3\,\AA, or 3673--6829\,\AA\ for the 190 GAMA galaxies. A dash marks a bin set on which we did not fit the sample. The JWST $t_{90}$ value on the cosmology-independent bins is from the fits with separate stellar and gas velocities, which give $0.50\pm0.09$ from the mass-weighted age.}
 \label{tab:headline}
 \begin{tabular}{lrlcccc}
 \hline
@@ -18,9 +19,9 @@ Sample & $N$ & Window & Planck & cosmology independent & Planck & cosmology inde
 LEGA-C & 347 & narrow & $0.96\pm0.09$ & $0.97\pm0.22$ & $0.75\pm0.12$ & $0.86\pm0.19$ \\
 SDSS & 501 & wide & -- & $1.25\pm0.08$ & -- & $1.15\pm0.10$ \\
 SDSS & 50 & wide & $1.46\pm0.23$ & $1.03\pm0.29$ & $1.77\pm0.47$ & $1.55\pm0.51$ \\
-GAMA & 190 & wide & -- & $0.59\pm0.13$ & -- & -- \\
+GAMA & 190 & wide & -- & $0.59\pm0.13$ & -- & $0.26\pm0.13$ \\
 GAMA pilot & 10 & narrow & $0.84\pm0.39$ & -- & $0.58\pm0.79$ & -- \\
-JWST & 57 & wide & $0.59\pm0.06$ & $0.50\pm0.09$ & $0.29\pm0.05$ & -- \\
+JWST & 57 & wide & $0.59\pm0.06$ & $0.50\pm0.09$ & $0.29\pm0.05$ & $0.28\pm0.05$ \\
 \hline
 \end{tabular}
 \end{table*}
@@ -37,7 +38,7 @@ Using the 10\,000 paired resamples of Section~\ref{sec:freeclock} gives $C=0.960
 
 The SDSS samples give clock values above one. The 501 galaxies give $1.25\pm0.08$ (mass weighted, cosmology independent) and $1.15\pm0.10$ (t90, cosmology independent). The 140 galaxies with $\sigma_\star\ge300$\,\kms\ give $1.54\pm0.14$ (mass weighted, cosmology independent), and the oldest tenth per redshift bin gives $2.31\pm0.29$ (t90, cosmology independent). The 50 galaxies fitted on the Planck bins give $1.46\pm0.23$ (mass weighted, Planck) and $1.77\pm0.47$ (t90, Planck). On the cosmology-independent bins the same 50 give $1.03\pm0.29$ (mass weighted, cosmology independent), a paired change of $-0.424\pm0.085$.
 
-The 57 JWST galaxies give $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). The value increases with stellar mass, to $0.79\pm0.14$ (mass weighted, Planck) for the 12 galaxies with $\log(M_\star/\mathrm{M_\odot})\ge11.3$. The 10 galaxies of the GAMA pilot give $0.84\pm0.39$ (mass weighted, Planck) and $0.58\pm0.79$ (t90, Planck). On cosmology-independent bins the 190 GAMA galaxies give $0.59\pm0.13$ and the 57 JWST galaxies $0.50\pm0.09$ (both mass weighted, cosmology independent). Table~\ref{tab:gradients} lists the corresponding gradients $B$.
+The 57 JWST galaxies give $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). The value increases with stellar mass, to $0.79\pm0.14$ (mass weighted, Planck) for the 12 galaxies with $\log(M_\star/\mathrm{M_\odot})\ge11.3$. The 10 galaxies of the GAMA pilot give $0.84\pm0.39$ (mass weighted, Planck) and $0.58\pm0.79$ (t90, Planck). On cosmology-independent bins the 190 GAMA galaxies give $0.59\pm0.13$ and the 57 JWST galaxies $0.50\pm0.09$ (both mass weighted, cosmology independent). From $t_{90}$ the same bins give $0.26\pm0.13$ for GAMA and $0.28\pm0.05$ for JWST (both t90, cosmology independent). Table~\ref{tab:gradients} lists the corresponding gradients $B$.
 
 \begin{table}
 \centering
