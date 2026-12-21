@@ -1,0 +1,118 @@
+\section{Data}
+\label{sec:data}
+
+We use spectra and photometry of passive galaxies from LEGA-C at $z\sim0.7$, from SDSS and GAMA at $z<0.41$ and from JWST/NIRSpec at $1.5<z<4.7$. The selection differs from survey to survey because the catalogues carry different quantities. Table~\ref{tab:samples} lists the redshift range and size of each sample.
+
+\begin{table}
+\centering
+\caption{The samples. $N$ counts galaxies with fits. The last row contains the 190 usable matches among the 192 GAMA candidates.}
+\label{tab:samples}
+% source: LEGA-C: results/dr3-trends-2026-11-18/per-galaxy.csv (arm cn_free, column z);
+%   SDSS 501: results/sdss-500-prep-2026-11-26/sample.csv; SDSS 50 and pilot, GAMA: results/cross-survey-2026-12-03/tables.md, table 2;
+%   JWST: data/processed/jwst_ito2026/summary.csv (selected rows); Hunt rebuild: data/raw/gama_hunt2026/candidates.csv
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrcc}
+\hline
+Sample & $N$ & $z$ range & median $z$ \\
+\hline
+LEGA-C DR3 & 347 & 0.603--0.999 & 0.728 \\
+SDSS DR17 & 501 & 0.051--0.300 & 0.175 \\
+SDSS DR17 pilot & 10 & 0.03--0.27 & \\
+GAMA DR4 pilot & 10 & 0.05--0.26 & \\
+JWST/NIRSpec & 57 & 1.508--4.622 & 2.284 \\
+GAMA, \citet{Hunt2026} cuts & 190 & 0.038--0.400 & 0.164 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{LEGA-C}
+\label{sec:legac}
+
+% source: results/dr3-more-galaxies-2026-11-16/REPORT.md, section Sample (chain on line 9)
+% source: vanderWel2021 abstract (Ks-selected, 0.6 < z < 1.0)
+The LEGA-C Data Release 3 catalogue \citep{vanderWel2016,vanderWel2021} contains 4081 spectra. We match 4057 of them to \textsc{Cosmos2015} within one arcsec \citep{Laigle2016}. We require a primary target, zero spectral and morphology flags, $0.6\le z<1.0$, a measured stellar velocity dispersion, positive signal-to-noise ratio and valid rest-frame $NUV$, $r$ and $J$ magnitudes. These cuts leave 2571 spectra. The rest-frame colour criteria $NUV-r>3(r-J)+1$ and $NUV-r>3.1$ \citep{Ilbert2013} select 1222 of them.
+
+We retain 931 spectra with [O\,\textsc{ii}] equivalent width below 5\,\AA\ or no measurement. We reject detections at $3\sigma$ in the absolute equivalent width of [O\,\textsc{ii}] or [O\,\textsc{iii}]\,$\lambda5007$. Of the 581 remaining spectra, 523 have photometry suitable for the fit and 371 cover the full rest-frame window 4074.5--4666.1\,\AA. We keep the spectrum with the highest catalogue signal-to-noise ratio for each object, leaving 348 galaxies. One, M102\_214235, has a total line width of 97.3\,\kms, below the 100\,\kms\ required by the carbon and nitrogen response functions. We fit the other 347.
+
+% source: results/dr3-more-galaxies-2026-11-16/REPORT.md, line 15 (14 galaxies, 0.0388); register.json photometry column
+The stellar velocity dispersion of each galaxy is taken from the LEGA-C catalogue. For 14 galaxies the catalogue gives no error on it, and we set the error to 0.0388 times the dispersion, the median fractional error of the first 194 galaxies we fitted. The photometry is the total photometry of COSMOS2025 \citep{Shuntov2025} where a galaxy is in that catalogue, and of COSMOS2020 Classic \citep{Weaver2022} otherwise.
+
+\subsection{SDSS}
+\label{sec:sdss}
+
+% source: scripts/download_sdss_dr17.py docstring (selection); results/sdss-500-prep-2026-11-26/prepare.py docstring
+We select SDSS DR17 \citep{Abdurrouf2022} single-fibre spectra with \texttt{CLASS}~$=$~\texttt{GALAXY}, \texttt{ZWARNING}~$=0$ and $0.02\le z<0.30$. We require a velocity dispersion above 100\,\kms\ with a positive error, the MPA-JHU \texttt{RELIABLE} flag, clean photometry and WISE \citep{Wright2010} W1 and W2 detections at signal-to-noise ratio above 5. A galaxy is passive if its [O\,\textsc{ii}] equivalent width is above $-5$\,\AA\ in the MPA-JHU sign convention and it shows no [O\,\textsc{ii}], [O\,\textsc{iii}]\,$\lambda5007$ or H$\alpha$ emission at $3\sigma$. The H$\alpha$ condition takes the place of the LEGA-C colour cut, because the catalogue does not carry rest-frame $NUV-r$ and $r-J$ colours for every galaxy.
+
+% source: scripts/download_sdss_dr17.py (Z_EDGES, --per-bin 2, --sigma250); results/sdss-500-prep-2026-11-26/prepare.py; sample.csv
+Three samples come from these cuts. The pilot takes the two spectra with the highest median $r$-band signal-to-noise ratio in each of five redshift bins between 0.02 and 0.30, which gives 10 galaxies. The sample of 50 requires a dispersion of at least 250\,\kms\ and takes the 10 best spectra in each interval of 0.05 in redshift from $z=0.05$. The sample of 501 adds an upper limit of 420\,\kms\ on the dispersion of the new galaxies and takes the 20 best spectra in each interval of 0.01 in redshift; it contains the 50, two of which lie above 420\,\kms. % source: experiment.json data_source: sdss_dr17 (cModel) for results/sdss-pilot-2026-11-20, sdss-50-2026-11-24, sdss-wide-range-2026-11-24,
+%   sdss-mask-nad-2026-11-24; sdss_dr17_model for results/sdss-500-prep-2026-11-26/run.json (scripts/sdss_spectra.py lines 7-9)
+The photometry is the SDSS $ugriz$ cModel photometry for the pilot and the 50, and the $ugriz$ model magnitudes for the 501, in each case together with the WISE forced photometry in W1 and W2.
+
+\subsection{GAMA pilot}
+\label{sec:gama}
+
+% source: scripts/download_gama_dr4.py docstring; scripts/gama_spectra.py; notes/weekly/2026-12-03.md (no colour cut)
+The GAMA pilot applies the emission-line, dispersion and WISE cuts of the SDSS pilot to GAMA Data Release 4 \citep{Driver2022}. The spectra are AAOmega spectra through 2\,arcsec fibres with a redshift quality of at least 3. The dispersion is the \texttt{SIG\_STARCORR} value of the GAMA velocity dispersion catalogue, required to lie between 100 and 450\,\kms. No colour cut is applied. Two spectra per redshift bin give 10 galaxies at $0.05<z<0.26$. The AAOmega wavelengths are in air and are converted to vacuum, and each spectrum is scaled to the total $r$-band flux of the galaxy. The photometry covers GALEX FUV and NUV, KiDS $ugri$, VIKING $ZYJHK_s$ and WISE W1 and W2 \citep{Driver2022}.
+
+\subsection{JWST}
+\label{sec:jwst}
+
+% source: scripts/jwst_ito2026_spectra.py docstring; data/processed/jwst_ito2026/summary.csv (136 rows; 77 with all three flags;
+%   65 eligible; 57 selected, S/N >= 6.90; 8 left out at 5.27-6.22; median LSF sigma 130.7 km/s)
+The JWST sample is drawn from the 136 quiescent galaxies of \citet{Ito2026}: 108 with archival NIRSpec spectra, 10 from the DeepDive programme and 18 archival secondary targets. The spectra are the medium-grating reductions of that paper, on vacuum wavelengths, and the photometry is the total NIRCam and HST photometry of the DAWN JWST Archive; we leave out ground-based and IRAC bands. The three tests in \citet[section~3]{Ito2026} use $D_n4000>1.2$ with relative uncertainty below 20 per cent \citep[definition in][]{Balogh1999}, rest-frame $UVJ$ colours and a photometric specific star formation rate more than one dex below the main sequence. We require all three flags. Of the 136 galaxies, 77 pass, and 65 of these also have no X-ray detection and valid pixels over at least 90 per cent of the rest-frame range 4074.5--4666.1\,\AA. We fit the 57 with the highest median signal-to-noise ratio per pixel in that range, which is at least 6.90 for every selected galaxy. The median instrumental resolution is $\sigma=130.7$\,\kms. The original release has no individual stellar velocity dispersions \citep[Sect.~5.2]{Ito2026}. The prior on the dispersion is centred on 250\,\kms, the value \citet[Sect.~5.1]{Ito2026} adopt for the medium-grating spectra, with a width of 80\,\kms.
+
+% DJAgrating and DeepDive R agree with linear interpolation of the three msaexp grating curves to 1.2e-7 or better.
+We use the wavelength-dependent resolving power $R$ tabulated with each spectrum. A subsequent kinematic analysis of the parent sample \citep[section~3.1]{ItoDynamics2026} adopts $1.3$ times the nominal resolving power to account for the illumination of the shutter. We test this choice separately by dividing the instrumental width at every pixel by 1.3 in both the stellar and emission-line models.
+
+% scripts/jwst_ito2026_spectra.py --stellar-redshifts. pPXF 9.6.2. No age-dependent target cuts.
+The production fits fix the stellar and gas redshift to the input value. An offset between the observed and model absorption lines can then favour an artificially large dispersion. Following the two-stage approach of \citet{ItoDynamics2026}, we measure a stellar redshift independently of the age fit for every JWST galaxy. We use \textsc{pPXF} \citep{Cappellari2023} over 3700--7200\,\AA\ at the catalogue redshift. In this step alone we use a linear combination of 64 $\alpha$-MC templates of ages 0.15--5\,Gyr, a Gaussian velocity distribution and an additive polynomial of degree ten. The templates are smoothed to the wavelength-dependent instrumental resolution for $1.3R$. We use a logarithmic wavelength grid with steps of 90\,\kms. The resampled errors are relative weights.
+
+We mask the gas lines in the \textsc{pPXF} list within 800\,\kms\ and the 5870--5920\,\AA\ region. We compare starting offsets of 0 and $\pm800$\,\kms\ on the same pixels. We then centre the masks on the best solution and fit once more. The fitted shift $v$ gives $1+z_\star=(1+z_{\rm cat})\exp(v/c)$. We pass only $z_\star$ to the subsequent \textsc{Ceridwen} fits on the native pixels. We recompute the rest-frame masks, line positions, spectral projection and distance without changing the photometry, dispersion prior or galaxy selection. This test conditions on the measured redshift and does not propagate its error.
+
+
+\subsection{Reconstruction of the GAMA sample}
+\label{sec:hunt}
+
+% source: notes (CLAUDE.md Learned 2026-12-03): the list of 231 is not on SIMBAD, VizieR or arXiv;
+%   scripts/download_gama_hunt2026.py; data/raw/gama_hunt2026/candidates.csv
+\citet{Hunt2026} selected 231 chronometer candidates in GAMA. We reconstructed their selection from the published cuts without an object-by-object match. Table~\ref{tab:hunt} lists the number of galaxies after each cut. The paper prints the colour cut as $NUV-r>3(NUV-J)+1$, which no galaxy passes; we use the form $NUV-r>3(r-J)+1$ of \citet{Ilbert2013}. We did not repeat the data cleaning, the smoothing of the spectra before the Ca\,\textsc{ii} H/K measurement or the visual inspection described by \citet{Hunt2026}.
+
+\begin{table}
+\centering
+\caption{The rebuilt selection of \citet{Hunt2026} in GAMA DR4. $N$ is the number of galaxies left after each cut.}
+\label{tab:hunt}
+% source: data/raw/gama_hunt2026/candidates.csv; scripts/download_gama_hunt2026.py docstring
+\begin{tabular}{lr}
+\hline
+Cut & $N$ \\
+\hline
+$\log(M_\star/\mathrm{M_\odot})>10.75$ & 59\,837 \\
+$\sigma_\star>250$\,\kms & 2287 \\
+$NUV-r>3(r-J)+1$, $NUV-r>3.1$ & 577 \\
+EW(H$\delta_A$) $<4$\,\AA & 557 \\
+EW([O\,\textsc{ii}]) $<5$\,\AA & 505 \\
+S/N(H$\alpha$) $<3$ & 460 \\
+Ca\,\textsc{ii} H/K $<1$ & 192 \\
+\hline
+\end{tabular}
+\end{table}
+
+% source: data/raw/gama_hunt2026/candidates.csv (medians); Hunt2026 (arXiv:2609.12711) Table/Sect. 3 (231, medians); H(z=0.183) from Sect. 4.1 and Table 4
+The rebuilt sample of 192 galaxies has a median redshift of 0.163, a median dispersion of 269.8\,\kms\ and a median $\log(M_\star/\mathrm{M_\odot})$ of 11.41. The corresponding medians of \citet{Hunt2026} are 0.16, 272.8\,\kms\ and 11.44. The median H$\delta_A$ equivalent width is 1.92\,\AA\ against their 1.95\,\AA, the median [O\,\textsc{ii}] equivalent width $-1.49$\,\AA\ against $-1.59$\,\AA, and the median Ca\,\textsc{ii} H/K ratio 0.82 against 0.84. Only 707 of the galaxies left after the dispersion cut have an $NUV$ measurement. SDSS supplied the highest quality spectrum of every galaxy in our selection. For their original 231 candidates, \citet[table~4]{Hunt2026} report $H(z=0.183)=85.54\,^{+16.21}_{-32.93}$\,\Hu\ (statistical uncertainty).
+
+% data/raw/gama_hunt2026/targets.csv, scripts/gama_spectra.py --hunt, hunt_summary.csv.
+% Join by SDSS plate, MJD, fibre against results/sdss-500-prep-2026-11-26/sample.csv.
+Of the 192 candidates, 190 have a matched SDSS spectrum and GAMA photometry. We take the redshift, velocity dispersion, dispersion error and wavelength-dependent instrumental resolution from that SDSS observation. We scale the dereddened spectrum and its errors by the ratio of the GAMA total $r$ flux to the synthetic $r$ flux. The median factor is 2.86. A scalar corrects the normalization but cannot correct colour gradients. Five spectra occur in the sample of 501 SDSS galaxies. The GAMA comparison therefore tests a different selection and different photometry with partly shared data.
+
+The common wavelength range of the 190 spectra is 3673--6829\,\AA\ in the rest frame, rounded inwards to integer wavelengths before masking. We use the same quality flags, emission treatment, calcium and Na\,D masks as for the wide SDSS fit. We retain 12 of the 13 GAMA bands, from NUV to W2. Hot horizontal-branch stars can supply far-ultraviolet light in old populations \citep{Yi1997}. The tracks do not sample a full horizontal branch \citep{Dotter2026}, so we omit FUV to avoid attributing this light to recent star formation.
+
+% GAMA MagPhysv06 agem_percentile50, log10 yr. One non-finite value. SDSS redshift.
+For 189 of these galaxies GAMA also supplies a finite median mass-weighted age from \textsc{Magphys} \citep[section 2.4]{Hunt2026}. With the same regression as in Section~\ref{sec:clock}, the catalogue ages give $C=1.059\pm0.076$ and $B=13.77\pm0.99$\,Gyr. This comparison uses individual galaxies. It does not reproduce the binned estimator or the 231-object selection of \citet{Hunt2026}.
+
+% ICRAR/gama-magphys b1f62a5f9727950e1af5b2b8df937c954c75ea84, get_optic_colors.f.
+The public GAMA implementation of \textsc{Magphys} limits the time since the onset of star formation to the age of the Universe at the input redshift.\footnote{\url{https://github.com/ICRAR/gama-magphys/blob/b1f62a5/magphys/get_optic_colors.f}, subroutine that selects optical templates.} We cannot establish the size of this effect from catalogue percentiles. We use the catalogue as a comparison with a published method, without treating its slope as an independent calibration.
+
+For 170 galaxies we also matched the SDSS spectrum and photometric object identifiers to clean SDSS model photometry and WISE W1 and W2 measurements. We repeated the fits with these seven bands. The spectrum, including its flux normalization, errors, wavelength mask and instrumental resolution, remains fixed. This changes several aspects of the photometry at once, including the wavelength coverage and aperture definitions.
+
+% Held out at 2026-12-14 03:14 UTC. swap3,5,6,8,10,12 were all at zero completed fits.
+For the first 45 matched fits the change in slope on switching photometry was $+0.74\pm0.14$. We therefore specified two intermediate fits for 79 further galaxies before inspecting their matched results. These are six disjoint groups obtained by interleaving the sample in redshift, spanning $0.053<z<0.389$. We first remove NUV from the GAMA fit and then remove $YJHK_{\rm s}$ as well. The remaining bands are $ugriZ$, W1 and W2. Finally we replace these seven bands with SDSS $ugriz$ and forced WISE photometry. Only the last step changes the catalogue. The filters, profiles used for photometry and quoted errors need not agree between catalogues. The 79 galaxies are included in the sample of 170.

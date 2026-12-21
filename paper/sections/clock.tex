@@ -13,10 +13,8 @@ If every clock galaxy formed at the same epoch, its age would grow one for one w
 
 The clock value is computed for all galaxies of a sample and for subsets: galaxies with $\log(M_\star/\mathrm{M_\odot})$ of at least 10.8, 11.0 or 11.3; galaxies with a stellar velocity dispersion of at least 250 or 300\,\kms; and the oldest quarter or oldest tenth of the galaxies in each redshift bin, ranked by the same measure of age. The redshift bins are 0.1 wide from $z=0.55$ for LEGA-C and 0.05 wide from $z=0.05$ for SDSS; for JWST their edges are at $z=1.5$, 2.0, 2.5, 3.0, 3.5 and 5.0. The GAMA pilot has too few galaxies for redshift bins. A cut that leaves fewer than six galaxies gives no value. The uncertainty is the standard deviation of the slope over 400 bootstrap resamples of the galaxies, with the cut applied to each resample.
 
-\subsection{A clock without a prescribed expansion history}
+\subsection{The age gradient without a reference cosmology}
 \label{sec:freeclock}
-
-For the new comparisons we use all galaxies and the posterior median of the mass-weighted age. We adopt $0.90\le C\le1.10$ as a target for the slope $C$ against a reference cosmic time. We report the uncertainty separately. A point estimate in this interval does not by itself establish ten per cent accuracy. We also check the recovery of known histories, the amount of mass assigned to implausible ages, and the fitted abundances. We retain galaxies at prior boundaries.
 
 The reference cosmology enters both axes if the star formation history ends at $\tu(z)$. To separate the two uses of cosmology we first hold the bin edges fixed within a survey. We then regress age on $x=-\ln(1+z)$, fitting a separate intercept for each sample. From equation~(\ref{eq:hz}), $\mathrm{d}t/\mathrm{d}x=1/H(z)$. The measured quantity is
 \begin{equation}
@@ -31,7 +29,5 @@ For a trial expansion history we predict $B$ by replacing each age in equation~(
 \end{equation}
 Only the observed redshift interval enters. This prescription admits, for example, $w(a)=w_0+w_a(1-a)$, where $a=(1+z)^{-1}$ \citep{Linder2003}. It weights the model at exactly the redshifts of the data. The reciprocal of $B$ need not equal $H$ at the median redshift. We therefore compare $B$ with its prediction over the same interval.
 
-The fixed grids remove the redshift-dependent age limit. A Planck luminosity distance still sets the mass normalization. A change of distance from $D$ to $D'$ shifts the fitted $\log_{10} M$ by $2\log_{10}(D'/D)$ at fixed flux and spectrum shape. The uniform prior in log mass is invariant under this shift away from its boundaries. Mass cuts and the original catalogue selection need not be invariant.
-
 % PCG64(20261213), 10000 resamples, unweighted OLS with intercept. Pairs share indices.
-For the new tests we resample galaxies with replacement 10\,000 times. We resample all fits of a galaxy together and quote the standard deviation of each statistic. The intervals are percentiles of the resampled values. These errors describe sampling variation within each selection. They omit systematic errors shared by all fits.
+For the paired comparisons we resample galaxies with replacement 10\,000 times. We resample all fits of a galaxy together and quote the standard deviation of each statistic. The intervals are percentiles of the resampled values. These errors describe sampling variation within each selection. They omit systematic errors shared by all fits.

@@ -1,0 +1,123 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Which discrepancies can we reproduce?}
+
+The SDSS and GAMA selections give a direct test of the role of photometry. The fitted spectra in the rebuilt GAMA sample are themselves SDSS observations. With GAMA photometry these galaxies have a shallow age gradient. With the SDSS and forced WISE bands the gradient is as steep as in our separate SDSS selection (Section~\ref{sec:swap}). We obtain the same result when we remove the five shared spectra from the SDSS comparison sample. After controlling for dispersion and the fraction of light inside the fibre, the photometric change still raises the slope by $0.566\pm0.117$ in 165 galaxies (Table~\ref{tab:fibresize}). The main change comes from one ultraviolet band. In its presence the fits can match the ultraviolet flux with very little recent star formation and move mass from intermediate to much older ages. The catalogue discrepancy and the inability to distinguish young stars from other ultraviolet sources limit our interpretation of this change.
+
+LEGA-C illustrates a different difficulty. The same 347 galaxies give an apparently satisfactory slope in a short interval, despite an iron deficit relative to measurements on the same spectra. Extending that interval improves the overall iron abundance and brings the absolute ages closer to the independent estimates. It also introduces a strong redshift dependence in the error (Table~\ref{tab:chengz}). The lower redshift spectra gain many more red pixels, which favour higher iron abundance and younger ages. Fitting every available pixel therefore changes the relative ages even at fixed redshift and fixed age prior. Changing the wavelength coverage alone reproduces the direction of both effects in every SDSS control. The extra red coverage improves the predicted shape of the spectrum at still longer wavelengths. Exchanging only the abundances between the two fits recovers this advantage, whereas exchanging only the star formation rates loses it (Section~\ref{sec:redtest}).
+
+The repeat observations separate the effect of wavelength coverage from differences between galaxies. Matching the fitted cells removes the mean offset between exposures, but then 15 of 21 ages in each exposure exceed the reference cosmic age (Table~\ref{tab:overlap}). The wavelengths associated with the change in $\afe$ differ from those associated with the change in age (Table~\ref{tab:twobands}). In SDSS, introducing the measured residual into a spectrum of known age produces a large difference between the two windows. Dividing it out again restores the original agreement (Table~\ref{tab:inject}). In the noiseless test, fixing only iron at its true value reduces the mean absolute difference between the two ages from 7.01 to 0.99\,Gyr. These experiments establish that the spectral mismatch is sufficient to cause a bias. The tests with two stellar libraries and with the solar spectrum identify part of its wavelength structure. The amplitude inferred in SDSS is too large for LEGA-C. Even the smaller amplitude estimated on separate LEGA-C galaxies leaves a median age excess of 2.50\,Gyr in 28 comparisons with \citet{Cheng2025} (Section~\ref{sec:signed36}).
+
+Applying the mean age offsets from SDSS overcorrects the LEGA-C slope. The mismatch in signal-to-noise and dispersion limits the comparison. A separate correction measured on LEGA-C and applied to 311 other galaxies recovers a positive slope and improves agreement with three age catalogues (Section~\ref{sec:projection}). The scatter in the iron relation and the difference between the two response coefficients limit its accuracy.
+
+The JWST dispersion outliers trace a separate problem. The stellar redshifts give smaller residuals in all five spectra nearest the dispersion limit. The gas profile matters for ID 700. The individual fits benefit from checking line positions before interpreting age or composition. The shift of the age grid with redshift has a population effect of its own. In simulations the grid can generate a positive slope from galaxies of identical age. Removing this effect makes the observed JWST gradient shallower.
+
+\subsection{Why a precise slope is insufficient}
+
+The wide SDSS fit gives a formal fractional error of 6.5 per cent on $B$. Changing just the statistical errors of the same spectra in a balanced subsample changes $C$ by more than six times the target tolerance. The change in the mass assigned to the oldest bin accounts for most of this sensitivity. The fixed-grid simulations also show that a known age difference can be compressed by almost 40 per cent. These two effects act in different directions. There is no single multiplicative correction justified by the simulated coeval slope.
+
+The full SDSS refits distinguish two sources of error. The residual template predicts the change between wavelength windows and improves the prediction of a second exposure. Yet the sensitivity of age to the weight of the data persists after correction (Section~\ref{sec:sfullrc}). A larger mass in the oldest bin and a change in the age of the remaining stars act in opposite directions on the slope. It is possible to improve spectral agreement and increase the inferred fraction of mass older than $\tu$ in the same fit. At the adopted continuum order, the full-weight spectra predict 75 of 82 repeat observations better than the half-weight spectra (Section~\ref{sec:repweight}). The near-unit age slope at half weight therefore lacks support from either the repeat observations or the recovery of known ages in Table~\ref{tab:mockpower}.
+
+Fitting spectral changes directly avoids assigning an age to every noisy galaxy. In GAMA the matched spectra give $C=1.015\pm0.278$ for one reference population. Setting its age and abundances from separate SDSS galaxies gives $0.589\pm0.300$ with the same pair selection (Tables~\ref{tab:gmamix} and~\ref{tab:ecpivot}). In JWST two populations with different mean ages and ageing rates predict nearly the same spectral gradients (Table~\ref{tab:jnonlin}). The uncertainty in the reference population enters even when the statistical error on a gradient is small.
+
+The matched SDSS spectra give $C=0.924\pm0.139$ for a reference with 0.5 per cent recent mass (Table~\ref{tab:gxsdss}). Both the choice of population and the treatment of velocity dispersion matter. Using 62 other galaxies to estimate the recent fraction raises the slope on the remaining 439 by $0.188\pm0.035$ (Table~\ref{tab:held439}). The higher fraction changes the age inferred for the main burst. Its direct contribution to the mean age gradient is much smaller. The mixture fitted to the primary spectra improves predictions of repeat spectra but overpredicts the omitted $u$ flux in 52 of 62 fibres (Table~\ref{tab:heldphot}). Fixing the Balmer ratios on the repeat removes most of the spectral gain over a fixed recent fraction. Imposing these ratios on the primary also reduces the excess $u$ light (Table~\ref{tab:balmerrepeat}). Thus a fit can improve in a second observation by repeating the same compensation between absorption and emission. The fraction selected by the fibre $u$ measurement gives $C=1.044\pm0.150$ in the test galaxies, falling to $0.802\pm0.171$ when we also hold dispersion and the fibre fraction fixed. The change in $B$ exceeds the spread in predictions of the three expansion histories (Section~\ref{sec:utransfer}).
+
+Each test addresses a different source of uncertainty. The simulations use the same stellar library to generate and fit spectra. They test recovery under controlled histories and noise. A residual at the same rest wavelength in two surveys can be absent from both sets of simulated spectra. Repeat observations test sensitivity to measurement errors while retaining common model errors. An abundance comparison on the same galaxies controls for sample selection but retains differences in the models, priors and definitions of age. None of these comparisons establishes a universal formation time for galaxies selected at different redshifts.
+
+\subsection{Can a change in dark energy accommodate the oldest stars?}
+\label{sec:matterbound}
+
+The fixed grids permit a test independent of the form of the dark energy equation of state. Assume a flat expanding universe with conserved pressureless matter and nonnegative densities. Write $H_{100}=100$\,\Hu, $h=H_0/H_{100}$ and $\omega_{\rm cb}=h^2(\Omega_{\rm b}+\Omega_{\rm c})$ for the physical baryon and cold dark matter density. Dropping all other components from the Friedmann equation \citep{Linder2003} gives
+\begin{align}
+ H^2(z)&\ge H_{100}^2\,\omega_{\rm cb}(1+z)^3,\\
+ t_{\rm U}(z)&=\int_z^\infty \frac{{\rm d}z'}{(1+z')H(z')}
+ \le \frac{2}{3H_{100}\sqrt{\omega_{\rm cb}}(1+z)^{3/2}} .
+ \label{eq:matterbound}
+\end{align}
+We use $\omega_{\rm cb}=0.14176$ from the \href{https://docs.astropy.org/en/stable/api/astropy.cosmology.realizations.Planck18.html}{\textsc{astropy} Planck18 parameters}, excluding neutrinos. The bound is then $17.31(1+z)^{-3/2}$\,Gyr. We apply it to the saved histories after fitting.
+
+% src/chronometer.py matter_age_bound_gyr, scripts/clock_report.py mass_above_ages. Fraction of formed mass in each of the 400 stored histories.
+\begin{table}
+\centering
+\caption{Numbers of galaxies in which the posterior median fraction of mass formed before each time limit exceeds ten per cent. The first two counts integrate the fitted rates above the reference age and the upper bound in equation~(\ref{eq:matterbound}). The last column counts only bins entirely above the bound. All fits use fixed upper ages. The joint row overlaps the SDSS and GAMA rows and uses the same photometric bands for both selections.}
+\label{tab:bound}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\hline
+Selection & $N$ & Planck18 & Bound & Whole bins \\
+\hline
+LEGA-C, original & 347 & 345 & 341 & 335 \\
+LEGA-C, wide & 347 & 290 & 271 & 239 \\
+SDSS & 501 & 488 & 252 & 110 \\
+GAMA & 190 & 188 & 97 & 35 \\
+SDSS and GAMA & 666 & 644 & 322 & 130 \\
+JWST & 57 & 43 & 42 & 33 \\
+JWST, revised velocities & 57 & 41 & 39 & 30 \\
+\hline
+\end{tabular}
+\end{table}
+
+For each draw we sum the mass in bins whose younger edge exceeds the bound. This gives a lower limit for any distribution of mass within the bins. We then take the median over draws. In the original LEGA-C interval, 335 of the 347 fixed-grid histories still exceed the ten per cent threshold by this test (Table~\ref{tab:bound}). In 200 galaxies the fraction exceeds ten per cent in more than 95 per cent of draws. The near-unit slope in this window coexists with a large excess of old mass.
+
+In the joint low-redshift sample all 666 median ages satisfy the bound. The full histories give a different result. Even the whole-bin sum exceeds ten per cent in 130 galaxies, although only four do so in more than 95 per cent of draws. Integrating the fitted rates above the ages of the two alternative $w_0w_a$ models gives 647 and 642 cases, respectively. The density assumption matters. Lowering $\omega_{\rm cb}$ to 0.12 in equation~(\ref{eq:matterbound}) reduces the whole-bin counts to 14 in the joint sample and 288 in the original LEGA-C interval. These are tests of the fitted age distributions at a specified density. We do not infer a density from them.
+
+\subsubsection{How much of the slope comes from the oldest stars?}
+\label{sec:excessage}
+
+For LEGA-C the largest upper bound in equation~(\ref{eq:matterbound}) occurs at $z=0.6027$ and equals $U=8.533$\,Gyr. We use this single value at every redshift. For a bin with formed mass fraction $m_j$ and age limits $l_j,h_j$, the contribution to the mean age from time in excess of $U$ is
+\begin{equation}
+ E_j=m_j\,\frac{[h_j-U]_+^2-[l_j-U]_+^2}{2(h_j-l_j)},
+ \qquad [y]_+=\max(y,0).
+\end{equation}
+This integrates the constant rate in each bin. Replacing each stellar age $t$ by $\min(t,U)$ reduces the mass-weighted age by $\sum_j E_j$. We keep the mass of every star and the posterior weights fixed.
+
+% All finite log weights for the two fixed grids, ordered by ID. Resample 347 galaxies with replacement (PCG64 20261213, 10000 multinomial count vectors).
+We use all 5\,459\,400 nested draws for the original interval and 6\,426\,000 for the wide interval. For posterior means in the original interval we find $C=0.972\pm0.215$. The excess term contributes $+0.353\pm0.077$, leaving $0.619\pm0.143$. The oldest bin alone contributes $+0.265\pm0.058$ of the excess. For posterior medians the slope falls from $0.970\pm0.220$ to $0.614\pm0.147$, a paired change of $-0.357\pm0.078$. In the wide interval the excess term contributes $-0.224\pm0.078$ to the slope of the posterior means. The remaining slope is still negative, $-0.358\pm0.163$.
+
+This decomposition does not give a correction. The input bursts in the 36 wide LEGA-C simulations of Section~\ref{sec:response} lie entirely below $U$. Even so, the fitted excess term carries $0.201\pm0.020$ of the response to the input age difference. Removing it reduces the response of the posterior mean from $0.807\pm0.047$ to $0.606\pm0.032$. At the JWST limit of 4.36\,Gyr the same excess contributes only $0.008\pm0.003$ to the observed fixed-grid slope.
+
+\subsection{Comparison with published chronometers}
+
+For SDSS, the BC03 calibration of \citet{Moresco2012} gives $75\pm4$ and $75\pm5$\,\Hu\ at $z=0.1791$ and 0.1993. \citet{Alvarez2025} use a cosmographic expansion of $H(z)$ with SDSS galaxies at $0.05<z<0.35$ and infer $H_0=70.0^{+4.1}_{-7.6}$\,\Hu\ from statistical errors alone. That extrapolation and our interval gradient are different observables. The formal fractional uncertainty of our broad SDSS gradient is of a comparable size even before the sensitivities of Section~\ref{sec:noise} are included. The fractional sampling error on $B$ is 21 per cent in GAMA. The paired change caused by the photometry alone is about as large as the measured GAMA gradient. We cannot claim a smaller uncertainty than \citet{Hunt2026} from this comparison.
+
+The LEGA-C gradient changes sign after the iron adjustment. Its 15 per cent formal error omits uncertainty in the choice of calibration and in the evolution of the reference population. The reference catalogue itself imposes an age limit. We cannot establish an improvement over \citet{Borghi2022b,Jiao2023,Jimenez2023}. In JWST the ages grow at about half the reference rate. Inverting these gradients would conflate population evolution with expansion.
+
+\subsubsection{Comparing median age differences}
+\label{sec:medianbins}
+
+We test the dependence on the choice of estimator before any inversion to $H(z)$. We use the four fixed redshift bins and two dispersion groups of the method in \citet[sections~5.1--5.2]{Jiao2023}. Our LEGA-C bins have width 0.1 over $0.6\leq z<1.0$. Within each dispersion group we compare bins 1 and 3, then 2 and 4. For both low-redshift selections we use the edges of Section~\ref{sec:magphys} and compare bins 1 and 3 as in \citet[table~4]{Hunt2026}. We split at the median catalogue dispersion of each parent sample and assign equality to the lower group. No aperture term enters these comparisons.
+
+For each disjoint pair $j$, we subtract the median at higher redshift from the median at lower redshift. We regress the bin medians with a separate intercept for each pair and weight each bin by its count. For coordinate $u=\tu$ or $x$, the resulting slope is
+\begin{equation}
+ \frac{\sum_j w_j\Delta u_j\Delta T_j}{\sum_j w_j(\Delta u_j)^2},
+ \qquad w_j=\frac{N_{j1}N_{j2}}{N_{j1}+N_{j2}}.
+\end{equation}
+This keeps the weights independent of the fitted ages. We resample galaxies within each bin and dispersion group 100\,000 times. We use the same draws for every fit of those galaxies.
+
+% PCG64(20261213), ID order, lower dispersion first, then pairs 1-3 and 2-4. The two GAMA selections share data.
+\begin{table*}
+\centering
+\caption{Gradients from the medians of individual ages. $N$ counts the galaxies entering differences out of the full selection. The dispersion split is in \kms. The GAMA rows with 165 galaxies exclude the five objects in SDSS. The last two rows use the selection with \textsc{Magphys} ages, which overlaps the preceding GAMA selection.}
+\label{tab:bincheck}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Selection & Ages or photometry & $N$ & Split & $C$ & $B$ (Gyr) & Reference $B$ (Gyr) \\
+\hline
+LEGA-C & Original, Planck bins & 347/347 & 201.2 & $0.929\pm0.111$ & $8.62\pm1.02$ & 9.25 \\
+ & Original, 15\,Gyr & 347/347 & 201.2 & $1.218\pm0.328$ & $11.30\pm3.03$ & 9.25 \\
+ & Wide, 15\,Gyr & 347/347 & 201.2 & $-0.712\pm0.356$ & $-6.75\pm3.28$ & 9.25 \\
+SDSS & SDSS and WISE & 291/501 & 281.6 & $1.381\pm0.105$ & $18.24\pm1.38$ & 13.20 \\
+GAMA & GAMA & 81/165 & 267.4 & $0.324\pm0.231$ & $4.24\pm3.04$ & 13.09 \\
+ & SDSS and WISE & 81/165 & 267.4 & $1.219\pm0.254$ & $15.95\pm3.34$ & 13.09 \\
+GAMA & GAMA & 90/189 & 270.1 & $0.553\pm0.225$ & $7.23\pm2.95$ & 13.09 \\
+ & \textsc{Magphys} & 90/189 & 270.1 & $1.153\pm0.133$ & $15.10\pm1.75$ & 13.09 \\
+\hline
+\end{tabular}
+\end{table*}
+
+With the original LEGA-C window the change from the Planck to the fixed grid is $+0.289\pm0.271$ in $C$ (Table~\ref{tab:bincheck}). Only six galaxies occupy the highest redshift bin below the dispersion split. The original window with the fixed grid gives a non-positive age difference in 6.9 per cent of the lower dispersion comparisons of bins 1 and 3. On the same 81 GAMA galaxies, replacing the photometry increases $C$ by $0.895\pm0.223$. In the larger comparison with catalogue ages the sampling error of the full-spectrum gradient $B$ exceeds that of the catalogue by a factor of 1.69.
+
+A fit that uses a trial cosmology to limit the ages must include the response to this limit in the model for the age differences. Otherwise part of the predicted signal is imposed by the prior. Equation~(\ref{eq:freeclock}) permits comparisons with other expansion histories without imposing their age limits on the fits. Changing the dark energy parameters in the two examples does little to the discrepancies in Table~\ref{tab:gradients}. A cosmological fit would also require a model for the selection and the variation of formation time within each survey.

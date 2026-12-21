@@ -1,0 +1,23 @@
+\section{Comparison with published ages and abundances}
+\label{sec:compare}
+
+\subsection{LEGA-C}
+
+% full account: record/sections/crosssurvey.tex, sec:cheng, tab:chengz
+\citet{Cheng2025} fitted 246 of our 347 LEGA-C spectra with \textsc{alf}, using a single stellar population. Their ages give a clock value of $0.898\pm0.180$. For the same galaxies we find $0.982\pm0.122$ (mass weighted, Planck) and $1.066\pm0.288$ (mass weighted, cosmology independent). The absolute values agree less well. Our \feh\ is lower by $0.271\pm0.007$\,dex on the Planck bins and $0.357\pm0.012$\,dex on the cosmology-independent bins, and on the latter our ages are older by a median of $4.56\pm0.15$\,Gyr. The wide window reduces these offsets to $0.189\pm0.013$\,dex and $1.53\pm0.16$\,Gyr but gives a clock value of $-0.464\pm0.312$.
+
+% full account: record/sections/crosssurvey.tex, match to Borghi2022a table 4, and sec:metallicity
+\citet{Borghi2022a} measured ages from Lick indices. For the 95 galaxies in common their ages give $0.736\pm0.289$ and ours $1.018\pm0.235$ (mass weighted, Planck), and ours are older by a median of 2.04\,Gyr. Converted with $\zh=\feh+0.94\afe$ \citep[][equation 4]{Thomas2003}, the median total metallicity of our LEGA-C fits on the Planck bins is $-0.16$. \citet{Borghi2022a} found $0.08\pm0.18$ for their 140 chronometers.
+
+\subsection{SDSS and GAMA}
+
+% full account: record/sections/crosssurvey.tex, tab:feh, tab:joint; record/sections/data.tex (MagPhysv06 agem_percentile50)
+The metallicity of the SDSS galaxies depends on the window. The median \feh\ of the 50 galaxies fitted on the Planck bins is $-0.28$ in the narrow window and $+0.05$ in the wide one. In the narrow window on the Planck bins, the LEGA-C and SDSS galaxies fitted together with a separate zero-point for each survey have a common slope of $0.99\pm0.07$, with LEGA-C ages older by $0.93\pm0.34$\,Gyr at the same age of the Universe. A single line through both surveys gives $0.81\pm0.02$ (both mass weighted, Planck).
+
+For 189 of the GAMA galaxies the survey provides mass-weighted ages from \textsc{Magphys}. These give a clock value of $1.059\pm0.076$, against $0.633\pm0.116$ from our fits to the same galaxies. The GAMA implementation of \textsc{Magphys} limits the time since the onset of star formation to the age of the Universe at the redshift of the galaxy, so this slope is not independent of the reference cosmology.
+
+\subsection{A cross-check from spectral differences}
+\label{sec:crosscheck}
+
+% full account: record/sections/mocks.tex, sec:match604. PCG64(20261213), 1000 group draws.
+The age gradient can also be estimated without fitting individual galaxies, from the change of the continuum-removed spectrum with redshift around a reference population. We applied this to 604 SDSS and GAMA galaxies in 295 groups matched in velocity dispersion and fibre fraction. The estimate uses no photometry and gives no ages for single galaxies. It gives $B=13.28\pm2.24$\,Gyr, against a prediction of 13.15\,Gyr, or a clock value of $1.010\pm0.170$. The result depends on the assumed fraction of young stars. The value above uses a fraction of 0.00375 from the fibre photometry. A fraction of 0.0175, estimated from repeat spectra, gives $1.139\pm0.203$. We therefore use it only as a check on the full fits.

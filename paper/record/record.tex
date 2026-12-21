@@ -1,0 +1,57 @@
+\RequirePackage{fix-cm}
+\documentclass[fleqn,usenatbib]{mnras}
+\usepackage{amsmath}
+\usepackage{graphicx}
+% full record of the sections as they stood at 76 pages on 2026-12-21; figures are shared with ../figures
+\graphicspath{{../}}
+\usepackage{url}
+
+\newcommand{\Hu}{\ensuremath{\mathrm{km\,s^{-1}\,Mpc^{-1}}}}
+\newcommand{\kms}{\ensuremath{\mathrm{km\,s^{-1}}}}
+\newcommand{\sig}{\ensuremath{\sigma_\star}}
+\newcommand{\afe}{\ensuremath{[\alpha/\mathrm{Fe}]}}
+\newcommand{\feh}{\ensuremath{[\mathrm{Fe/H}]}}
+\newcommand{\zh}{\ensuremath{[\mathrm{Z/H}]}}
+\newcommand{\cfe}{\ensuremath{[\mathrm{C/Fe}]}}
+\newcommand{\nfe}{\ensuremath{[\mathrm{N/Fe}]}}
+\newcommand{\tmw}{\ensuremath{t_\mathrm{MW}}}
+\newcommand{\tn}{\ensuremath{t_{90}}}
+\newcommand{\tu}{\ensuremath{t_\mathrm{U}}}
+
+\title[Cosmic chronometers from full-spectrum fits]{Cosmic chronometers from full-spectrum stellar population fits of passive galaxies at $0.03<z<4.7$}
+\author[Liu Hao]{Liu Hao}
+\date{Draft, 2026 December 14}
+\pubyear{2026}
+
+\begin{document}
+\label{firstpage}
+\pagerange{\pageref{firstpage}--\pageref{lastpage}}
+\maketitle
+
+\input{sections/abstract}
+
+\begin{keywords}
+cosmology: cosmological parameters -- galaxies: evolution -- galaxies: stellar content
+\end{keywords}
+
+\input{sections/introduction}
+\input{sections/data}
+\input{sections/model}
+\input{sections/clock}
+\input{sections/tocome}
+\input{sections/results}
+\input{sections/tests}
+\input{sections/mocks}
+\input{sections/crosssurvey}
+\input{sections/discussion}
+\input{sections/conclusions}
+
+\section*{Data availability}
+The survey releases, selection cuts and photometric catalogues are given in Section~\ref{sec:data}. The analysis uses the \textsc{Ceridwen} production notebook and the redshift integrals in \texttt{src/chronometer.py} in the \href{https://github.com/potatoist314/cosmic-chronometers-jwst}{project repository}. Each new fit has a configuration, a source revision, an executed notebook and nested samples. These large run products and the simulated spectra are held locally. They have no public archive in this draft.
+
+\bibliographystyle{mnras}
+\bibliography{../refs}
+
+\bsp
+\label{lastpage}
+\end{document}
