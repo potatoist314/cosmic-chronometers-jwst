@@ -1,0 +1,207 @@
+SPECT_ID,OBJECT,Z,z_bin,label,doubtful,deciding_line,lines_covered,reason,in_borghi
+M7_123424,123424,0.6008,"[0.6, 0.65)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 20 times the continuum; Hb, Hg and Hd in emission; bad pixels near 4315",False
+M8_160400,160400,0.6028,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,True
+M5_172016,172016,0.6066,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M1_211157,211157,0.6067,"[0.6, 0.65)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad bump at 5007 about 14% up, many sky spikes",False
+M3_122001,122001,0.608,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,only the stellar step at 5010,False
+M24_191915,191915,0.6087,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M10_226316,226316,0.6089,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,False
+M12_184250,184250,0.6092,"[0.6, 0.65)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 1.45 times the continuum; 4959 and Hb emission also seen,False
+M12_94982,94982,0.6095,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no clear line above the stellar step, noisy",True
+M18_185312,185312,0.6102,"[0.6, 0.65)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.45 times the continuum, but nearby peaks are close; 5007 about 8% up on a sky line",False
+M10_228215,228215,0.6109,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M24_188496,188496,0.6109,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no line, noisy",False
+M10_233129,233129,0.6182,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M16_103179,103179,0.6216,"[0.6, 0.65)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 a little above nearby peaks; no [O III],False
+M4_118552,118552,0.6221,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M30_70697,70697,0.627,"[0.6, 0.65)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.4 times the continuum; 5007 about 7% up,False
+M8_120781,120781,0.6281,"[0.6, 0.65)",clean,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 equal to nearby peaks,True
+M8_116870,116870,0.6289,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb (partly masked); [O III] 4959; [O III] 5007,no line,False
+M24_193196,193196,0.6298,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M17_60792,60792,0.6363,"[0.6, 0.65)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 15% up with Hb also in emission,False
+M7_143565,143565,0.6364,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,False
+M17_58802,58802,0.638,"[0.6, 0.65)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 15% up, noisy",False
+M27_250784,250784,0.6405,"[0.6, 0.65)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 9% up,False
+M32_60715,60715,0.6439,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line; narrow dip at 5007,False
+M28_145476,145476,0.6491,"[0.6, 0.65)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,False
+M24_201978,201978,0.655,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 8% up on sky lines; deep Balmer absorption,False
+M21_198893,198893,0.6565,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 12% up between two sky lines,False
+M8_161346,161346,0.6568,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 a little above the next peak; no [O III],False
+M2_130012,130012,0.6577,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,narrow 5007 peak on a sky line,False
+M23_161484,161484,0.6592,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 15% up, raised noise beside it",False
+M27_246592,246592,0.6596,"[0.65, 0.7)",clean,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 equal to nearby peaks; no [O III] above the stellar step,False
+M32_61378,61378,0.6601,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,narrow bump in Hb; [O III] lost in noise,False
+M27_244472,244472,0.6602,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 equal to nearby peaks; narrow 5007 peak about 10% up beside sky lines,False
+M7_124233,124233,0.6605,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 10% up,True
+M30_54952,54952,0.6608,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M28_147912,147912,0.6611,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959 (partly masked),"3727 1.4 times the continuum, but a nearby peak is almost as high",False
+M19_65156,65156,0.6611,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M9_219834,219834,0.6612,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb,"broad 3727 1.45 times the continuum, but a nearby narrow peak is as high; 5007 not covered",False
+M17_69440,69440,0.6613,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.6 times the continuum; no [O III],False
+M22_240573,240573,0.6616,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 a little above nearby peaks; no [O III],False
+M32_69751,69751,0.6617,"[0.65, 0.7)",clean,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 no higher than nearby stellar peaks,False
+M101_132761,132761,0.6619,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb,"3727 1.4 times the continuum, but nearby peaks are close; 5007 not covered",False
+M32_57970,57970,0.662,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.6 times the continuum; [O III] region partly masked,False
+M30_53123,53123,0.6621,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.5 times the continuum; 5007 about 14% up,False
+M17_27062,27062,0.6631,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line; deep Hb absorption,False
+M30_141949,141949,0.664,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 12% up,False
+M30_54242,54242,0.6641,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.5 times the continuum, narrow, but nearby peaks are close; no [O III]",False
+M23_150870,150870,0.6641,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.4 times the continuum, but a nearby peak is close; no [O III]",False
+M11_259363,259363,0.6654,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.5 times the continuum, narrow; spike at 5012 is sky, Hb pixel dip is an artefact",True
+M7_151161,151161,0.6667,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.55 times the continuum; 5007 masked,False
+M3_110509,110509,0.6674,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"only a narrow spike on a sky line at 5006, partly masked",False
+M5_211767,211767,0.6675,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 spike beside masked pixels, may be sky; no 3727",True
+M4_116829,116829,0.6685,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,bump near 5010 about 12% up among sky artefacts,True
+M19_56670,56670,0.6686,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no clear line; sky noise beside 5007,False
+M14_26438,26438,0.6712,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M23_142991,142991,0.6717,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no line, but noisy with artefacts near 5007",False
+M14_33093,33093,0.672,"[0.65, 0.7)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 1.4 times the continuum, broad; 4959 peak beside sky",False
+M24_187501,187501,0.6721,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no clear line, noisy with masked pixels nearby",False
+M4_119104,119104,0.6721,"[0.65, 0.7)",bad data,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"large ripples redward of 4890, [O III] cannot be judged",False
+M4_105474,105474,0.6732,"[0.65, 0.7)",clearly strong line,False,[O III] 5007,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 25% up, broad, high S/N; deep Balmer absorption; weak 3727",False
+M14_38648,38648,0.6744,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M7_113852,113852,0.6753,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no clear line; 5007 core masked,False
+M8_148698,148698,0.6756,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 15% above the continuum,False
+M19_142199,142199,0.6762,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 10% up beside a sky line,False
+M6_169076,169076,0.6768,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 5% up beside masked pixels,True
+M8_118184,118184,0.6768,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.5 times the continuum; 5007 not covered,False
+M11_243443,243443,0.6769,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.5 times the continuum, but nearby peaks are close; unmasked pixel dip at 4303 inside the fitted window",False
+M8_108345,108345,0.6775,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg,3727 a little above nearby peaks,False
+M27_244852,244852,0.6775,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,only a narrow spike on a sky line at 5008,False
+M30_140731,140731,0.6776,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no clear line; 5007 falls on a sky line,False
+M12_102456,102456,0.6779,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 6% up beside masked pixels,False
+M12_180774,180774,0.6784,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.4 times the continuum, but nearby peaks are close; no [O III]",True
+M6_180162,180162,0.6784,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.55 times the continuum; sky line on 5007,False
+M2_184916,184916,0.6788,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb,3727 a little above nearby peaks,False
+M7_112505,112505,0.6789,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 8% up beside sky lines,False
+M102_210237,210237,0.6792,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum; 5007 not covered,False
+M12_182699,182699,0.6796,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,broad 5007 about 13% up,False
+M2_207081,207081,0.6796,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 11% up, partly masked, Hb partly filled; unmasked spike at 4365 inside the fitted window",False
+M3_119474,119474,0.6805,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line at 5007; spikes at 4939 and 5031 are artefacts,True
+M7_119489,119489,0.6818,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum,False
+M3_119802,119802,0.6819,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no clear line; spike at 4962 is on a sky line, masked pixels beside 5007",True
+M30_57434,57434,0.682,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.6 times the continuum; 5007 not covered,False
+M8_112177,112177,0.6822,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.7 times the continuum; 5007 about 10% up,False
+M3_117694,117694,0.6827,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959 (partly masked); [O III] 5007,no line; masked pixels beside 5007,False
+M2_134391,134391,0.6833,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,small 5007 peak beside a sky line,False
+M7_146213,146213,0.6871,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,only sky-line spikes near 5007,False
+M8_117992,117992,0.6876,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M1_133783,133783,0.6924,"[0.65, 0.7)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 7% up,True
+M11_245325,245325,0.6936,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.35 times the continuum and 5007 about 10% up,False
+M2_210940,210940,0.6944,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 20% up, broad, beside masked pixels; Hb partly filled",True
+M11_216353,216353,0.6946,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M2_205655,205655,0.6947,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727 (partly masked); Hd; Hg; Hb (partly masked),"3727 at least 1.4 times the continuum, core masked; 5007 not covered",False
+M9_218701,218701,0.6947,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,True
+M10_230983,230983,0.6953,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,False
+M7_143127,143127,0.6957,"[0.65, 0.7)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad bump near 5004 and no Hb absorption, many sky spikes",False
+M13_228340,228340,0.6969,"[0.65, 0.7)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.7 times the continuum; weak 5007,False
+M11_221163,221163,0.6972,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb,narrow 3727 a little above nearby peaks; 5007 not covered,True
+M102_209642,209642,0.6984,"[0.65, 0.7)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 at twice the continuum, core masked; 4959 also seen",False
+M11_217260,217260,0.6987,"[0.65, 0.7)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,narrow 3727 a little above nearby peaks; no [O III],True
+M6_238743,238743,0.6995,"[0.65, 0.7)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959,"3727 1.4 times the continuum, but nearby peaks are close; masked pixels nearby",False
+M10_213772,213772,0.6999,"[0.65, 0.7)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,True
+M30_71529,71529,0.7001,"[0.7, 0.75)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 10% up, but noise peaks are as high",False
+M8_150848,150848,0.7006,"[0.7, 0.75)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,only the stellar step at 5010,True
+M30_56578,56578,0.7008,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.4 times the continuum,False
+M102_213986,213986,0.7012,"[0.7, 0.75)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 20% up, broad, high S/N; deep Balmer absorption",False
+M1_206573,206573,0.7016,"[0.7, 0.75)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line,True
+M32_140463,140463,0.7016,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.8 times the continuum; 5007 not covered,False
+M9_225431,225431,0.7016,"[0.7, 0.75)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad low 5007 bump, about 10%",True
+M23_150346,150346,0.7031,"[0.7, 0.75)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line above the stellar step,False
+M19_71367,71367,0.7035,"[0.7, 0.75)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 no higher than some nearby peaks, noisy; no [O III]",False
+M27_259497,259497,0.7042,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.4 times the continuum; 5007 not covered,False
+M20_74007,74007,0.7087,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.35 times the continuum, but noise peaks are as high; unmasked spikes at 4085 and 4308 inside the fitted window",False
+M2_96621,96621,0.713,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.35 times the continuum, red half masked; no [O III]",False
+M1_210541,210541,0.7148,"[0.7, 0.75)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 10% up at high S/N, narrow Hb emission; deep Balmer absorption",False
+M31_255973,255973,0.7179,"[0.7, 0.75)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 a little above nearby peaks, noisy; no [O III]",False
+M1_205760,205760,0.7235,"[0.7, 0.75)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 2.3 times the continuum; 4959 also seen,False
+M2_132394,132394,0.7247,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd (partly masked); Hg; Hb,"3727 1.3 times the continuum, red side masked",False
+M9_231630,231630,0.7251,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,"3727 1.4 times the continuum, very high S/N; deep Balmer absorption",False
+M2_131869,131869,0.7254,"[0.7, 0.75)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 a little above nearby peaks; spike at 5012 is in raised noise,True
+M6_211401,211401,0.7277,"[0.7, 0.75)",clean,False,,[O II] 3727 (partly masked); Hd; Hg; Hb; [O III] 4959; [O III] 5007,no line; spectrum starts at 3727,True
+M101_206745,206745,0.728,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb (partly masked); [O III] 4959,3727 1.8 times the continuum; 5007 not covered,False
+M5_206616,206616,0.7282,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.8 times the continuum,False
+M101_206545,206545,0.7285,"[0.7, 0.75)",clean,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 equal to nearby peaks; [O III] in raised noise,False
+M6_210564,210564,0.7286,"[0.7, 0.75)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 18% up with its core masked,False
+M13_215209,215209,0.7286,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.5 times the continuum, but nearby peaks are close",False
+M5_129897,129897,0.7288,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.45 times the continuum; spike at 4860 is on a sky line,False
+M6_133833,133833,0.73,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum,False
+M6_206499,206499,0.7301,"[0.7, 0.75)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 1.6 times the continuum; 4959 also seen,False
+M5_236994,236994,0.7303,"[0.7, 0.75)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.3 times the continuum, a little above nearby peaks; [O III] in raised noise",False
+M5_128311,128311,0.7304,"[0.7, 0.75)",clean,False,,[O II] 3727; Hd; Hg; Hb,3727 equal to nearby peaks,True
+M5_238580,238580,0.7305,"[0.7, 0.75)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 12% up inside a band of raised noise,False
+M5_129947,129947,0.7319,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.55 times the continuum, red side masked",False
+M5_238314,238314,0.7325,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,3727 1.7 times the continuum; [O III] in raised noise,False
+M4_80755,80755,0.7326,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.35 times the continuum, but nearby peaks are close; [O III] in raised noise",True
+M22_234502,234502,0.7326,"[0.7, 0.75)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no clear line above the stellar step, raised noise",False
+M102_213551,213551,0.7334,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,"3727 1.7 times the continuum, noisy; 5007 not covered",False
+M13_246149,246149,0.7342,"[0.7, 0.75)",weak line,False,,[O II] 3727; Hd; Hg; Hb,3727 a little above nearby peaks,True
+M27_248918,248918,0.7342,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg; Hb,"3727 1.35 times the continuum, but nearby peaks are close; 5007 not covered",False
+M8_119022,119022,0.7345,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.7 times the continuum,False
+M11_245621,245621,0.7348,"[0.7, 0.75)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"narrow 5007 about 15% up, in raised noise",False
+M7_144078,144078,0.7352,"[0.7, 0.75)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007,"3727 1.4 times the continuum, but nearby peaks are close; no clear [O III], raised noise",False
+M20_86474,86474,0.7356,"[0.7, 0.75)",clean,False,,[O II] 3727; Hd; Hg,3727 equal to nearby peaks,False
+M17_142131,142131,0.7356,"[0.7, 0.75)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad 5007 about 18% up, in raised noise",False
+M102_224110,224110,0.7359,"[0.7, 0.75)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad 5007 bump, about 8%",False
+M26_179047,179047,0.7359,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.8 times the continuum,False
+M11_213599,213599,0.7365,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.5 times the continuum; 5007 not covered,False
+M13_220107,220107,0.7385,"[0.7, 0.75)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"5007 about 6 times the continuum; 4959, Hb and Hg in emission",False
+M6_240899,240899,0.7392,"[0.7, 0.75)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 10% up,False
+M2_94494,94494,0.7397,"[0.7, 0.75)",clean,False,,[O II] 3727 (partly masked); Hd; Hg; Hb (partly masked); [O III] 4959,"3727 equal to nearby peaks, partly masked",True
+M4_87479,87479,0.7408,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.6 times the continuum,False
+M30_141325,141325,0.7408,"[0.7, 0.75)",weak line,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"broad low 5007 bump, about 8%",False
+M23_163892,163892,0.7459,"[0.7, 0.75)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum,False
+M24_196789,196789,0.7496,"[0.7, 0.75)",clearly strong line,False,[O III] 5007,Hd; Hg; Hb; [O III] 4959; [O III] 5007 (partly masked),"5007 almost twice the continuum, red half masked; Hb in emission",False
+M9_230779,230779,0.7521,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.5 times the continuum, high S/N",False
+M11_260163,260163,0.7529,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.6 times the continuum; deep Balmer absorption; 5007 not covered,False
+M30_65131,65131,0.7533,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.7 times the continuum,False
+M13_245763,245763,0.7539,"[0.75, 0.8)",weak line,False,,[O II] 3727; Hd; Hg,"3727 above the continuum, but noise peaks are as high",False
+M9_215825,215825,0.7542,"[0.75, 0.8)",weak line,True,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,5007 about 9% up at high S/N beside sky lines; deep Balmer absorption,False
+M31_256863,256863,0.7543,"[0.75, 0.8)",weak line,False,,[O II] 3727; Hd; Hg,"narrow 3727 a little above nearby peaks, noisy; flux ten times lower than most",False
+M31_258512,258512,0.7548,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.7 times the continuum; 5007 not covered,False
+M10_213051,213051,0.7548,"[0.75, 0.8)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 about 15% up; spectrum ends before 5007,False
+M22_167044,167044,0.7561,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum,False
+M6_178560,178560,0.7634,"[0.75, 0.8)",weak line,True,,[O II] 3727; Hd; Hg; Hb; [O III] 4959,"3727 1.5 times the continuum, but noisy and nearby peaks are close",False
+M32_142641,142641,0.7648,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007 (partly masked),"3727 1.5 times the continuum, near the blue edge; 5007 partly masked",False
+M18_102094,102094,0.7767,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.6 times the continuum,False
+M20_78701,78701,0.781,"[0.75, 0.8)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.4 times the continuum, but nearby peaks are close",False
+M17_68393,68393,0.788,"[0.75, 0.8)",clean,False,,[O II] 3727; Hd; Hg,3727 equal to nearby peaks; deep Balmer absorption,False
+M22_166382,166382,0.7915,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.45 times the continuum,False
+M31_253345,253345,0.794,"[0.75, 0.8)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.5 times the continuum; deep Balmer absorption,False
+M24_197593,197593,0.795,"[0.75, 0.8)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959,"3727 above the continuum, but noise peaks are as high",False
+M10_204096,204096,0.8168,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.5 times the continuum; peak as high at 3783 is beside a sky line,False
+M21_203376,203376,0.8198,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959,3727 1.6 times the continuum; 5007 not covered,False
+M15_85318,85318,0.8242,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum; 5007 not covered,False
+M12_95323,95323,0.8251,"[0.8, 0.85)",weak line,False,,[O II] 3727; Hd; Hg,"3727 above nearby peaks, noisy",True
+M12_96860,96860,0.8264,"[0.8, 0.85)",clean,False,,[O II] 3727; Hd; Hg,3727 no higher than nearby peaks,False
+M16_14375,14375,0.8279,"[0.8, 0.85)",weak line,False,,[O II] 3727; Hd; Hg,3727 a little above nearby peaks,False
+M19_36470,36470,0.83,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.9 times the continuum, noisy; flux far lower than most",False
+M23_146184,146184,0.8329,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb,3727 1.6 times the continuum; 5007 not covered,False
+M2_130005,130005,0.8339,"[0.8, 0.85)",clean,False,,Hd; Hg; Hb; [O III] 4959; [O III] 5007,"no line, noisy with masked pixels",False
+M15_86363,86363,0.8353,"[0.8, 0.85)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.3 times the continuum, but nearby peaks are close",False
+M26_168961,168961,0.8368,"[0.8, 0.85)",weak line,False,,[O II] 3727; Hd; Hg; Hb,"narrow 3727, noisy",False
+M8_158934,158934,0.8371,"[0.8, 0.85)",weak line,False,,[O II] 3727; Hd; Hg; Hb,"3727 1.3 times the continuum, a little above nearby peaks",True
+M4_106394,106394,0.8389,"[0.8, 0.85)",weak line,True,,[O II] 3727; Hd; Hg,"3727 above the continuum, noisy and partly masked",False
+M20_79276,79276,0.8397,"[0.8, 0.85)",clean,False,,[O II] 3727; Hd; Hg; Hb,3727 equal to nearby peaks,False
+M22_174149,174149,0.843,"[0.8, 0.85)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb (partly masked),"3727 1.6 times the continuum, narrow",False
+M31_246037,246037,0.8505,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.4 times the continuum, broad, high S/N",False
+M101_205548,205548,0.8746,"[0.85, 0.9)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.4 times the continuum, noisy",False
+M20_86195,86195,0.875,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.55 times the continuum,False
+M6_169320,169320,0.8762,"[0.85, 0.9)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.35 times the continuum, but noise peaks are as high",False
+M12_96221,96221,0.8782,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.4 times the continuum, broad",False
+M6_236382,236382,0.8854,"[0.85, 0.9)",weak line,False,,[O II] 3727; Hd; Hg,"3727 just above nearby peaks, noisy",False
+M30_55149,55149,0.8861,"[0.85, 0.9)",weak line,False,,[O II] 3727; Hd; Hg,small 3727 bump,False
+M9_215424,215424,0.8868,"[0.85, 0.9)",bad data,False,,[O II] 3727; Hd; Hg,"scatter far above the error curve in every panel, no features recognisable, masked pixels in Hd",True
+M9_212718,212718,0.8897,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg; Hb; [O III] 4959 (partly masked); [O III] 5007 (partly masked),"3727 1.4 times the continuum, close to the blue edge; [O III] mostly masked",False
+M8_158315,158315,0.89,"[0.85, 0.9)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.5 times the continuum, but nearby peaks are close",False
+M7_161188,161188,0.8907,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.7 times the continuum,False
+M18_181792,181792,0.8926,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.9 times the continuum; many masked pixels near Hd,False
+M20_77477,77477,0.8937,"[0.85, 0.9)",weak line,False,,[O II] 3727; Hd; Hg,"3727 a little above nearby peaks, noisy",False
+M10_216730,216730,0.8943,"[0.85, 0.9)",weak line,False,,[O II] 3727; Hd; Hg; Hb; [O III] 4959; [O III] 5007 (partly masked),3727 a little above nearby peaks; [O III] mostly masked; deep Balmer absorption,False
+M10_224942,224942,0.8975,"[0.85, 0.9)",clean,False,,[O II] 3727; Hd; Hg,3727 equal to nearby peaks,False
+M101_140050,140050,0.8989,"[0.85, 0.9)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.5 times the continuum,False
+M21_203218,203218,0.9236,"[0.9, 1.0)",weak line,False,,[O II] 3727; Hd; Hg,"narrow 3727 a little above nearby peaks, very noisy",False
+M14_40014,40014,0.9365,"[0.9, 1.0)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.4 times the continuum,False
+M7_161004,161004,0.9428,"[0.9, 1.0)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,"3727 1.7 times the continuum, a sky line sits on it",False
+M8_109076,109076,0.9511,"[0.9, 1.0)",weak line,True,,[O II] 3727; Hd; Hg,"3727 1.45 times the continuum, but noisy with sky lines beside it",False
+M22_234027,234027,0.9571,"[0.9, 1.0)",clearly strong line,False,[O II] 3727,[O II] 3727; Hd; Hg,3727 1.9 times the continuum,False
