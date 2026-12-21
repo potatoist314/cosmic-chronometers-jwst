@@ -370,6 +370,7 @@ class Run(engine.Run):
         # Include setup downloads in the transfer reserve, and installed software on disk.
         self.download_gb = max(8, math.ceil((grid_bytes + input_bytes) / 1e9) + 4)
         self.disk_gb = max(40, self.download_gb + 20)
+        self.rental_type = 'on-demand' if args.on_demand else 'bid'
         saved = args.output / 'manifest.json'
         if saved.exists():
             args.spend_cap = min(args.spend_cap, json.loads(saved.read_text())['spend_cap'])
@@ -402,6 +403,11 @@ class Run(engine.Run):
             except (vast.SweepError, subprocess.SubprocessError, OSError, ValueError) as caught:
                 error = caught
                 engine.log(f'result retrieval attempt {retry + 1} failed: {caught}')
+                if complete and isinstance(caught, (vast.SweepError, subprocess.SubprocessError)):
+                    # Vast reports a lost machine about 8 s after SSH drops (up to 53 s in stored runs).
+                    engine.time.sleep(20)
+                    if engine.stopped(vast._instance_state(attempt['instance_id'])):
+                        break
         raise engine.StageFailed(f'result retrieval failed; local files: {destination}; '
                                  f'no automatic refit: {error}') from error
 
@@ -740,7 +746,8 @@ def parser():
     run.add_argument('--image', help='container image reference; saved in the run manifest')
     run.add_argument('--revision', default='HEAD', help='committed project revision; saved revision on resume')
     run.add_argument('--spend-cap', type=vast.experiment_cap, default=1., help='Vast only: total USD across arms and retries; maximum 1')
-    run.add_argument('--max-attempts', type=int, default=3)
+    run.add_argument('--on-demand', action='store_true', help='Vast only: rent on-demand machines; default: interruptible first')
+    run.add_argument('--max-attempts', type=int, default=3, help='Colab tries, or Vast rentals without refused offers and lost machines')
     run.add_argument('--wait-minutes', type=float, default=0)
     run.add_argument('--dry-run', action='store_true', help='check cached inputs and print the plan; no network or rental')
     worker = commands.add_parser('remote', help=argparse.SUPPRESS)

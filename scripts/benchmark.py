@@ -37,6 +37,7 @@ REMOTE = vast.REMOTE_ROOT
 # Stage-end detection lags by up to one interval on a billing instance, so poll
 # briskly; each poll is one cheap SSH round trip now that the target is cached.
 POLL_SECONDS = 5
+MAX_REFUSALS = 20  # Stored runs had up to 8 refused offers in a row before a rental.
 
 
 def log(message):
@@ -140,6 +141,12 @@ def offer_terms(offer, min_reliability=vast.FIT_MIN_RELIABILITY):
     return price, bid
 
 
+def stopped(state):
+    """True for an outbid, displaced, failed or deleted machine; Vast keeps a paused one until it is destroyed."""
+    return (not state or state.get('actual_status') in ('exited', 'offline', 'unknown')
+            or state.get('intended_status') == 'stopped')
+
+
 def estimated_spend(attempt):
     elapsed = max(0, time.time() - attempt['started']) if not attempt.get('destroyed') else attempt['elapsed']
     # Use a conservative rental estimate while billing is incomplete.
@@ -150,6 +157,7 @@ def estimated_spend(attempt):
 class Run:
     download_gb = 8
     disk_gb = vast.DEFAULT_DISK_GB
+    rental_type = None  # 'bid' puts interruptible offers first, 'on-demand' excludes them, None ranks both by cost
 
     def __init__(self, args, source):
         self.args = args
@@ -192,7 +200,8 @@ class Run:
         audit = []
         for min_reliability in vast.RELIABILITY_TIERS:
             query = f'gpu_name={gpu.replace(" ", "_")} verified=true reliability>{min_reliability}'
-            offers = [offer for kind in ('on-demand', 'bid')
+            kinds = ('on-demand',) if self.rental_type == 'on-demand' else ('on-demand', 'bid')
+            offers = [offer for kind in kinds
                       for offer in vast.search_offers(query, rental_type=kind, disk=self.disk_gb)]
             for offer in offers:
                 terms = offer_terms(offer, min_reliability)
@@ -216,13 +225,15 @@ class Run:
             if result:
                 break
         # Poor hosts in scripts/vast_hosts.csv rank last, so they are rented only when nothing else qualifies.
-        order = lambda row: (('good', 'unknown', 'poor', None).index(row.get('host_record')),
+        record = lambda row: ('good', 'unknown', 'poor', None).index(row.get('host_record'))
+        order = lambda row: (max(record(row) - 1, 0), self.rental_type == 'bid' and row['rental_type'] != 'bid', record(row),
                              row.get('fit_usd', math.inf), row.get('hourly_usd', math.inf),
                              row.get('expected_usd', math.inf), row['offer_id'], row['rental_type'] == 'bid')
         result.sort(key=lambda pair: order(pair[0]))
         self.selection = {'gpu': gpu, 'queried_at': datetime.now(UTC).isoformat(),
                           'min_reliability': min_reliability, 'estimated_hours': .5, 'estimated_download_gb': self.download_gb,
-                          'ranking': 'host record (good, unknown, poor), then USD per fit at recorded speed, then hourly USD',
+                          'ranking': ('interruptible before on-demand unless the host is poor, then ' if self.rental_type == 'bid' else '')
+                                     + 'host record (good, unknown, poor), then USD per fit at recorded speed, then hourly USD',
                           'offers': sorted(audit, key=order)}
         return [candidate for _, candidate in result]
 
@@ -231,7 +242,7 @@ class Run:
         while True:
             self.budget(reserve=attempt['price'] * .25)
             state = vast._instance_state(attempt['instance_id'])
-            if not state or state.get('actual_status') in ('offline', 'exited'):
+            if stopped(state):
                 raise vast.SweepError('instance unavailable')
             attempt['price'] = float(state.get('dph_total') or attempt['price'])
             message = (state.get('actual_status'), state.get('status_msg'))
@@ -414,7 +425,10 @@ class Run:
             self.measure(attempt)
         except (Exception, KeyboardInterrupt) as error:
             attempt.update(status='failed', error=f'{type(error).__name__}: {error}')
-            if isinstance(error, (vast.LocalSSHError, StageFailed)):
+            if (attempt.get('instance_id') and not isinstance(error, (vast.LocalSSHError, KeyboardInterrupt))
+                    and stopped(vast._instance_state(attempt['instance_id']))):
+                attempt['lost'] = True  # The machine went, whatever error that caused; another one can do the work.
+            elif isinstance(error, (vast.LocalSSHError, StageFailed)):
                 attempt['retryable'] = False
             log(attempt['error'])
             if isinstance(error, KeyboardInterrupt):
@@ -460,11 +474,14 @@ class Run:
                 else:
                     attempt.update(destroyed=True, elapsed=time.time() - attempt['started'], status='failed')
                     self.save()
-        count = 0
+        count = refused = 0
         deadline = time.monotonic() + self.args.wait_minutes * 60
         for gpu in self.args.gpus:
             while sum(a['status'] == 'complete' and a['offer']['gpu_name'] == gpu for a in self.data['attempts']) < self.args.hosts:
                 if count >= self.args.max_attempts:
+                    return 1
+                if refused >= MAX_REFUSALS:
+                    log(f'Vast refused {refused} rentals in a row; repeat with the same --output to continue')
                     return 1
                 self.budget()
                 candidates = self.candidates(gpu)
@@ -484,9 +501,13 @@ class Run:
                     f"{r['offer_id']} {r['host_record']} {r['rental_type']} ${r['hourly_usd']:.3f}/h, ${r['fit_usd']:.3f}/fit, ${r['expected_usd']:.3f} total"
                     for r in self.selection['offers'] if r['rejected'] is None)[:600])
                 self.attempt(offer, price, bid)
-                if self.data['attempts'][-1].get('retryable') is False:
+                latest = self.data['attempts'][-1]
+                if latest.get('retryable') is False:
                     return 1
-                count += 1
+                # Refused offers cost nothing and lost machines are limited by the spend cap.
+                refused = 0 if latest.get('instance_id') else refused + 1
+                if latest.get('instance_id') and not latest.get('lost'):
+                    count += 1
         return 0
 
 
@@ -497,7 +518,7 @@ def parser():
     run.add_argument('gpus', nargs='+', help='Vast GPU names, e.g. "RTX 5090"')
     run.add_argument('--spend-cap', type=vast.experiment_cap, default=1.0, help='total USD including retries; maximum and default: 1')
     run.add_argument('--hosts', type=int, default=1, help='successful hosts per GPU')
-    run.add_argument('--max-attempts', type=int, default=3, help='new rentals per invocation')
+    run.add_argument('--max-attempts', type=int, default=3, help='rentals per invocation; refused offers and lost machines do not count')
     run.add_argument('--wait-minutes', type=float, default=0)
     run.add_argument('--image', help='override the default compact image; recorded in the manifest')
     run.add_argument('--revision', default='HEAD', help='committed project revision; defaults to saved revision on resume')

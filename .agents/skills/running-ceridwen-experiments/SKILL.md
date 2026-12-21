@@ -184,6 +184,17 @@ default is `Uniform(low=0.0, high=6.0)`.
    value gets the median value for the GPU type, so among such hosts the lowest
    hourly price wins.
 
+   The runner rents interruptible instances first. It rents an on-demand instance
+   when no interruptible offer passes the filters, or when only `poor` hosts are
+   left. `--on-demand` excludes interruptible instances. Vast can pause an
+   interruptible instance at any time, and a paused instance still bills for
+   storage. When a machine is lost, the runner destroys the instance and runs the
+   pending fits on another host. Finished fits are already on the Mac. The run
+   loses the fit in progress and one setup, about 7 minutes in total.
+   `--max-attempts` does not count a lost machine or an offer that Vast refuses.
+   The spend cap limits the lost machines. The run stops after 20 refused offers
+   in a row.
+
    Missing registered grids download locally before rental. The command uploads
    pinned source and checked grids, runs the full notebook with figure
    construction skipped on the box (CERIDWEN_PLOTS=0; figures render nothing
@@ -216,8 +227,10 @@ default is `Uniform(low=0.0, high=6.0)`.
    Add one row for each host to the end of `scripts/vast_hosts.csv`, with the
    columns `host_id,outcome,gpu,date,run,reason`. The latest row sets the outcome.
    - Write `good` when the fit finished on the host.
-   - Write `poor` when the host failed. Examples: the boot stalled, the instance
-     became unavailable, or the host closed SSH.
+   - Write `poor` when the host failed. Examples: the boot stalled, an on-demand
+     instance became unavailable, or the host closed SSH.
+   - Do not add a row for an interruptible instance that was only lost (`lost` in
+     the attempt). Another customer can take any interruptible instance.
    - Do not add a row for an offer that did not start an instance.
    - Do not add a row for a failure that our code or inputs caused.
    - Do not add a row when the records do not show the cause.
@@ -295,7 +308,8 @@ experiment record still includes the record. Do not infer that request from
 On Vast, local SSH errors stop before rental. Use an execution environment authorized to run
 SSH; waiting for the GPU cannot fix a local user-ID error. The shared upload
 includes HST cutouts and the emission-line table. A nonzero remote stage exit
-saves its log, destroys the owned rental and stops. Diagnose the log before
+saves its log, destroys the owned rental and stops, unless the machine itself was
+lost. Diagnose the log before
 repeating the command; do not rent a replacement for the same code or input error.
 
 ### Standard figures for a result page
