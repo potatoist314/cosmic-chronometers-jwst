@@ -521,6 +521,116 @@ def test_regenerate_failure_keeps_gpu_artifacts_without_raising(tmp_path, monkey
     assert notebook.read_bytes() == gpu_notebook
 
 
+@pytest.fixture
+def market(run, cloud, monkeypatch):
+    """Three fits, one new instance id per rental, and machines that Vast can take away."""
+    offer, state = cloud
+    first = run.data['source']['experiment'][0]
+    run.data['source']['experiment'] = [{**first, 'name': f'arm{i}/M1_210210', 'arm': f'arm{i}', 'seed': 12 + i} for i in range(3)]
+    offers = {'bid': [{**offer, 'id': i, 'host_id': i, 'rental_type': 'bid', 'min_bid': .1, 'dph_base': .19, 'dph_total': .2}
+                      for i in range(1, 41)],
+              'on-demand': [{**offer, 'id': 90, 'host_id': 90, 'rental_type': 'on-demand', 'dph_total': .09}]}
+    state.update(live={999: dict(id=999, host_id=900, label='other-task')}, bids=[], fits=[], pulled=[],
+                 lose_during=set(), lose_after=set())
+    paused = {'actual_status': 'running', 'intended_status': 'stopped'}  # As seen on hosts 587222 and 8365.
+
+    def create(offer, args):
+        instance = 100 + len(state['created'])
+        state['created'].append(offer['id'])
+        state['bids'].append(args.bid)
+        state['live'][instance] = dict(id=instance, label=args.label, actual_status='running', intended_status='running')
+        return instance
+
+    def alive(instance):
+        if state['live'][instance]['intended_status'] == 'stopped':
+            raise exp.vast.SweepError('ssh: connect to host: Connection refused')
+
+    def ssh(instance, command, **kwargs):
+        alive(instance)
+        if 'config.json' in command and command.startswith('printf'):
+            state['fits'].append((instance, command.split(' > ')[0]))
+        if 'tail -c' in command:
+            if 'fit-' in command and instance in state['lose_during']:
+                if len([f for f in state['fits'] if f[0] == instance]) == 2:
+                    state['live'][instance].update(paused)
+                    alive(instance)
+            return SimpleNamespace(stdout='0\nfinished', returncode=0)
+        return SimpleNamespace(stdout='', stderr='', returncode=0)
+
+    def pull(command, **kwargs):
+        instance = max(state['live'].keys() - {999})
+        if instance in state['lose_after'] and len([f for f in state['fits'] if f[0] == instance]) == 2:
+            state['live'][instance].update(paused)
+        if state['live'][instance]['intended_status'] == 'stopped':
+            raise exp.subprocess.CalledProcessError(255, 'rsync')
+        state['pulled'].append(instance)
+
+    monkeypatch.setattr(exp.vast, '_create_instance', create)
+    monkeypatch.setattr(exp.vast, '_ssh', ssh)
+    monkeypatch.setattr(exp.vast, 'search_offers', lambda _, **kw: offers[kw['rental_type']])
+    monkeypatch.setattr(exp.vast, 'host_outcomes', lambda: {})
+    monkeypatch.setattr(exp.vast, 'host_speeds', lambda gpu: {})
+    monkeypatch.setattr(exp.subprocess, 'run', pull)
+    return state
+
+
+@pytest.mark.parametrize('moment', ['lose_during', 'lose_after'])
+def test_lost_machine_costs_only_the_fit_in_progress(run, market, moment):
+    market[moment].add(100)
+    assert run.execute() == 0
+    assert run.data['completed_cells'] == ['arm0/M1_210210', 'arm1/M1_210210', 'arm2/M1_210210']
+    assert [instance for instance, _ in market['fits']] == [100, 100, 101, 101]
+    # The second machine repeats fit 1 with the same settings and seed, and never fit 0.
+    assert market['fits'][1][1] == market['fits'][2][1]
+    assert market['fits'][0][1] not in [config for instance, config in market['fits'] if instance == 101]
+    assert market['pulled'] == [100, 101, 101]
+    assert market['destroyed'] == [100, 101]
+    assert 999 in market['live']
+    assert run.data['attempts'][0]['lost'] and 'retryable' not in run.data['attempts'][0]
+
+
+def test_lost_machines_do_not_use_up_the_attempts(run, market):
+    run.data['source']['experiment'] = [{**run.data['source']['experiment'][0], 'name': f'arm{i}/x', 'arm': f'arm{i}'} for i in range(7)]
+    market['lose_during'].update(range(100, 105))  # Five losses against --max-attempts 3, one finished fit on each.
+    assert run.execute() == 0
+    assert len(run.data['completed_cells']) == 7
+    assert market['destroyed'] == [100, 101, 102, 103, 104, 105]
+
+
+def test_spend_cap_ends_a_series_of_lost_machines(run, market, monkeypatch):
+    monkeypatch.setattr(run, 'prepare', lambda attempt: market['live'][attempt['instance_id']].update(intended_status='stopped') or '')
+    monkeypatch.setattr(exp.engine, 'estimated_spend', lambda attempt: .2)
+    with pytest.raises(exp.vast.SweepError, match='budget'):
+        run.execute()
+    assert len(market['created']) == len(market['destroyed']) < 6
+    assert not run.data.get('completed_cells')
+
+
+@pytest.mark.parametrize('refusals, code', [(8, 0), (100, 1)])
+def test_refused_offers_are_skipped_up_to_a_limit(run, market, monkeypatch, refusals, code):
+    create, tried = exp.vast._create_instance, []
+    def refuse(offer, args):
+        tried.append(offer['id'])
+        if len(tried) <= refusals:
+            raise exp.vast.SweepError('vastai returned no JSON: ')
+        return create(offer, args)
+    monkeypatch.setattr(exp.vast, '_create_instance', refuse)
+    assert run.execute() == code
+    assert len(tried) == min(refusals + 1, exp.engine.MAX_REFUSALS)
+    assert len(set(tried)) == len(tried)
+
+
+def test_interruptible_is_the_default_and_on_demand_opts_out(run, market, monkeypatch):
+    assert run.candidates('RTX 5090')[0][1]['rental_type'] == 'bid'  # The on-demand offer is cheaper here.
+    assert run.candidates('RTX 5090')[-1][1]['id'] == 90  # On-demand remains when no interruptible offer is left.
+    monkeypatch.setattr(exp.vast, 'host_outcomes', lambda: dict.fromkeys(range(1, 41), 'poor'))
+    assert run.candidates('RTX 5090')[0][1]['id'] == 90
+    run.save()
+    run.args.on_demand = True
+    on_demand = exp.Run(run.args, run.data['source'])
+    assert [row[1]['id'] for row in on_demand.candidates('RTX 5090')] == [90]
+
+
 @pytest.mark.parametrize('code', [0, 1])
 def test_main_rebuilds_figures_only_after_success(tmp_path, monkeypatch, code):
     out = tmp_path / 'run'

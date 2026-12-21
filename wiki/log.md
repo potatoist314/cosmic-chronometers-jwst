@@ -1948,3 +1948,8 @@
 - LEGA-C repeat spectra now have a separate slope against log S/N. Redshift and dispersion stay fixed within each object. The table gives the result for each omitted set of linked slit masks as a range.
 - The reference tests retain every LEGA-C wavelength group and pixel. They vary the reference age, iron, magnesium proxy, carbon and nitrogen together or separately.
 - The joint, SDSS, GAMA and LEGA-C gradient tables show the effects of omitting specific Balmer and metal bands after the continuum and gas fit.
+
+## [2026-12-21] codebase | Interruptible Vast rentals for experiments
+
+- Pages: [[notes/vast-ai-gpu-workflow]]
+- Change: Experiments rent interruptible instances first and continue the pending fits on another host after a machine is lost.

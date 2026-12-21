@@ -108,8 +108,10 @@ The spectrum notebook fits spectra. The joint notebook fits photometry with nati
 - After each experiment or benchmark run, the `running-ceridwen-experiments` or `benchmarking-ceridwen-gpus` skill adds one row per host that started an instance. Benchmark rows record the measured rate in `reason` as `<N> calls/s`.
 - Experiments and benchmarks share one ranking: `good` hosts, then hosts with no row, then `poor` hosts. Rent a `poor` host only when no other offer passes the filters.
 - Within each group, rank by lowest cost per fit: hourly price × 0.5 h × (median calls/s for the GPU type / host calls/s). Hosts without recorded calls/s use the median; among those, lowest hourly price wins.
+- Experiments rent interruptible instances first, then on-demand when only `poor` hosts or no interruptible offers are left. `--on-demand` excludes interruptible instances. Benchmarks rank both kinds by cost.
+- A lost machine is destroyed and the pending fits run on another host. Finished fits are already local. `--max-attempts` does not count lost machines or refused offers; the spend cap limits lost machines, and 20 refused offers in a row stop the run.
 
-Source: `scripts/benchmark.py` — `Run.candidates`. `scripts/vast.py` — `host_outcomes`, `host_speeds`.
+Source: `scripts/benchmark.py` — `Run.candidates`, `Run.attempt`, `Run.execute`, `stopped`. `scripts/experiment.py` — `Run.retrieve`. `scripts/vast.py` — `host_outcomes`, `host_speeds`.
 
 Vast host `148498` in Croatia provided a tested-good A100 SXM4 40 GB allocation. Instance `48652928` completed the quick and full fits on 25 August 2026. This result applies to that allocation only.
 
