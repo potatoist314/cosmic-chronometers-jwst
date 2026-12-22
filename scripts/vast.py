@@ -313,9 +313,11 @@ def _rsync(
 
 # Surveys read from data/processed/<data_source>/<target>.fits (SPECTRUM, PHOTOMETRY tables), with the
 # primary-header key of the object id: scripts/manga_aperture_spectra.py, scripts/sdss_spectra.py,
-# scripts/gama_spectra.py, scripts/vandels_spectra.py, scripts/jwst_ito2026_spectra.py.
+# scripts/gama_spectra.py, scripts/vandels_spectra.py, scripts/jwst_ito2026_spectra.py,
+# scripts/desi_spectra.py.
 PROCESSED_SOURCES = {'manga_dr17': 'NSAID', 'sdss_dr17': 'OBJID', 'sdss_dr17_model': 'OBJID',
-                     'gama_dr4': 'CATAID', 'vandels_dr4': 'OBJID', 'jwst_ito2026': 'ITOID'}
+                     'gama_dr4': 'CATAID', 'vandels_dr4': 'OBJID', 'jwst_ito2026': 'ITOID',
+                     'desi_dr1': 'TARGETID'}
 
 
 def processed_cell(cell):

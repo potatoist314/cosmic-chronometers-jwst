@@ -69,9 +69,10 @@ CN_FIXED_STANDIN = {('LEGA-C', 'cosmology independent'): ('legac-break-fixed-gri
 
 # ---- Survey names, redshift bins for the oldest-galaxy cuts, dispersion ------------------
 SURVEYS = {'legac_dr3': 'LEGA-C', 'sdss_dr17': 'SDSS', 'sdss_dr17_model': 'SDSS', 'jwst_ito2026': 'JWST',
-           'gama_dr4': 'GAMA', 'vandels_dr4': 'VANDELS'}
+           'gama_dr4': 'GAMA', 'vandels_dr4': 'VANDELS', 'desi_dr1': 'DESI'}
 DATA_NAMES = {'legac_dr3': 'LEGA-C DR3', 'sdss_dr17': 'SDSS DR17, cModel photometry',
-              'sdss_dr17_model': 'SDSS DR17, model photometry', 'jwst_ito2026': 'JWST, Ito et al. 2026'}
+              'sdss_dr17_model': 'SDSS DR17, model photometry', 'jwst_ito2026': 'JWST, Ito et al. 2026',
+              'desi_dr1': 'DESI DR1'}
 SURVEY_ORDER = ['LEGA-C', 'SDSS', 'JWST']
 ZBINS = {'LEGA-C': ('step', 0.55, 0.1), 'SDSS': ('step', 0.05, 0.05),
          'JWST': ('edges', [1.5, 2.0, 2.5, 3.0, 3.5, 5.0])}
