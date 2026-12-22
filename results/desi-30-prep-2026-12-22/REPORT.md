@@ -4,41 +4,51 @@
 
 ## Result
 
-DESI spectra fit well at every redshift that was fitted. z 0.57–0.65 was not fitted, and z 0.47 has one galaxy.
+No fitted group passes the test. The noise level is good (χ² per pixel close to 1), but all 16 fits share the same residual pattern, and that is the "bad" outcome defined below before the launch. z 0.57–0.65 was not fitted.
 
-| z group | Fits done | χ² per pixel | Noise fraction | Photometry χ² per band | Age (Gyr, mass weighted) | Fits well? |
-|---|---|---|---|---|---|---|
-| 0.05–0.10 | 5 of 5 | 1.02–1.07 | 2.0–3.2 % | 0.2–0.7 | 3.6–8.3 | yes |
-| 0.18–0.23 | 5 of 5 | 0.96–1.05 | 1.1–2.1 % | 0.1–0.7 | 5.2–6.1 | yes |
-| 0.25–0.32 | 2 of 5 | 1.03–1.06 | 1.9–2.2 % | 0.0–2.5 | 4.6–4.8 | yes, 2 galaxies |
-| 0.36–0.43 | 3 of 5 | 1.03–1.05 | 2.1–2.2 % | 0.1–1.2 | 3.3–5.1 | yes, 3 galaxies |
-| 0.47–0.51 | 1 of 5 | 1.04 | 2.2 % | 0.2 | 5.5 | yes, 1 galaxy only |
-| 0.57–0.65 | 0 of 5 | | | | | not fitted |
+| z group | Fits done | χ² per pixel | Noise fraction | Photometry χ² per band | Mean residual at 3575–3580 Å | Mean residual at 4645–4650 Å | Age (Gyr, mass weighted) | Fits well? |
+|---|---|---|---|---|---|---|---|---|
+| 0.05–0.10 | 5 of 5 | 1.02–1.07 | 2.0–3.2 % | 0.2–0.7 | +14.1 ± 4.7 % | −6.1 ± 0.6 % | 3.6–8.3 | no, shared residual |
+| 0.18–0.23 | 5 of 5 | 0.96–1.05 | 1.1–2.1 % | 0.1–0.7 | +7.7 ± 3.9 % | −6.5 ± 0.7 % | 5.2–6.1 | no, shared residual |
+| 0.25–0.32 | 2 of 5 | 1.03–1.06 | 1.9–2.2 % | 0.0–2.5 | +11.9 ± 4.0 % | −6.7 ± 1.3 % | 4.6–4.8 | no, shared residual |
+| 0.36–0.43 | 3 of 5 | 1.03–1.05 | 2.1–2.2 % | 0.1–1.2 | +11.0 ± 3.9 % | −5.6 ± 1.0 % | 3.3–5.1 | no, shared residual |
+| 0.47–0.51 | 1 of 5 | 1.04 | 2.2 % | 0.2 | +17.3 ± 7.9 % | −5.9 ± 1.7 % | 5.5 | no, shared residual (1 galaxy) |
+| 0.57–0.65 | 0 of 5 | | | | | | | not fitted |
 
-χ² includes the fitted noise fraction. All 16 pass the sampler checks, and every predicted flux is finite. All 16 posteriors were looked at by eye. No age is piled up at 15 Gyr or above the age of the Universe.
+χ² per pixel includes the fitted noise fraction, so it can be close to 1 while a pattern repeats below the noise of one pixel. All 16 pass the sampler checks, and every predicted flux is finite.
 
-**Residuals repeat at the same rest wavelengths in every group**, and not at the same observed wavelengths. That points to the stellar model, not to DESI calibration. The correlation between the group means, 4250–5345 Å, is 0.55 to 0.85 in the rest frame and −0.18 to 0.14 in the observed frame.
+**The residuals repeat at the same rest wavelengths**, and not at the same observed wavelengths. That points to the stellar model, not to DESI calibration.
 
-| Rest wavelength (Å) | Mean residual, range over the groups |
-|---|---|
-| 4585–4600 | +2.6 to +4.6 % |
-| 4640–4650 | −3.4 to −6.7 % |
-| 4690–4705 | −2.7 to −4.7 % |
-| 5150–5165 | +2.2 to +3.8 % |
-| 5172–5185 (Mg b) | −2.7 to −3.2 % |
+- 4250–5345 Å: each galaxy correlates with the mean of the other 15, r = 0.58 to 0.83. Between the group means r is 0.55 to 0.85 in the rest frame and −0.18 to 0.14 in the observed frame. This range has the strongest signal for its noise, at 4500–4750 Å.
+- 3520–3604 Å, the new blue range: the group means have an rms of 4.7 to 6.2 % in 5 Å bins. The spike at 3575–3580 Å is +11.5 ± 2.6 % over the 16 galaxies (error from their scatter) and positive in 14 of them.
+- 3604–3915 Å: mean residuals over the sample of +5 to +8 % (3647–3652, 3682, 3702–3712, 3737–3752, 3877, 3902–3907 Å) and −5 to −8 % (3777–3782, 3792, 3817–3822 Å).
+
+The effect of this pattern on the ages was not measured.
 
 **Ages beside SDSS.** DESI ages are about 3.1 Gyr below the median SDSS age within 0.02 in z (medians −3.1, −3.1 and −3.1 Gyr in the first three groups). The offset does not change significantly with redshift: 2.5 Gyr per unit z, 16–84 % −1.3 to 6.8, 12 galaxies. The SDSS fits stop at z 0.30. They use the same age bins and C/N templates, but a redder window (3604–7079 Å against 3520–5345 Å). `age_offset_sdss.csv`.
+
+**Mass older than the Universe.** The bins run to 15 Gyr with no cosmology limit, so a fit can do this. The median mass weighted age is below the Planck18 age of the Universe in all 16, but six put 10 % or more of their mass before it:
+
+| Galaxy | z | Age of the Universe (Gyr) | Mass older than that, median (16–84 %) |
+|---|---|---|---|
+| 39633445428660322 | 0.430 | 9.1 | 17 % (5–30 %) |
+| 39627658601958684 | 0.472 | 8.8 | 16 % (4–31 %) |
+| 39633332190839632 | 0.052 | 13.1 | 12 % (3–21 %) |
+| 39633066783671935 | 0.186 | 11.4 | 11 % (2–21 %) |
+| 39633236216775096 | 0.053 | 13.1 | 11 % (3–24 %) |
+| 39628168612545093 | 0.188 | 11.4 | 10 % (1–22 %) |
 
 **Odd galaxies** (all kept; `flags.csv` has the numbers and rules):
 
 | Galaxy | z | What is odd |
 |---|---|---|
 | 39627781662837191 | 0.083 | two age peaks, 6.8 and 9.2 Gyr; spike of star formation in the last 0.1 Gyr |
-| 39633236216775096 | 0.053 | dispersion 229 against 302 km/s; the same kind of spike |
+| 39633236216775096 | 0.053 | dispersion 229 against 302 km/s; the same kind of spike; mass older than the Universe |
 | 39632940077943391 | 0.233 | high dust, τ 0.78; metallicity slope at its edge |
 | 39627811404645103 | 0.356 | 26 % of the mass formed in the last 2 Gyr; dust slope and metallicity slope at their edges |
 | 39628496032500132 | 0.406 | 41 % of the mass formed in the last 2 Gyr; dust slope at its edge |
-| 39633332190839632, 39627658601958684 | 0.052, 0.472 | metallicity slope at its edge |
+| 39633332190839632, 39627658601958684 | 0.052, 0.472 | metallicity slope at its edge; mass older than the Universe |
+| 39633445428660322, 39633066783671935, 39628168612545093 | 0.430, 0.186, 0.188 | mass older than the Universe |
 | 39632934977669596 | 0.269 | dust slope at its edge |
 | 39628521433204611 | 0.201 | noise fraction at its 1 % lower edge |
 

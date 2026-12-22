@@ -46,7 +46,7 @@ def one(p):
     e=g.sfh_edges_gyr; f=g.mass_fraction_draws; f=f/f.sum(1,keepdims=True)
     def young(t): return f@np.clip((t-e[:-1])/np.diff(e),0,1)
     for t in (.1,.5,1,2): r[f"f{t}"]=np.median(young(t)); r[f"f{t}_q16"]=np.quantile(young(t),.16)
-    r["f_last"]=np.median(f[:,-1]); U=Planck18.age(g.z).value; r["U"]=U; r["f_overU"]=np.median(1-young(U))
+    r["f_last"]=np.median(f[:,-1]); U=Planck18.age(g.z).value; r["U"]=U; old=1-young(U); r["f_overU_q16"],r["f_overU"],r["f_overU_q84"]=np.quantile(old,[.16,.5,.84])
     a=g.mass_weighted_age_draws; r["age_q16"],r["age"],r["age_q84"]=np.quantile(a,[.16,.5,.84])
     kd=gaussian_kde(a); s=np.linspace(a.min(),a.max(),200); y=kd(s); r["age_npeak"]=len(find_peaks(y/y.max(),height=.25,prominence=.12)[0])
     d=g.derived_phot; m=d["mask"].astype(bool); pu=d["pull"]
@@ -74,6 +74,7 @@ def rules(r):
             if v>.2: o.append((MAIN if p in A else OTHER,f'{l}: {100*v:.0f}% of posterior in the {n} 5% of the prior ({lim})','>20%'))
     if r.targetid in TWO or r.age_npeak>=2: o.append(('two peaks','two separate peaks in age','by eye'))
     if r.f1>=.1 or r.f2>=.25: o.append(('young stars',f'{100*r.f1:.0f}% of mass formed in last 1 Gyr, {100*r.f2:.0f}% in last 2 Gyr','>=10% in 1 Gyr or >=25% in 2 Gyr (about 0.5% in last 2 Gyr of nearby massive early types, arXiv:1912.06700)'))
+    if r.f_overU>=.1: o.append(('stars older than the Universe',f'{100*r.f_overU:.0f}% of mass (16-84%: {100*r.f_overU_q16:.0f}-{100*r.f_overU_q84:.0f}%) is older than the Universe at this redshift, {r.U:.1f} Gyr (Planck18)','>=10% of mass'))
     if r.f_last>=.5: o.append(('age at grid end',f'{100*r.f_last:.0f}% of mass in the 12.75-15 Gyr bin','>=50%'))
     if r.logzsol_q84<-.55: o.append(('low [Fe/H]',f'[Fe/H] {r.logzsol:.2f} (84th percentile {r.logzsol_q84:.2f})','84th percentile < -0.55 (lowest LEGA-C quiescent, arXiv:2303.03412 Fig 4)'))
     if r.afe<-.10 or r.afe>.58: o.append(('odd [alpha/Fe]',f'[alpha/Fe] {r.afe:.2f}','outside -0.10 to 0.58 (LEGA-C quiescent mean +-2 sd, arXiv:2308.03441)'))

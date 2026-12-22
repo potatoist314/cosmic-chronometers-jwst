@@ -10,10 +10,10 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 KINDS = ["failed fit", "poor spectrum fit", "poor photometry fit", "age at grid end", "two peaks", "young stars",
          "low [Fe/H]", "odd [alpha/Fe]", "high dust", "dispersion off",
-         "abundance or dust amount at prior edge", "other parameter at prior edge"]
+         "abundance or dust amount at prior edge", "other parameter at prior edge", "stars older than the Universe"]
 AB = r"(\[Fe/H\]|\[alpha/Fe\]|\[C/Fe\]|\[N/Fe\]|tau_V)"
 RULES = [(AB + r": \d+% of posterior", 10), (r".+: \d+% of posterior", 11), ("all predicted fluxes NaN", 0),
-         (r"chi2/N .*error floor", 1), (r"chi2/N .*worst band", 2), (r"\d+% of mass in the", 3), ("two separate peaks", 4),
+         (r"chi2/N .*error floor", 1), (r"chi2/N .*worst band", 2), (r"\d+% of mass in the", 3), (r"\d+% of mass \(16", 12), ("two separate peaks", 4),
          (r"\d+% of mass formed", 5), (r"\[Fe/H\] ", 6), (r"\[alpha/Fe\] ", 7), ("tau_V ", 8), (r"\d+ against", 9)]
 PANELS = {"a": ("Spectrum", "Spectrum and pull"), "b": ("Photometry", "Photometry and pull"),
           "c": ("Corner", "Corner of the posteriors"), "d": ("SFH", "Star formation history")}

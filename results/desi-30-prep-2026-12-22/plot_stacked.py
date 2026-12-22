@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 data = pd.read_csv(HERE / "stacked_residuals.csv", dtype={"targetid": str})
 groups = sorted(data.redshift_group.unique())
 rng = np.random.default_rng(20261222)
-fig, axes = plt.subplots(len(groups), 2, figsize=(13, 1.95 * len(groups) + 0.8), sharey=True, sharex="col", squeeze=False)
+fig, axes = plt.subplots(len(groups), 2, figsize=(13, 1.95 * len(groups) + 0.8), sharey="row", sharex="col", squeeze=False)
 for row, group in zip(axes, groups):
     for ax, frame in zip(row, ("rest", "observed")):
         part = data[(data.redshift_group == group) & (data.frame == frame)]
@@ -34,8 +34,9 @@ for row, group in zip(axes, groups):
         ax.tick_params(direction="in", top=True, right=True)
     z = data[data.redshift_group == group].z
     row[0].set_ylabel("residual [%]")
+    top = 1.05 * max(np.nanmax(np.abs(line.get_ydata())) for ax in row for line in ax.lines)  # whole mean line visible
+    row[0].set_ylim(-top, top)
     row[0].text(0, 1.03, f"$z$ = {'\u2013'.join(dict.fromkeys(f'{v:.2f}' for v in (z.min(), z.max())))}, {(n := part.targetid.nunique())} {'galaxy' if n == 1 else 'galaxies'}", transform=row[0].transAxes, va="bottom")
-axes[0, 0].set_ylim(-8, 8)
 axes[-1, 0].set_xlabel("rest-frame vacuum wavelength [angstrom]")
 axes[-1, 1].set_xlabel("observed vacuum wavelength [angstrom]")
 fig.tight_layout()
