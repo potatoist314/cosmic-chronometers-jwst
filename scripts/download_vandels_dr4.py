@@ -30,6 +30,11 @@ Output in data/raw/vandels_dr4/: catalogue.csv (the full TAP table), counts.csv,
 candidates.csv (pilot candidates with SNR), targets.csv (selected rows with E(B-V)) and
 spectra/<id>.fits (ESO 1D spectra, by FILENAME_ARCFILE from the ESO data portal).
 
+--chronometers writes chronometers.csv and downloads its spectra instead: the catalogue cuts of
+Tomasetti et al. (2023, arXiv:2305.16387, Sect. 2.2, steps 1 and 2), passive targets at
+1.0 <= zspec <= 1.5 with zflg 3 or 4, inside the UVJ box. They count 234 then 219 galaxies,
+these cuts 231 then 217. Their list is not published.
+
 Running this twice downloads nothing the second time.
 """
 
@@ -74,6 +79,13 @@ def uvj(row: dict) -> bool:
     return uv > 0.88 * vj + 0.49 and uv > 1.2 and vj < 1.6
 
 
+def chronometers(sample: list[dict]) -> list[dict]:
+    parent = [r for r in sample if number(r, "zflg") in (3, 4) and 1.0 <= number(r, "zspec") <= 1.5]
+    chosen = [r for r in parent if uvj(r)]
+    print(f"Tomasetti+2023 parent sample: {len(parent)}, inside UVJ: {len(chosen)}", flush=True)
+    return chosen
+
+
 def ebv_sfd(ra: float, dec: float) -> float:
     query = urllib.parse.urlencode({"locstr": f"{ra} {dec} equ j2000", "regSize": "2.0"})
     text = subprocess.run(["curl", "-sf", f"{DUST}?{query}"], capture_output=True, text=True, check=True).stdout
@@ -83,6 +95,7 @@ def ebv_sfd(ra: float, dec: float) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--n", type=int, default=10, help="pilot spectra")
+    parser.add_argument("--chronometers", action="store_true", help="spectra of the Tomasetti+2023 catalogue cuts")
     args = parser.parse_args()
 
     catalogue_path = RAW / "catalogue.csv"
@@ -92,6 +105,12 @@ def main() -> None:
     sample = [row for row in rows if passive(row)]
     print(f"secure passive: {len(sample)}, CDFS {sum('CDFS' in r['id'] for r in sample)}, "
           f"UDS {sum('UDS' in r['id'] for r in sample)}", flush=True)
+    if args.chronometers:
+        chosen = chronometers(sample)
+        for row in chosen:
+            fetch(f"{PORTAL}/{row['FILENAME_ARCFILE']}", RAW / "spectra" / row["FILENAME"])
+        write_csv(chosen, RAW / "chronometers.csv")
+        return
 
     z_max = float(air_to_vac(VIMOS_AIR[1] * u.AA).to_value(u.AA)) / REST_RANGE[1] - 1.0
     counts = []
