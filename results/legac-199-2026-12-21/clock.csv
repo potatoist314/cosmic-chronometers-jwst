@@ -1,0 +1,5 @@
+sample,n,removed_from_all,clock,error,minus_all,minus_all_error
+current,347,199,0.973,0.221,-0.162,0.123
+all,546,0,1.136,0.172,+0.000,0.000
+all without clearly strong lines,482,64,1.159,0.186,+0.024,0.058
+all without mask 2,529,17,1.100,0.175,-0.036,0.033

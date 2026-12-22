@@ -1,0 +1,18 @@
+23:44:14 part-1: started (try 1); spent $0.00
+00:19:10 part-2: started (try 1); spent $0.21
+00:19:31 part-3: started (try 1); spent $0.21
+00:19:51 part-4: started (try 1); spent $0.22
+00:20:11 part-5: started (try 1); spent $0.22
+00:59:24 part-5: exit 1, incomplete, $0.170
+00:59:24 part-6: started (try 1); spent $0.69
+01:13:30 part-4: exit 0, complete, $0.478
+01:14:42 part-1: exit 0, complete, $0.576
+01:15:20 part-5: started (try 1); spent $2.08
+01:27:15 part-3: exit 0, complete, $0.373
+01:27:15 part-7: started (try 1); spent $1.74
+01:31:37 part-2: exit 0, complete, $0.461
+01:57:56 part-5: exit 0, complete, $0.469
+02:02:30 part-6: exit 0, complete, $0.609
+02:02:30 part-8: started (try 1); spent $2.97
+02:06:11 part-7: exit 0, complete, $0.436
+02:39:25 part-8: exit 0, complete, $0.242

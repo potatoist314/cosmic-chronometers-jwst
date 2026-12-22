@@ -81,6 +81,32 @@ host_id,outcome,gpu,date,run,reason
 303447,poor,RTX 5090,2026-11-25,results/sdss-carbon-mask-15gyr-2026-11-25/part-5/run/manifest.json,instance 62554585 boot stalled for 5 min after the image pull
 619223,good,RTX 5090,2026-11-25,results/sdss-carbon-mask-15gyr-2026-11-25/part-5/run/manifest.json,instance 62555379 finished 10 fits
 275710,good,RTX 5090,2026-11-27,results/sdss-fine-old-bins-2026-11-27/run/manifest.json,instance 62780570 finished 10 fits
+367134,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/pilot/run/manifest.json,"instance 63102814 unavailable after 22 min, 3 fits done"
+337559,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/pilot/run/manifest.json,instance 63104867 finished 7 fits
+337559,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-01/run/manifest.json,instance 63106203 finished 29 fits
+467312,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-02/run/manifest.json,instance 63106260 finished 28 fits
+351328,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-03/run/manifest.json,"instance 63106333 unavailable after 10 min, 1 fit done"
+43794,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-04/run/manifest.json,instance 63106384 finished 28 fits
+92795,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-05/run/manifest.json,instance 63106424 boot stalled for 6 min during the image pull
+370354,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-06/run/manifest.json,instance 63106457 finished 28 fits
+124072,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-05/run/manifest.json,"instance 63106930 unavailable after 34 min, 8 fits done"
+80057,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-03/run/manifest.json,instance 63107145 boot stalled for 28 min after the image load
+93447,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-03/run/manifest.json,instance 63109622 boot stalled for 12 min after the image load
+286710,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-05/run/manifest.json,instance 63109898 finished 20 fits
+337559,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-07/run/manifest.json,instance 63110118 finished 28 fits
+69381,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-03/run/manifest.json,instance 63110730 boot stalled for 95 min after the image load
+43794,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-08/run/manifest.json,instance 63110763 finished 28 fits
+24953,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-09/run/manifest.json,instance 63111886 boot stalled for 150 min during the image pull
+93447,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-10/run/manifest.json,"instance 63113132 unavailable after 22 min, 10 fits done"
+467312,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-11/run/manifest.json,instance 63113754 finished 28 fits
+337559,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-12/run/manifest.json,"instance 63113952 unavailable after 30 min, 20 fits done"
+92795,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-10/run/manifest.json,"instance 63115335 unavailable after 29 min, 10 fits done"
+391050,poor,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-12/run/manifest.json,"instance 63116726 SSH closed during result retrieval after 10 min, 4 fits done"
+275710,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-10/run/manifest.json,instance 63117822 finished 8 fits
+275710,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-13/run/manifest.json,instance 63125646 finished 15 fits
+467312,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-14/run/manifest.json,instance 63125687 finished 15 fits
+350561,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-15/run/manifest.json,instance 63125720 finished 15 fits
+43794,good,RTX 5090,2026-11-29,results/legac-dr3-cn-free-age15-2026-11-29/part-16/run/manifest.json,instance 63125729 finished 14 fits
 467312,good,RTX 5090,2026-12-13,results/jwst-fixed-clock/pilot/run/manifest.json,instance 65723798 finished 10 fits in the run
 675190,good,RTX 5090,2026-12-13,results/jwst-fixed-clock/flat/run/manifest.json,instance 65724564 finished 20 fits in the run
 399360,poor,RTX 5090,2026-12-13,results/jwst-fixed-clock/part1/run/manifest.json,instance 65725240 connection failed during transfer
@@ -311,3 +337,10 @@ host_id,outcome,gpu,date,run,reason
 539620,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent-galex/run/manifest.json,instance 66139894 closed SSH after 2 fits
 762484,poor,RTX 5090,2026-12-16,results/gama-hunt-clock/recent-galex/run/manifest.json,instance 66141587 became unavailable with 2 fits retrieved and next fit still remote
 406325,good,RTX 5090,2026-12-16,results/jwst-fixed-clock/recent-edges/run/manifest.json,instance 66151000 finished 16 fits in the run
+336596,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-1/run/manifest.json,instance 67225422 finished the remaining fits of the run
+102082,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-2/run/manifest.json,instance 67227675 finished the remaining fits of the run
+75829,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-3/run/manifest.json,instance 67227996 finished the remaining fits of the run
+575709,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-4/run/manifest.json,instance 67226734 finished the remaining fits of the run
+275710,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-5/run/manifest.json,instance 67234476 finished the remaining fits of the run
+195919,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-6/run/manifest.json,instance 67230729 finished the remaining fits of the run
+407571,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-7/run/manifest.json,instance 67233799 finished the remaining fits of the run
