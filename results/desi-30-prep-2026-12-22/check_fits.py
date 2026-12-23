@@ -1,6 +1,6 @@
 """Table, flags and stacked residuals of the 30 DESI fits: python check_fits.py. Same rules as results/legac-199-look-2026-12-22.
 
-Reads run-1 and run-2; writes parameters.csv, flags.csv (with eye_notes.tsv, once written) and stacked_residuals.csv.
+Reads run-1, run-2 and run-3; writes parameters.csv, flags.csv (with eye_notes.tsv, once written) and stacked_residuals.csv.
 """
 import json
 import re
@@ -19,7 +19,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT), str(ROOT / "external/sedpy_jax")]
 from per_galaxy_diagnostics import load_galaxy  # noqa: E402
 
-FITS = sorted(HERE.glob("run-[12]/fits/*/*/ceridwen_derived_outputs.h5"))
+FITS = sorted(HERE.glob("run-[123]/fits/*/*/ceridwen_derived_outputs.h5"))
 
 
 def bounds(t):

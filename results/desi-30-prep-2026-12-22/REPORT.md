@@ -1,64 +1,90 @@
 # 30 DESI DR1 passive galaxies, one wide fit each
 
-16 of the 30 fits are done (2026-12-22). They stopped at the agreed money limit: $1.07 billed. Code: commit `e1dd9883`.
+All 30 fits are done (2026-12-22 and 23), $1.40 billed. Code: commit `e1dd9883`.
 
 ## Result
 
-No fitted group passes the test. The noise level is good (χ² per pixel close to 1), but all 16 fits share the same residual pattern, and that is the "bad" outcome defined below before the launch. z 0.57–0.65 was not fitted.
+No redshift group passes the test. The noise level is good (χ² per pixel close to 1), but the fits share the same residual pattern in all six groups, and that is the "bad" outcome defined below before the launch.
 
 | z group | Fits done | χ² per pixel | Noise fraction | Photometry χ² per band | Mean residual at 3575–3580 Å | Mean residual at 4645–4650 Å | Age (Gyr, mass weighted) | Fits well? |
 |---|---|---|---|---|---|---|---|---|
-| 0.05–0.10 | 5 of 5 | 1.02–1.07 | 2.0–3.2 % | 0.2–0.7 | +14.1 ± 4.7 % | −6.1 ± 0.6 % | 3.6–8.3 | no, shared residual |
-| 0.18–0.23 | 5 of 5 | 0.96–1.05 | 1.1–2.1 % | 0.1–0.7 | +7.7 ± 3.9 % | −6.5 ± 0.7 % | 5.2–6.1 | no, shared residual |
-| 0.25–0.32 | 2 of 5 | 1.03–1.06 | 1.9–2.2 % | 0.0–2.5 | +11.9 ± 4.0 % | −6.7 ± 1.3 % | 4.6–4.8 | no, shared residual |
-| 0.36–0.43 | 3 of 5 | 1.03–1.05 | 2.1–2.2 % | 0.1–1.2 | +11.0 ± 3.9 % | −5.6 ± 1.0 % | 3.3–5.1 | no, shared residual |
-| 0.47–0.51 | 1 of 5 | 1.04 | 2.2 % | 0.2 | +17.3 ± 7.9 % | −5.9 ± 1.7 % | 5.5 | no, shared residual (1 galaxy) |
-| 0.57–0.65 | 0 of 5 | | | | | | | not fitted |
+| 0.05–0.10 | 5 of 5 | 1.02–1.07 | 2.0–3.2 % | 0.2–0.7 | +14.1 ± 7.0 % | −6.1 ± 0.6 % | 3.6–8.3 | no, shared residual |
+| 0.18–0.23 | 5 of 5 | 0.96–1.05 | 1.1–2.1 % | 0.1–0.7 | +7.7 ± 4.1 % | −6.5 ± 0.7 % | 5.2–6.1 | no, shared residual |
+| 0.25–0.32 | 5 of 5 | 1.01–1.09 | 1.9–2.4 % | 0.0–2.5 | +12.4 ± 1.2 % | −7.7 ± 1.1 % | 3.4–5.1 | no, shared residual |
+| 0.36–0.43 | 5 of 5 | 1.03–1.15 | 2.1–2.4 % | 0.1–2.6 | +11.9 ± 3.5 % | −5.1 ± 0.5 % | 3.3–5.1 | no, shared residual |
+| 0.47–0.51 | 5 of 5 | 0.99–1.15 | 1.4–2.7 % | 0.1–0.5 | +9.4 ± 3.2 % | −4.3 ± 0.8 % | 2.7–5.5 | no, shared residual |
+| 0.57–0.65 | 5 of 5 | 1.01–1.09 | 1.7–4.0 % | 0.2–0.7 | +7.0 ± 4.7 % | −4.5 ± 1.4 % | 3.1–5.1 | no, shared residual |
 
-χ² per pixel includes the fitted noise fraction, so it can be close to 1 while a pattern repeats below the noise of one pixel. All 16 pass the sampler checks, and every predicted flux is finite.
+Residual = observed / model − 1 in 5 Å bins. Each ± is the scatter between the five galaxies divided by √5. χ² per pixel includes the fitted noise fraction, so it can be close to 1 while a pattern repeats below the noise of one pixel. All 30 pass the sampler checks, and every predicted flux is finite.
 
 **The residuals repeat at the same rest wavelengths**, and not at the same observed wavelengths. That points to the stellar model, not to DESI calibration.
 
-- 4250–5345 Å: each galaxy correlates with the mean of the other 15, r = 0.58 to 0.83. Between the group means r is 0.55 to 0.85 in the rest frame and −0.18 to 0.14 in the observed frame. This range has the strongest signal for its noise, at 4500–4750 Å.
-- 3520–3604 Å, the new blue range: the group means have an rms of 4.7 to 6.2 % in 5 Å bins. The spike at 3575–3580 Å is +11.5 ± 2.6 % over the 16 galaxies (error from their scatter) and positive in 14 of them.
-- 3604–3915 Å: mean residuals over the sample of +5 to +8 % (3647–3652, 3682, 3702–3712, 3737–3752, 3877, 3902–3907 Å) and −5 to −8 % (3777–3782, 3792, 3817–3822 Å).
+- 4250–5345 Å: between the group means r is 0.63 to 0.87. Each galaxy correlates with the mean of the other 29, r = 0.27 to 0.83; the lowest is 39632965143104652. The dip at 4645–4650 Å is negative in all 30, −5.7 ± 0.4 % on average.
+- Whole window: between the group means r is 0.35 to 0.76 in the rest frame and −0.13 to 0.20 in the observed frame. The group at z 0.57–0.65 has the lowest values.
+- 3520–3604 Å, the new blue range: the group means have an rms of 3.9 to 6.9 % in 5 Å bins. The spike at 3575–3580 Å is +10.4 ± 1.7 % over the 30 galaxies and positive in 26 of them.
+- 3604–3915 Å: mean residuals over the sample of +6 to +7 % (3682, 3702–3712, 3737, 3747, 3877 and 3907 Å) and −4 to −6 % (3777–3782, 3792 and 3817–3822 Å).
+- Largest group mean in one bin, in order of z: +14.1, +11.1, +12.4, +11.9, −11.5 and +22.8 %. The last two come from single noisy galaxies (errors 17 and 20 %).
 
 The effect of this pattern on the ages was not measured.
 
-**Ages beside SDSS.** DESI ages are about 3.1 Gyr below the median SDSS age within 0.02 in z (medians −3.1, −3.1 and −3.1 Gyr in the first three groups). The offset does not change significantly with redshift: 2.5 Gyr per unit z, 16–84 % −1.3 to 6.8, 12 galaxies. The SDSS fits stop at z 0.30. They use the same age bins and C/N templates, but a redder window (3604–7079 Å against 3520–5345 Å). `age_offset_sdss.csv`.
+**Ages beside SDSS.** DESI ages are about 3.1 Gyr below the median SDSS age within 0.02 in z. The offset does not change significantly with redshift: 1.5 Gyr per unit z, 16–84 % −2.3 to 5.6, 14 galaxies.
 
-**Mass older than the Universe.** The bins run to 15 Gyr with no cosmology limit, so a fit can do this. The median mass weighted age is below the Planck18 age of the Universe in all 16, but six put 10 % or more of their mass before it:
+| z group | DESI median (Gyr) | SDSS median (Gyr) | Median offset (range) | Galaxies with an SDSS match |
+|---|---|---|---|---|
+| 0.05–0.10 | 7.6 | 10.6 | −3.1 (−6.5 to −2.0) | 5 |
+| 0.18–0.23 | 5.3 | 8.8 | −3.1 (−3.8 to −2.6) | 5 |
+| 0.25–0.32 | 4.6 | 7.8 | −3.1 (−4.3 to −2.9) | 4 |
+| 0.36–0.43 | 4.2 | | | 0 |
+| 0.47–0.51 | 4.3 | | | 0 |
+| 0.57–0.65 | 5.0 | | | 0 |
+
+The SDSS fits stop at z 0.30. They use the same age bins and C/N templates, but a redder window (3604–7079 Å against 3520–5345 Å). `age_offset_sdss.csv`.
+
+**Mass older than the Universe.** The bins run to 15 Gyr with no cosmology limit, so a fit can do this. The median mass weighted age is below the Planck18 age of the Universe in all 30, but 12 put 10 % or more of their mass before it, 4 of them in the last group:
 
 | Galaxy | z | Age of the Universe (Gyr) | Mass older than that, median (16–84 %) |
 |---|---|---|---|
+| 39632965143104652 | 0.602 | 7.9 | 26 % (12–42 %) |
+| 39627703623619896 | 0.568 | 8.1 | 23 % (11–43 %) |
+| 39627658631319363 | 0.649 | 7.6 | 23 % (9–39 %) |
+| 39628511647893393 | 0.615 | 7.8 | 20 % (6–35 %) |
 | 39633445428660322 | 0.430 | 9.1 | 17 % (5–30 %) |
 | 39627658601958684 | 0.472 | 8.8 | 16 % (4–31 %) |
 | 39633332190839632 | 0.052 | 13.1 | 12 % (3–21 %) |
 | 39633066783671935 | 0.186 | 11.4 | 11 % (2–21 %) |
 | 39633236216775096 | 0.053 | 13.1 | 11 % (3–24 %) |
+| 39633404962013480 | 0.487 | 8.7 | 11 % (2–26 %) |
+| 39627865750242818 | 0.491 | 8.7 | 10 % (2–25 %) |
 | 39628168612545093 | 0.188 | 11.4 | 10 % (1–22 %) |
 
-**Odd galaxies** (all kept; `flags.csv` has the numbers and rules):
+**Odd galaxies**, 25 of 30 (all kept; `flags.csv` has the numbers, the rules and a note by eye for each of the 30):
 
 | Galaxy | z | What is odd |
 |---|---|---|
+| 39627865750242818 | 0.491 | poorest spectrum fit: χ² per pixel 1.15, 7 pixels beyond 4σ, the worst (7σ) redward of 7750 Å observed; mass older than the Universe |
 | 39627781662837191 | 0.083 | two age peaks, 6.8 and 9.2 Gyr; spike of star formation in the last 0.1 Gyr |
 | 39633236216775096 | 0.053 | dispersion 229 against 302 km/s; the same kind of spike; mass older than the Universe |
+| 39627823484244826 | 0.363 | photometry: r 2.3σ high, z 2.9σ low; dust slope at its edge |
 | 39632940077943391 | 0.233 | high dust, τ 0.78; metallicity slope at its edge |
+| 39632965143104652 | 0.602 | 36 % of the mass formed in the last 2 Gyr, and 26 % older than the Universe; [Fe/H] −0.38; [α/Fe] reaches its lower edge |
+| 39627703623619896, 39628511647893393 | 0.568, 0.615 | 30 % and 27 % of the mass formed in the last 2 Gyr, and 23 % and 20 % older than the Universe |
+| 39627646568498944 | 0.615 | 51 % of the mass formed in the last 2 Gyr; spike in the last 0.1 Gyr, with weak [O II]; dust slope at its edge |
+| 39632951771661154 | 0.506 | 53 % of the mass formed in the last 2 Gyr |
+| 39628496032500132, 39633304839786051 | 0.406, 0.264 | 41 % and 36 % of the mass formed in the last 2 Gyr; dust slope at its edge |
 | 39627811404645103 | 0.356 | 26 % of the mass formed in the last 2 Gyr; dust slope and metallicity slope at their edges |
-| 39628496032500132 | 0.406 | 41 % of the mass formed in the last 2 Gyr; dust slope at its edge |
+| 39627658631319363 | 0.649 | noisiest spectrum, noise fraction 4.0 %; [Fe/H] −0.42; mass older than the Universe |
 | 39633332190839632, 39627658601958684 | 0.052, 0.472 | metallicity slope at its edge; mass older than the Universe |
-| 39633445428660322, 39633066783671935, 39628168612545093 | 0.430, 0.186, 0.188 | mass older than the Universe |
-| 39632934977669596 | 0.269 | dust slope at its edge |
+| 39633445428660322, 39633066783671935, 39628168612545093, 39633404962013480 | 0.430, 0.186, 0.188, 0.487 | mass older than the Universe |
+| 39632934977669596, 39632955068383789, 39632955076774776, 39627640566453197 | 0.269, 0.322, 0.408, 0.467 | dust slope at its edge |
 | 39628521433204611 | 0.201 | noise fraction at its 1 % lower edge |
 
 Smaller: 39633440294831140 has W2 3.2σ high and W1 2.1σ low. In 39627658601958684 [α/Fe] reaches its lower edge, because Mg b is under the telluric mask.
 
-**Files:** `fits.html` (every fit), `spectra.html` (the 30 spectra), `parameters.csv`, `flags.csv`, `stacked_residuals.csv`. The fits are in `run-1/fits` and `run-2/fits`, on this Mac only.
+**Files:** `fits.html` (every fit), `spectra.html` (the 30 spectra), `parameters.csv`, `flags.csv`, `stacked_residuals.csv`. The fits are in `run-1/fits`, `run-2/fits` and `run-3/fits`, on this Mac only.
 
-**Cost and time:** $1.07, 16:16 to 21:53. Two machines made all 16 fits. The first 14 rentals were lost before any fit ($0.52).
+**Cost and time:** $1.40. First 16 fits: $1.07, 16:16 to 21:53 on 22 December, two machines; 14 more rentals were lost before any fit ($0.52 of the $1.07). Last 14 fits: $0.33, 00:02 to 00:57 on 23 December, one machine, none lost.
 
-**Not fitted (14):** 39628526906771118, 39633304839786051, 39632955068383789, 39627823484244826, 39632955076774776, 39627640566453197, 39633404962013480, 39627865750242818, 39632951771661154, 39627703623619896, 39632965143104652, 39628511647893393, 39627646568498944, 39627658631319363. About $0.35 to $0.45 more at $0.35/h. The launch commands below resume both runs. Run 1 is close to the launcher's own $1 limit, which counts estimates, so that limit has to be raised or the galaxies moved to a new output folder.
+**The last 14 are in a new folder, `run-3`**, and do not resume `run-1` and `run-2`: the launcher's own $1 limit per folder left too little room there. Settings, seed and commit are the same (`experiment-3.json` differs only in its list of targets).
 
 ## Question
 
@@ -197,6 +223,7 @@ O=results/desi-30-prep-2026-12-22
 python3 scripts/experiment.py run $O/experiment-1.json --backend vast --gpu "RTX 5090" --output $O/run-1 --revision e1dd9883 &
 python3 scripts/experiment.py run $O/experiment-2.json --backend vast --gpu "RTX 5090" --output $O/run-2 --revision e1dd9883 &
 wait
+python3 scripts/experiment.py run $O/experiment-3.json --backend vast --gpu "RTX 5090" --output $O/run-3 --revision e1dd9883   # the last 14
 ```
 
 Repeat a command with the same `--output` to resume it.
