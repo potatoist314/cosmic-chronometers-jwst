@@ -1,7 +1,7 @@
 """Deck figures for the week of 21 December 2026, from stored fits. Style of results/sandro-deck-2026-11-27/plot_deck3.py.
 
 Ages are mass weighted posterior medians, cosmology independent bins, C and N free. Universe age: astropy Planck18.
-  legac_clock  results/legac-young-cut-2026-12-22/young.csv and clock.csv (545 galaxies, rest 4075-4666 A)
+  legac_clock  results/legac-bad-data-prep-2026-12-22/ages_546.csv and clock.csv (546 galaxies, 74 refitted without bad data, rest 4075-4666 A)
   desi_ages    results/desi-30-prep-2026-12-22/parameters.csv and results/sdss-500-2026-11-26/validation.csv (rest 3604-7079 A)
   sfh_prior    paper/record/sections/tests.tex, rows "SDSS, 15 Gyr" and "LEGA-C, 15 Gyr" (prior width 0.2, 0.3, 0.5 dex)
 
@@ -36,12 +36,13 @@ planck = Line2D([], [], ls="--", color=UNIVERSE, lw=0.8, label="Universe age (Pl
 
 
 def legac_clock():
-    d = pd.read_csv(R / "legac-young-cut-2026-12-22/young.csv")
-    c = pd.read_csv(R / "legac-young-cut-2026-12-22/clock.csv").set_index("sample").loc["young fraction < 10%"]
-    keep = d.young_fraction_1gyr < 0.10
-    assert keep.sum() == c.n
+    folder = R / "legac-bad-data-prep-2026-12-22"
+    d = pd.read_csv(folder / "ages_546.csv").rename(columns={"new_age_gyr": "age_gyr"})
+    c = pd.read_csv(folder / "clock.csv").set_index("sample").loc["under 10 % of mass formed in the last 1 Gyr"]
+    keep = d.new_in_young_cut
+    assert keep.sum() == c.n_new
     slope, intercept = np.polyfit(universe(d.z[keep]), d.age_gyr[keep], 1)
-    assert abs(slope - c.clock) < 0.001
+    assert abs(slope - c.new) < 0.001
     z = np.linspace(d.z.min(), d.z.max(), 100)
     fig, ax = plt.subplots(figsize=(7.6, 3.15), layout="constrained")
     ax.plot(z, universe(z), "--", color=UNIVERSE, lw=1)
@@ -51,12 +52,12 @@ def legac_clock():
     ax.set(xlabel="$z$", ylabel=AGE, xlim=(0.595, 1.005), ylim=(0, 14))
     ax.set_title("LEGA-C", loc="left")
     fig.legend(handles=[dots(BLUE, f"{keep.sum()} galaxies"),
-                        Line2D([], [], color=INK, lw=1.5, label=f"clock value {slope:.2f} ± {c.error:.2f}"),
+                        Line2D([], [], color=INK, lw=1.5, label=f"clock value {slope:.2f} ± {c.new_error:.2f}"),
                         Line2D([], [], marker="o", ls="none", ms=3.5, mfc="white", mec=GOLD, mew=0.8,
                                label=f"{(~keep).sum()} left out: 10% or more young stars"), planck],
                loc="outside upper right", ncol=2, frameon=False)
     save(fig, "legac_clock", HERE, 400)
-    print("legac", c.n, slope, "above Universe age", (d.age_gyr[keep] > universe(d.z[keep])).sum())
+    print("legac", c.n_new, slope, "above Universe age", (d.age_gyr[keep] > universe(d.z[keep])).sum())
 
 
 def desi_ages():

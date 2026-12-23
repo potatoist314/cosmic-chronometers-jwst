@@ -1,0 +1,4 @@
+sample,n_old,n_new,refitted,old,old_error,new,new_error,change,change_error,entered,left
+current 347,347,347,45,0.973,0.221,0.971,0.219,-0.003,0.020,,
+all 546,546,546,74,1.136,0.172,1.128,0.170,-0.007,0.021,,
+under 10 % of mass formed in the last 1 Gyr,514,515,70,1.075,0.153,1.058,0.150,-0.017,0.026,M11_215711 M11_245864 M11_245325,M2_133501 M18_181792
