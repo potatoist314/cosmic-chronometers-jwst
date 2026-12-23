@@ -47,7 +47,7 @@ The 74 refits are in and all pass. The clock hardly moves: every change is small
 **Good to know**
 - On the page, the age in each galaxy's heading comes from 400 posterior draws, as in the stored clock, and the corner plot uses the full posterior. They differ by up to 0.21 Gyr (M8_164459: 6.75 and 6.5), so age changes of about 0.2 Gyr or less are partly noise.
 - The branch was not pushed (the launcher did not need it) and not merged.
-- The launcher is still redrawing its own per-galaxy images on this Mac, about 1 h; no result depends on them.
+- At the end of each run the launcher redraws its per-galaxy images and rebuilds the generated page `wiki/notes/run-register.md` by itself. No other wiki page changed, and no result depends on it.
 
 **Not tested:** the page in Safari or on his phone, only in headless Chromium at 1200 and 400 px.
 
