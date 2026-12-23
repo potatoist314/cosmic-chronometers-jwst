@@ -7,7 +7,13 @@ description: 'Use when you make or update the slide deck for Liu Hao''s weekly m
 
 Written from two runs by the Astronomy lead. The run of 2026-11-25 (15:13 to 15:44 UTC) made the deck and rebuilt it one time. The run of 2026-11-26 (from 13:57 UTC) removed the cover. The record of the two runs is `~/.claude/projects/-Users-liuhao-Downloads-Astro-project/0e9cd474-3a15-4f3d-8102-ef966ca17496.jsonl`. No weekly update has run yet. The first weekly message is due on 2026-11-26.
 
-The deck is "Chronometer: open questions": https://claude.ai/artifact/N1yaFvoNBaEzuEirFBFx9q. It is a claude.ai Slides artifact. It is private to Liu Hao. Sandro can open it only after Liu Hao shares it from the Share menu of the page.
+Each week has its own deck (2026-12-23). Do not add a week to an older deck. The decks:
+
+- "Chronometer: open questions", week of 26 November: https://claude.ai/artifact/N1yaFvoNBaEzuEirFBFx9q
+- "Chronometer: week of 3 December": https://claude.ai/artifact/6r82KHQUFeSQRHGsmyEiSc
+- "Chronometer: week of 24 December": https://claude.ai/artifact/6ihFrTChg7DDKxbSBUMri1
+
+Each deck is a claude.ai Slides artifact. It is private to Liu Hao. Sandro can open it only after Liu Hao shares it from the Share menu of the page.
 
 Rules for figures, physical facts and browser pages are in `AGENTS.md` and `~/.claude/CLAUDE.md`. Read them there.
 
@@ -72,26 +78,30 @@ He said the next two quotes in one message at 14:17 UTC. They are about the vers
 - **Which fit is which** (14:43 UTC, a comment on the figure of the slide `agediff`). "i don't understand which is which? which is planck and which is 15 gyr?"
 - **Names of the two fits** (14:46 UTC, with a picture of the H(z) panel of the figure of the slide `agediff`). "dont need this. i think to shorten things just call everything planck or cosmology independent consistently through slides"
 
+### 2026-12-23: the deck
+
+- **One deck for each week.** "as in, separate deck each time, dont merge weeks". He said this after the lead put the slides of the week of 24 December into the deck "Chronometer: open questions". It replaces the pick "One running deck" of 2026-11-25.
+
 ## Steps
 
-1. **Start.** The job `com.liuhao.weekly-slides` sends the message on Thursday at 20:00, or at the next wake or login. A second copy in one week is possible. Update the deck one time for each week. Read `~/.claude/projects/-Users-liuhao-Downloads-Astro-project/memory/sandro-open-questions-deck.md` for words that he said after 2026-11-25.
+1. **Start.** The job `com.liuhao.weekly-slides` sends the message on Thursday at 20:00, or at the next wake or login. A second copy in one week is possible. Make one new deck for each week. If the deck of the week exists, update that deck. Read `~/.claude/projects/-Users-liuhao-Downloads-Astro-project/memory/sandro-open-questions-deck.md` for words that he said after 2026-11-25.
 2. **Collect the week.** Use only the three sources that he picked.
    - Chats: the session files `~/.claude/projects/-Users-liuhao-Downloads-Astro-project/*.jsonl` of the Astronomy lead. A worker session starts with the message "Read your brief at". Do not use a worker session.
    - New results: the entries of the week in `wiki/log.md`, and the pages that they name.
    - Handwritten notes: the `notes` tools, folder `Research`. Read "Liu Hao's handwritten notes are searchable" in `~/.claude/CLAUDE.md`.
-3. **Get the deck files.** Read the index, then each slide that you will change:
+3. **Make the deck of the week.** Create a new artifact from the Slides type (see "How the deck started") with the title "Chronometer: week of <day> <month>". Copy `project/deck.css` and the `faces` of `project/deck.json` from the deck of the last week. Do not change an older deck. If the deck of the week exists, read its index, then each slide that you will change:
    ```
-   Artifact {"action": "read", "url": "https://claude.ai/artifact/N1yaFvoNBaEzuEirFBFx9q", "path": "project/deck.json"}
-   Artifact {"action": "read", "url": "https://claude.ai/artifact/N1yaFvoNBaEzuEirFBFx9q", "path": "project/slides/<id>.html"}
+   Artifact {"action": "read", "url": "<link of the deck of the week>", "path": "project/deck.json"}
+   Artifact {"action": "read", "url": "<link of the deck of the week>", "path": "project/slides/<id>.html"}
    ```
    The result gives the location of each saved file. The artifact is the master copy. The files of the run are in `/private/tmp/claude-501/-Users-liuhao-Downloads-Astro-project/0e9cd474-3a15-4f3d-8102-ef966ca17496/scratchpad/deck/project/`. A restart can clear that folder.
-4. **Write the slides of the week.** Each slide is one file `project/slides/<id>.html` with one `<section id="<id>">`. Use the classes in `project/deck.css`. The deck has no cover slide (2026-11-26, **Cover**). Add each new id at the start of `order` in `project/deck.json` (2026-11-25, **Deck**). Update the slide `questions`. Keep each other key of `project/deck.json` as you read it.
+4. **Write the slides of the week.** Each slide is one file `project/slides/<id>.html` with one `<section id="<id>">`. Use the classes in `project/deck.css`. The deck has no cover slide (2026-11-26, **Cover**). Put only the slides of this week in `order` in `project/deck.json`, and the slide `questions` last. Keep each other key of `project/deck.json` as you read it.
 5. **Write the slide text in his style.** Start the `write-like-liu-hao` skill. Use his own phrases from the chats of the week.
 6. **Use only figures that exist.** Take a figure from the results of that week. Draw nothing. Run nothing. The run of 2026-11-25 put no figure on a slide. The file `artifact-type/reference/images.md` of the Slides type is about images.
 7. **Update the two detail slides.** See "Detail slides". Read each source again each week. Do not copy a number from this skill or from an old slide.
-8. **Publish to the same link.** Send only the changed files:
+8. **Publish.** Send only the changed files. Add the link of a new deck to the list at the start of this skill:
    ```
-   Artifact {"url": "https://claude.ai/artifact/N1yaFvoNBaEzuEirFBFx9q", "root": "<folder that contains project/>", "file_path": "<root>/project/deck.json", "files": {"project/slides/<id>.html": "project/slides/<id>.html"}}
+   Artifact {"url": "<link of the deck of the week>", "root": "<folder that contains project/>", "file_path": "<root>/project/deck.json", "files": {"project/slides/<id>.html": "project/slides/<id>.html"}}
    ```
    - `file_path` is the absolute path of one changed file. `files` holds the other changed files.
    - Send `project/deck.json` only when the title, `order`, `sections` or `faces` change.
@@ -143,7 +153,7 @@ Slide `bins`, "Age bins of the star formation history". It shows each bin edge i
 
 ## How the deck started
 
-The deck has one link. These calls of 2026-11-25 are the record.
+These calls of 2026-11-25 made the first deck.
 
 1. `Artifact {"action": "quickstart", "intent": "slides"}`. The result gave the Slides type.
 2. `Artifact {"type_url": "https://claude.ai/artifact/8jTsAFQMFDb2oA8MsPJ2eL", "title": "Chronometer: open questions", "auto_open": "after_first_write"}`. No files. The result gave the link and the file rules.
