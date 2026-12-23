@@ -17,7 +17,7 @@ No redshift group passes the test. The noise level is good (χ² per pixel close
 
 Residual = observed / model − 1 in 5 Å bins. Each ± is the scatter between the five galaxies divided by √5. χ² per pixel includes the fitted noise fraction, so it can be close to 1 while a pattern repeats below the noise of one pixel. All 30 pass the sampler checks, and every predicted flux is finite.
 
-**The residuals repeat at the same rest wavelengths**, and not at the same observed wavelengths. That points to the stellar model, not to DESI calibration.
+**The residuals repeat at the same rest wavelengths**, and not at the same observed wavelengths. That fits an origin in the stellar model better than one in the DESI calibration. The cause was not tested.
 
 - 4250–5345 Å: between the group means r is 0.63 to 0.87. Each galaxy correlates with the mean of the other 29, r = 0.27 to 0.83; the lowest is 39632965143104652. The dip at 4645–4650 Å is negative in all 30, −5.7 ± 0.4 % on average.
 - Whole window: between the group means r is 0.35 to 0.76 in the rest frame and −0.13 to 0.20 in the observed frame. The group at z 0.57–0.65 has the lowest values.
