@@ -329,16 +329,20 @@ def choices():
     fig, ax = rows(w, h, left, right, (-0.9, 1.9))
     ax.set_xticks((-0.5, 0, 0.5, 1, 1.5), ("−0.5", "0", "0.5", "1", "1.5"))
     ax.spines["bottom"].set_bounds(-0.9, 1.6)
-    label = lambda y, a, b: (note(ax, -0.9, y, a, -left, 17, **MEDIUM), note(ax, -0.9, y, b, -left, -19, fontsize=SMALL, color=SLATE))  # noqa: E731
+
+    def label(y, title, *lines):
+        note(ax, -0.9, y, title, -left, 17, **MEDIUM)
+        for i, line in enumerate(lines):
+            note(ax, -0.9, y, line, -left, -19 - 30 * i, fontsize=SMALL, color=SLATE)
+
     wavelength, photometry, *prior = d.itertuples()
     window = "{rest_first:.0f} to {rest_last:.0f} Å".format(**whole.loc["LEGA-C"])
     reason = "3604 Å to a red end that falls from 5295 to 4735 Å with redshift.", "This alone can make a false slope."
-    for y, r, color, title, sample, used, tried in ((88, wavelength, OLD, "Wavelength range", "first {} galaxies fitted", window, reason),
-                                                    (246, photometry, INK, "Photometry", "{} galaxies with both", "own 12 bands", ("SDSS + WISE",))):
-        label(y, title, f"{r.survey}, {sample.format(r.n)}")
-        main = whole.loc[r.survey]
+    for y, r, color, title, used, tried in ((84, wavelength, OLD, "Wavelength range", window, reason),
+                                            (288, photometry, INK, "Photometry", "own 12 bands", ("SDSS + WISE",))):
+        label(y, title, f"{r.survey}, same {r.n} galaxies")
         ax.plot([r.before, r.after], [y, y], color=color, alpha=0.25, lw=14 * PX, solid_capstyle="butt", zorder=2)
-        for x, e, words, face in ((r.before, r.before_error, (used, f"{main.n:.0f} galaxies: {main.slope:.2f}"), color), (r.after, r.after_error, tried, PLATE)):
+        for x, e, words, face in ((r.before, r.before_error, (used,), color), (r.after, r.after_error, tried, PLATE)):
             ax.errorbar(x, y, xerr=e, fmt="o", ms=26 * PX, color=color, mfc=face, mec=color, mew=4 * PX, elinewidth=2.5 * PX, capsize=7 * PX, capthick=2.5 * PX, zorder=5)
             side = dict(ha="left", dx=36) if abs(x - 1) < 0.1 else dict(ha="center")
             note(ax, x, y, pm(x, e), dy=40, color=color, **side, **MEDIUM)
@@ -346,14 +350,18 @@ def choices():
                 x, side = x - e, dict(ha="left")
             for i, line in enumerate(words):
                 note(ax, x, y, line, dy=-38 - 30 * i, color=SLATE, fontsize=SMALL, **side)
-    label(402, "SFH prior, 0.2 to 0.5 dex", "SFH prior slide, our fits use 0.3")
-    for y, r in zip((362, 402, 442), prior):
+    legac, gama = whole.loc["LEGA-C"], whole.loc["GAMA"]
+    note(ax, wavelength.before, 84, f"main result, {legac.n:.0f} galaxies:", 36, -70, color=OLD, fontsize=SMALL, **MEDIUM)
+    note(ax, wavelength.before, 84, pm(legac.slope, legac.error), 36, -108, color=OLD, fontsize=40 * PX, **MEDIUM)
+    note(ax, 1, 288, f"main fit, {gama.n:.0f} galaxies: {pm(gama.slope, gama.error)}", -16, -70, ha="right", fontsize=SMALL, **MEDIUM)
+    label(422, "SFH prior, 0.2 to 0.5 dex", "our main fits use 0.3 dex", "see the SFH prior slide")
+    for y, r in zip((400, 436, 472), prior):
         color = {"LEGA-C": OLD, "SDSS": GREY, "DESI": DESI}[r.survey]
         ax.plot([r.before, r.after], [y, y], "o-", color=color, lw=3 * PX, ms=11 * PX, zorder=4)
         note(ax, r.after, y, f"{r.before:.2f} to {r.after:.2f}  {r.survey}", 18, 0, fontsize=SMALL, color=SLATE if r.survey == "SDSS" else color)
-    label(530, "Selection", "not tested")
-    note(ax, -0.9, 530, "SDSS and GAMA: velocity dispersion 250 km/s and up", 0, 17, fontsize=SMALL, color=SLATE)
-    note(ax, -0.9, 530, "JWST: velocity dispersion not measured", 0, -19, fontsize=SMALL, color=SLATE)
+    label(542, "Selection", "not tested")
+    note(ax, -0.9, 542, "SDSS and GAMA: velocity dispersion 250 km/s and up", 0, 17, fontsize=SMALL, color=SLATE)
+    note(ax, -0.9, 542, "JWST: velocity dispersion not measured", 0, -19, fontsize=SMALL, color=SLATE)
     ax.plot(1.17, -40, "o", ms=20 * PX, color=SLATE, clip_on=False)
     note(ax, 1.17, -40, "used in our main fits", 20, 0, color=SLATE)
     save(fig, "choices")
