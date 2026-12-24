@@ -27,6 +27,7 @@ from prior_width import WIDTHS, ages, fits, weighted_median  # noqa: E402
 
 universe = lambda z: Planck18.age(np.asarray(z, float)).value  # noqa: E731
 PICTURED = ["M7_161004", "M20_79276", "M11_215585", "M12_97931", "M10_226316"]  # one per step of cosmic time
+NOISE_TARGET = "1237667967496683658-2793-54271-0396"  # its age change is the middle one of the 12 nearest galaxies
 
 
 def slope(t, y, seed=20261213):
@@ -271,6 +272,40 @@ def gama_bands():
     print((OUT / "gama_bands.csv").read_text())
 
 
+def noise():
+    """60 SDSS galaxies fitted twice, the second time with the spectrum errors raised to 1/14 of the flux and the fluxes unchanged. About 10 s."""
+    base = fits("sdss-500-2026-11-26/*/fits/age15_nad/*")
+    raised = fits("sdss-noise-clock/weights*/run/fits/weights/*", "sdss-noise-clock/remaining_weights/**/fits/weights/*")
+
+    def read(path):
+        with h5py.File(path) as h:
+            w, r = h["samples/log_weights"][:], h["samples/logsfr_ratios"][:]
+        with h5py.File(path.replace("ceridwen_result", "ceridwen_derived_outputs")) as h:
+            z, edges = float(h.attrs["redshift"]), h["sfh/lookback_time_gyr"][:]
+            s = {k: h["spectrum"][k][:] for k in ("wavelength", "observed", "uncertainty", "mask", "posterior_q50")}
+        mass = 10 ** -np.concatenate([np.zeros((len(r), 1)), np.cumsum(r, 1)], 1) * np.diff(edges)
+        age, w = mass @ ((edges[1:] + edges[:-1]) / 2) / mass.sum(1), np.exp(w - w.max())
+        order = np.argsort(age)
+        low, middle, high = np.interp([0.16, 0.5, 0.84], np.cumsum(w[order]) / w.sum(), age[order])
+        keep = s["mask"].astype(bool)
+        return z, middle, (high - low) / 2, 100 * np.median((s["uncertainty"] / s["observed"])[keep]), keep, s
+
+    rows, spectra = [], {}
+    for target, path in raised.items():
+        a, b = read(base[target]), read(path)
+        keep, s = a[4] & b[4], a[5]
+        assert np.allclose(s["observed"][keep], b[5]["observed"][keep], rtol=1e-4), target
+        ratio = np.where(keep, b[5]["posterior_q50"] / s["posterior_q50"] - 1, np.nan) * 100
+        rows.append((target, *a[:4], *b[1:4], np.sqrt(np.nanmean(ratio ** 2))))
+        spectra[target] = pd.DataFrame(dict(observed_vacuum_A=s["wavelength"], rest_vacuum_A=s["wavelength"] / (1 + a[0]), flux_uJy=s["observed"] * 1e29,
+                                            model_uJy=s["posterior_q50"] * 1e29, model_raised_uJy=b[5]["posterior_q50"] * 1e29, difference_percent=ratio)).loc[keep]
+    d = pd.DataFrame(rows, columns=["target", "z", "age", "age_error", "noise_percent", "age_raised", "age_raised_error", "noise_raised_percent", "difference_percent"]).sort_values("z")
+    d.round(4).to_csv(OUT / "noise.csv", index=False)
+    spectra[NOISE_TARGET].to_csv(OUT / "noise_spectrum.csv", index_label="pixel", float_format="%.5g")
+    for name, g in (("12 nearest", d.head(12)), ("12 farthest", d.tail(12))):
+        print(name, len(d), g.median(numeric_only=True).round(2).to_dict(), "median change", round((g.age_raised - g.age).median(), 2), "lower", (g.age_raised < g.age).sum())
+
+
 OUT.mkdir(exist_ok=True)
 if __name__ == "__main__":
-    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change(), surveys(), metals(), gama_bands()
+    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change(), surveys(), metals(), gama_bands(), noise()

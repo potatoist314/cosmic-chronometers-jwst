@@ -476,5 +476,41 @@ def gama_bands():
     save(fig, "gama_bands")
 
 
+def noise():
+    g = pd.read_csv(DATA / "noise.csv").set_index("target").loc["1237667967496683658-2793-54271-0396"]
+    d = pd.read_csv(DATA / "noise_spectrum.csv").set_index("pixel")
+    d = d.reindex(range(d.index[0], d.index[-1] + 1))  # masked pixels are gaps
+    x, zoom = d.observed_vacuum_A, 1 + g.z
+    w, h, left, right, top, bottom, low, gap = 1664, 690, 92, 12, 96, 100, 200, 54
+    fig, ax = canvas(w, h, left, top, right, bottom + low + gap)
+    ax.plot(x, d.flux_uJy, color=PALE, lw=1.6 * PX)
+    ax.plot(x, d.model_uJy, color=INK, lw=4.5 * PX)
+    ax.plot(x, d.model_raised_uJy, color=OLD, lw=3 * PX, ls=(0, (3, 2)))
+    span = x.min() - 20, x.max() + 20
+    ax.set(xlim=span, ylim=(0, 4900), yticks=(0, 2000, 4000), xticks=range(4000, 7600, 500))
+    ax.tick_params(labelbottom=False)
+    ax.text(0.012, 0.86, "Flux [µJy]", transform=ax.transAxes)
+    pm = lambda a, e: f"{a:.1f} ± {e:.1f} Gyr"  # noqa: E731
+    for y, text, color, weight in ((1500, "SDSS spectrum, redshift 0.09", SLATE, "400"), (850, f"Fit with its real errors: {pm(g.age, g.age_error)}", INK, "500"),
+                                   (200, f"Fit with the errors of a distant galaxy: {pm(g.age_raised, g.age_raised_error)}", OLD, "500")):
+        ax.text(x.max(), y, text, color=color, family=f"Commissioner {weight}", ha="right")
+    up = ax.secondary_xaxis("top", functions=(lambda v: v / zoom, lambda v: v * zoom))
+    up.set_xticks(range(4000, 7001, 500))
+    up.set_xlabel("Rest frame [Å]", labelpad=8 * PX)
+    up.spines["top"].set_visible(True)
+    under = fig.add_axes([left / w, bottom / h, (w - left - right) / w, low / h])
+    under.set(xlim=span, ylim=(-8, 8), yticks=(-5, 0, 5), xticks=range(4000, 7600, 500))
+    under.set_yticks((-5, 0, 5), ("−5", "0", "5"))
+    under.axhspan(-g.noise_raised_percent, g.noise_raised_percent, color="#E3E8ED", lw=0)
+    under.axhspan(-g.noise_percent, g.noise_percent, color="#C6CFD8", lw=0)
+    under.plot(x, d.difference_percent, color=OLD, lw=2.5 * PX)
+    under.set_xlabel("Observed wavelength, vacuum [Å]", labelpad=6 * PX)
+    under.text(0, 1.05, "Difference between the two fits [%]", transform=under.transAxes, color=OLD)
+    for y, text in ((-(g.noise_raised_percent + g.noise_percent) / 2, f"Noise per pixel, distant galaxy: {g.noise_raised_percent:.0f} %"),
+                    (-g.noise_percent * 0.52, f"Noise per pixel, this galaxy: {g.noise_percent:.0f} %")):
+        under.text(x.max(), y, text, fontsize=SMALL, ha="right", va="center_baseline")
+    save(fig, "noise")
+
+
 if __name__ == "__main__":
-    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior(), surveys(), metals(), choices(), gama_bands()
+    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior(), surveys(), metals(), choices(), gama_bands(), noise()
