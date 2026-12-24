@@ -261,5 +261,103 @@ def sfh_prior():
     save(fig, "sfh_prior")
 
 
+GREY = "#8794A2"
+MEDIUM = dict(family="Commissioner 500")
+pm = lambda x, e: f"{x:.2f} ± {e + 1e-9:.2f}".replace("-", "−")  # noqa: E731  1e-9 rounds the stored 0.125 and 0.245 up, as their next digit asks
+
+
+def rows(w, h, left, right, xlim, top=64, bottom=52):
+    """One slope axis with the Planck line; y counts slide pixels down from the top of the plot."""
+    fig, ax = canvas(w, h, left, top, right, bottom)
+    ax.set(xlim=xlim, ylim=(h - top - bottom, 0), yticks=())
+    ax.spines["left"].set_visible(False)
+    ax.plot([1, 1], [0, h - top - bottom], color=SLATE, **PLANCK)
+    note(ax, xlim[0], 0, "Slope: Gyr of galaxy age per Gyr of time", 0, 40)
+    note(ax, 1, 0, "Planck", 10, -6, color=SLATE, fontsize=SMALL)
+    return fig, ax
+
+
+def surveys():
+    d, bands = pd.read_csv(DATA / "surveys.csv").set_index("survey"), pd.read_csv(DATA / "survey_bands.csv")
+    w, h, left, right, top, bottom = 1664, 706, 432, 800, 64, 52
+    fig, ax = rows(w, h, left, right, (0, 1.5), top, bottom)
+    ax.set_xticks((0, 0.5, 1, 1.5), ("0", "0.5", "1", "1.5"))
+    first, x0, wide = 1126, 1190, 404  # left edge of the text, start and width of the bars
+    wave = fig.add_axes([x0 / w, bottom / h, wide / w, (h - top - bottom) / h], sharey=ax)
+    wave.set_xlim(3520, 7080)
+    wave.axis("off")
+    text = {"GAMA": (INK, "12 bands, NUV to WISE", "done, too shallow"), "SDSS": (GREY, "SDSS + WISE", "done, too steep"),
+            "DESI": (DESI, "griz + WISE", "test only"), "LEGA-C": (OLD, "COSMOS", "main result"), "VANDELS": (SLATE, "", ""),
+            "JWST": (INK, "NIRCam + HST", "done, unexplained")}
+    for y, (name, (color, photometry, state)) in zip((46, 140, 234, 336, 438, 532), text.items()):
+        main, dark = name == "LEGA-C", SLATE if name == "SDSS" else color
+        up, down = dict(dy=17), dict(dy=-23 if main else -19, fontsize=SMALL, color=SLATE)
+        strong = dict(color=dark, fontsize=(38 if main else 30) * PX, **up, **MEDIUM)
+        put = lambda x, t, **k: note(ax, 0, y, t, x - left, **k)  # noqa: E731  x in slide pixels
+        put(0, name, **strong)
+        if name == "VANDELS":
+            put(160, "217 available", color=SLATE, **up)
+            put(160, "redshift 1.0 to 1.5", **down)
+            put(886, "no slope yet", color=SLATE, **up)
+            put(first, "10 fitted in a pilot, poor fits", **{**down, "dy": 17})
+            put(first, "released errors about 2.3 times too small", **down)
+            continue
+        r = d.loc[name]
+        digits = 2 if r.z_min < 0.5 else 1
+        put(160, f"{r.n:.0f} galaxies", **up)
+        put(160, f"redshift {r.z_min:.{digits}f} to {r.z_max:.{digits}f}", **down)
+        size, line = (32, 5) if main else (20, 3)
+        ax.errorbar(r.slope, y, xerr=r.error, fmt="none", ecolor=color, elinewidth=line * PX, capsize=(6 + line) * PX, capthick=line * PX, zorder=4)
+        ax.plot(r.slope, y, "o", ms=size * PX, mfc=PLATE if name == "DESI" else color, mec=color, mew=(4 if name == "DESI" else 0) * PX, zorder=5)
+        put(886, pm(r.slope, r.error), **strong)
+        put(886, state, **{**down, "color": OLD if main else SLATE})
+        ends = dict(fontsize=SMALL, color=OLD if main else SLATE)
+        for b in bands[bands.survey == name].itertuples():
+            wave.barh(y - 17, b.rest_last - b.rest_first, 14, b.rest_first, color=color, alpha=1 if main else 0.45, lw=0)
+        note(wave, r.rest_first, y - 17, f"{r.rest_first:.0f}", -8, 0, ha="right", **ends)
+        note(wave, r.rest_last, y - 17, f"{r.rest_last:.0f}", 8, 0, **ends)
+        put(first, photometry, **down)
+    note(wave, 3520, 0, "Rest wavelengths [Å] and photometry", first - x0, 40)
+    for x, line in ((4090, "Ca"), (5896, "Na D")):  # above the gaps of the first bar
+        note(wave, x, 0, line, 0, -4, ha="center", fontsize=SMALL, color=SLATE)
+    save(fig, "surveys")
+
+
+def choices():
+    d, whole = pd.read_csv(DATA / "choices.csv"), pd.read_csv(DATA / "surveys.csv").set_index("survey")
+    w, h, left, right = 1664, 706, 432, 0
+    fig, ax = rows(w, h, left, right, (-0.9, 1.9))
+    ax.set_xticks((-0.5, 0, 0.5, 1, 1.5), ("−0.5", "0", "0.5", "1", "1.5"))
+    ax.spines["bottom"].set_bounds(-0.9, 1.6)
+    label = lambda y, a, b: (note(ax, -0.9, y, a, -left, 17, **MEDIUM), note(ax, -0.9, y, b, -left, -19, fontsize=SMALL, color=SLATE))  # noqa: E731
+    wavelength, photometry, *prior = d.itertuples()
+    window = "{rest_first:.0f} to {rest_last:.0f} Å".format(**whole.loc["LEGA-C"])
+    reason = "3604 Å to a red end that falls from 5295 to 4735 Å with redshift.", "This alone can make a false slope."
+    for y, r, color, title, sample, used, tried in ((88, wavelength, OLD, "Wavelength range", "first {} galaxies fitted", window, reason),
+                                                    (246, photometry, INK, "Photometry", "{} galaxies with both", "own 12 bands", ("SDSS + WISE",))):
+        label(y, title, f"{r.survey}, {sample.format(r.n)}")
+        main = whole.loc[r.survey]
+        ax.plot([r.before, r.after], [y, y], color=color, alpha=0.25, lw=14 * PX, solid_capstyle="butt", zorder=2)
+        for x, e, words, face in ((r.before, r.before_error, (used, f"{main.n:.0f} galaxies: {main.slope:.2f}"), color), (r.after, r.after_error, tried, PLATE)):
+            ax.errorbar(x, y, xerr=e, fmt="o", ms=26 * PX, color=color, mfc=face, mec=color, mew=4 * PX, elinewidth=2.5 * PX, capsize=7 * PX, capthick=2.5 * PX, zorder=5)
+            side = dict(ha="left", dx=36) if abs(x - 1) < 0.1 else dict(ha="center")
+            note(ax, x, y, pm(x, e), dy=40, color=color, **side, **MEDIUM)
+            if words is reason:
+                x, side = x - e, dict(ha="left")
+            for i, line in enumerate(words):
+                note(ax, x, y, line, dy=-38 - 30 * i, color=SLATE, fontsize=SMALL, **side)
+    label(402, "SFH prior, 0.2 to 0.5 dex", "previous slide, our fits use 0.3")
+    for y, r in zip((362, 402, 442), prior):
+        color = {"LEGA-C": OLD, "SDSS": GREY, "DESI": DESI}[r.survey]
+        ax.plot([r.before, r.after], [y, y], "o-", color=color, lw=3 * PX, ms=11 * PX, zorder=4)
+        note(ax, r.after, y, f"{r.before:.2f} to {r.after:.2f}  {r.survey}", 18, 0, fontsize=SMALL, color=SLATE if r.survey == "SDSS" else color)
+    label(530, "Selection", "not tested")
+    note(ax, -0.9, 530, "SDSS and GAMA: velocity dispersion 250 km/s and up", 0, 17, fontsize=SMALL, color=SLATE)
+    note(ax, -0.9, 530, "JWST: velocity dispersion not measured", 0, -19, fontsize=SMALL, color=SLATE)
+    ax.plot(1.17, -40, "o", ms=20 * PX, color=SLATE, clip_on=False)
+    note(ax, 1.17, -40, "used in our main fits", 20, 0, color=SLATE)
+    save(fig, "choices")
+
+
 if __name__ == "__main__":
-    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior()
+    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior(), surveys(), choices()

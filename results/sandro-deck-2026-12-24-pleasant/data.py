@@ -23,7 +23,7 @@ R = HERE.parent
 OUT = HERE / "data"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(R / "sandro-deck-2026-12-23"), str(R.parent / "scripts")]
-from prior_width import WIDTHS, ages, fits  # noqa: E402
+from prior_width import WIDTHS, ages, fits, weighted_median  # noqa: E402
 
 universe = lambda z: Planck18.age(np.asarray(z, float)).value  # noqa: E731
 PICTURED = ["M7_161004", "M20_79276", "M11_215585", "M12_97931", "M10_226316"]  # one per step of cosmic time
@@ -35,9 +35,20 @@ def slope(t, y, seed=20261213):
     return *np.polyfit(t, y, 1), ((tb * y[pick]).sum(1) / (tb ** 2).sum(1)).std()
 
 
+def legac_paths():
+    """The fit of each LEGA-C galaxy; the refits come last and replace the first fits."""
+    paths = {}
+    for run in ("legac-dr3-cn-free-age15-2026-11-29", "legac-199-2026-12-21", "legac-bad-data-prep-2026-12-22"):
+        paths |= {k.split("-", 1)[1]: p for k, p in fits(f"{run}/**").items()}
+    return paths
+
+
 def legac():
     d = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv")
-    d = pd.DataFrame(dict(target=d.target, z=d.z, universe_gyr=universe(d.z), age_gyr=d.new_age_gyr, kept=d.new_in_young_cut.astype(bool)))
+    paths = legac_paths()
+    with Pool(8) as pool:  # weighted median of all samples, as on the prior slide; ages_546.csv has the median of 400 draws
+        age = np.array(pool.map(ages, [paths[t] for t in d.target], chunksize=8))[:, WIDTHS.index(0.3), 0]
+    d = pd.DataFrame(dict(target=d.target, z=d.z, universe_gyr=universe(d.z), age_gyr=age, kept=d.new_in_young_cut.astype(bool)))
     d.round(4).to_csv(OUT / "legac.csv", index=False)
     k = d[d.kept].copy()
     print("LEGA-C", len(k), "slope, intercept, error", slope(k.universe_gyr.to_numpy(), k.age_gyr.to_numpy()))
@@ -137,15 +148,13 @@ def images(half=67, size=804):
 def prior_change():
     """Change of the slope from 0.2 to 0.5 dex, error from resampling the same galaxies at both widths. About 2 min."""
     keep = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv").query("new_in_young_cut")
-    legac = {}
-    for run in ("legac-dr3-cn-free-age15-2026-11-29", "legac-199-2026-12-21", "legac-bad-data-prep-2026-12-22"):
-        legac |= {k.split("-", 1)[1]: p for k, p in fits(f"{run}/**").items()}
+    paths_legac = legac_paths()
     d = pd.read_csv(R / "desi-30-prep-2026-12-22/parameters.csv", dtype={"targetid": str})
     s = pd.read_csv(R / "sdss-500-2026-11-26/validation.csv")
     desi, sdss = fits("desi-30-prep-2026-12-22/run-*/fits/*/*"), fits("sdss-500-2026-11-26/**/fits/age15*/*")
     rows = []
     for name, z, paths in (("DESI", d.z, [next(p for p in desi.values() if t in p) for t in d.targetid]),
-                           ("LEGA-C", keep.z, [legac[t] for t in keep.target]),
+                           ("LEGA-C", keep.z, [paths_legac[t] for t in keep.target]),
                            ("SDSS", s.z, [next(p for k, p in sdss.items() if k == t or k.endswith(f"-{t}")) for t in s.target.astype(str)])):
         with Pool(8) as pool:
             age = np.array(pool.map(ages, paths))[:, :, 0][:, [WIDTHS.index(0.2), WIDTHS.index(0.5)]]
@@ -153,6 +162,62 @@ def prior_change():
     pd.DataFrame(rows, columns=["survey", "n", "change", "error"]).round(3).to_csv(OUT / "prior_change.csv", index=False)
 
 
+CELLS = np.arange(3400, 7300, 4.)  # rest Angstrom
+
+
+def fitted(path):
+    """Redshift, weighted median age and the rest wavelengths kept by the spectrum mask of one stored fit."""
+    with h5py.File(path) as h:
+        w, r = h["samples/log_weights"][:], h["samples/logsfr_ratios"][:]
+        free = {n.decode() for n in h["model/param_names"][()]}
+    with h5py.File(path.replace("ceridwen_result", "ceridwen_derived_outputs")) as h:
+        z, edges = float(h.attrs["redshift"]), h["sfh/lookback_time_gyr"][:]
+        rest, keep = h["spectrum/wavelength"][:] / (1 + z), h["spectrum/mask"][:].astype(bool)
+    assert {"cfe", "nfe"} <= free, path
+    mass = 10 ** -np.concatenate([np.zeros((len(r), 1)), np.cumsum(r, 1)], 1) * np.diff(edges)
+    used, seen = (np.histogram(x, CELLS)[0] for x in (rest[keep], rest))
+    return dict(target=path.split("/")[-2], z=z, age=weighted_median(mass @ ((edges[1:] + edges[:-1]) / 2) / mass.sum(1), np.exp(w - w.max())),
+                oldest=round(edges[-1], 1), first=rest[keep].min(), last=rest[keep].max(), used=used > seen / 2)
+
+
+def surveys():
+    """Slope, redshifts and fitted rest wavelengths of each survey, and the slope before and after one choice changes. About 1 min."""
+    key = lambda t: t.split("-hunt-")[-1].split("-", 1)[-1]  # noqa: E731  the target without the run's own prefix
+    paths_legac = legac_paths()
+    keep = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv").query("new_in_young_cut").target
+    paths = {"GAMA": [p for r in ("pilot", "part*") for p in fits(f"gama-hunt-clock/{r}/run/fits/hunt15/*").values()],
+             "SDSS": fits("sdss-500-2026-11-26/*/fits/age15_nad/*").values(), "DESI": fits("desi-30-prep-2026-12-22/run-*/fits/*/*").values(),
+             "LEGA-C": [paths_legac[t] for t in keep], "JWST": [p for r in ("pilot", "part?") for p in fits(f"jwst-fixed-clock/{r}/run/fits/fixed5/*").values()],
+             "LEGA-C 347": fits("legac-dr3-cn-free-age15-2026-11-29/**").values(),
+             "LEGA-C wide": [p for r in ("pilot", "part*") for p in fits(f"legac-wide-clock/{r}/run/fits/wide15/*").values()],
+             "GAMA swap": fits("gama-hunt-clock/swap*/run/fits/sdssphot/*").values()}
+    with Pool(8) as pool:
+        d = {k: pd.DataFrame(pool.map(fitted, sorted(p), chunksize=8)).sort_values("z") for k, p in paths.items()}
+    rows, bands = [], []
+    for name in ("GAMA", "SDSS", "DESI", "LEGA-C", "JWST"):
+        g = d[name]
+        value, _, error = slope(universe(g.z), g.age.to_numpy())
+        used = np.stack(g.used).mean(0) > .5  # by more than half of the galaxies
+        turn = np.flatnonzero(np.diff(np.r_[0, used, 0]))
+        parts = [(CELLS[a], CELLS[b]) for a, b in zip(turn[::2], turn[1::2])]
+        bands += [(name, *part) for part in parts]
+        rows.append((name, len(g), g.z.min(), g.z.max(), value, error, g.oldest.unique().item(), g["first"].median(), g["last"].median()))
+    pd.DataFrame(rows, columns=["survey", "n", "z_min", "z_max", "slope", "error", "oldest_gyr", "rest_first", "rest_last"]).round(3).to_csv(OUT / "surveys.csv", index=False)
+    pd.DataFrame(bands, columns=["survey", "rest_first", "rest_last"]).to_csv(OUT / "survey_bands.csv", index=False)
+    rows = []
+    for choice, survey, before, after in (("wavelength range", "LEGA-C", "LEGA-C 347", "LEGA-C wide"), ("photometry", "GAMA", "GAMA", "GAMA swap")):
+        m = d[before].assign(k=d[before].target.map(key)).merge(d[after].assign(k=d[after].target.map(key)), on="k", suffixes=("", "_new"), validate="one_to_one")
+        t = universe(m.z)
+        rows.append((choice, survey, len(m), *(x for y in (m.age, m.age_new, m.age_new - m.age) for x in slope(t, y.to_numpy())[::2])))
+        print(choice, len(m), "after: first", m.first_new.min(), "last", m.last_new.max(), m.groupby(pd.cut(m.z, [.6, .7, .8, .9, 1.]), observed=True).last_new.median().to_dict())
+    prior, change = pd.read_csv(R / "sandro-deck-2026-12-23/prior_width.csv"), pd.read_csv(OUT / "prior_change.csv").set_index("survey")
+    for name, sample in (("LEGA-C", "515"), ("SDSS", "all"), ("DESI", "all")):
+        a, b = (prior[(prior.survey == name) & (prior["sample"] == sample) & (prior.width == w)].iloc[0] for w in (.2, .5))
+        rows.append(("SFH prior", name, a.n, a.clock, a.error, b.clock, b.error, *change.loc[name, ["change", "error"]]))
+    pd.DataFrame(rows, columns=["choice", "survey", "n", "before", "before_error", "after", "after_error", "change", "change_error"]).round(3).to_csv(OUT / "choices.csv", index=False)
+    print((OUT / "surveys.csv").read_text(), (OUT / "survey_bands.csv").read_text(), (OUT / "choices.csv").read_text())
+
+
 OUT.mkdir(exist_ok=True)
 if __name__ == "__main__":
-    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change()
+    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change(), surveys()
