@@ -3,11 +3,10 @@
 Ages are mass weighted posterior medians, cosmology independent bins, C and N free. Universe age: astropy Planck18.
   legac_clock  results/legac-bad-data-prep-2026-12-22/ages_546.csv and clock.csv (546 galaxies, 74 refitted without bad data, rest 4075-4666 A)
   desi_ages    results/desi-30-prep-2026-12-22/parameters.csv and results/sdss-500-2026-11-26/validation.csv (rest 3604-7079 A)
-  sfh_prior    paper/record/sections/tests.tex, rows "SDSS, 15 Gyr" and "LEGA-C, 15 Gyr" (prior width 0.2, 0.3, 0.5 dex)
+  sfh_prior    prior_width.csv from prior_width.py (stored fits reweighted to other prior widths, no refit)
 
 Usage: MPLBACKEND=Agg ceridwen/.venv/bin/python results/sandro-deck-2026-12-23/plot_deck4.py < /dev/null
 """
-import re
 import sys
 from pathlib import Path
 
@@ -26,7 +25,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(R / "sandro-deck-2026-11-26")]
 from plot_deck2 import save  # noqa: E402
 from spectral_figures import FIT_FIGURE_RCPARAMS  # noqa: E402
 
-INK, GOLD, BLUE, TINT, UNIVERSE = "#262626", "#A66F00", "#1F5F9E", "#9AB7D3", "#7A7A7A"
+INK, GOLD, BLUE, TINT, UNIVERSE, DESI = "#262626", "#A66F00", "#1F5F9E", "#9AB7D3", "#7A7A7A", "#2E7D5B"
 STYLE = {**FIT_FIGURE_RCPARAMS, "text.color": INK, "axes.edgecolor": INK, "axes.labelcolor": INK,
          "xtick.color": INK, "ytick.color": INK, "legend.fontsize": 8}
 AGE = "Age, mass weighted [Gyr]"
@@ -81,21 +80,22 @@ def desi_ages():
 
 
 def sfh_prior():
-    text = (ROOT / "paper/record/sections/tests.tex").read_text()
-    width = [0.2, 0.3, 0.5]
+    d = pd.read_csv(HERE / "prior_width.csv")
+    d = d[d.width.between(0.19, 0.51)]
     fig, ax = plt.subplots(figsize=(7.6, 3.15), layout="constrained")
     ax.axhline(1, ls="--", color=UNIVERSE, lw=1)
-    ax.text(0.594, 1.012, "same as Planck 2018", color=UNIVERSE, va="bottom", ha="right", fontsize=8)
-    for name, n, color, up in (("SDSS", 501, GOLD, 6), ("LEGA-C", 347, BLUE, -14)):
-        row = re.search(rf"^{name}, 15 Gyr & ([\d.]+) & ([\d.]+) & ([\d.]+)", text, re.M)
-        value = [float(v) for v in row.groups()]
-        ax.plot(width, value, "o-", ms=5, color=color, lw=1.6, mew=0)
-        for x, v in zip(width, value):
-            ax.annotate(f"{v:.2f}", (x, v), xytext=(0, up), textcoords="offset points", ha="center", color=color, fontsize=8.5)
-        ax.text(0.515, value[-1], f"{name}, {n} galaxies", color=color, va="center", fontsize=9)
-        print(name, value)
+    ax.text(0.634, 1.012, "same as Planck 2018", color=UNIVERSE, va="bottom", ha="right", fontsize=8)
+    for name, sample, color, up in (("SDSS", "all", GOLD, 7), ("LEGA-C", "515", BLUE, 7), ("DESI", "all", DESI, 7)):
+        g = d[(d.survey == name) & (d["sample"] == sample)].sort_values("width")
+        ax.plot(g.width, g.clock, "o-", ms=5, color=color, lw=1.6, mew=0)
+        for w in (0.2, 0.3, 0.4, 0.5):
+            v = g.clock[np.isclose(g.width, w)].item()
+            ax.annotate(f"{v:.2f}", (w, v), xytext=(0, up), textcoords="offset points", ha="center", color=color, fontsize=8.5)
+        error = g.error[np.isclose(g.width, 0.3)].item()
+        ax.text(0.515, g.clock.iloc[-1], f"{name}, {g.n.iloc[0]} galaxies (±{error:.2f})", color=color, va="center", fontsize=9)
+        print(name, g.n.iloc[0], g.clock.tolist(), error, "fewest effective samples", g.ess_min.min())
     ax.set(xlabel="How much the star formation rate may change between age bins (prior width) [dex]", ylabel="Clock value",
-           xlim=(0.18, 0.6), ylim=(0.7, 1.6), xticks=width)
+           xlim=(0.18, 0.64), ylim=(0.3, 1.65), xticks=[0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5])
     save(fig, "sfh_prior", HERE, 400)
 
 
