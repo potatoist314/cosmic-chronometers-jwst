@@ -180,14 +180,19 @@ def fitted(path):
                 oldest=round(edges[-1], 1), first=rest[keep].min(), last=rest[keep].max(), used=used > seen / 2)
 
 
+def survey_paths():
+    """The stored main fits of each survey."""
+    legac = legac_paths()
+    keep = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv").query("new_in_young_cut").target
+    return {"GAMA": [p for r in ("pilot", "part*") for p in fits(f"gama-hunt-clock/{r}/run/fits/hunt15/*").values()],
+            "SDSS": fits("sdss-500-2026-11-26/*/fits/age15_nad/*").values(), "DESI": fits("desi-30-prep-2026-12-22/run-*/fits/*/*").values(),
+            "LEGA-C": [legac[t] for t in keep], "JWST": [p for r in ("pilot", "part?") for p in fits(f"jwst-fixed-clock/{r}/run/fits/fixed5/*").values()]}
+
+
 def surveys():
     """Slope, redshifts and fitted rest wavelengths of each survey, and the slope before and after one choice changes. About 1 min."""
     key = lambda t: t.split("-hunt-")[-1].split("-", 1)[-1]  # noqa: E731  the target without the run's own prefix
-    paths_legac = legac_paths()
-    keep = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv").query("new_in_young_cut").target
-    paths = {"GAMA": [p for r in ("pilot", "part*") for p in fits(f"gama-hunt-clock/{r}/run/fits/hunt15/*").values()],
-             "SDSS": fits("sdss-500-2026-11-26/*/fits/age15_nad/*").values(), "DESI": fits("desi-30-prep-2026-12-22/run-*/fits/*/*").values(),
-             "LEGA-C": [paths_legac[t] for t in keep], "JWST": [p for r in ("pilot", "part?") for p in fits(f"jwst-fixed-clock/{r}/run/fits/fixed5/*").values()],
+    paths = survey_paths() | {
              "LEGA-C 347": fits("legac-dr3-cn-free-age15-2026-11-29/**").values(),
              "LEGA-C wide": [p for r in ("pilot", "part*") for p in fits(f"legac-wide-clock/{r}/run/fits/wide15/*").values()],
              "GAMA swap": fits("gama-hunt-clock/swap*/run/fits/sdssphot/*").values()}
@@ -218,6 +223,54 @@ def surveys():
     print((OUT / "surveys.csv").read_text(), (OUT / "survey_bands.csv").read_text(), (OUT / "choices.csv").read_text())
 
 
+def composition(path):
+    """Weighted medians of [Fe/H], [alpha/Fe], [Z/H] and the mass shares formed in the last 1 Gyr and 100 Myr of one stored fit."""
+    with h5py.File(path) as h:
+        w, r, feh, afe = (h["samples/" + k][:] for k in ("log_weights", "logsfr_ratios", "logzsol", "afe"))
+        edges = h["model/sfh_times_yr"][:] / 1e9
+    with h5py.File(path.replace("ceridwen_result", "ceridwen_derived_outputs")) as h:
+        z = float(h.attrs["redshift"])
+    sfr = 10 ** -np.concatenate([np.zeros((len(r), 1)), np.cumsum(r, 1)], 1)
+    share = lambda t: sfr @ np.diff(np.minimum(edges, t)) / (sfr @ np.diff(edges))  # noqa: E731  mass formed in the last t Gyr
+    middle = lambda x: weighted_median(x, np.exp(w - w.max()))  # noqa: E731
+    return dict(target=path.split("/")[-2], z=z, feh=middle(feh), afe=middle(afe), zh=middle(feh + 0.94 * afe),  # Thomas et al. 2003, eq. 4
+                last_1gyr=middle(share(1)), last_100myr=middle(share(0.1)))
+
+
+def metals():
+    """Metallicity, [alpha/Fe] and recent star formation of each galaxy and each survey. About 1 min."""
+    with Pool(8) as pool:
+        d = pd.concat(pd.DataFrame(pool.map(composition, sorted(p), chunksize=8)).assign(survey=k) for k, p in survey_paths().items())
+    d.round(4).to_csv(OUT / "metals_galaxies.csv", index=False)
+    rows = []
+    for name, g in d.groupby("survey", sort=False):
+        g, t = g.sort_values("z"), universe(g.z.sort_values())
+        change, _, error = slope(t, g.zh.to_numpy())
+        thirds = [np.median(x) for x in np.array_split(g.zh.to_numpy(), 3)]
+        rows.append(dict(survey=name, n=len(g), **{f"{k}_{q}": np.percentile(g[k], q) for k in ("zh", "afe", "feh") for q in (16, 50, 84)},
+                         below_solar=(g.zh < 0).sum(), young=(g.last_1gyr >= 0.1).sum(), now=(g.last_100myr >= 0.005).sum(), median_last_1gyr=g.last_1gyr.median(),
+                         zh_per_gyr=change, zh_per_gyr_error=error, zh_near=thirds[0], zh_far=thirds[2], universe_min=t.min(), universe_max=t.max()))
+    pd.DataFrame(rows).round(3).to_csv(OUT / "metals.csv", index=False)
+    print((OUT / "metals.csv").read_text())
+
+
+def gama_bands():
+    """Slope of the same 79 GAMA galaxies as bands are removed, spectra unchanged. About 30 s."""
+    key = lambda t: t.split("-hunt-")[-1].split("-", 1)[-1]  # noqa: E731
+    arms = {"12 bands": ("pilot", "part*", "hunt15"), "without NUV": ("nouv[0-9]*", "nouv"), "without NUV and YJHKs": ("common7*", "common7"),
+            "SDSS + WISE": ("swap*", "sdssphot"), "12 bands, other NUV": ("galex", "galex")}
+    with Pool(8) as pool:
+        d = {k: pd.DataFrame(pool.map(fitted, [p for r in runs for p in fits(f"gama-hunt-clock/{r}/run/fits/{arm}/*").values()], chunksize=8))
+             for k, (*runs, arm) in arms.items()}
+    d = {k: g.set_index(g.target.map(key)) for k, g in d.items()}
+    same = sorted(set.intersection(*(set(g.index) for g in d.values())))
+    t, first, rows = universe(d["12 bands"].z[same]), d["12 bands"].age[same], []
+    for name, g in d.items():
+        rows.append((name, len(same), *slope(t, g.age[same].to_numpy())[::2], *slope(t, (g.age[same] - first).to_numpy())[::2]))
+    pd.DataFrame(rows, columns=["photometry", "n", "slope", "error", "change", "change_error"]).round(3).to_csv(OUT / "gama_bands.csv", index=False)
+    print((OUT / "gama_bands.csv").read_text())
+
+
 OUT.mkdir(exist_ok=True)
 if __name__ == "__main__":
-    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change(), surveys()
+    legac(), desi(), snr(), desi_noise(), spectrum(), images(), prior_change(), surveys(), metals(), gama_bands()

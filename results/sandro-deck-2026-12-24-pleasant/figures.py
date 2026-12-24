@@ -367,5 +367,114 @@ def choices():
     save(fig, "choices")
 
 
+def beside(ax, before, text, dx, dy=0, **k):
+    """Text that starts dx slide pixels right of an earlier text, on the same line."""
+    return ax.annotate(text, (1, 0.5), (dx * PX, dy * PX), xycoords=before, textcoords="offset points", **{"va": "center", "annotation_clip": False, **k})
+
+
+def metals():
+    d = pd.read_csv(DATA / "metals.csv").set_index("survey")
+    borghi = dict(zh=0.08, error=0.18)  # Borghi et al. 2022, ApJ 927, 164: median of 140 LEGA-C galaxies
+    removed = 31  # LEGA-C galaxies cut for 10 % or more of their stars formed in the last 1 Gyr
+    w, h, top, bottom, low, dex = 1664, 706, 64, 52, 26 * PX, 500  # dex: slide pixels per dex, the same in both plots
+    flat = lambda r, k: (r[f"{k}_50"], [[r[f"{k}_50"] - r[f"{k}_16"]], [r[f"{k}_84"] - r[f"{k}_50"]]])  # noqa: E731
+    sign = lambda x: f"{x:+.2f}".replace("-", "−")  # noqa: E731
+    fig, axes = plt.figure(figsize=(w / 100, h / 100)), {}
+    for k, x0, (a, b), ticks, title in (("zh", 170, (-0.55, 0.35), (-0.4, -0.2, 0, 0.2), "Total metallicity [Z/H], dex"),
+                                        ("afe", 891, (-0.03, 0.43), (0, 0.2, 0.4), "[α/Fe], dex")):
+        ax = axes[k] = fig.add_axes([x0 / w, bottom / h, (b - a) * dex / w, (h - top - bottom) / h])
+        ax.set(xlim=(a, b), ylim=(h - top - bottom, 0), yticks=())
+        ax.set_xticks(ticks, [f"{x:+g}".replace("-", "−") if x else "0" for x in ticks])
+        ax.spines["left"].set_visible(False)
+        ax.plot([0, 0], [0, h - top - bottom], color=SLATE, lw=3 * PX, zorder=1)
+        note(ax, 0, 0, "solar", -10, -6, ha="right", color=SLATE, fontsize=low)
+        note(ax, a, 0, title, 0, 40)
+    zh, afe = axes.values()
+    put = lambda x, y, t, **k: note(zh, -0.55, y, t, x - 170, **k)  # noqa: E731  x in slide pixels
+    x0, wide = 1261, 230
+    put(x0, 0, "Galaxies with young stars", dy=40)
+    put(x0, 0, "10 % or more formed in last 1 Gyr", dy=7, color=SLATE, fontsize=low)
+    track = fig.add_axes([x0 / w, bottom / h, wide / w, (h - top - bottom) / h], sharey=zh)
+    track.set_xlim(0, 1)
+    track.axis("off")
+    colors = {"GAMA": INK, "SDSS": GREY, "DESI": DESI, "LEGA-C": OLD, "VANDELS": SLATE, "JWST": INK}
+    for y, (name, color) in zip((46, 140, 234, 336, 438, 532), colors.items()):
+        main, dark = name == "LEGA-C", SLATE if name == "SDSS" else color
+        strong = dict(color=dark, dy=17, fontsize=(38 if main else 30) * PX, **MEDIUM)
+        flagged, quiet = dict(dy=-21, color=dark, fontsize=low, **MEDIUM), dict(dy=-21, color=SLATE, fontsize=low)
+        put(0, y, name, **strong)
+        if name == "VANDELS":
+            put(170, y, "no usable fits yet", dy=17, color=SLATE)
+            continue
+        r, size, line = d.loc[name], *((32, 5) if main else (20, 3))
+        for k, ax, x in (("zh", zh, 636), ("afe", afe, 1132)):
+            value, bar = flat(r, k)
+            ax.errorbar(value, y - 17, xerr=bar, fmt="none", ecolor=color, elinewidth=line * PX, capsize=(6 + line) * PX, capthick=line * PX, zorder=4)
+            ax.plot(value, y - 17, "o", ms=size * PX, mfc=PLATE if name == "DESI" else color, mec=color, mew=(4 if name == "DESI" else 0) * PX, zorder=5)
+            put(x, y, sign(value), **strong)
+        track.barh(y - 17, 1, 14, color=PALE, alpha=0.45, lw=0)
+        track.barh(y - 17, r.young / r.n, 14, color=color, lw=0)
+        put(x0 + wide + 16, y, f"{r.young:.0f} of {r.n:.0f}", **{**strong, "fontsize": TEXT})
+        if name == "JWST":
+            put(x0, y, "stopped recently", **flagged)
+            put(x0, y, f"Universe {r.universe_min:.1f} to {r.universe_max:.1f} Gyr old", **{**quiet, "dy": -53})
+        else:
+            state = put(x0, y, "mostly passive" if r.young else "passive", **quiet)
+        if name == "DESI":
+            put(170, y, "falls with redshift", **flagged)
+            zh.annotate("", (r.zh_far, y + 21), (r.zh_near, y + 21), arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.4", color=color, lw=3 * PX, shrinkA=0, shrinkB=0))
+            note(zh, r.zh_near, y, f"{sign(r.zh_near)} near, {sign(r.zh_far)} far", 14, **quiet)
+        if main:
+            beside(zh, state, f"{removed} younger ones removed", 14, **{**flagged, "dy": 0})
+            put(170, y, "too metal-poor?", **flagged)
+            zh.errorbar(borghi["zh"], y + 21, xerr=borghi["error"], fmt="o", ms=16 * PX, color=SLATE, mfc=PLATE, mec=SLATE, mew=3 * PX, elinewidth=2.5 * PX, capsize=7 * PX, capthick=2.5 * PX, zorder=4)
+            note(zh, borghi["zh"] + borghi["error"], y, f"Borghi et al. 2022: {sign(borghi['zh'])}", 14, **quiet)
+    save(fig, "metals")
+
+
+def gama_bands():
+    young = dict(mass=0.13, light=75, catalogues=2.2)  # stars 30 to 100 Myr old: % of the mass and of the NUV light, median of the 12-band fits; NUV flux ratio
+    d = pd.read_csv(DATA / "gama_bands.csv").set_index("photometry")
+    w, h, left, top, bottom, low = 1664, 706, 380, 64, 52, 26 * PX
+    fig, ax = canvas(w, h, left, top, w - left - 600, bottom)
+    ax.set(xlim=(0.35, 1.55), ylim=(h - top - bottom, 0), yticks=())
+    ax.set_xticks((0.5, 1, 1.5), ("0.5", "1", "1.5"))
+    ax.spines["left"].set_visible(False)
+    ax.plot([1, 1], [0, h - top - bottom], color=SLATE, **PLANCK)
+    note(ax, 1, 0, "Planck", 10, -6, color=SLATE, fontsize=low)
+    put = lambda x, y, t, **k: note(ax, 0.35, y, t, x - left, **k)  # noqa: E731  x in slide pixels
+    put(0, 0, f"Same {d.n.iloc[0]} GAMA galaxies", dy=40)
+    put(left, 0, "Slope: Gyr of galaxy age per Gyr of time", dy=40)
+    whisker = dict(fmt="o", elinewidth=3 * PX, capsize=9 * PX, capthick=3 * PX, zorder=5)
+    *path, other = d.itertuples()
+    ys = 40, 238, 378, 510
+    for y, r in zip(ys, path):
+        ax.errorbar(r.slope, y, xerr=r.error, ms=22 * PX, color=INK, **whisker)
+        put(0, y, r.Index, **MEDIUM)
+        put(1002, y, pm(r.slope, r.error), **MEDIUM)
+    ax.errorbar(other.slope, 92, xerr=other.error, ms=18 * PX, color=SLATE, mfc=PLATE, mec=SLATE, mew=4 * PX, **whisker)
+    put(0, 92, "NUV flux from the other GAMA catalogue", color=SLATE, fontsize=low)
+    put(1002, 92, pm(other.slope, other.error), color=SLATE)
+    for i, (a, b) in enumerate(zip(path, path[1:])):
+        y = ys[i + 1] - 68
+        ax.plot([a.slope, a.slope, b.slope, b.slope], [ys[i], y, y, ys[i + 1]], color=PALE, lw=3 * PX, zorder=2)
+        ax.plot([a.slope, b.slope], [y, y], color=PALE if i else INK, lw=14 * PX, solid_capstyle="butt", zorder=4)
+    note(ax, path[0].slope, ys[1] - 68, f"{path[1].change:+.2f}", -18, 3, ha="right", fontsize=44 * PX, **MEDIUM)
+    x0, wide = 1200, 464
+    put(x0, 0, "Stars 30 to 100 Myr old", dy=40)
+    put(x0, 0, "median of the 12-band fits", dy=4, color=SLATE, fontsize=low)
+    track = fig.add_axes([x0 / w, bottom / h, wide / w, (h - top - bottom) / h], sharey=ax)
+    track.set_xlim(0, 100)
+    track.axis("off")
+    for y, value, words in ((92, f"{young['mass']:.1f} %", "of the mass"), (192, f"{young['light']} %", "of the NUV light")):
+        beside(ax, put(x0, y, value, fontsize=44 * PX, **MEDIUM), words, 12, -5)
+        track.barh(y + 38, 100, 14, color=PALE, alpha=0.45, lw=0)
+        track.barh(y + 38, young["mass" if "mass" in words else "light"], 14, color=INK, lw=0)
+    put(x0, 330, "The two GAMA catalogues differ", fontsize=low)
+    put(x0, 364, f"by a factor {young['catalogues']} in NUV flux.", fontsize=low)
+    put(x0, 440, "We do not know which slope is right.", fontsize=low, **MEDIUM)
+    save(fig, "gama_bands")
+
+
 if __name__ == "__main__":
-    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior(), surveys(), choices()
+    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior(), surveys(), metals(), choices(), gama_bands()

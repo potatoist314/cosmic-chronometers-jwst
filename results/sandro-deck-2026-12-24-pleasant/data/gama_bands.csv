@@ -1,0 +1,6 @@
+photometry,n,slope,error,change,change_error
+12 bands,79,0.609,0.189,-0.0,0.0
+without NUV,79,1.079,0.214,0.47,0.137
+without NUV and YJHKs,79,1.197,0.207,0.588,0.125
+SDSS + WISE,79,1.312,0.187,0.703,0.124
+"12 bands, other NUV",79,0.831,0.175,0.222,0.1
