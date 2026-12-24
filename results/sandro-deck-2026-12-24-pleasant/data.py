@@ -8,18 +8,21 @@ import sys
 from multiprocessing import Pool
 from pathlib import Path
 
+import astropy.units as u
 import h5py
 import numpy as np
 import pandas as pd
 from astropy.cosmology import Planck18
 from astropy.io import fits as pyfits
+from astropy.table import Table
 from PIL import Image
+from specutils.utils.wcs_utils import air_to_vac
 
 HERE = Path(__file__).resolve().parent
 R = HERE.parent
 OUT = HERE / "data"
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(R / "sandro-deck-2026-12-23"))
+sys.path[:0] = [str(R / "sandro-deck-2026-12-23"), str(R.parent / "scripts")]
 from prior_width import WIDTHS, ages, fits  # noqa: E402
 
 universe = lambda z: Planck18.age(np.asarray(z, float)).value  # noqa: E731
@@ -64,13 +67,25 @@ def desi():
     pd.DataFrame(dict(z=s.z, universe_gyr=universe(s.z), age_gyr=s[column])).round(4).to_csv(OUT / "sdss.csv", index=False)
 
 
+def legac_snr(galaxy):
+    """S/N per rest Angstrom, 4074.5 to 4666.1 A, from the DR3 spectrum."""
+    import desi_noise_check as dnc
+    target, z = galaxy
+    t = Table.read(R.parent / f"data/raw/legac_dr3/sp/legac_{target}_v3.0.fits")[0]
+    flux, error = np.ma.filled(t["FLUX"], np.nan), np.asarray(t["ERR"], float)
+    good = (np.asarray(t["QUAL"]) != 1) & (error > 0) & np.isfinite(flux)
+    return dnc.rest_snr(air_to_vac(np.asarray(t["WAVE"], float) * u.AA).value, flux, error, good, z)["snr_fit"]
+
+
 def snr():
     noise = R / "desi-noise-check-2026-12-21"
     old = R / "snr-redshift-2026-12-22"
-    frames = []
-    for name, path in dict(LEGA_C=noise / "legac-snr.csv", SDSS=noise / "sdss-snr.csv", GAMA=old / "gama-snr.csv", JWST=old / "jwst-snr.csv").items():
+    keep = pd.read_csv(R / "legac-bad-data-prep-2026-12-22/ages_546.csv").query("new_in_young_cut")  # the galaxies of the clock
+    with Pool(4) as pool:
+        frames = [pd.DataFrame(dict(survey="LEGA-C", z=keep.z, snr=pool.map(legac_snr, list(zip(keep.target, keep.z))), window="fit"))]
+    for name, path in dict(SDSS=noise / "sdss-snr.csv", GAMA=old / "gama-snr.csv", JWST=old / "jwst-snr.csv").items():
         d = pd.read_csv(path)
-        frames.append(pd.DataFrame(dict(survey=name.replace("_", "-"), z=d.z, snr=d.snr_fit, window="fit")))
+        frames.append(pd.DataFrame(dict(survey=name, z=d.z, snr=d.snr_fit, window="fit")))
     v = pd.read_csv(old / "vandels-snr.csv")
     far = v.z > 1.10  # VANDELS errors rescaled by the scatter of the whole spectrum, as in scripts/snr_redshift.py
     frames.append(pd.DataFrame(dict(survey="VANDELS", z=v.z, snr=np.where(far, v.snr_blue, v.snr_fit) / v.scatter_all, window=np.where(far, "blue", "fit"))))
@@ -80,7 +95,6 @@ def snr():
 
 
 def desi_noise():
-    sys.path.insert(0, str(R.parent / "scripts"))
     import desi_noise_check as dnc
     spectra = pd.read_csv(dnc.OUT / "desi-snr.csv")
     _, rows = dnc.desi_catalogue()

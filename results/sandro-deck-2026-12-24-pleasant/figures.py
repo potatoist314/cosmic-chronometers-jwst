@@ -88,18 +88,21 @@ def clock():
             ax.plot([r.universe_gyr] * 2, y, color=AMBER, lw=4 * PX, zorder=5, path_effects=edge, solid_capstyle="butt")
             ax.plot(r.universe_gyr + np.array([-9, 9]) / sx, [y[1]] * 2, color=AMBER, lw=4 * PX, zorder=5, path_effects=edge)
     first = s.iloc[0]
-    for x, dx, top, lines in ((first.universe_gyr, 112, 18, (("Picture: one galaxy of the group", STAR), ("Position and bar: median age", AMBER), ("of the group, and its error", AMBER))),
+    for x, dx, top, lines in ((first.universe_gyr, 112, 18, (("Picture: one galaxy of the group", STAR), ("Its centre: median age of the group", AMBER), ("Bar: error of that median", AMBER))),
                          (7, 0, 58, (("These ages are too high:", HAZE), ("above the age of the Universe.", HAZE),
                                      ("The slope is safe only if the excess is the same", HAZE), ("at every redshift. We have not shown that.", HAZE)))):
         for row, (text, color) in enumerate(lines):
             note(ax, x, first.age_gyr, text, dx, top - 40 * row, color=color)
-    base = 6.35
-    ax.plot([x0 + 128 / sx, x0 + 1792 / sx], [base] * 2, color=HAZE, lw=1.5 * PX)
-    for t, text in ((6, "Universe 6 Gyr old"), (6.5, "6.5"), (7, "7"), (7.5, "7.5")):
+    base, left, right = 6.35, x0 + 200 / sx, x0 + 1792 / sx
+    ax.plot([left, left, right], [9.1, base, base], color=HAZE, lw=1.5 * PX)
+    for t in (6, 6.5, 7, 7.5):
         ax.plot([t] * 2, [base, base - 10 / sy], color=HAZE, lw=1.5 * PX)
-        note(ax, t, base, text, 0, -34, color=STAR, ha="left" if t == 6 else "center")
-    for a, text in ((9, "Galaxies 9 Gyr old"), (8, "8"), (7, "7")):
-        note(ax, x0 + 128 / sx, a, text, 0, 0, color=STAR)
+        note(ax, t, base, f"{t:g}", 0, -34, color=STAR, ha="center")
+    for a in (7, 8, 9):
+        ax.plot([left, left - 10 / sx], [a] * 2, color=HAZE, lw=1.5 * PX)
+        note(ax, left, a, f"{a}", -18, 0, color=STAR, ha="right")
+    note(ax, (left + right) / 2, base, "Age of the Universe [Gyr]", 0, -79, color=STAR, ha="center")
+    note(ax, left, 8, "Median stellar age [Gyr]", -61, 0, color=STAR, ha="center", rotation=90)
     fig.savefig(HERE / "clock.png", dpi=200, transparent=True)
     plt.close(fig)
 
@@ -147,7 +150,9 @@ def snr():
     ax.plot(g.z, g.snr, "x", ms=10 * PX, color=INK, mew=2.2 * PX, zorder=3)
     v = d[d.survey == "VANDELS"]
     ax.plot(v.z[v.window == "fit"], v.snr[v.window == "fit"], "o", ms=9 * PX, color=SLATE, alpha=0.85, zorder=2)
-    ax.plot(v.z[v.window == "blue"], v.snr[v.window == "blue"], "o", ms=8 * PX, mfc="none", mec=SLATE, mew=1.8 * PX, zorder=2)
+    key = 1.78, 3.05  # the open circle in front of its label
+    for x, y in ((v.z[v.window == "blue"], v.snr[v.window == "blue"]), key):
+        ax.plot(x, y, "o", ms=8 * PX, mfc="none", mec=SLATE, mew=1.8 * PX, zorder=2)
     median = d.groupby("survey").snr.median()
     m = lambda n: f"{median[n]:.0f}"  # noqa: E731
     fit = v.snr[v.window == "fit"].median()
@@ -157,7 +162,8 @@ def snr():
     note(ax, 0.111, 12.3, f"GAMA {m('GAMA')}, crosses", ha="right", path_effects=clear)
     note(ax, 0.1, bins["median"].iloc[0], "DESI 3 to 6, median", -20, 0, color=SLATE, ha="right", path_effects=clear)
     note(ax, 0.1, bins["median"].iloc[0], "per redshift step", -20, -38, color=SLATE, ha="right", path_effects=clear)
-    note(ax, 1.55, 3.05, "open: bluer window", color=SLATE)
+    for dy, text in ((0, "VANDELS above z 1.1,"), (-38, "rest 3375 to 3967 Å")):
+        note(ax, *key, text, 18, dy, color=SLATE)
     ax.text(1.03, 28, f"VANDELS {fit:.0f}", color=SLATE)
     ax.text(2.3, 21, f"JWST NIRSpec {m('JWST')}")
     ax.set_xticks([0.05, 0.1, 0.2, 0.5, 1, 2, 5], ["0.05", "0.1", "0.2", "0.5", "1", "2", "5"])
@@ -205,7 +211,8 @@ def desi_ages():
     near, far = d[d.nearest_five], d[~d.nearest_five]
     ax.plot(far.universe_gyr, far.age_gyr, "o", ms=14 * PX, color=DESI, zorder=5)
     ax.plot(near.universe_gyr, near.age_gyr, "D", ms=15 * PX, color=DESI, zorder=5)
-    for g, style in ((d, dict(lw=6 * PX)), (far, dict(lw=4 * PX, ls=(0, (0.1, 2)), dash_capstyle="round"))):
+    dots = dict(lw=4 * PX, ls=(0, (0.1, 2)), dash_capstyle="round")
+    for g, style in ((d, dict(lw=6 * PX)), (far, dots)):
         slope, zero = np.polyfit(g.universe_gyr, g.age_gyr, 1)
         t = np.array([g.universe_gyr.min(), g.universe_gyr.max()])
         ax.plot(t, zero + slope * t, color=DESI, zorder=6, **style)
@@ -216,8 +223,8 @@ def desi_ages():
     note(ax, d.universe_gyr.max(), 6.32, "DESI", 14, 0, color=DESI, family="Commissioner 500")
     note(ax, near.universe_gyr.min(), near.age_gyr.min(), "five nearest,", 18, 0, color=DESI)
     note(ax, near.universe_gyr.min(), near.age_gyr.min(), "z 0.05 to 0.10", 18, -38, color=DESI)
-    for dy, text in ((-2, "without"), (-30, "them")):  # beside the end of the dotted line
-        note(ax, t[1], zero + slope * t[1], text, 16, dy, color=DESI, fontsize=SMALL)
+    ax.plot([9.1, 9.5], [1.35] * 2, color=DESI, **dots)
+    note(ax, 9.5, 1.35, "fit without the five nearest", 14, 0, color=DESI)
     save(fig, "desi_ages")
 
 
