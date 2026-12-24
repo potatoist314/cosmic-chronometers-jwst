@@ -1,90 +1,46 @@
-\section{Clock values of the four surveys}
+\section{The LEGA-C clock}
 \label{sec:results}
 
-% source: tab_clock.tex (scripts/run_register.py) for the LEGA-C Planck and t90 values, SDSS 501, GAMA pilot and JWST Planck; dr3_cn_free_w and dr3_cn_free_age15 for LEGA-C.
-%   SDSS 50 cosmology independent: tab_tests.tex; GAMA 190: results/gama-hunt-clock; JWST cosmology independent: results/jwst-fixed-clock/{pilot,part1,part2,part3}
-%   GAMA 190 and JWST t90 cosmology independent: record/sections/mocks.tex, tab:quantclock
-%   full account: record/sections/tocome.tex, tab:gradients, and record/sections/results.tex
-Table~\ref{tab:headline} gives the clock values of the full samples in both bin sets. LEGA-C over the fixed rest-frame window 4074.5--4666.1\,\AA\ is the only sample whose value agrees with one within its error in both bin sets, with $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent). The large SDSS sample lies above one, and the GAMA and JWST samples lie below it.
+% source: results/legac-bad-data-prep-2026-12-22/{clock.csv,ages_546.csv,clock_refit.py}; results/legac-young-cut-2026-12-22/clock_young_cut.py
+For the 515 galaxies with less than 10 per cent of their mass formed in the last 1\,Gyr, we measure $C=1.06\pm0.15$ (mass weighted, cosmology independent). This slope is consistent with unity. Figure~\ref{fig:legac_clock} shows the corresponding relation between stellar age and redshift.
 
-\begin{table*}
+% source: results/sandro-deck-2026-12-23/plot_deck4.py, legac_clock(); results/legac-bad-data-prep-2026-12-22/{ages_546.csv,clock.csv}
+\begin{figure*}
 \centering
-\caption{Clock values of the full samples. Narrow is the rest-frame window 4074.5--4666.1\,\AA\ and wide is 3604.0--7079.3\,\AA, or 3673--6829\,\AA\ for the 190 GAMA galaxies. A dash marks a bin set on which we did not fit the sample. The JWST $t_{90}$ value on the cosmology-independent bins is from the fits with separate stellar and gas velocities, which give $0.50\pm0.09$ from the mass-weighted age.}
-\label{tab:headline}
-\begin{tabular}{lrlcccc}
-\hline
- & & & \multicolumn{2}{c}{mass weighted} & \multicolumn{2}{c}{$t_{90}$} \\
-Sample & $N$ & Window & Planck & cosmology independent & Planck & cosmology independent \\
-\hline
-LEGA-C & 347 & narrow & $0.96\pm0.09$ & $0.97\pm0.22$ & $0.75\pm0.12$ & $0.86\pm0.19$ \\
-SDSS & 501 & wide & -- & $1.25\pm0.08$ & -- & $1.15\pm0.10$ \\
-SDSS & 50 & wide & $1.46\pm0.23$ & $1.03\pm0.29$ & $1.77\pm0.47$ & $1.55\pm0.51$ \\
-GAMA & 190 & wide & -- & $0.59\pm0.13$ & -- & $0.26\pm0.13$ \\
-GAMA pilot & 10 & narrow & $0.84\pm0.39$ & -- & $0.58\pm0.79$ & -- \\
-JWST & 57 & wide & $0.59\pm0.06$ & $0.50\pm0.09$ & $0.29\pm0.05$ & $0.28\pm0.05$ \\
-\hline
-\end{tabular}
-\end{table*}
+\includegraphics[width=\textwidth]{figures/legac_clock.pdf}
+\caption{Mass-weighted stellar ages of the 546 LEGA-C galaxies fitted with cosmology-independent bins. Filled circles show the 515 galaxies used for the solid curve. Open circles mark the 31 with at least 10 per cent of their mass formed in the last 1\,Gyr. The dashed curve gives the age of the Universe in the Planck 2018 cosmology. The uncertainty in the fitted slope is the bootstrap standard deviation.}
+\label{fig:legac_clock}
+\end{figure*}
 
-\input{sections/tab_clock}
+% source: results/legac-bad-data-prep-2026-12-22/{clock.csv,report.md,ages.csv}
+Table~\ref{tab:headline} compares the three overlapping selections. The original 347 galaxies give $0.97\pm0.22$ (mass weighted, cosmology independent). Relaxing the emission-line criterion gives $1.13\pm0.17$ (mass weighted, cosmology independent) for the 546 galaxies before the cut on recent star formation.
 
-% source: paper/sections/tab_clock.tex (scripts/run_register.py --json, run 2026-12-13)
-Tables~\ref{tab:clock_mw} and~\ref{tab:clock_t90} give the clock values of the subsets. The errors there come from 400 resamples, which is why the LEGA-C cosmology-independent error is 0.23 instead of 0.22. The LEGA-C mass cuts give values between $0.98\pm0.09$ and $1.07\pm0.09$ (mass weighted, Planck), and the 58 galaxies with $\sigma_\star\ge250$\,\kms\ give $1.08\pm0.15$ (mass weighted, Planck). From $t_{90}$ the value for all galaxies is lower, $0.75\pm0.12$ (t90, Planck) and $0.86\pm0.19$ (t90, cosmology independent), and it rises to $1.02\pm0.25$ (t90, Planck) for $\sigma_\star\ge250$\,\kms.
-
-% Same 347 SPECT_IDs. Stored medians from dr3_cn_free_w and dr3_cn_free_age15. PCG64(20261213), target order, 10000 paired draws.
-The two LEGA-C clocks agree because the shift of the mean age is nearly constant with redshift. The two grids use the same fitted pixels, photometric bands, fluxes and statistical errors for each galaxy. Moving from the Planck fit to the fixed 15\,Gyr fit increases the median age of every galaxy. The mean increases in successive redshift bins of width 0.1 from 0.6 to 1.0 are 3.21, 3.17, 3.11 and 3.16\,Gyr. The bins contain 134, 127, 63 and 23 galaxies respectively. The age limit and the parametrization of the rates both change (Section~\ref{sec:model}).
-
-Using the 10\,000 paired resamples of Section~\ref{sec:freeclock} gives $C=0.960\pm0.090$ and $0.973\pm0.220$, a change of $+0.013\pm0.140$. The corresponding values of $B$ are $8.91\pm0.84$ and $9.04\pm2.05$\,Gyr. Only the second measurement uses the same age grid at every redshift. Its uncertainty exceeds the spread of the three predictions for these redshifts, 8.87--9.65\,Gyr. Of the 347 fixed-grid ages, 252 exceed $\tu$.
-
-The SDSS samples give clock values above one. The 501 galaxies give $1.25\pm0.08$ (mass weighted, cosmology independent) and $1.15\pm0.10$ (t90, cosmology independent). The 140 galaxies with $\sigma_\star\ge300$\,\kms\ give $1.54\pm0.14$ (mass weighted, cosmology independent), and the oldest tenth per redshift bin gives $2.31\pm0.29$ (t90, cosmology independent). The 50 galaxies fitted on the Planck bins give $1.46\pm0.23$ (mass weighted, Planck) and $1.77\pm0.47$ (t90, Planck). On the cosmology-independent bins the same 50 give $1.03\pm0.29$ (mass weighted, cosmology independent), a paired change of $-0.424\pm0.085$.
-
-The 57 JWST galaxies give $0.59\pm0.06$ (mass weighted, Planck) and $0.29\pm0.05$ (t90, Planck). The value increases with stellar mass, to $0.79\pm0.14$ (mass weighted, Planck) for the 12 galaxies with $\log(M_\star/\mathrm{M_\odot})\ge11.3$. The 10 galaxies of the GAMA pilot give $0.84\pm0.39$ (mass weighted, Planck) and $0.58\pm0.79$ (t90, Planck). On cosmology-independent bins the 190 GAMA galaxies give $0.59\pm0.13$ and the 57 JWST galaxies $0.50\pm0.09$ (both mass weighted, cosmology independent). From $t_{90}$ the same bins give $0.26\pm0.13$ for GAMA and $0.28\pm0.05$ for JWST (both t90, cosmology independent). Table~\ref{tab:gradients} lists the corresponding gradients $B$.
-
+% source: results/legac-bad-data-prep-2026-12-22/clock.csv (n_new,new,new_error,change,change_error); report.md (membership changes)
 \begin{table}
 \centering
-\caption{Age gradients on the cosmology-independent bins. $C$ is the clock value from the mass-weighted age, $B$ the gradient of equation~(\ref{eq:freeclock}) and $B_\mathrm{P}$ its prediction for the Planck cosmology and a common mean formation time. $B$ and $B_\mathrm{P}$ are in Gyr.}
-\label{tab:gradients}
-% source: record/sections/tocome.tex, tab:gradients; LEGA-C narrow: record/sections/results.tex. PCG64(20261213), 10000 resamples
+\caption{LEGA-C clock values (mass weighted, cosmology independent) after masking discrepant data. $\Delta C$ is the paired change on applying the masks. We reapply the recent star formation cut after refitting.}
+\label{tab:headline}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
 \hline
-Sample & $N$ & $C$ & $B$ & $B_\mathrm{P}$ \\
+Selection & $N$ & $C$ & $\Delta C$ \\
 \hline
-LEGA-C, narrow & 347 & $0.973\pm0.220$ & $9.04\pm2.05$ & 9.29 \\
-LEGA-C, wide & 347 & $-0.590\pm0.243$ & $-5.70\pm2.26$ & 9.29 \\
-SDSS, wide & 501 & $1.254\pm0.082$ & $16.60\pm1.08$ & 13.25 \\
-GAMA, wide & 190 & $0.590\pm0.125$ & $7.67\pm1.62$ & 13.03 \\
-JWST, wide & 57 & $0.496\pm0.088$ & $1.90\pm0.33$ & 3.79 \\
+Original & 347 & $0.97\pm0.22$ & $-0.003\pm0.020$ \\
+Extended & 546 & $1.13\pm0.17$ & $-0.007\pm0.021$ \\
+Recent mass $<10$ per cent & 515 & $1.06\pm0.15$ & $-0.017\pm0.026$ \\
 \hline
 \end{tabular}
 \end{table}
 
-% source: results/sandro-deck-2026-11-27/t90_sdss.png, t90_jwst.png (plot_deck3.py: OLS on the medians, error = standard error;
-%   SDSS: results/sdss-500-2026-11-26 validation.csv, 499 galaxies with sigma <= 420 km/s; 56 with over half the mass in 12.75-15 Gyr)
-Figs~\ref{fig:t90_sdss} and~\ref{fig:t90_jwst} show $t_{90}$ against redshift. For the 499 SDSS galaxies with $\sigma_\star\le420$\,\kms, $t_{90}$ falls by $12.8\pm1.0$\,Gyr per unit redshift. In 56 of them more than half of the stellar mass lies in the oldest bin, 12.75--15\,Gyr; without these 56 the slope is $-8.1\pm0.8$\,Gyr per unit redshift. For the JWST galaxies the slope is $-0.26\pm0.05$\,Gyr per unit redshift.
+% source: results/legac-bad-data-prep-2026-12-22/{report.md,clock.csv,ages.csv}
+Masking changes seven individual ages by at least 1\,Gyr. Three galaxies enter the sample selected by recent star formation and two leave it. In each selection the change in slope is smaller than its paired uncertainty.
 
-\begin{figure*}
-\centering
-\includegraphics[width=0.85\textwidth]{figures/t90_sdss.png}
-\caption{$t_{90}$ against redshift for the SDSS galaxies, cosmology-independent bins. The slopes and their standard errors are from least-squares fits to the posterior medians.}
-\label{fig:t90_sdss}
-\end{figure*}
+\subsection{Reference fits with Planck bins}
 
-\begin{figure*}
-\centering
-\includegraphics[width=0.85\textwidth]{figures/t90_jwst.png}
-\caption{$t_{90}$ against redshift for the 57 JWST galaxies (Planck bins).}
-\label{fig:t90_jwst}
-\end{figure*}
+% Same 347 SPECT_IDs. Stored medians from dr3_cn_free_w and dr3_cn_free_age15. PCG64(20261213), target order, 10000 paired draws.
+% source: paper/sections/results.tex at b6ee5ce7; record/sections/results.tex (comparison before masking)
+For comparison we return to the original 347 galaxies before the additional masking. Using identical spectral pixels, photometric bands, fluxes and statistical errors, we obtained $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent). The paired change was $+0.013\pm0.140$. The corresponding gradients $B$ were $8.91\pm0.84$ and $9.04\pm2.05$\,Gyr.
 
-% source: results/sandro-deck-2026-11-27/formed_slopes.png (plot_deck3.py formed_slopes(); inputs: SDSS validation.csv 499, cosmology independent;
-%   LEGA-C results/dr3-trends-2026-11-18/per-galaxy.csv arm cn_free 347, Planck; JWST 57, Planck)
-Fig.~\ref{fig:formed} shows the same fits as the age of the Universe at the epoch when each galaxy had formed 90 per cent of its mass, against the age of the Universe at observation. If all galaxies had reached that point at the same cosmic time, the points would lie on a horizontal line. The slope in this figure equals one minus the clock value from $t_{90}$. It is $0.71\pm0.05$ for JWST, $0.25\pm0.13$ for LEGA-C, $-0.02\pm0.24$ for the LEGA-C galaxies with $\sigma_\star\ge250$\,\kms\ and $-0.15\pm0.09$ for SDSS. For the SDSS galaxies that do not have more than half of their mass in the oldest bin it is $0.28\pm0.07$.
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{figures/formed_slopes.png}
-\caption{Age of the Universe at the epoch of $t_{90}$ against the age of the Universe at observation, Planck 2018 cosmology. JWST and LEGA-C fits use the Planck bins, SDSS fits the cosmology-independent bins.}
-\label{fig:formed}
-\end{figure*}
+% source: paper/sections/results.tex at b6ee5ce7, original paired 347, lines 34--37
+Every galaxy had a higher median age on the fixed 15\,Gyr grid. The mean increase was nearly independent of redshift, so the slope changed little. In successive bins of width 0.1 from 0.6 to 1.0, the mean increases were 3.21, 3.17, 3.11 and 3.16\,Gyr for 134, 127, 63 and 23 galaxies, respectively. Both the age limit and the parametrisation of the rates changed (Section~\ref{sec:model}).
