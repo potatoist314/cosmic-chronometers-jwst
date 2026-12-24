@@ -1,0 +1,258 @@
+"""Figures of the deck of 24 December 2026, drawn from data/ (made by data.py). Sizes are in slide pixels, saved at 2x.
+
+Usage, in the project root: MPLBACKEND=Agg ceridwen/.venv/bin/python results/sandro-deck-2026-12-24-pleasant/figures.py < /dev/null
+"""
+import sys
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.patheffects as pe
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+from spectral_figures import MARKED_FEATURES, feature_windows  # noqa: E402
+
+for f in (HERE / "fonts").glob("*.ttf"):
+    mpl.font_manager.fontManager.addfont(f)
+
+NIGHT, STAR, HAZE, AMBER = "#0E1826", "#EEF2F6", "#A9B7C6", "#FFB37A"
+PLATE, INK, SLATE, PALE, OLD, DESI = "#F4F6F8", "#16202E", "#5B6878", "#B4BFCA", "#BF430F", "#2A5F94"
+PX = 0.72  # points per slide pixel, at 100 slide pixels per inch
+SMALL, TEXT = 24 * PX, 30 * PX
+PLANCK = dict(ls=(0, (5, 3.2)), lw=3 * PX, zorder=3)
+mpl.rcdefaults()
+mpl.rcParams.update({"font.family": "Commissioner 400", "font.size": TEXT, "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK,
+                     "ytick.color": INK, "axes.edgecolor": SLATE, "axes.linewidth": 1.5 * PX, "axes.spines.top": False, "axes.spines.right": False,
+                     "xtick.major.size": 8 * PX, "ytick.major.size": 8 * PX, "xtick.major.width": 1.5 * PX, "ytick.major.width": 1.5 * PX,
+                     "xtick.major.pad": 8 * PX, "ytick.major.pad": 8 * PX, "axes.facecolor": "none", "lines.markeredgewidth": 0})
+
+
+def canvas(w, h, left, top, right, bottom):
+    """A figure of w x h slide pixels with one plot; the last four numbers are the margins."""
+    fig = plt.figure(figsize=(w / 100, h / 100))
+    return fig, fig.add_axes([left / w, bottom / h, (w - left - right) / w, (h - top - bottom) / h])
+
+
+def save(fig, name):
+    for label in fig.axes[0].get_yticklabels():
+        label.set_va("center")
+    fig.savefig(HERE / f"{name}.png", dpi=200, transparent=True)
+    plt.close(fig)
+
+
+def note(ax, x, y, text, dx=0, dy=0, **k):
+    return ax.annotate(text, (x, y), (dx * PX, dy * PX), textcoords="offset points", **{"va": "center", "annotation_clip": False, **k})
+
+
+def along(ax, x, line, text, dy, **k):
+    """Text parallel to a straight line."""
+    a, b = ax.transData.transform([(x, line(x)), (x + 1, line(x + 1))])
+    note(ax, x, line(x), text, 0, dy, rotation=np.degrees(np.arctan2(*(b - a)[::-1])), rotation_mode="anchor", **k)
+
+
+def galaxy(target, size=804):
+    """White light on a transparent sky; the edge of the square fades out."""
+    light = np.asarray(Image.open(DATA / f"{target}.png")).astype(float) / 255
+    y, x = np.mgrid[:size, :size] / (size / 2) - 1
+    fade = np.clip((1 - np.hypot(x, y)) / 0.45, 0, 1)
+    rgba = np.empty((size, size, 4))
+    rgba[..., :3] = mpl.colors.to_rgb(STAR)
+    rgba[..., 3] = light * fade ** 1.5
+    return rgba
+
+
+def clock():
+    s, d = pd.read_csv(DATA / "legac_steps.csv"), pd.read_csv(DATA / "legac.csv").query("kept")
+    steady = lambda t: d.age_gyr.mean() + t - d.universe_gyr.mean()  # noqa: E731
+    fig = plt.figure(figsize=(19.2, 10.8))
+    ax = fig.add_axes([0, 0, 1, 1])
+    x0, y0, sx, sy = 6 - 232 / 900, 6.35 - (1080 - 850) / 219, 900, 219  # slide pixels per Gyr
+    ax.set(xlim=(x0, x0 + 1920 / sx), ylim=(y0, y0 + 1080 / sy))
+    ax.axis("off")
+    t = np.array([5.98, 6 + (1786 - 232) / sx])
+    ax.plot(t, steady(t), color=HAZE, **PLANCK)
+    along(ax, 7.12, steady, "slope of 1, for comparison", -78, color=HAZE, ha="left")
+    half = 160
+    for r in s.itertuples():
+        ax.imshow(galaxy(r.pictured), extent=(r.universe_gyr - half / sx, r.universe_gyr + half / sx, r.age_gyr - half / sy, r.age_gyr + half / sy),
+                  aspect="auto", zorder=4, interpolation="antialiased")
+        edge = [pe.withStroke(linewidth=8 * PX, foreground=NIGHT)]
+        for sign in (-1, 1):
+            y = r.age_gyr + sign * np.array([10 / sy, r.age_error])
+            ax.plot([r.universe_gyr] * 2, y, color=AMBER, lw=4 * PX, zorder=5, path_effects=edge, solid_capstyle="butt")
+            ax.plot(r.universe_gyr + np.array([-9, 9]) / sx, [y[1]] * 2, color=AMBER, lw=4 * PX, zorder=5, path_effects=edge)
+    first = s.iloc[0]
+    for x, dx, top, lines in ((first.universe_gyr, 112, 18, (("Picture: one galaxy of the group", STAR), ("Position and bar: median age", AMBER), ("of the group, and its error", AMBER))),
+                         (7, 0, 58, (("These ages are too high:", HAZE), ("above the age of the Universe.", HAZE),
+                                     ("The slope is safe only if the excess is the same", HAZE), ("at every redshift. We have not shown that.", HAZE)))):
+        for row, (text, color) in enumerate(lines):
+            note(ax, x, first.age_gyr, text, dx, top - 40 * row, color=color)
+    base = 6.35
+    ax.plot([x0 + 128 / sx, x0 + 1792 / sx], [base] * 2, color=HAZE, lw=1.5 * PX)
+    for t, text in ((6, "Universe 6 Gyr old"), (6.5, "6.5"), (7, "7"), (7.5, "7.5")):
+        ax.plot([t] * 2, [base, base - 10 / sy], color=HAZE, lw=1.5 * PX)
+        note(ax, t, base, text, 0, -34, color=STAR, ha="left" if t == 6 else "center")
+    for a, text in ((9, "Galaxies 9 Gyr old"), (8, "8"), (7, "7")):
+        note(ax, x0 + 128 / sx, a, text, 0, 0, color=STAR)
+    fig.savefig(HERE / "clock.png", dpi=200, transparent=True)
+    plt.close(fig)
+
+
+def spectrum():
+    Image.fromarray((255 * galaxy("M10_226316")).round().astype(np.uint8)).save(HERE / "galaxy.png")
+    d = pd.read_csv(DATA / "spectrum.csv")
+    zoom = (d.observed_vacuum_A / d.rest_vacuum_A).mean()
+    fig, ax = canvas(1080, 792, 60, 100, 8, 104)
+    x = d.observed_vacuum_A
+    ax.plot(x, d.flux_uJy, color=PALE, lw=1.6 * PX)
+    ax.plot(x, d.flux_uJy.where(d.fitted), color=INK, lw=1.8 * PX)
+    ax.plot(x, d.model_uJy.where(d.fitted), color=OLD, lw=4 * PX)
+    names = [n for n, _ in MARKED_FEATURES][:-1]
+    middle = feature_windows(names, zred=zoom - 1).mean(1)
+    # Each name sits under its dip; Ca K and Ca H reach the axis, so their names stand beside them.
+    spots = (("Ca K", 0.8, -18, "right"), ("Ca H", 4.5, 20, "left"), ("Hδ", 11.6, 0, "center"), ("G", 12.6, 4, "center"), ("Hγ", 17.8, 2, "center"),
+             ("Fe4383", 20, 8, "left"), ("Hβ", 27.8, 0, "center"), ("Mg b", 21.8, 0, "center"))
+    for m, (text, y, dx, ha) in zip(middle, spots):
+        ax.annotate(text, (m, y), (dx * PX, 0), textcoords="offset points", fontsize=SMALL, ha=ha, va="bottom", color=SLATE)
+    gap = x[d.rest_vacuum_A.between(4200, 4255) & ~d.fitted].mean()
+    ax.text(gap, 27, "Ca I 4227\nmasked", fontsize=SMALL, ha="center", va="bottom", color=SLATE, linespacing=1.1)
+    for x0, y0, text, color in ((7120, 45.5, "Fitted", INK), (7120, 41, "Model", OLD), (7810, 50.5, "Not fitted", SLATE)):
+        ax.text(x0, y0, text, color=color, family="Commissioner 500", ha="center")
+    ax.set(xlim=(x.min(), x.max()), ylim=(0, 56), xticks=range(6500, 8500, 500), yticks=(0, 20, 40))
+    ax.set_xlabel("Observed wavelength, vacuum [Å]", labelpad=8 * PX)
+    ax.text(0.02, 0.93, "Flux [µJy]", transform=ax.transAxes)
+    top = ax.secondary_xaxis("top", functions=(lambda w: w / zoom, lambda w: w * zoom))
+    top.set_xticks(range(3800, 5201, 400))
+    top.set_xlabel("Rest frame [Å]", labelpad=8 * PX)
+    top.spines["top"].set_visible(True)
+    save(fig, "spectrum")
+
+
+def snr():
+    d, cloud, bins = (pd.read_csv(DATA / f"{n}.csv") for n in ("snr", "snr_desi_points", "snr_desi_bins"))
+    fig, ax = canvas(1664, 690, 72, 52, 12, 104)
+    ax.set(xscale="log", yscale="log", xlim=(0.036, 5.2), ylim=(0.85, 200))
+    ax.plot(cloud.z, cloud.snr, "o", ms=4 * PX, color="#CFD7DE", zorder=1, rasterized=True)
+    ax.plot(bins.z, bins["median"], "o-", ms=12 * PX, lw=3 * PX, color=SLATE, zorder=4)
+    for name, color, size, alpha in (("SDSS", "#8794A2", 8, 0.75), ("JWST", INK, 10, 0.85), ("LEGA-C", OLD, 10, 0.75)):
+        g = d[d.survey == name]
+        ax.plot(g.z, g.snr, "o", ms=size * PX, color=color, alpha=alpha, zorder=3)
+    g = d[d.survey == "GAMA"]
+    ax.plot(g.z, g.snr, "x", ms=10 * PX, color=INK, mew=2.2 * PX, zorder=3)
+    v = d[d.survey == "VANDELS"]
+    ax.plot(v.z[v.window == "fit"], v.snr[v.window == "fit"], "o", ms=9 * PX, color=SLATE, alpha=0.85, zorder=2)
+    ax.plot(v.z[v.window == "blue"], v.snr[v.window == "blue"], "o", ms=8 * PX, mfc="none", mec=SLATE, mew=1.8 * PX, zorder=2)
+    median = d.groupby("survey").snr.median()
+    m = lambda n: f"{median[n]:.0f}"  # noqa: E731
+    fit = v.snr[v.window == "fit"].median()
+    ax.text(0.57, 95, f"LEGA-C, median {m('LEGA-C')}", color=OLD, ha="right", family="Commissioner 500")
+    clear = [pe.withStroke(linewidth=8 * PX, foreground=PLATE)]
+    note(ax, 0.165, 36, f"SDSS {m('SDSS')}", color=SLATE)
+    note(ax, 0.111, 12.3, f"GAMA {m('GAMA')}, crosses", ha="right", path_effects=clear)
+    note(ax, 0.1, bins["median"].iloc[0], "DESI 3 to 6, median", -20, 0, color=SLATE, ha="right", path_effects=clear)
+    note(ax, 0.1, bins["median"].iloc[0], "per redshift step", -20, -38, color=SLATE, ha="right", path_effects=clear)
+    note(ax, 1.55, 3.05, "open: bluer window", color=SLATE)
+    ax.text(1.03, 28, f"VANDELS {fit:.0f}", color=SLATE)
+    ax.text(2.3, 21, f"JWST NIRSpec {m('JWST')}")
+    ax.set_xticks([0.05, 0.1, 0.2, 0.5, 1, 2, 5], ["0.05", "0.1", "0.2", "0.5", "1", "2", "5"])
+    ax.set_yticks([1, 3, 10, 30, 100], ["1", "3", "10", "30", "100"])
+    ax.minorticks_off()
+    ax.set_xlabel("Redshift", labelpad=8 * PX)
+    ax.text(0, 1.03, "S/N per Å", transform=ax.transAxes)
+    save(fig, "snr")
+    print("medians", median.round(1).to_dict(), "VANDELS", fit, v.snr[v.window == "blue"].median(), "DESI", bins["median"].min(), bins["median"].max())
+
+
+def plane(xlim, xticks):
+    """Age of the galaxies against age of the Universe, the same box and the same ages up on slides 4 and 5."""
+    fig, ax = canvas(1100, 690, 60, 60, 126, 104)
+    ax.set(xlim=xlim, ylim=(0, 14), xticks=xticks, yticks=range(0, 15, 2))
+    ax.set_xlabel("Age of the Universe, Planck [Gyr]", labelpad=8 * PX)
+    ax.text(0, 1.035, "Age of the galaxies [Gyr]", transform=ax.transAxes)
+    t = np.array([xlim[0], min(xlim[1], 13.6)])
+    ax.plot(t, t, color=SLATE, **PLANCK)
+    return fig, ax
+
+
+def legac_clock():
+    d = pd.read_csv(DATA / "legac.csv")
+    k, out = d[d.kept], d[~d.kept]
+    slope, zero = np.polyfit(k.universe_gyr, k.age_gyr, 1)
+    fig, ax = plane((5.8, 7.95), (6, 6.5, 7, 7.5))
+    ax.set_xticklabels(("6", "6.5", "7", "7.5"))
+    ax.plot(k.universe_gyr, k.age_gyr, "o", ms=9 * PX, color=OLD, alpha=0.38, zorder=2)
+    ax.plot(out.universe_gyr, out.age_gyr, "o", ms=9 * PX, mfc="none", mec="#8794A2", mew=1.8 * PX, zorder=2)
+    t = np.array([k.universe_gyr.min(), k.universe_gyr.max()])
+    ax.plot(t, zero + slope * t, color=OLD, lw=6 * PX, zorder=4)
+    note(ax, 7.95, 7.95, "Planck", 12, -4, color=SLATE)
+    note(ax, 7.95, zero + slope * 7.95, "LEGA-C", 12, 4, color=OLD, family="Commissioner 500")
+    note(ax, 7.2143, 1.63, "31 left out", 16, 0, color=SLATE)
+    save(fig, "legac_clock")
+    print("LEGA-C", len(k), len(out), slope, zero)
+
+
+def desi_ages():
+    d, s = pd.read_csv(DATA / "desi.csv"), pd.read_csv(DATA / "sdss.csv")
+    fig, ax = plane((7.4, 13.6), range(8, 14))
+    ax.plot(s.universe_gyr, s.age_gyr, "o", ms=7 * PX, color=PALE, alpha=0.8, zorder=1)
+    ax.errorbar(d.universe_gyr, d.age_gyr, [d.age_gyr - d.age_p16, d.age_p84 - d.age_gyr], fmt="none", ecolor=DESI, elinewidth=2.2 * PX, alpha=0.6, zorder=4)
+    near, far = d[d.nearest_five], d[~d.nearest_five]
+    ax.plot(far.universe_gyr, far.age_gyr, "o", ms=14 * PX, color=DESI, zorder=5)
+    ax.plot(near.universe_gyr, near.age_gyr, "D", ms=15 * PX, color=DESI, zorder=5)
+    for g, style in ((d, dict(lw=6 * PX)), (far, dict(lw=4 * PX, ls=(0, (0.1, 2)), dash_capstyle="round"))):
+        slope, zero = np.polyfit(g.universe_gyr, g.age_gyr, 1)
+        t = np.array([g.universe_gyr.min(), g.universe_gyr.max()])
+        ax.plot(t, zero + slope * t, color=DESI, zorder=6, **style)
+        print("DESI", len(g), slope, zero)
+    note(ax, 13.6, 13.6, "Planck", 12, -4, color=SLATE)
+    note(ax, 13.2, 10.9, "SDSS, for", color=SLATE)
+    note(ax, 13.2, 10.9, "comparison", 0, -38, color=SLATE)
+    note(ax, d.universe_gyr.max(), 6.32, "DESI", 14, 0, color=DESI, family="Commissioner 500")
+    note(ax, near.universe_gyr.min(), near.age_gyr.min(), "five nearest,", 18, 0, color=DESI)
+    note(ax, near.universe_gyr.min(), near.age_gyr.min(), "z 0.05 to 0.10", 18, -38, color=DESI)
+    for dy, text in ((-2, "without"), (-30, "them")):  # beside the end of the dotted line
+        note(ax, t[1], zero + slope * t[1], text, 16, dy, color=DESI, fontsize=SMALL)
+    save(fig, "desi_ages")
+
+
+def sfh_prior():
+    d = pd.read_csv(HERE.parent / "sandro-deck-2026-12-23/prior_width.csv")
+    d = d[d.width.between(0.19, 0.51)]
+    # 1e-9 rounds the stored 0.365 up, as 1.25 - 0.88 gives.
+    change = {r.survey: f"{r.change + 1e-9:+.2f} ± {r.error:.2f}" for r in pd.read_csv(DATA / "prior_change.csv").itertuples()}
+    fig, ax = canvas(1664, 690, 0, 52, 340, 104)
+    ax.set(xlim=(0.18, 0.5), ylim=(0.25, 1.6), xticks=(0.2, 0.3, 0.4, 0.5), yticks=())
+    ax.set_xticks((0.25, 0.35, 0.45), minor=True)
+    ax.tick_params(which="minor", length=8 * PX, width=1.5 * PX, color=INK)
+    ax.spines["left"].set_visible(False)
+    ax.plot([0.2, 0.5], [1, 1], color=SLATE, **PLANCK)
+    ax.axvline(0.3, color=PALE, lw=1.5 * PX, zorder=0)
+    for name, sample, color, move in (("SDSS", "all", "#8794A2", -0.0022), ("LEGA-C", "515", OLD, 0.0022), ("DESI", "all", DESI, 0)):
+        g = d[(d.survey == name) & (d["sample"] == sample)].sort_values("width")
+        fitted = np.isclose(g.width, 0.3)
+        ax.plot(g.width, g.clock, color=color, lw=4 * PX, zorder=4)
+        ax.plot(g.width[~fitted], g.clock[~fitted], "o", ms=18 * PX, color=color, mec=PLATE, mew=3 * PX, zorder=5, clip_on=False)
+        f = g[fitted].iloc[0]
+        ax.errorbar(f.width + move, f.clock, f.error, fmt="o", ms=22 * PX, color=color, elinewidth=3 * PX, capsize=7 * PX, capthick=3 * PX, zorder=6)
+        a, b = g.clock.iloc[0], g.clock.iloc[-1]
+        text = SLATE if name == "SDSS" else color
+        note(ax, 0.2, a, f"{a:.2f}", -18, 0, ha="right", color=text)
+        note(ax, 0.3, f.clock, f"{f.clock:.2f}", 32, 30, color=text, family="Commissioner 500")
+        note(ax, 0.5, b, f"{b:.2f}  {name}", 20, 0, color=text, family="Commissioner 500")
+        note(ax, 0.5, b, f"{change[name]} from 0.2 to 0.5", 20, -32, color=text, fontsize=SMALL)
+    ax.set_xlabel("Prior width: change in log star formation rate between age bins [dex]", labelpad=8 * PX)
+    ax.text(0, 1.03, "Clock value: slope of galaxy age against cosmic time", transform=ax.transAxes)
+    note(ax, 0.5, 1, "1  Planck", 20, 0, color=SLATE)
+    note(ax, 0.2, 1, "1", -18, 0, ha="right", color=SLATE)
+    note(ax, 0.3, 1.56, "used in our fits", 12, -20, color=SLATE)
+    save(fig, "sfh_prior")
+
+
+if __name__ == "__main__":
+    clock(), spectrum(), snr(), legac_clock(), desi_ages(), sfh_prior()
