@@ -2,89 +2,56 @@
 \label{sec:model}
 
 % source: wiki/notes/model.md (settings, priors, sampler); notebooks/ceridwen_integrated_photometry_spectra.ipynb
-We fit the spectrum and photometry of each galaxy together with \textsc{Ceridwen} \citep{Stoffers2026} and sample the posterior with nested slice sampling \citep{Yallup2026}, using 500 live points. The likelihood is a diagonal Gaussian in the photometry and the spectrum.
+We fit the spectrum and photometry of each galaxy jointly with \textsc{Ceridwen} \citep{Stoffers2026}. We adopt a diagonal Gaussian likelihood for both and sample the posterior by nested slice sampling \citep{Yallup2026} with 500 live points.
 
 \subsection{Stellar populations}
 
 % source: wiki/notes/model.md, section Stellar model (grid, IMF, priors, C and N responses)
-The simple stellar populations are the $\alpha$-MC models of \citet{Park2025}, built from aMIST isochrones and the high-resolution C3K spectral library with a \citet{Kroupa2001} initial mass function. The grid has 13 nodes in \feh, 5 in \afe\ and 107 in age. The priors on \feh\ and \afe\ are uniform over the grid, $-2.5<\feh<0.5$ and $-0.2<\afe<0.6$.
+We use the $\alpha$-MC simple stellar populations of \citet{Park2025}, which combine aMIST isochrones, high-resolution C3K spectra and a \citet{Kroupa2001} initial mass function. The grid comprises 13 values of \feh, 5 of \afe\ and 107 ages. We adopt uniform priors across the grid in both abundances, $-2.5<\feh<0.5$ and $-0.2<\afe<0.6$.
 
 % source: wiki/notes/model.md, row C and N responses; data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105
-The grid has no separate carbon or nitrogen abundance. We take the response of the spectrum to \cfe\ and \nfe\ from the models of \citet{ConroyvanDokkum2012} and \citet{Conroy2018} and multiply it into the $\alpha$-MC spectrum, with uniform priors $-0.3<\cfe<0.5$ and $-0.3<\nfe<1.0$. The response is interpolated in age between 1 and 13\,Gyr and in \feh\ between $-1.5$ and 0, and is clamped outside these ranges. Both abundances are free in every fit to an observed galaxy. Some of the simulated galaxies in Section~\ref{sec:mocks} were fitted with both fixed at the solar values, and we say so where it applies.
+The grid lacks separate carbon and nitrogen abundance coordinates. We multiply the $\alpha$-MC spectrum by the response to \cfe\ and \nfe\ from \citet{ConroyvanDokkum2012} and \citet{Conroy2018}, adopting uniform priors $-0.3<\cfe<0.5$ and $-0.3<\nfe<1.0$. We interpolate the response in age from 1 to 13\,Gyr and in \feh\ from $-1.5$ to 0, holding it at the boundary value outside each interval. Both abundances vary freely for all observed galaxies. In some simulations we fix both at solar values (Section~\ref{sec:mocks}).
 
 % source: wiki/notes/model.md, row Abundances over age; Gallazzi2026 Table 1; commit 88856323
-The metallicity rises with the stellar mass already formed, following the chemical evolution form of \citet[Table~1]{Gallazzi2026}, $Z(m)=Z_\mathrm{f}-(Z_\mathrm{f}-Z_0)(1-m)^{\alpha}$, where $m$ is the fraction of the final mass formed. The \afe\ ratio does not change with time. On the $\alpha$-enhanced grid the abundance coordinate is $\feh$, even though the code stores it as a logarithmic metallicity. Our reported value is $\log_{10}\sum_i f_i10^{\feh_i}$, where $f_i$ is the fraction of mass formed in bin $i$. Section~\ref{sec:compare} gives the conversion to total metallicity.
+Metallicity increases with the fraction $m$ of the final stellar mass already formed. We adopt the enrichment law of \citet[Table~1]{Gallazzi2026}, $Z(m)=Z_\mathrm{f}-(Z_\mathrm{f}-Z_0)(1-m)^{\alpha}$, and hold \afe\ constant in time. The $\alpha$-enhanced grid uses $\feh$ as its abundance coordinate, which the code stores as a logarithmic metallicity. We report $\log_{10}\sum_i f_i10^{\feh_i}$, where $f_i$ is the mass fraction formed in bin $i$. Section~\ref{sec:compare} gives the conversion to total metallicity.
 
 \subsection{Star formation history}
 
 % source: wiki/notes/model.md, rows SFH nodes and SFH prior; Leja2019
-The reference star formation history is a step function in 14 bins of look-back time. The first two bins cover 0--30\,Myr and 30--100\,Myr, the next bins are spaced logarithmically up to $0.85\,t_\mathrm{last}$, and the last bin runs from $0.85\,t_\mathrm{last}$ to $t_\mathrm{last}$, where $t_\mathrm{last}$ is the oldest edge. The prior is the continuity prior of \citet{Leja2019}: a Student-$t$ distribution with location zero, scale 0.3\,dex and two degrees of freedom on each of the 13 logarithmic ratios of the star formation rates in adjacent bins.
+Our reference model assumes a constant star formation rate within each of 14 look-back time bins. The first two span 0--30\,Myr and 30--100\,Myr. Logarithmically spaced bins extend to $0.85\,t_\mathrm{last}$, followed by a single bin from $0.85\,t_\mathrm{last}$ to the oldest edge, $t_\mathrm{last}$.
 
-% dr3_cn_free_w: dea84377, 13791e0e csp_afe.py:437. dr3_cn_free_age15: 84dff70b, 13 ratios.
-The LEGA-C fits on the Planck bins use 15 rates at bin edges and 14 ratios. Each bin has a constant rate equal to the arithmetic mean of its two endpoint rates. Adjacent bins therefore share a rate. The cosmology-independent fits sample 13 ratios between 14 bin rates directly. Both use the bin centres in equation~(\ref{eq:tmw}), but the induced priors differ.
-
+% source: results/legac-199-2026-12-21/part-1/experiment.json; results/legac-bad-data-prep-2026-12-22/part-1/experiment.json
 % source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md, section 2 (H0 34.0665 for M1_208622, Om0 0.30966, flux difference 0.0);
 %   results/sandro-deck-2026-11-26/bins.png
-The fits use two sets of bin edges, shown in Fig.~\ref{fig:bins}. In the Planck set, $t_\mathrm{last}$ is the age of the Universe at the redshift of the galaxy in the Planck 2018 cosmology \citep{Planck2020}, so no star is older than the Universe. In the cosmology-independent set, $t_\mathrm{last}=15$\,Gyr at every redshift for LEGA-C, SDSS and GAMA. To build this set we keep $\Omega_\mathrm{m}=0.30966$ of Planck 2018 and choose the Hubble constant that makes the Universe 15\,Gyr old at the redshift of the galaxy; for the LEGA-C galaxy M1\_208622 this is 34.07\,\Hu. The luminosity distance stays that of Planck 2018, so for the same star formation history the model flux is the same on both sets. The simple stellar population grid extends to 19.95\,Gyr. For some tests we also use Planck-type edges computed with $H_0=50$ or 90\,\Hu\ in place of the Planck value.
+For the LEGA-C clock we fix $t_\mathrm{last}=15$\,Gyr at every redshift (Fig.~\ref{fig:bins}). We refer to these bins as cosmology independent because the stellar age limit is independent of the cosmic age at observation. To set the bin edges we retain $\Omega_\mathrm{m}=0.30966$ from Planck 2018 \citep{Planck2020} and choose a Hubble constant that gives a cosmic age of 15\,Gyr at each galaxy's redshift. For M1\_208622 this gives 34.07\,\Hu. The luminosity distance retains its Planck 2018 value. The simple stellar population grid extends to 19.95\,Gyr.
+
+% dr3_cn_free_w: dea84377, 13791e0e csp_afe.py:437. dr3_cn_free_age15: 84dff70b, 13 ratios.
+On the fixed grid we fit the ratios of the 14 bin rates directly. Following \citet{Leja2019}, we place a Student-$t$ prior with location zero, scale 0.3\,dex and two degrees of freedom on each of the 13 logarithmic ratios of adjacent rates.
+
+% source: paper/sections/model.tex at b6ee5ce7 (dr3_cn_free_w and dr3_cn_free_age15)
+For reference, we also show earlier fits in which the oldest edge follows the Planck age of the Universe at each redshift. Moving that edge also changes the interior bin widths. These fits specify 15 rates at bin edges and 14 ratios. The rate in each bin is the arithmetic mean of the two endpoint rates, so adjacent bins share one endpoint rate. Both parametrisations use bin centres in equation~(\ref{eq:tmw}) but impose different priors.
 
 \begin{figure*}
 \centering
 \includegraphics[width=0.85\textwidth]{figures/bins.png}
-\caption{The two sets of star formation history bins. The Planck set is shown at $z=0.7$.}
+\caption{Look-back time bins for the reference Planck fit at $z=0.7$ and for the fixed grid used at every LEGA-C redshift.}
 \label{fig:bins}
 \end{figure*}
-
-For JWST the fixed edge is 5\,Gyr, which is still older than the Universe at the lowest redshift of that sample. We also test a fixed edge of 9\,Gyr in LEGA-C. Changing the oldest edge changes the widths of the interior bins as well.
 
 \subsection{Dust, kinematics and calibration}
 
 % source: wiki/notes/model.md, rows Dust law, tau_dust, Birth-cloud dust, sigma_star, Calibration polynomial, f_calib
-Dust follows the attenuation law of \citet{Noll2009}, with extra attenuation of young stars in their birth clouds and a uniform prior $0<\tau<1$ on the optical depth at 5500\,\AA. The prior on the stellar velocity dispersion is a Gaussian centred on the catalogue value with the catalogue error as its width, clipped at three times the error. The spectrum is multiplied by a Chebyshev polynomial of order 10, whose coefficients are marginalised. A fractional error term $f_\mathrm{calib}$ is added in quadrature to the spectral errors, $\sigma_\mathrm{eff}^2=\sigma_\mathrm{obs}^2+(f_\mathrm{calib}\,\mu)^2$, where $\mu$ is the model flux. Its prior is log-uniform between 1 and 10 per cent, and between 0.1 and 10 per cent for JWST, the SDSS sample of 501, the finer-bin test and the wide-window fits of Table~\ref{tab:gradients}.
+We adopt the \citet{Noll2009} attenuation law with additional birth-cloud attenuation for young stars and a uniform prior $0<\tau<1$ on the optical depth at 5500\,\AA. The Gaussian prior on stellar velocity dispersion has the catalogue value as its mean and the quoted uncertainty as its width. We truncate it at three times that uncertainty.
 
-In the wide-window fits of Table~\ref{tab:gradients} the prior on $\log_{10}(M_{\rm formed}/\mathrm{M}_\odot)$ is uniform from 8 to 13. We add five per cent of the absolute flux of each photometric band in quadrature to its statistical error. The Gaussian calibration priors have standard deviations 0.3 on the constant term and 0.1 on each higher order coefficient. We use 65 inner steps per sampler update in LEGA-C and 33 in the other three samples. We replace 100 of 500 live points per update and stop when $\ln(Z_{\rm live}/Z)<-5$, where $Z_{\rm live}$ is the estimated remaining contribution to the evidence. The random seed is 20260832 for the three ground-based samples and 20261120 for JWST.
+We multiply the spectrum by a Chebyshev polynomial of order 10 and marginalise over its coefficients. A fractional calibration error $f_\mathrm{calib}$ adds in quadrature to the spectral errors, giving $\sigma_\mathrm{eff}^2=\sigma_\mathrm{obs}^2+(f_\mathrm{calib}\,\mu)^2$ for model flux $\mu$. The prior is log-uniform from 1 to 10 per cent. For the wide-window test we lower the minimum to 0.1 per cent.
+
+% source: results/legac-199-2026-12-21/part-1/experiment.json; results/legac-bad-data-prep-2026-12-22/part-1/experiment.json; paper/sections/model.tex at b6ee5ce7
+For LEGA-C we use 65 inner steps per sampler update and a random seed of 20260832. We replace 100 of 500 live points per update and stop when $\ln(Z_{\rm live}/Z)<-5$, where $Z_{\rm live}$ estimates the remaining contribution to the evidence.
 
 \subsection{Emission lines and masks}
 
 % source: wiki/notes/model.md (line marginalisation; line mask: Ca II K 3934.77, Ca II H 3966.6/3973.3, Ca I 4227.92 A vacuum, +-1500 km/s)
-We marginalise over non-negative line fluxes shared by the spectrum and photometry. The calculation of the probability of positive flux uses individual Gaussian probabilities and joint probabilities for blended pairs, neglecting other correlations in this step. We mask $\pm1500$\,\kms\ around Ca\,\textsc{ii}~K (3934.77\,\AA), Ca\,\textsc{ii}~H (3966.6 and 3973.3\,\AA) and Ca\,\textsc{i} (4227.92\,\AA), all vacuum wavelengths. In the rest-frame window 4074.5--4666.1\,\AA\ only the Ca\,\textsc{i} mask falls inside. Some runs also mask the Na\,D doublet or the CN\,4150, G\,4300, Fe\,4383 and C\,4668 bands. Table~\ref{tab:runs} gives the settings.
+We marginalise over non-negative emission-line fluxes common to the spectrum and photometry. To compute the probability of positive flux we use individual Gaussian probabilities and joint probabilities for blended pairs, neglecting other correlations at this step. Fitting emission and absorption together where the line model applies \citep[cf.][]{Johnson2021} preserves the absorption wings while allowing the emission infill to vary.
 
 % Park Sect. 2.2, 2.4. Conroy et al. 2014 Sect. 5.2. Johnson et al. 2021 Appendix E.
-The grid ties calcium to the other $\alpha$ elements, although the calcium features need not follow magnesium \citep{Park2025,Conroy2014}. Sodium has no independent response in the fit and Na\,D can contain interstellar absorption \citep{Conroy2014}. We therefore retain the calcium and Na\,D masks in the wide-window fits of Table~\ref{tab:gradients}. We retain the carbon bands with the carbon and nitrogen responses enabled. We fit emission and absorption together wherever the line model applies \citep[cf.][]{Johnson2021}. This preserves the absorption wings without fixing the strength of emission infill. The ground-based fits exclude the observed 7590--7660\,\AA\ interval in air. The library line list was tuned over 4728\,\AA--1\,$\mu$m \citep{Park2025}. The entire narrow window lies blueward of this interval.
-
-\begin{table*}
-\centering
-\caption{Settings of the fits. Narrow is the rest-frame window 4074.5--4666.1\,\AA, wide is 3604.0--7079.3\,\AA. The Ca\,\textsc{ii} H and K masks lie outside the narrow window. Carbon and nitrogen are free in every run listed.}
-\label{tab:runs}
-% source: scripts/run_register.py --json (window, bins, masks, n, cn = free for every row), run folders:
-%   LEGA-C results/dr3-more-galaxies-2026-11-16/*/run (Planck), results/legac-dr3-cn-free-age15-2026-11-29/part-*/run (cosmology independent),
-%   results/legac-prior-cosmology-2026-11-24/run (H0 test), results/sfh-bins-2026-11-20/run (bin number);
-%   SDSS results/sdss-500-2026-11-26/{pilot,run} (501), results/sdss-50-2026-11-24 (narrow 50), results/sdss-wide-range-2026-11-24/run (Planck, H0),
-%   results/sdss-wide-fixed-age-2026-11-24/run (cosmology independent), results/sdss-mask-nad-2026-11-24/run (+Na D),
-%   results/sdss-carbon-mask-15gyr-2026-11-25/part-*/run (+carbon bands), results/sdss-fine-old-bins-2026-11-27, results/sdss-pilot-2026-11-20;
-%   GAMA results/gama-pilot-2026-11-20/run; JWST results/jwst-t90-bins-2026-11-26/{run,run-47}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrlll@{}}
-\hline
-Survey & Run & $N$ & Window & Bin set & Masks \\
-\hline
-LEGA-C & production & 347 & narrow & Planck & Ca\,\textsc{i} \\
-LEGA-C & production & 347 & narrow & cosmology independent & Ca\,\textsc{i} \\
-LEGA-C & $H_0$ test & 10 & narrow & Planck; $H_0=50$, 90 & Ca\,\textsc{i} \\
-LEGA-C & bin-number test & 10 & narrow & Planck, 14, 20 and 28 bins & Ca\,\textsc{i} \\
-SDSS & production & 501 & wide & cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
-SDSS & sample of 50 & 50 & narrow & Planck & Ca\,\textsc{i} \\
-SDSS & sample of 50 & 50 & wide & Planck; $H_0=50$, 90; cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i} \\
-SDSS & mask test & 50 & wide & cosmology independent & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; $+$Na\,D; $+$carbon bands \\
-GAMA & pilot & 10 & narrow & Planck & Ca\,\textsc{i} \\
-JWST & production & 57 & wide & Planck & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
-JWST & $H_0$ test & 10 & wide & $H_0=52.05$ & Ca\,\textsc{ii} H, K; Ca\,\textsc{i}; Na\,D \\
-\hline
-LEGA-C & extended window & 347 & wide & fixed 15 Gyr & Ca\,\textsc{ii} H, K, Ca\,\textsc{i}, Na\,D \\
-LEGA-C & age limit & 36 & wide & fixed 9 Gyr & Ca\,\textsc{ii} H, K, Ca\,\textsc{i}, Na\,D \\
-SDSS & noise test & 60 & wide & fixed 15 Gyr & Ca\,\textsc{ii} H, K, Ca\,\textsc{i}, Na\,D \\
-GAMA & rebuilt selection & 190 & 3673--6829\,\AA & fixed 15 Gyr & Ca\,\textsc{ii} H, K, Ca\,\textsc{i}, Na\,D \\
-JWST & two prior widths & 57 & wide & fixed 5 Gyr & Ca\,\textsc{ii} H, K, Ca\,\textsc{i}, Na\,D \\
-\hline
-\end{tabular}
-\end{table*}
+The grid ties calcium to the other $\alpha$ elements, although calcium features need not follow magnesium \citep{Park2025,Conroy2014}. We mask $\pm1500$\,\kms\ around Ca\,\textsc{i} at 4227.92\,\AA\ in vacuum. In the wide window we also mask Ca\,\textsc{ii}~K (3934.77\,\AA), Ca\,\textsc{ii}~H (3966.6 and 3973.3\,\AA) and Na\,D. Sodium has no independent response in the model and interstellar absorption can contribute to Na\,D \citep{Conroy2014}. We retain the carbon bands and exclude 7590--7660\,\AA\ in the observed frame (air). The library line list was tuned over 4728\,\AA--1\,$\mu$m \citep{Park2025}, entirely redward of the narrow window.

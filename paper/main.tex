@@ -16,9 +16,10 @@
 \newcommand{\tn}{\ensuremath{t_{90}}}
 \newcommand{\tu}{\ensuremath{t_\mathrm{U}}}
 
-\title[Cosmic chronometers from full-spectrum fits]{Cosmic chronometers from full-spectrum stellar population fits of passive galaxies at $0.03<z<4.7$}
+\title[A cosmic chronometer from LEGA-C]{The LEGA-C clock from full-spectrum stellar population fits}
 \author[Liu Hao]{Liu Hao}
-\date{Draft, 2026 December 21}
+% source: working draft date, 2026-12-24, t_d5a909df
+\date{Draft, 2026 December 24}
 \pubyear{2026}
 
 \begin{document}
@@ -44,10 +45,14 @@ cosmology: cosmological parameters -- galaxies: evolution -- galaxies: stellar c
 \input{sections/conclusions}
 
 \section*{Data availability}
-The survey releases, selection cuts and photometric catalogues are given in Section~\ref{sec:data}. The analysis uses the \textsc{Ceridwen} production notebook and the redshift integrals in \texttt{src/chronometer.py} in the \href{https://github.com/potatoist314/cosmic-chronometers-jwst}{project repository}. Each new fit has a configuration, a source revision, an executed notebook and nested samples. These large run products and the simulated spectra are held locally. They have no public archive in this draft.
+% source: paper/main.tex (b6ee5ce7), results/legac-bad-data-prep-2026-12-22/clock_refit.py
+Section~\ref{sec:data} and Appendices~\ref{sec:sdss}--\ref{sec:desi} describe the survey data and selections. The \href{https://github.com/potatoist314/cosmic-chronometers-jwst}{project repository} contains the \textsc{Ceridwen} production notebook and the redshift integrals in \texttt{src/chronometer.py}. The fit configurations, source revisions, executed notebooks, nested samples and simulated spectra are held locally and have no public archive at present.
 
 \bibliographystyle{mnras}
 \bibliography{refs}
+
+\appendix
+\input{sections/appendices}
 
 \bsp
 \label{lastpage}

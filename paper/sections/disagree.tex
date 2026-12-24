@@ -1,19 +1,27 @@
-\section{Why the surveys disagree}
+\section{Tests of the LEGA-C clock}
 \label{sec:disagree}
 
-In this section and the next, clock values without a label are mass weighted, cosmology independent. Paired changes compare two fits of the same galaxies.
+% source: paper/sections/disagree.tex at b6ee5ce7; record/sections/tests.tex (prior widths, coverage); results/legac-bad-data-prep-2026-12-22/report.md
+The wavelength and prior tests below use the original sample before the additional masking. Unless otherwise stated, clock values refer to mass-weighted ages on cosmology-independent bins.
 
 \subsection{Wavelength coverage}
 \label{sec:coverage}
 
 % full account: record/sections/tests.tex. Wide fits: legac-wide-clock. 36 hosts from results/legac-full-range-test-2026-11-24/subset36.csv.
-We refitted all 347 LEGA-C galaxies over 3604.0--7079.3\,\AA, the window of the SDSS fits, using every pixel that each spectrum has in that range. The clock value falls to $-0.590\pm0.243$ (95 per cent interval $-1.066$ to $-0.112$), a paired change of $-1.564\pm0.232$, and the median age falls by 2.23\,Gyr. The observed wavelength range of LEGA-C is fixed, so the rest-frame coverage changes with redshift. Between $0.60<z<0.70$ and $0.90<z<1.00$ the mean coverage of the H$\beta$ band falls from 98 to 15 per cent and that of Mg\,$b$ from 69 per cent to zero.
+We refitted all 347 galaxies using the available unmasked pixels over 3604.0--7079.3\,\AA\ in the rest frame. The clock value fell to $-0.590\pm0.243$ (95 per cent interval $-1.066$ to $-0.112$), a paired change of $-1.564\pm0.232$. The median age fell by 2.23\,Gyr.
 
-To separate the parts of this change we fitted 36 galaxies, nine in each redshift interval of 0.1, over intermediate windows (Table~\ref{tab:lewindows}). The wide fits also lower the minimum fractional spectral error from 1 to 0.1 per cent, which changes $C$ by only $+0.002\pm0.056$. Extending the window to the blue has little effect on the slope. The red extension raises \feh\ by $0.154\pm0.022$\,dex, lowers the mean age by $1.65\pm0.26$\,Gyr and changes $C$ by $-0.943\pm0.366$. In the lowest redshift interval it adds 1537 pixels and the ages fall by 2.41\,Gyr. In the highest it adds 307 pixels and they fall by 0.64\,Gyr.
+% source: record/sections/tests.tex, LEGA-C wide fits, H beta and Mg b coverage
+LEGA-C covers a fixed interval in observed wavelength. Consequently the wide fit includes different absorption features at different redshifts. Between $0.60<z<0.70$ and $0.90<z<1.00$ the mean coverage of H$\beta$ falls from 98 to 15 per cent and that of Mg\,$b$ from 69 per cent to zero.
+
+% source: record/sections/tests.tex; results/legac-full-range-test-2026-11-24/subset36.csv
+To isolate the effect of each end of the spectrum we fitted intermediate windows for 36 galaxies, nine per redshift bin of width 0.1 (Table~\ref{tab:lewindows}). Lowering the minimum fractional spectral error from 1 to 0.1 per cent, as in the wide fits, changes $C$ by only $+0.002\pm0.056$. Extending the blue limit also has little effect on the slope.
+
+% source: paper/sections/disagree.tex at b6ee5ce7, line 12; record/sections/tests.tex
+Extending the red limit raises \feh\ by $0.154\pm0.022$\,dex, lowers the mean age by $1.65\pm0.26$\,Gyr and changes $C$ by $-0.943\pm0.366$. The lowest redshift bin gains 1537 pixels and the ages fall by 2.41\,Gyr. The highest gains only 307 pixels and the ages fall by 0.64\,Gyr.
 
 \begin{table}
 \centering
-\caption{Paired LEGA-C refits of 36 galaxies. The entries are the medians of the mass-weighted ages (Gyr), iron abundances and $\alpha$ enhancements (dex), and the fitted slope. The first four rows use 15\,Gyr grids. The two wide rows have identical input pixels.}
+\caption{Fits to the same 36 LEGA-C galaxies over different rest-frame intervals. We give median mass-weighted ages (Gyr), iron abundances and $\alpha$ enhancements (dex), and the fitted slope. The first four rows use a 15\,Gyr upper edge. The wide fits use identical pixels.}
 \label{tab:lewindows}
 \small
 \setlength{\tabcolsep}{3.3pt}
@@ -31,11 +39,11 @@ Wide, 9 Gyr    & 5.03 & $-0.40$ & 0.07 & $-0.360\pm0.324$ \\
 \end{table}
 
 % full account: record/sections/tests.tex. repeat-overlap, 42 fits. PCG64(20261213), 10000 resamples of repeat galaxies.
-Repeat observations show the same effect in single galaxies. Of the 347 galaxies, 60 have a second LEGA-C spectrum, and in 21 of these pairs one exposure (A) covers at least half of the H$\beta$ band and the other (B) covers less. The ages from B are older by $2.41\pm0.33$\,Gyr (Table~\ref{tab:overlap}). When both exposures are fitted on the same rest-frame cells the difference is $-0.41\pm0.34$\,Gyr. In the other 39 pairs it is $0.23\pm0.25$\,Gyr. Matching the wavelengths removes the difference between exposures but does not make the ages correct: 15 of the 21 ages in each exposure then exceed the age of the Universe.
+Repeat observations allow us to vary coverage while holding the galaxy fixed. Of the 347 galaxies, 60 have a second spectrum. In 21 pairs, exposure A covers at least half of H$\beta$ and exposure B covers less. Ages from B exceed those from A by $2.41\pm0.33$\,Gyr (Table~\ref{tab:overlap}). Fitting the same rest-frame cells in both exposures reduces the difference to $-0.41\pm0.34$\,Gyr. For the other 39 pairs the difference is $0.23\pm0.25$\,Gyr. Even with matched coverage, 15 of the 21 ages in each exposure exceed the age of the Universe.
 
 \begin{table}
 \centering
-\caption{Two spectra of each of 21 galaxies. We give the mean of B minus A using all available wavelengths and then using the same rest-frame cells. The last column subtracts the second difference from the first. Errors resample galaxies.}
+\caption{Mean differences (B minus A) for 21 LEGA-C repeat observations, using all available wavelengths or matched rest-frame cells. The last column gives the first difference minus the second. We bootstrap galaxies to estimate uncertainties.}
 \label{tab:overlap}
 \small
 \setlength{\tabcolsep}{2.5pt}
@@ -51,131 +59,47 @@ $\afe$ & $+0.083\pm0.050$ & $-0.055\pm0.035$ & $+0.138\pm0.035$\\
 \end{tabular}
 \end{table}
 
-% full account: record/sections/tests.tex. 60 SDSS galaxies cut to the LEGA-C limits; 50 lie outside the pilot
-The effect also appears in SDSS. We cut the spectra of 60 SDSS galaxies to the rest-frame limits that LEGA-C has at $z=0.670$ and $z=0.929$, which are 3809--5295 and 3604--4735\,\AA. Going from the second window to the first, all 60 ages fall, by $2.82\pm0.15$\,Gyr on average. A sample whose coverage changes with redshift in this way acquires a spurious age gradient. The fixed window 4074.5--4666.1\,\AA\ avoids it, and we therefore take the narrow LEGA-C fits as our main result. In the same narrow window the 50 SDSS galaxies give $1.06\pm0.08$ (mass weighted, Planck), against $1.46\pm0.23$ (mass weighted, Planck) in the wide window.
+\subsection{Width of the star formation history prior}
+\label{sec:reweight}
 
-\subsection{GAMA photometry}
-\label{sec:gamaphot}
+% source: record/sections/tests.tex, sec:reweight, tab:priorwidth; notes/weekly/2026-12-24.md (347 galaxies)
+We varied the width of the continuity prior for the original 347 galaxies, holding the spectra, masks and bin edges fixed. We reweighted each nested sample by the ratio of the new and original prior densities and normalised the weights within each galaxy. Prior widths of 0.2, 0.3 and 0.5\,dex give clock values of 0.839, 0.970 and 1.144, respectively (mass weighted, cosmology independent). This test uses all weighted samples to estimate each median age, whereas the original fits use 400 posterior draws.
 
-% full account: record/sections/tests.tex, sec:swap. results/gama-hunt-clock, sdssphot arm; scripts/clock_report.py; data/raw/gama_hunt2026/matched_photometry.csv
-The GAMA and SDSS samples cover similar redshifts and both use SDSS spectra, yet their clock values differ by a factor of two. For 170 GAMA galaxies we kept the spectrum fixed and replaced the GAMA photometry with SDSS $ugriz$ and forced WISE photometry. The clock value rises from $0.653\pm0.120$ to $1.244\pm0.123$, a paired change of $+0.590\pm0.088$ (95 per cent interval 0.424--0.766). The ages change by $+0.10$\,Gyr at $z<0.12$, $-0.79$\,Gyr at $0.12<z<0.24$ and $-1.36$\,Gyr at higher redshift. The difference from the 496 SDSS galaxies not shared with GAMA goes from $-0.597\pm0.145$ to $-0.007\pm0.148$.
+% source: record/sections/tests.tex, sec:reweight, following tab:priorwidth
+Most of the response comes from the oldest bins. Widening the prior from 0.3 to 0.5\,dex for the last three ratios alone changes the slope by $+0.142\pm0.039$. Widening it for the other ten alone changes the slope by $+0.027\pm0.024$.
 
-% full account: record/sections/tests.tex, tab:guv and the text on gkvInputCatv02 and GalexMainv02
-For 79 of these galaxies we changed the photometry in steps (Table~\ref{tab:guv}). Removing the $NUV$ band alone accounts for 0.468 of the total change of 0.683, although the size of each step depends on the order in which the bands are removed. In these fits, stars with ages of 30--100\,Myr make up 0.125 per cent of the formed mass and supply a median of 75 per cent of the model $NUV$ flux. Two GAMA catalogues also disagree about this flux. The ratio of the $NUV$ flux we used to the flux in the GALEX catalogue of GAMA has a median of $2.23\pm0.12$ over the 190 galaxies, and with the second flux the 79 galaxies give $0.833\pm0.175$. We do not know which flux is right. Old hot stars also emit in this band, and the stellar grid does not sample a full horizontal branch, so the young component in the fits cannot be identified with recent star formation.
-
-\begin{table}
-\centering
-\caption{Photometry changes at fixed SDSS spectrum. The 79 GAMA galaxies are common to every row. Each $\Delta C$ is measured relative to the preceding row. The final column is the median fraction of formed mass above the reference cosmic age.}
-\label{tab:guv}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}
-\hline
-Photometry & $C$ & $\Delta C$ & $f_{>\tu}$ \\
-\hline
-GAMA, 12 bands & $0.607\pm0.190$ & & 0.32 \\
-Remove NUV & $1.075\pm0.212$ & $+0.468\pm0.136$ & 0.28 \\
-Remove $YJHK_{\rm s}$ & $1.198\pm0.206$ & $+0.124\pm0.047$ & 0.27 \\
-SDSS and WISE & $1.290\pm0.185$ & $+0.092\pm0.073$ & 0.27 \\
-\hline
-\end{tabular}
-\end{table}
-
-% full account: record/sections/tests.tex and crosssurvey.tex; scripts/clock_report.py joint_aperture_rows
-With common photometry the SDSS and GAMA samples contain 666 distinct galaxies. A joint fit with terms for the velocity dispersion and the fraction of light in the fibre gives $1.126\pm0.081$.
-
-\subsection{Signal-to-noise ratio and the oldest age bin}
-\label{sec:snr}
-
-% full account: record/sections/tests.tex. results/sdss-500-2026-11-26/validation.csv, sdss-noise-clock/pilot. PCG64(20261213 + row index).
-In the SDSS sample the signal-to-noise ratio falls with redshift, from a median of 35.7 in the $r$ band at $z<0.10$ to 13.7 at $z>0.25$. We took 60 galaxies, 12 in each redshift interval of 0.05, and degraded their spectra to a ratio of 14. Increasing the errors without changing the fluxes lowers the clock value from $1.381\pm0.220$ to $0.738\pm0.188$, a paired change of $-0.643\pm0.084$. Adding the matching noise to the fluxes gives $0.604\pm0.227$. The ages fall by 1.51\,Gyr at $0.05<z<0.10$ and by 0.14\,Gyr at $0.25<z<0.30$. The test does not say which ages are right, but it shows that the SDSS slope depends on the quality of the data.
-
-% full account: record/sections/tests.tex. scripts/clock_report.py, split_age_slope
-Most of this sensitivity comes from the oldest age bin, 12.75--15\,Gyr. Mass moving in or out of it accounts for 68 per cent of the change in slope. Across the 501 galaxies the mean fraction of mass in this bin falls from 0.419 to 0.180 between the lowest and highest redshifts, and the bin contributes $59.7\pm2.1$ per cent of the slope.
-
-% source: tab_tests.tex; full account of the prior-width fits: record/sections/tests.tex
-The slope also depends on the prior on the star formation history. For prior widths of 0.2, 0.3 and 0.5\,dex the clock value is 1.120, 1.258 and 1.446 for SDSS and 0.839, 0.970 and 1.144 for the narrow LEGA-C fits. Table~\ref{tab:tests} lists smaller tests of the age limit, the number of bins and the masks.
-
-\input{sections/tab_tests}
-
-\subsection{Simulated galaxies}
+\subsection{Simulated LEGA-C galaxies}
 \label{sec:mocks}
 
-We fitted simulated spectra with known ages, built on observed galaxies and given their wavelength coverage and errors. The simulations and the fits use the same stellar library, so these tests cannot reveal errors in the library.
+We simulated galaxies of known age with the wavelength coverage and uncertainties of observed LEGA-C spectra. The simulations and fits share a stellar library, so the tests cannot detect errors in that library.
 
 % source: results/mock-chronometer-window-2026-11-13/slopes.csv, age-bias-thirds.csv; results/mock-chronometer-cn-free-2026-11-16/slopes.csv, paired-slopes.csv
 %   full account: record/sections/mocks.tex
-The narrow-window fits on the Planck bins recover the slope of a population that formed at one epoch. For 194 LEGA-C galaxies formed 2.97\,Gyr after the Big Bang, with \cfe\ and \nfe\ fixed in the fits, the recovered gradient is 0.979 of the true one, and the ages are too old by 0.62\,Gyr. With \cfe\ and \nfe\ free, 40 of these galaxies give 0.943 of the true gradient and an offset of 0.70\,Gyr. The true age lies inside the 68 per cent interval in 59 of the 194 fits and 10 of the 40.
+For a reference population of 194 galaxies formed 2.97\,Gyr after the Big Bang, the narrow-window fits with Planck bins and fixed \cfe\ and \nfe\ recover 0.979 of the true gradient. The ages are too old by 0.62\,Gyr. Allowing \cfe\ and \nfe\ to vary in 40 of these galaxies gives 0.943 of the true gradient and an offset of 0.70\,Gyr. The 68 per cent interval contains the true age in 59 of the 194 fits and 10 of the 40.
 
 % source: results/legac-fixed-grid-mock-2026-11-24/REPORT.md, mock-fits.csv, mock-summary.csv; full account: record/sections/mocks.tex
-Absolute ages depend strongly on the bin set. We fitted 12 simulated spectra with bursts of 0.5\,Gyr and ages of 3, 4.5 and 6\,Gyr, with \cfe\ and \nfe\ fixed (Fig.~\ref{fig:sfh_recovery}). The mean age error is $+0.03$\,Gyr on the Planck bins and $+2.29$\,Gyr on the cosmology-independent bins, where all 12 ages are too old and between 0.19 and 0.61 of the mass is older than the Universe. The median $\chi^2$ per pixel is 1.0007 on the Planck bins and 1.0006 on the others, so the quality of the fit does not separate the two sets.
+We tested the effect of the age bins on 12 simulated spectra with bursts lasting 0.5\,Gyr and ages of 3, 4.5 and 6\,Gyr, keeping \cfe\ and \nfe\ fixed (Fig.~\ref{fig:sfh_recovery}). The mean age error is $+0.03$\,Gyr for the reference Planck bins and $+2.29$\,Gyr for the cosmology-independent bins. In the latter fits all 12 ages are too high and the fraction of mass older than the Universe ranges from 0.19 to 0.61. The median $\chi^2$ per pixel is almost identical for the two grids, 1.0007 and 1.0006, respectively.
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/sfh_recovery.png}
-\caption{Star formation histories fitted to simulated galaxies built on M1\_208622 ($z=0.648$), on the Planck bins (top) and the cosmology-independent bins (bottom). Each column is one true age. The lines are the medians and the bands the 16th to 84th percentiles of the posterior draws of the two noise realisations together.}
+\caption{Star formation histories recovered from simulated spectra based on M1\_208622 ($z=0.648$). Columns correspond to input ages. The upper row uses the reference Planck bins and the lower row the cosmology-independent bins. Lines and shading give the median and the 16th to 84th percentiles of posterior draws pooled over both noise realisations.}
 \label{fig:sfh_recovery}
 % source: results/sandro-deck-2026-11-26/plot_deck2.py (figure 5), reading results/legac-fixed-grid-mock-2026-11-24/run/fits/{p18,g15}_a{30,45,60}_s{1,2}/208622-M1_208622/ceridwen_derived_outputs.h5
 \end{figure*}
 
 % full account: record/sections/mocks.tex, tab:recover (rows SDSS 15 Gyr, LEGA-C 15 and 9 Gyr, GAMA 15 Gyr). C and N free.
-A slope recovered from one coeval population does not show that the method responds to a change of age. We therefore gave each host galaxy two histories, one with the same age at every redshift, for which $C$ should be zero, and one with the same formation time, for which it should be one. \cfe\ and \nfe\ are free in these fits. The recovered difference $R=C_1-C_0$ lies between 0.495 and 0.865 (Table~\ref{tab:recover}), so the wide-window fits with our 14-bin history compress a known age difference. The mean ages for the common formation time are too old by 0.86--2.20\,Gyr. The result depends on the form of the history. With a delayed exponential history in place of the bins, $R$ is $1.075\pm0.051$ for the SDSS and $1.075\pm0.145$ for the GAMA simulations, and $0.842\pm0.033$ for LEGA-C with the 9\,Gyr edge. The coeval LEGA-C population gives a positive slope with both edges, so redshift sampling, spectral errors and changing coverage alone do not reproduce the negative slope of the observed wide-window fits.
+% source: record/sections/mocks.tex, tab:recover; paper/sections/disagree.tex at b6ee5ce7, lines 138--141
+To test whether the wide-window fits recover a change in slope, we assigned each of 36 LEGA-C galaxies two histories. One has the same age at every redshift and hence a true clock value of zero. The other has a common formation time and a true value of unity. With \cfe\ and \nfe\ free, the recovered difference $R=C_1-C_0$ is $0.865\pm0.046$ for a 15\,Gyr upper edge and $0.643\pm0.029$ for a 9\,Gyr edge. Both coeval simulations give positive slopes. The redshift distribution, spectral errors and changing coverage alone therefore fail to reproduce the negative slope of the observed wide-window fits.
 
-% full account: record/sections/mocks.tex, sec:realhistory, tab:realhistory
-The delayed history does not improve the fits to the observed galaxies. On the same wide-window spectra, changing from the bins to the delayed history lowers the clock value from $1.381\pm0.220$ to $0.506\pm0.114$ for 60 SDSS galaxies, from $0.330\pm0.478$ to $-0.032\pm0.316$ for 22 GAMA galaxies, from $-0.360\pm0.325$ to $-0.573\pm0.304$ for 36 LEGA-C galaxies and from $0.499\pm0.091$ to $0.361\pm0.066$ for the 57 JWST galaxies (all mass weighted, cosmology independent). The Bayesian evidence is lower for the delayed history in 52 of the 60 SDSS galaxies, all 22 GAMA galaxies, 19 of the 36 LEGA-C galaxies and 48 of the 57 JWST galaxies.
-
-\begin{table}
-\centering
-\caption{Recovery of a known age difference in simulated wide-window spectra. $C_0$ is the clock value for a constant age, where the true value is zero, and $C_1$ for a common formation time, where it is one. $R=C_1-C_0$. The age in the first column is the oldest bin edge.}
-\label{tab:recover}
-% source: record/sections/mocks.tex, tab:recover
-\small
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lrrrr@{}}
-\hline
-Sample & $N$ & $C_0$ & $C_1$ & $R$ \\
-\hline
-SDSS, 15 Gyr & 20 & $0.179\pm0.141$ & $0.795\pm0.135$ & $0.616\pm0.028$ \\
-GAMA, 15 Gyr & 22 & $0.168\pm0.222$ & $0.663\pm0.246$ & $0.495\pm0.055$ \\
-LEGA-C, 15 Gyr & 36 & $-0.132\pm0.224$ & $0.734\pm0.235$ & $0.865\pm0.046$ \\
-LEGA-C, 9 Gyr & 36 & $-0.031\pm0.102$ & $0.612\pm0.098$ & $0.643\pm0.029$ \\
-\hline
-\end{tabular}
-\end{table}
+% source: notes/weekly/2026-12-24.md (equal-noise test); record/sections/tests.tex, SDSS noise experiment
+The simulated spectra retain the noise properties of their hosts. We have not tested the LEGA-C clock at a common signal-to-noise ratio across redshift. Appendix~\ref{sec:sdss} describes this experiment for SDSS.
 
 \subsection{Mass older than the Universe}
 \label{sec:oldmass}
 
+% source: results/legac-bad-data-prep-2026-12-22/ages_546.csv (new_in_young_cut, new_age_gyr); results/sandro-deck-2026-12-23/plot_deck4.py, legac_clock() prints count above Planck18
+In the final sample, 396 of the 515 mass-weighted ages exceed the Planck age of the Universe at observation (Fig.~\ref{fig:legac_clock}).
+
 % full account: record/sections/tocome.tex, tab:widephysical; record/sections/discussion.tex, sec:matterbound, sec:excessage, tab:bound
-The cosmology-independent bins allow stars older than the Universe, and the fits use them. In every survey most galaxies have more than 10 per cent of their mass at ages above \tu\ (Table~\ref{tab:widephysical}). In the narrow LEGA-C fits the median fraction is 0.60, the fraction exceeds 10 per cent in 345 of the 347 galaxies, and 252 mass-weighted ages exceed \tu. The excess does not depend on the exact Planck parameters. In a universe with the Planck matter density and no dark energy the age is at most $17.31\,(1+z)^{-3/2}$\,Gyr, and 335 of the 347 galaxies still have more than 10 per cent of their mass in bins that lie entirely above this limit. The agreement of the LEGA-C slope with one therefore does not validate the absolute ages.
-
-\begin{table}
-\centering
-\caption{Median properties of the wide-window fits on the cosmology-independent bins. $f_\mathrm{old}$ is the median fraction of formed mass older than the Universe, $N_{10}$ the number of galaxies in which it exceeds 10 per cent and $N_\mathrm{t}$ the number with $\tmw>\tu$. Ages are in Gyr.}
-\label{tab:widephysical}
-% source: record/sections/tocome.tex, tab:widephysical
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrr}
-\hline
-Sample & $N$ & \tmw & \feh & \afe & $f_\mathrm{old}$ & $N_{10}$ & $N_\mathrm{t}$ \\
-\hline
-SDSS & 501 & 8.99 & $-0.05$ & $+0.29$ & 0.32 & 488 & 19 \\
-GAMA & 190 & 9.10 & $-0.03$ & $+0.25$ & 0.33 & 188 & 8 \\
-LEGA-C & 347 & 5.52 & $-0.31$ & $+0.10$ & 0.28 & 290 & 91 \\
-JWST & 57 & 1.80 & $-0.18$ & $+0.27$ & 0.21 & 43 & 4 \\
-\hline
-\end{tabular}
-\end{table}
-
-\subsection{The JWST clock}
-\label{sec:jwstclock}
-
-% full account: record/sections/tests.tex and mocks.tex. results/jwst-fixed-clock/{pilot,part1,part2,part3}, burst-*, stellar1, gas18, dust6, dust4
-The JWST clock value is about half of the expected one on both bin sets, and moving from the Planck bins to the fixed 5\,Gyr edge lowers it by $0.098\pm0.041$. We tested several possible causes. Adding stellar mass or signal-to-noise ratio as a second predictor gives 0.499 and 0.505. A wider prior on the star formation history gives $0.491\pm0.103$, although the median fraction of mass older than the Universe falls from 0.212 to 0.024. Redshifts measured from the stellar absorption lines give $0.529\pm0.090$, a separate velocity profile for the gas in the 18 galaxies with strong lines gives $0.499\pm0.090$, and a wider dust prior in six galaxies gives $0.508\pm0.090$. None of these brings the slope to one.
-
-% full account: record/sections/mocks.tex. results/jwst-fixed-clock/{flat,coeval}/{truths,mocks,experiment.json}
-Part of the JWST slope on the Planck bins can come from the bins themselves. Ten simulated galaxies that all have an age of 0.8\,Gyr give $0.232\pm0.042$ (mass weighted, Planck) where the true value is zero, because the oldest edge moves with redshift. The fixed 5\,Gyr edge lowers this by $0.103\pm0.045$ but raises the mean age error from 0.316 to 0.688\,Gyr.
-
-% Ito2026 D_n4000; full account: record/sections/tests.tex
-The galaxies also differ between the ends of the sample. Of the 19 galaxies at $z<2$, 14 have $D_n4000>1.50$, against 2 of the 14 at $z>3$ \citep{Ito2026}. The present data do not tell us whether the shallow slope comes from different galaxies entering the selection at different redshifts or from an error in the ages. The cause of the JWST value remains open.
+The earlier fits to the original 347 galaxies also quantify how much mass lies at such ages. In the narrow window the median fraction is 0.60, and 345 galaxies have more than 10 per cent of their mass at ages above \tu. Even in a universe with the Planck matter density and no dark energy, the age is at most $17.31\,(1+z)^{-3/2}$\,Gyr. In 335 of the 347 galaxies more than 10 per cent of the mass lies in bins entirely above this limit.

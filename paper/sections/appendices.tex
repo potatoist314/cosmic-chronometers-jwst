@@ -1,0 +1,49 @@
+\section{SDSS spectra and signal-to-noise ratio}
+\label{sec:sdss}
+
+% source: scripts/download_sdss_dr17.py docstring (selection); results/sdss-500-prep-2026-11-26/prepare.py docstring
+% source: results/sdss-500-prep-2026-11-26/sample.csv; paper/sections/data.tex at b6ee5ce7, lines 44--49; paper/sections/results.tex at b6ee5ce7, tab:headline
+We selected 501 galaxies from SDSS DR17 \citep{Abdurrouf2022} with single-fibre spectra, stellar velocity dispersions of at least 250\,\kms, clean $ugriz$ photometry and WISE W1 and W2 detections \citep{Wright2010} at signal-to-noise ratios above 5. We required [O\,\textsc{ii}] equivalent width above $-5$\,\AA\ in the MPA-JHU convention and no $3\sigma$ detection of [O\,\textsc{ii}], [O\,\textsc{iii}]\,$\lambda5007$ or H$\alpha$ emission. Fitting 3604.0--7079.3\,\AA\ with SDSS model magnitudes and forced WISE photometry gives $1.25\pm0.08$ (mass weighted, cosmology independent).
+
+% full account: record/sections/tests.tex. results/sdss-500-2026-11-26/validation.csv, sdss-noise-clock/pilot. PCG64(20261213 + row index).
+The median $r$-band signal-to-noise ratio falls from 35.7 at $z<0.10$ to 13.7 at $z>0.25$. For 60 galaxies, 12 per redshift interval of 0.05, we increased the spectral uncertainties to give a signal-to-noise ratio of 14. At fixed flux the clock value fell from $1.381\pm0.220$ to $0.738\pm0.188$, a paired change of $-0.643\pm0.084$. Adding the corresponding noise to the fluxes gave $0.604\pm0.227$ (all mass weighted, cosmology independent).
+
+% full account: record/sections/tests.tex. scripts/clock_report.py, split_age_slope
+Changes in the mass assigned to the oldest bin, 12.75--15\,Gyr, account for 68 per cent of the change in slope. Across the 501 galaxies the mean mass fraction in this bin falls from 0.419 to 0.180 between the lowest and highest redshifts. The bin contributes $59.7\pm2.1$ per cent of the slope. The experiment establishes the sensitivity to noise but cannot identify which ages are correct.
+
+\section{GAMA photometry}
+\label{sec:gama}
+\label{sec:gamaphot}
+
+
+% source: notes (CLAUDE.md Learned 2026-12-03): the list of 231 is not on SIMBAD, VizieR or arXiv;
+%   scripts/download_gama_hunt2026.py; data/raw/gama_hunt2026/candidates.csv
+% source: data/raw/gama_hunt2026/targets.csv; paper/sections/results.tex at b6ee5ce7, tab:headline
+We reconstructed the selection of \citet{Hunt2026} in GAMA DR4 \citep{Driver2022} without matching individual objects. No galaxy satisfies the printed cut $NUV-r>3(NUV-J)+1$, so we used $NUV-r>3(r-J)+1$ \citep{Ilbert2013}. We omitted the additional cleaning, smoothing before the Ca\,\textsc{ii} H/K measurement and visual inspection. Of 192 candidates, 190 had both GAMA photometry and a matched SDSS spectrum. Fitting 3673--6829\,\AA\ with 12 bands from NUV to W2 gives $0.59\pm0.13$ (mass weighted, cosmology independent).
+
+% full account: record/sections/tests.tex, sec:swap. results/gama-hunt-clock, sdssphot arm; scripts/clock_report.py; data/raw/gama_hunt2026/matched_photometry.csv
+For 170 galaxies we held the SDSS spectrum fixed and replaced the GAMA photometry with SDSS $ugriz$ and forced WISE photometry. The clock rose from $0.653\pm0.120$ to $1.244\pm0.123$ (both mass weighted, cosmology independent), a paired change of $+0.590\pm0.088$. The difference in slope relative to the 496 SDSS galaxies outside the GAMA sample changed from $-0.597\pm0.145$ to $-0.007\pm0.148$. The two surveys thus agree when fitted with the same photometry.
+
+% full account: record/sections/tests.tex, tab:guv and the text on gkvInputCatv02 and GalexMainv02
+For 79 galaxies we changed the bands in stages. Removing $NUV$ alone accounted for 0.468 of the total change of 0.683, although the contribution depends on the order of removal. The two GAMA catalogues disagree on the $NUV$ flux. We cannot determine which is correct or how much of this light comes from old stars.
+
+\section{The JWST clock}
+\label{sec:jwst}
+\label{sec:jwstclock}
+
+% source: scripts/jwst_ito2026_spectra.py docstring; data/processed/jwst_ito2026/summary.csv (136 rows; 77 with all three flags;
+%   65 eligible; 57 selected, S/N >= 6.90; 8 left out at 5.27-6.22; median LSF sigma 130.7 km/s)
+% source: paper/sections/data.tex, model.tex and results.tex at b6ee5ce7, tab:headline
+Of the 136 galaxies in \citet{Ito2026}, 77 pass all three quiescence criteria based on $D_n4000$ \citep{Balogh1999}, rest-frame $UVJ$ colours and photometric specific star formation rate. We required no X-ray detection and at least 90 per cent valid coverage of 4074.5--4666.1\,\AA. Of the remaining 65 we selected the 57 with the highest median signal-to-noise ratios per pixel in this interval. We fitted NIRSpec spectra and NIRCam and HST photometry using a fixed 5\,Gyr upper age limit. The clock value is $0.50\pm0.09$ (mass weighted, cosmology independent).
+
+% full account: record/sections/tests.tex and mocks.tex. results/jwst-fixed-clock/{pilot,part1,part2,part3}, burst-*, stellar1, gas18, dust6, dust4
+Including stellar mass or spectral signal-to-noise ratio as a second predictor gives 0.499 and 0.505, respectively. A wider prior on star formation history gives $0.491\pm0.103$ and redshifts from stellar absorption lines give $0.529\pm0.090$ (all mass weighted, cosmology independent). None accounts for the low slope.
+
+% Ito2026 D_n4000; full account: record/sections/tests.tex
+Of the 19 galaxies at $z<2$, 14 have $D_n4000>1.50$, compared with 2 of the 14 at $z>3$ \citep{Ito2026}. We cannot distinguish a change in the selected population with redshift from an error in the ages. The JWST result remains unexplained.
+
+\section{DESI test spectra}
+\label{sec:desi}
+
+% source: results/desi-30-prep-2026-12-22/REPORT.md, Result and Ages beside SDSS
+We fitted 30 passive galaxies from DESI DR1 over 3520--5345\,\AA\ in the rest frame. All six redshift groups show a common pattern of residuals at fixed rest wavelengths, despite $\chi^2$ per pixel close to unity. The effect on the fitted ages has not been measured. We report no DESI clock value.

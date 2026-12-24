@@ -1,33 +1,32 @@
 \section{The clock value}
 \label{sec:clock}
 
-% source: scripts/run_register.py, clock() (lines 334-371), z bins (run_register.z_bins); Planck18 from astropy.cosmology
-For each galaxy we take two measures of age from the posterior. The mass-weighted age is
+% source: results/legac-bad-data-prep-2026-12-22/clock_refit.py; scripts/clock_report.py (clock, slope); paper/record/sections/clock.tex
+We measure stellar age from the mass formed in each look-back time bin. For a given star formation history the mass-weighted age is
 \begin{equation}
 t_\mathrm{MW}=\frac{\sum_i M_i\,\bar{t}_i}{\sum_i M_i},
 \label{eq:tmw}
 \end{equation}
-where $M_i$ is the stellar mass formed in bin $i$ and $\bar{t}_i$ the mean look-back time of the bin, measured from the epoch of observation. The second measure, $t_{90}$, is the look-back time from the epoch of observation by which 90 per cent of the stellar mass had formed. We use the posterior median of each.
+where $M_i$ is the mass formed in bin $i$ and $\bar{t}_i$ its mean look-back time measured from observation. We use the posterior median of this age for each galaxy.
 
-If every clock galaxy formed at the same epoch, its age would grow one for one with the age of the Universe $t_\mathrm{U}(z)$ at its redshift. We therefore define the clock value as the ordinary least-squares slope of $t_\mathrm{MW}$, or of $t_{90}$, against $t_\mathrm{U}(z)$ in the Planck 2018 cosmology \citep{Planck2020,Astropy2022}. A clock value of one means that the fitted ages keep step with cosmic time. We call the result ``mass weighted'' or ``$t_{90}$'' after the measure of age, and name the bin set of the fit with it, as in ``0.96 (mass weighted, Planck)''.
+If the galaxies formed their stars at a common epoch, a difference in cosmic time would produce an equal difference in stellar age. We define the clock value $C$ as the ordinary least-squares slope of $\tmw$ against the age of the Universe $\tu(z)$, allowing a free intercept. A slope of unity corresponds to one Gyr of stellar ageing per Gyr of cosmic time. We evaluate $\tu(z)$ in the Planck 2018 cosmology \citep{Planck2020} with \textsc{astropy} \citep{Astropy2022}. Thus even for cosmology-independent stellar age bins, the horizontal coordinate of the regression depends on the reference cosmology.
 
-The clock value is computed for all galaxies of a sample and for subsets: galaxies with $\log(M_\star/\mathrm{M_\odot})$ of at least 10.8, 11.0 or 11.3; galaxies with a stellar velocity dispersion of at least 250 or 300\,\kms; and the oldest quarter or oldest tenth of the galaxies in each redshift bin, ranked by the same measure of age. The redshift bins are 0.1 wide from $z=0.55$ for LEGA-C and 0.05 wide from $z=0.05$ for SDSS; for JWST their edges are at $z=1.5$, 2.0, 2.5, 3.0, 3.5 and 5.0. The GAMA pilot has too few galaxies for redshift bins. A cut that leaves fewer than six galaxies gives no value. The uncertainty is the standard deviation of the slope over 400 bootstrap resamples of the galaxies, with the cut applied to each resample.
+% PCG64(20261213), 10000 resamples, unweighted OLS with intercept. Pairs share indices.
+% source: results/legac-bad-data-prep-2026-12-22/clock_refit.py (cuts and paired changes); scripts/clock_report.py (DRAWS)
+We estimate the uncertainty in each slope from its standard deviation over 10\,000 bootstrap resamples of the galaxies. For paired comparisons we draw each galaxy with all its fits and apply the selections within each resample. We quote percentile intervals where indicated. The uncertainties describe sampling variation within a selection and exclude systematic errors common to the fits.
 
 \subsection{The age gradient without a reference cosmology}
 \label{sec:freeclock}
 
-The reference cosmology enters both axes if the star formation history ends at $\tu(z)$. To separate the two uses of cosmology we first hold the bin edges fixed within a survey. We then regress age on $x=-\ln(1+z)$, fitting a separate intercept for each sample. From equation~(\ref{eq:hz}), $\mathrm{d}t/\mathrm{d}x=1/H(z)$. The measured quantity is
+One can instead fit age against $x=-\ln(1+z)$ on a fixed stellar age grid. Equation~(\ref{eq:hz}) gives $\mathrm{d}t/\mathrm{d}x=1/H(z)$. The fitted gradient is
 \begin{equation}
  B=\frac{\sum_i(x_i-\bar x)t_{\mathrm{MW},i}}{\sum_i(x_i-\bar x)^2}.
  \label{eq:freeclock}
 \end{equation}
-It has units of time. The intercept absorbs a common formation time. If the population changes with redshift, $B$ also contains the slope of its mean formation time, with opposite sign.
+This gradient has units of time. The intercept absorbs a common formation time. If the mean formation time varies with redshift, its slope enters $B$ with the opposite sign.
 
-For a trial expansion history we predict $B$ by replacing each age in equation~(\ref{eq:freeclock}) with
+We predict $B$ for a trial expansion history by replacing the ages in equation~(\ref{eq:freeclock}) with
 \begin{equation}
  T_i=\int_{z_i}^{z_{\max}}\frac{\mathrm{d}z}{(1+z)H(z)} .
 \end{equation}
-Only the observed redshift interval enters. This prescription admits, for example, $w(a)=w_0+w_a(1-a)$, where $a=(1+z)^{-1}$ \citep{Linder2003}. It weights the model at exactly the redshifts of the data. The reciprocal of $B$ need not equal $H$ at the median redshift. We therefore compare $B$ with its prediction over the same interval.
-
-% PCG64(20261213), 10000 resamples, unweighted OLS with intercept. Pairs share indices.
-For the paired comparisons we resample galaxies with replacement 10\,000 times. We resample all fits of a galaxy together and quote the standard deviation of each statistic. The intervals are percentiles of the resampled values. These errors describe sampling variation within each selection. They omit systematic errors shared by all fits.
+This integral spans only the observed redshift interval and permits, for example, $w(a)=w_0+w_a(1-a)$ with $a=(1+z)^{-1}$ \citep{Linder2003}. Since the reciprocal of $B$ need not equal $H$ at the median redshift, we evaluate the prediction at the individual galaxy redshifts using the same regression.

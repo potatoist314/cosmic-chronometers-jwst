@@ -1,10 +1,17 @@
 \section{Discussion}
 \label{sec:discussion}
 
-LEGA-C over a fixed rest-frame window gives a clock value consistent with one on both bin sets and for both the \textsc{alf} comparison sample and the full sample. Three results limit what this means. The error on the cosmology-independent bins is large, 0.22, and the Planck bins, which give the smaller error, follow the age of the Universe by construction. On the cosmology-independent bins 73 per cent of the ages exceed \tu. The iron abundances are also lower than published values for the same spectra. The narrow window gives the expected differential ages, but we do not consider its absolute ages and metallicities reliable.
+% source: sections/results.tex (original paired fits and final masked fits); results/legac-bad-data-prep-2026-12-22/clock.csv
+A bias in stellar age can leave the clock unchanged. In the original sample, changing the age grid increased the mean age by nearly the same amount in every redshift bin. The intercept absorbed most of this shift. Likewise, our narrow-window ages and the \textsc{alf} ages differ substantially for the same galaxies but give consistent slopes.
 
-Using more of the spectrum does not solve this. The wide window brings the LEGA-C ages and metallicities closer to the published ones, but the part of the spectrum gained depends on redshift, and the ages change with it. A clock sample needs the same rest-frame coverage at every redshift.
+% source: sections/disagree.tex, tab:lewindows and tab:overlap; record/sections/crosssurvey.tex, sec:cheng
+Wider spectral coverage brings the absolute ages and iron abundances closer to the published values. Its effect on age, however, is greatest at low redshift, where the spectra extend furthest to the red in the rest frame. The resulting bias reverses the slope. The repeat spectra show the effect within individual galaxies. We therefore use the same rest-frame interval throughout the LEGA-C sample.
 
-SDSS and GAMA agree with each other once they use the same photometric bands and catalogue, so the photometry accounts for their original difference. The common slope is $1.126\pm0.081$. The slope of the SDSS sample depends on the signal-to-noise ratio of the spectra through the mass placed in the oldest bin. The simulations show an error in the other direction, since the wide-window fits with 14 bins compress a known age difference. We have no single correction for both effects and do not apply one.
+% source: results/legac-bad-data-prep-2026-12-22/clock.csv; results/legac-young-cut-2026-12-22/clock.csv; notes/weekly/2026-12-24.md (selection and equal-noise test)
+Both selections give slopes consistent with unity before any cut on recent star formation. Since we chose the 10 per cent threshold after seeing the ages, we report the 515-galaxy result alongside the full sample.
 
-These results do not yet allow a measurement of $H(z)$. Equation~(\ref{eq:hz}) requires the fitted ages to grow at the rate of cosmic time, and only one of our four surveys meets this condition. Three questions remain open. The first is which of the two GAMA $NUV$ fluxes is right, and how much of that light comes from old stars. The second is how to limit the mass assigned to very old stars without imposing the age of the Universe from a reference cosmology. The third is why the JWST ages grow at only half of the expected rate.
+% source: notes/weekly/2026-12-24.md, Is the LEGA-C clock ready to publish?; record/sections/tests.tex, sec:reweight
+Even at fixed wavelength coverage, the width of the star formation history prior affects the slope. We measured this dependence for the original 347 galaxies. The sensitivity of the LEGA-C clock to the variation in spectral noise with redshift remains unknown.
+
+% source: paper/sections/discussion.tex at b6ee5ce7; record/sections/discussion.tex; results/legac-fixed-grid-mock-2026-11-24/REPORT.md
+The Planck bins exclude stars older than the Universe by construction. The two grids give nearly identical median $\chi^2$ per pixel in the simulations despite different age biases. How to limit the mass assigned to very old stars without imposing a reference expansion history remains open.

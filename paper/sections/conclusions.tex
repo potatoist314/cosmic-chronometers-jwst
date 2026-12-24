@@ -1,15 +1,8 @@
 \section{Conclusions}
 \label{sec:conclusions}
 
-We fitted the spectra and photometry of passive galaxies in LEGA-C, SDSS, GAMA and a JWST/NIRSpec sample with \textsc{Ceridwen}, with \cfe\ and \nfe\ free, and tested whether their ages grow by one Gyr per Gyr of cosmic time.
+% source: results/legac-bad-data-prep-2026-12-22/{clock.csv,ages_546.csv}; results/legac-199-2026-12-21/part-1/experiment.json
+We fitted LEGA-C spectra over a common rest-frame interval of 4074.5--4666.1\,\AA\ together with photometry. For the 515 galaxies with less than 10 per cent of their stellar mass formed in the last 1\,Gyr, the clock value is $1.06\pm0.15$ (mass weighted, cosmology independent). The full sample of 546 gives $1.13\pm0.17$ and the original 347 give $0.97\pm0.22$ (both mass weighted, cosmology independent). All three measurements are consistent with one Gyr of stellar ageing per Gyr of cosmic time.
 
-\begin{enumerate}
-\item The 347 LEGA-C galaxies, fitted over 4074.5--4666.1\,\AA, give $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent).
-\item The other surveys disagree with one and with each other. SDSS gives $1.25\pm0.08$, GAMA $0.59\pm0.13$ and JWST $0.50\pm0.09$ (all mass weighted, cosmology independent).
-\item Rest-frame coverage that changes with redshift biases the slope. The LEGA-C value falls to $-0.59\pm0.24$ (mass weighted, cosmology independent) when all available wavelengths are used, and 21 repeat observations show the same effect in single galaxies.
-\item The difference between GAMA and SDSS comes from the photometry, and removing the $NUV$ band causes the largest change. With common photometry it is $-0.007\pm0.148$.
-\item The SDSS slope depends on the signal-to-noise ratio of the spectra and on the mass in the oldest age bin.
-\item In simulated wide-window spectra our 14-bin fits recover between 0.50 and 0.87 of a known age difference.
-\item On the cosmology-independent bins most galaxies in every survey have more than 10 per cent of their mass at ages above the age of the Universe, so the absolute ages are not reliable.
-\item None of our tests explains the JWST value.
-\end{enumerate}
+% source: sections/disagree.tex, sections/compare.tex; results/sandro-deck-2026-12-23/plot_deck4.py, legac_clock()
+The wavelength interval and the prior on star formation history both affect the slope. Despite the agreement with unity, 396 of the 515 ages exceed the age of the Universe. The absolute ages are unreliable, and we do not infer $H(z)$ from these fits.
