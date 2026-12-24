@@ -346,7 +346,7 @@ def choices():
                 x, side = x - e, dict(ha="left")
             for i, line in enumerate(words):
                 note(ax, x, y, line, dy=-38 - 30 * i, color=SLATE, fontsize=SMALL, **side)
-    label(402, "SFH prior, 0.2 to 0.5 dex", "previous slide, our fits use 0.3")
+    label(402, "SFH prior, 0.2 to 0.5 dex", "SFH prior slide, our fits use 0.3")
     for y, r in zip((362, 402, 442), prior):
         color = {"LEGA-C": OLD, "SDSS": GREY, "DESI": DESI}[r.survey]
         ax.plot([r.before, r.after], [y, y], "o-", color=color, lw=3 * PX, ms=11 * PX, zorder=4)
