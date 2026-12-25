@@ -12,13 +12,16 @@ Of the 4081 spectra in LEGA-C Data Release 3 \citep{vanderWel2016,vanderWel2021}
 Of these, 931 have [O\,\textsc{ii}] equivalent width below 5\,\AA\ or no measurement. For the original sample, rejecting $3\sigma$ detections in the absolute equivalent width of [O\,\textsc{ii}] or [O\,\textsc{iii}]\,$\lambda5007$ leaves 581 spectra. Of these, 523 have suitable photometry and 371 cover the full rest-frame interval 4074.5--4666.1\,\AA. Selecting the highest catalogue signal-to-noise ratio per object leaves 348 galaxies. The total line width of M102\_214235 is 97.3\,\kms, below the 100\,\kms\ minimum for the carbon and nitrogen response functions. We fit the remaining 347 galaxies.
 
 % source: results/dr3-more-galaxies-2026-11-16/REPORT.md, line 15 (14 galaxies, 0.0388); register.json photometry column
-We adopt the catalogue stellar velocity dispersions. For the 14 galaxies in the original sample without a quoted error we use 0.0388 times the dispersion, the median fractional error for the first 194 galaxies fitted. We use total photometry from COSMOS2025 \citep{Shuntov2025} where available and COSMOS2020 Classic \citep{Weaver2022} otherwise.
+We adopt the catalogue stellar velocity dispersions. For the 14 galaxies in the original sample without a quoted error we use 0.0388 times the dispersion, the median fractional error for the first 194 galaxies fitted.
 
 \subsection{Extending the sample}
 
 % source: results/legac-550-prep-2026-12-21/{select_targets.py,selection-counts.csv,labels.csv}; results/legac-199-2026-12-21/{ages.csv,clock.csv}
 % source: t_db987ff0-legac-199-fits.context.md, line 8 (seven exclusions), checked against targets.csv and ages.csv
 We then dropped the $3\sigma$ rejection for the two oxygen lines, retaining the [O\,\textsc{ii}] equivalent-width cut. Of the 931 spectra, 828 have suitable photometry and 594 cover the required wavelength interval. Selecting one spectrum per object yields 554 galaxies, including 206 additional candidates. We excluded one candidate with an active nucleus and six with poor data, four of them with defective pixels in the fitting interval. The 199 additional fits bring the sample to 546 galaxies.
+
+% source: results/legac-cosmos2020-prep-2026-12-24/{prepare.py,ages.csv,clock_2020.py}; scripts/cosmos_photometry.py; Weaver2022 Table 3
+For these 546 galaxies we initially used total photometry from COSMOS2025 \citep{Shuntov2025} where available and COSMOS2020 Classic \citep{Weaver2022} elsewhere. To use a single catalogue for the clock, we retain the 495 galaxies with COSMOS2020 Classic photometry and \texttt{FlagCOMBINED}$=0$, excluding the other 51. Of these 495 galaxies, 234 had COSMOS2025 fits. We refitted them with COSMOS2020 Classic photometry, keeping all other settings fixed. We apply the \textsc{LePhare} zero-point offsets of \citet[table~3]{Weaver2022} to the COSMOS2020 fluxes.
 
 \subsection{Spectral and photometric masks}
 
@@ -28,10 +31,10 @@ We identify discrepant pixels and bands from the data alone. For each pixel we c
 % source: results/legac-bad-data-prep-2026-12-22/report.md (Rules); 5faf79a9:scripts/bad_data.py, bad_bands
 We discard bands with non-finite flux or uncertainty. For each interior band we take up to two neighbours on either side in wavelength. If the flux lies outside their range, we compare it with the nearer limit of that range. We reject the band if the difference exceeds both $4\sigma$ in the combined errors and 40 per cent of the absolute flux at that limit.
 
-% source: results/legac-bad-data-prep-2026-12-22/{report.md,refit_list.csv,clock.csv}
-These masks remove 466 pixels from 72 spectra and seven bands across four galaxies. We refitted the 74 affected galaxies. Visual inspection still showed defects in six spectra and photometric discrepancies of at least $4\sigma$ in nine galaxies.
+% source: results/legac-cosmos2020-prep-2026-12-24/ages.csv (on2020); results/legac-bad-data-prep-2026-12-22/refit_list.csv; results/fit-review-2026-12-24/{legac,legac-2020}/bands.csv
+In the sample of 495 galaxies the pixel rule removes 441 pixels from 67 spectra. We omit one photometric band for each of three galaxies.
 
 \subsection{Selection by recent star formation}
 
-% source: results/legac-young-cut-2026-12-22/{clock.csv,clock_young_cut.py}; results/legac-bad-data-prep-2026-12-22/{clock_refit.py,clock.csv,ages_546.csv}
-For each galaxy we calculate the posterior median fraction of stellar mass formed in the 1\,Gyr preceding observation. We exclude galaxies for which this fraction is at least 10 per cent, leaving 515 galaxies. We chose this threshold after inspecting the fitted ages. We report the clock both before and after this cut.
+% source: results/legac-cosmos2020-prep-2026-12-24/{clock_2020.py,paper_numbers.csv} (495 minus 468); results/legac-young-cut-2026-12-22/clock_young_cut.py
+For each galaxy we calculate the posterior median fraction of stellar mass formed in the 1\,Gyr preceding observation. We exclude the 27 galaxies for which this fraction is at least 10 per cent, leaving 468 galaxies. We chose this threshold after inspecting the fitted ages. We report the clock both before and after this cut.

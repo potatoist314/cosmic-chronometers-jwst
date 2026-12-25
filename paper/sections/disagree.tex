@@ -1,8 +1,25 @@
 \section{Tests of the LEGA-C clock}
 \label{sec:disagree}
 
-% source: paper/sections/disagree.tex at b6ee5ce7; record/sections/tests.tex (prior widths, coverage); results/legac-bad-data-prep-2026-12-22/report.md
-The wavelength and prior tests below use the original sample before the additional masking. Unless otherwise stated, clock values refer to mass-weighted ages on cosmology-independent bins.
+% source: results/legac-cosmos2020-prep-2026-12-24/{ages.csv,paper_numbers.csv,prior_width.csv}; record/sections/{tests,tocome,crosssurvey}.tex
+The earlier fits to the original 347 galaxies used COSMOS2025 for 184 and COSMOS2020 Classic for 163, before the additional masking. We use these fits for the wavelength and repeat tests, individual rate ratios, mass fractions older than the Universe and comparisons in Section~\ref{sec:compare}. Unless otherwise stated, $C$ refers to mass-weighted ages on cosmology-independent bins.
+
+\subsection{Photometric catalogue}
+
+% source: results/legac-cosmos2020-prep-2026-12-24/{clock.csv,clock_2020.py} (paired, clock galaxies)
+Of the 234 galaxies fitted with both catalogues, 219 pass the cut on recent star formation with COSMOS2025. For these same galaxies we find $C=1.52\pm0.23$ with COSMOS2025 and $1.59\pm0.24$ with COSMOS2020. The paired change of $+0.07\pm0.11$ shows no measurable effect of the catalogue.
+
+\subsection{Position on the sky}
+\label{sec:sky}
+
+% source: results/legac-cosmos2020-prep-2026-12-24/paper_numbers.csv; results/legac-groups-2026-12-25/compare_groups.py; notes/weekly/2026-12-24.md
+Applying the recent star formation cut to the COSMOS2020 fits, we find $C=1.61\pm0.23$ for the 221 galaxies inside the COSMOS2025 footprint. With the same catalogue, the 247 outside it give $0.64\pm0.22$, a difference of $0.97\pm0.32$.
+
+% source: results/legac-groups-2026-12-25/{compare_groups.py,sky_patches.py}; notes/weekly/2026-12-24.md
+The median $\log_{10}(M_\star/\mathrm{M}_\odot)$ is 11.47 in both regions. The median signal-to-noise ratio per pixel is 21.2 inside the footprint and 20.8 outside. The corresponding median velocity dispersions are 197 and 192\,\kms. Including these three quantities in the regression gives a difference of $1.09\pm0.24$. A separate fit with a free age offset for each slit mask gives $1.02\pm0.39$.
+
+% source: results/legac-groups-2026-12-25/sky_patches.py; notes/weekly/2026-12-24.md
+When we randomly reassign galaxies to the two groups, the slopes differ by at least 0.97 in 0.3 per cent of trials. We noticed the split only after seeing the ages and have no explanation for it.
 
 \subsection{Wavelength coverage}
 \label{sec:coverage}
@@ -62,16 +79,17 @@ $\afe$ & $+0.083\pm0.050$ & $-0.055\pm0.035$ & $+0.138\pm0.035$\\
 \subsection{Width of the star formation history prior}
 \label{sec:reweight}
 
-% source: record/sections/tests.tex, sec:reweight, tab:priorwidth; notes/weekly/2026-12-24.md (347 galaxies)
-We varied the width of the continuity prior for the original 347 galaxies, holding the spectra, masks and bin edges fixed. We reweighted each nested sample by the ratio of the new and original prior densities and normalised the weights within each galaxy. Prior widths of 0.2, 0.3 and 0.5\,dex give clock values of 0.839, 0.970 and 1.144, respectively (mass weighted, cosmology independent). This test uses all weighted samples to estimate each median age, whereas the original fits use 400 posterior draws.
+% source: results/legac-cosmos2020-prep-2026-12-24/{prior_width.csv,paper_numbers.py,clock_2020.py}; results/sandro-deck-2026-12-23/prior_width.py; stored sfh/mass_fraction_draws
+We varied the width of the continuity prior for the 468 galaxies in the COSMOS2020 clock sample, holding the spectra, masks and bin edges fixed. We reweighted each nested sample by the ratio of the new and original prior densities and normalised the weights within each galaxy. Prior widths of 0.2, 0.3 and 0.5\,dex give $C=0.94$, 1.09 and 1.26, respectively. Here we estimate each median age from the weighted samples. The main measurement uses 400 posterior draws per galaxy.
 
-% source: record/sections/tests.tex, sec:reweight, following tab:priorwidth
-Most of the response comes from the oldest bins. Widening the prior from 0.3 to 0.5\,dex for the last three ratios alone changes the slope by $+0.142\pm0.039$. Widening it for the other ten alone changes the slope by $+0.027\pm0.024$.
+% source: record/sections/tests.tex, sec:reweight, following tab:priorwidth; results/legac-cosmos2020-prep-2026-12-24/ages.csv (new_in_347)
+For the original 347 galaxies we tested which ratios account for the change. Most of the response comes from the oldest bins. Widening the prior from 0.3 to 0.5\,dex for the last three ratios alone changes the slope by $+0.142\pm0.039$. Widening it for the other ten alone changes the slope by $+0.027\pm0.024$.
 
 \subsection{Simulated LEGA-C galaxies}
 \label{sec:mocks}
 
-We simulated galaxies of known age with the wavelength coverage and uncertainties of observed LEGA-C spectra. The simulations and fits share a stellar library, so the tests cannot detect errors in that library.
+% source: notes/weekly/2026-12-24.md (LEGA-C simulations); record/sections/mocks.tex
+We simulated galaxies of known age with the wavelength coverage and uncertainties of observed LEGA-C spectra. The simulations and fits share a stellar library, so the tests cannot detect errors in that library. None of the simulations combines the narrow window, a fixed upper age limit of 15\,Gyr and free \cfe\ and \nfe\ as in the main measurement.
 
 % source: results/mock-chronometer-window-2026-11-13/slopes.csv, age-bias-thirds.csv; results/mock-chronometer-cn-free-2026-11-16/slopes.csv, paired-slopes.csv
 %   full account: record/sections/mocks.tex
@@ -98,8 +116,8 @@ The simulated spectra retain the noise properties of their hosts. We have not te
 \subsection{Mass older than the Universe}
 \label{sec:oldmass}
 
-% source: results/legac-bad-data-prep-2026-12-22/ages_546.csv (new_in_young_cut, new_age_gyr); results/sandro-deck-2026-12-23/plot_deck4.py, legac_clock() prints count above Planck18
-In the final sample, 396 of the 515 mass-weighted ages exceed the Planck age of the Universe at observation (Fig.~\ref{fig:legac_clock}).
+% source: results/legac-cosmos2020-prep-2026-12-24/paper_numbers.csv (young cut)
+In the COSMOS2020 clock sample, 349 of the 468 mass-weighted ages exceed the Planck age of the Universe at observation (Fig.~\ref{fig:legac_clock}).
 
 % full account: record/sections/tocome.tex, tab:widephysical; record/sections/discussion.tex, sec:matterbound, sec:excessage, tab:bound
 The earlier fits to the original 347 galaxies also quantify how much mass lies at such ages. In the narrow window the median fraction is 0.60, and 345 galaxies have more than 10 per cent of their mass at ages above \tu. Even in a universe with the Planck matter density and no dark energy, the age is at most $17.31\,(1+z)^{-3/2}$\,Gyr. In 335 of the 347 galaxies more than 10 per cent of the mass lies in bins entirely above this limit.

@@ -1,46 +1,44 @@
 \section{The LEGA-C clock}
 \label{sec:results}
 
-% source: results/legac-bad-data-prep-2026-12-22/{clock.csv,ages_546.csv,clock_refit.py}; results/legac-young-cut-2026-12-22/clock_young_cut.py
-For the 515 galaxies with less than 10 per cent of their mass formed in the last 1\,Gyr, we measure $C=1.06\pm0.15$ (mass weighted, cosmology independent). This slope is consistent with unity. Figure~\ref{fig:legac_clock} shows the corresponding relation between stellar age and redshift.
+% source: results/legac-cosmos2020-prep-2026-12-24/{paper_numbers.csv,paper_numbers.py,clock_2020.py}
+For the 468 galaxies that formed less than 10 per cent of their mass in the last 1\,Gyr, we measure $C=1.09\pm0.16$ (Fig.~\ref{fig:legac_clock}). We use mass-weighted ages on cosmology-independent bins. The quoted uncertainty of 0.16 comes from resampling galaxies and rises to 0.18 when we resample whole slit masks. Table~\ref{tab:headline} gives both errors for each selection. Before the cut, the COSMOS2020 sample contains 495 galaxies, including 309 from the original selection.
 
-% source: results/sandro-deck-2026-12-23/plot_deck4.py, legac_clock(); results/legac-bad-data-prep-2026-12-22/{ages_546.csv,clock.csv}
+% source: results/legac-cosmos2020-prep-2026-12-24/{paper_numbers.py,paper_numbers.csv} (495 minus 468)
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/legac_clock.pdf}
-\caption{Mass-weighted stellar ages of the 546 LEGA-C galaxies fitted with cosmology-independent bins. Filled circles show the 515 galaxies used for the solid curve. Open circles mark the 31 with at least 10 per cent of their mass formed in the last 1\,Gyr. The dashed curve gives the age of the Universe in the Planck 2018 cosmology. The uncertainty in the fitted slope is the bootstrap standard deviation.}
+\caption{Mass-weighted ages of 495 LEGA-C galaxies fitted with COSMOS2020 Classic photometry. The solid curve shows the fit to the 468 galaxies marked by filled circles. We bootstrap galaxies to estimate the error in the slope. Open circles mark the 27 galaxies that formed at least 10 per cent of their mass in the last 1\,Gyr. The dashed curve gives the Planck 2018 age of the Universe.}
 \label{fig:legac_clock}
 \end{figure*}
 
-% source: results/legac-bad-data-prep-2026-12-22/{clock.csv,report.md,ages.csv}
-Table~\ref{tab:headline} compares the three overlapping selections. The original 347 galaxies give $0.97\pm0.22$ (mass weighted, cosmology independent). Relaxing the emission-line criterion gives $1.13\pm0.17$ (mass weighted, cosmology independent) for the 546 galaxies before the cut on recent star formation.
-
-% source: results/legac-bad-data-prep-2026-12-22/clock.csv (n_new,new,new_error,change,change_error); report.md (membership changes)
+% source: results/legac-cosmos2020-prep-2026-12-24/paper_numbers.csv (original selection, all, young cut)
 \begin{table}
 \centering
-\caption{LEGA-C clock values (mass weighted, cosmology independent) after masking discrepant data. $\Delta C$ is the paired change on applying the masks. We reapply the recent star formation cut after refitting.}
+\caption{LEGA-C clock with COSMOS2020 Classic photometry. The last two columns give the errors on $C$ from resampling galaxies and whole slit masks, respectively.}
 \label{tab:headline}
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
 \hline
-Selection & $N$ & $C$ & $\Delta C$ \\
+Selection & $N$ & $C$ & Galaxies & Slit masks \\
 \hline
-Original & 347 & $0.97\pm0.22$ & $-0.003\pm0.020$ \\
-Extended & 546 & $1.13\pm0.17$ & $-0.007\pm0.021$ \\
-Recent mass $<10$ per cent & 515 & $1.06\pm0.15$ & $-0.017\pm0.026$ \\
+Original & 309 & 0.92 & 0.23 & 0.26 \\
+Extended & 495 & 1.14 & 0.18 & 0.19 \\
+Recent mass $<10$ per cent & 468 & 1.09 & 0.16 & 0.18 \\
 \hline
 \end{tabular}
 \end{table}
 
-% source: results/legac-bad-data-prep-2026-12-22/{report.md,clock.csv,ages.csv}
-Masking changes seven individual ages by at least 1\,Gyr. Three galaxies enter the sample selected by recent star formation and two leave it. In each selection the change in slope is smaller than its paired uncertainty.
+% source: results/fit-review-2026-12-24/{verdicts.csv,legac-2020/eye-*.tsv}; results/legac-cosmos2020-prep-2026-12-24/ages.csv
+We inspected every fit by eye. Of the 468 galaxies, 373 show no visible misfit in either the spectrum or the photometry. These give $C=0.91\pm0.20$.
 
 \subsection{Reference fits with Planck bins}
 
 % Same 347 SPECT_IDs. Stored medians from dr3_cn_free_w and dr3_cn_free_age15. PCG64(20261213), target order, 10000 paired draws.
 % source: paper/sections/results.tex at b6ee5ce7; record/sections/results.tex (comparison before masking)
-For comparison we return to the original 347 galaxies before the additional masking. Using identical spectral pixels, photometric bands, fluxes and statistical errors, we obtained $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent). The paired change was $+0.013\pm0.140$. The corresponding gradients $B$ were $8.91\pm0.84$ and $9.04\pm2.05$\,Gyr.
+% source: results/legac-cosmos2020-prep-2026-12-24/ages.csv (old_source for new_in_347)
+We compare the two age grids using the fits made before the additional masking. For the original 347 galaxies we used COSMOS2025 photometry for 184 and COSMOS2020 Classic for 163. With identical spectral pixels, photometric bands, fluxes and statistical errors, these earlier fits gave $0.96\pm0.09$ (mass weighted, Planck) and $0.97\pm0.22$ (mass weighted, cosmology independent). The paired change was $+0.013\pm0.140$. The corresponding gradients $B$ were $8.91\pm0.84$ and $9.04\pm2.05$\,Gyr.
 
 % source: paper/sections/results.tex at b6ee5ce7, original paired 347, lines 34--37
 Every galaxy had a higher median age on the fixed 15\,Gyr grid. The mean increase was nearly independent of redshift, so the slope changed little. In successive bins of width 0.1 from 0.6 to 1.0, the mean increases were 3.21, 3.17, 3.11 and 3.16\,Gyr for 134, 127, 63 and 23 galaxies, respectively. Both the age limit and the parametrisation of the rates changed (Section~\ref{sec:model}).
