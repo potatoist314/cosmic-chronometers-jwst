@@ -57,6 +57,8 @@ direction and scientific methodology.
   individual plot."
 - Captions report the relevant observation and flag material problems.
   Preserve uncertainty. Never invent scientific interpretations.
+- Every wiki page for an experiment fit shows the full spectrum-fit figure and the
+  photometry-fit figure for each arm, before any summary table or corner plot.
 - Use existing plots or saved notebook images. Do not rerun analyses to populate
   the wiki. Keep every target accessible and aligned across comparison arms.
 - Use compact measured tables for benchmarks when plots add nothing.
@@ -117,6 +119,8 @@ direction and scientific methodology.
 - Show priority, difficulty and dependencies separately. Keep unspecified tasks
   unscored. Only user-approved scores belong in the canonical roadmap; identify
   agent suggestions as proposed until accepted.
+- Record explicit dependencies and difficulty separately. Do not infer that a
+  high score removes a dependency or that an easy task must rank higher.
 - Preserve dated amendments and original user wording. Render Home and the legacy
   roadmap route from the same task list; never maintain separate copies of scores.
 - Keep corrected meeting notes alongside their original transcription and source.
@@ -368,6 +372,11 @@ Each teaching block must contain these parts in this order:
 5. Update existing pages when behavior changes. Do not create duplicate summaries.
 6. Update `index.md`. Append one `codebase` entry to `log.md`.
 7. Check changed links, locators, contradictions, and duplicate pages.
+
+- Quick fits and per-run setting overrides do not require wiki updates. The
+  experiment skill defines completion through verified local results. Changes to
+  shared model code or production defaults still require the affected reference updates.
+- Human wiki pages use clean HTML with short, exact code excerpts and source locations; agent-facing memory may remain Markdown.
 
 The maintained codebase and notebooks are an authorized source corpus. Process
 coherent groups without requesting approval for each file. Exclude virtual

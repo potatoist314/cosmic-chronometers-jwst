@@ -1,0 +1,55 @@
+# Learned
+
+Dated facts about the data, the archives, the stored runs and the tools. Add new lines at the end.
+
+- 2026-12-03: `scripts/experiment.py` reads the allowed SETTINGS keys from the notebook at the committed revision, so a new notebook setting needs a commit before `run` or `--dry-run` accepts it ("unknown configuration key").
+- 2026-12-03: the settings of the stored SDSS 501 run are in `results/sdss-500-prep-2026-11-26/run.json`; `results/sdss-50-2026-11-24` is the 4074.5-4666.1 Å, Planck-bin, C/N-free fit of the same 50 galaxies as `results/sdss-wide-range-2026-11-24`.
+- 2026-12-03: `run_register.z_bins` returns None for a sample with too few galaxies per redshift bin (the 10-galaxy GAMA and SDSS pilots); oldest-per-bin cuts do not exist for them.
+- 2026-12-03: the notebook's sampler ln L has no usable gradient (jax.grad gives NaN); a best fit on CPU needs finite differences (1.5 ms per evaluation on this Mac, see `results/cross-survey-2026-12-03/likelihood_split.py`).
+- 2026-12-03: 6 tests in `tests/test_emission_line_marginalisation.py` that build the old `amist_c3k_hr_krou_afe` grid fail at HEAD with "refused interpolation cell" ([Fe/H] to +0.5 with [α/Fe] to +0.6); `test_regen_matches_the_gpu_executed_notebook` also fails at HEAD.
+- 2026-12-03: `per_galaxy_diagnostics.formation_lookback_times(edges, fractions, levels=(0.9,))` gives t90 per posterior sample; older LEGA-C Planck fits store node SFRs, not mass fractions.
+- 2026-12-03: the Hunt, Pimbblet & Benoit 2026 (arXiv:2609.12711) list of 231 GAMA chronometers is not on SIMBAD, VizieR or arXiv; `scripts/download_gama_hunt2026.py` rebuilds the cuts (192 galaxies) into `data/raw/gama_hunt2026/`, and every one has an SDSS spectrum, not AAOmega, as its best GAMA spectrum.
+- 2026-12-03: GAMA DR4 SQL is MySQL, SELECT only (`LIMIT`, not `TOP`); k-corrections are in `Eqkcorr_auto_z00v05`; `GalacticExtinctionv03` takes about 1 min per 250 CATAIDs; `MagPhysv06.agem_percentile*` are log10 years.
+- 2026-12-03: a new `data_source` name needs entries in the notebook `PROCESSED_SOURCES`, `scripts/run_register.py` and two places in `scripts/vast.py`.
+- 2026-12-03: `ceridwen/.venv` has pandas 3; `to_numeric(errors="ignore")` is gone.
+- 2026-12-13: `paper/main.pdf` is caught by the `*.pdf` line in `.gitignore`; commit it with `git add -f`.
+- 2026-12-13: the SDSS 501 fits use `sdss_dr17_model` photometry; the SDSS pilot and the sample of 50 use cModel.
+- 2026-12-13: the JWST selection counts (136, 77, 65, 57) are in `data/processed/jwst_ito2026/summary.csv`.
+- 2026-12-13: values in `age-offset.csv` are medians; its experiment9 rows are the `cn-response-2026-11-10` prior-slope mocks (C/N fixed).
+- 2026-12-21: `paper/main.tex` is the short paper (12 pages); the long 75-page text with every test is `paper/record/record.tex`, which takes its figures from `paper/figures` and compiles on its own with tectonic.
+- 2026-12-21: Vast reports a paused interruptible instance as `intended_status: stopped`, sometimes while `actual_status` is not `exited`; about three of four interruptible offers are refused at creation, free and in about 1 s.
+- 2026-12-21: `scripts/download_hst_cutouts.py` exits 0 even when every download fails, and crashes if the server drops the connection (run it again, it skips finished files); on this Mac it needs `SSL_CERT_FILE` set to a file of the system root certificates.
+- 2026-12-21: the LEGA-C DR3 cuts without the line rule give 554 galaxies (`results/legac-550-prep-2026-12-21/select_targets.py`); picking the best spectrum per galaxy before the line cuts, not after, gives 550.
+- 2026-12-21: LEGA-C DR3 `QUAL` misses some bad pixels; M11_243443, M7_123424, M2_207081 and M102_224110 keep pixels over 10σ off inside 4074.5-4666.1 Å.
+- 2026-12-21: Astro Data Lab's TAP service can be down while `https://datalab.noirlab.edu/query/query` (anonymous token) works; `desi_dr1.stellar_mass_emline` is fast only by TARGETID range (`scripts/download_desi_dr1.py`).
+- 2026-12-21: in `desi_dr1.stellar_mass_emline`, `snr_med` is per 0.8 Å pixel over the whole spectrum; the column names are right but the documented line descriptions are shifted by one; quasars pass as galaxies, so look at the highest S/N spectra.
+- 2026-12-21: SPARCL needs `SparclClient(connect_timeout=20, read_timeout=600)`; the default times out.
+- 2026-12-22: the ERR column of the VANDELS DR4 spectra is about 2.3 times too small for passive galaxies, and some spectra have constant filler flux at the red end (UDS_199793 from 9080 Å); the per-object factors (Talia et al. 2023, arXiv:2309.14436, Sect. 5) are not in the ESO tables, so `scripts/snr_redshift.py` measures them from the pixel scatter.
+- 2026-12-22: `release` in `desi_dr1.photometry` is 9010 for DECam and 9011 for BASS+MzLS; `desi_dr1.stellar_mass_emline` keeps DECam fluxes for some galaxies at Dec 32.4-34.2 that `photometry` gives from BASS+MzLS, which are 9, 6 and 4 % fainter in g, r, z (64 passive galaxies).
+- 2026-12-22: `ls_dr10.tractor` at Data Lab also holds the northern DR9 rows (release 9011, no i band); q3c joins on it stall, one cone per galaxy takes 3-4 s.
+- 2026-12-22: `vizier.cfa.harvard.edu` answers when the CDS hosts time out; send lists of about 30 positions, and ask CFHTLS (II/317) for `-out=**`, because a list of named columns returns no rows.
+- 2026-12-22: `scripts/clock_report.py` rewrites `clock.html` and its SVGs in `--output` with only the runs named in that command; use a new `--output` folder with a symlink to `sdss-control.h5` to keep the 46-run viewer in `results/chronometer-results`.
+- 2026-12-22: on macOS `pkill -f NAME -u UID` reads `-u` as another pattern and ends every process with `-u` in its command (such as `python -u`); put options before the pattern, and use `PYTHONUNBUFFERED=1` for long runs.
+- 2026-12-22: the 199 added LEGA-C DR3 fits are in `results/legac-199-2026-12-21/part-1..8/run`; `ages.csv` and `clock.csv` there hold the ages and the four mass weighted clocks (546 galaxies with the 347 of `legac-dr3-cn-free-age15-2026-11-29`).
+- 2026-12-22: interruptible RTX 5090s lost 11 of 21 machines in 3 h (199 fits, $3.64); the launcher replaces a lost machine by itself, but a dead notebook kernel stops the run; repeat the command with the same `--output` to resume it.
+- 2026-12-22: the alf C/N response starts at 3501.0 Å (vacuum), so a fit window with free C and N cannot start bluer than about 3520 Å rest.
+- 2026-12-22: `vd_sl` in `desi_dr1.stellar_mass_emline` (STARLIGHT) has no error; FastSpecFit v4.0 VDISP has one but is 13-15 % higher than STARLIGHT and SDSS.
+- 2026-12-22: SPARCL `wave_sigma` for DESI is the resolution-matrix sigma in Å and can be 0 at single pixels; DR1 errors are too small above S/N 20-30 per pixel (DESI known issues); data.desi.lbl.gov answers 503 above about 2 parallel downloads.
+- 2026-12-22: in a git worktree `experiment.py --dry-run` needs `ceridwen/.venv` and all of `data/raw` (it counts 1988 LEGA-C DR2 spectra); symlink them from the main tree.
+- 2026-12-22: the notebook's fit check tests only log evidence and ESS, so a fit whose predicted fluxes are all NaN still gets `passed: True` (M11_245325 in `results/legac-199-2026-12-21`); test `photometry_chi2` in `ceridwen_derived_outputs.h5` for NaN as well.
+- 2026-12-22: spectrum fluxes in `ceridwen_derived_outputs.h5` are cgs F_nu (×1e29 for µJy) but the photometry there is maggies (×3.631e9); `mass_fraction_draws` holds 400 draws that are not aligned with the weighted samples, so rebuild them from `logsfr_ratios` for a joint corner.
+- 2026-12-22: M11_245325 failed because of one unmasked bad pixel (4182.0 Å rest, -144 µJy against 10 around it), not the GPU; the model turns too bright so that its 10 % floor covers the pixel. The NaN predictions are a second fault: F277W and F444W have flux but NaN errors, and the notebook's `predictive_draws` takes `phot_fit_mask`, not `phot_obs.mask`, which drops them.
+- 2026-12-22: branch `legac-bad-data-prep` (not merged) has the setting `mask_bad_data` (`scripts/bad_data.py`): 74 of the 546 LEGA-C galaxies lose 466 pixels and 7 bands; with it on, M11_245325 no longer gives NaN predictions in a quick CPU run. Refit configs: `results/legac-bad-data-prep-2026-12-22/part-1`, `part-2`.
+- 2026-12-22: no published data-only rule for one bad photometric band was found (LePhare `RM_DISCREPANT_BD` and PySSED both compare with a model); one neighbour band on each side is not enough for a data rule, because stored model photometry exceeds one neighbour by up to 66 %, two on each side by up to 34 %.
+- 2026-12-24: the DESI slope without the five nearest is 0.248 ± 0.138 from the weighted posterior medians and 0.236 ± 0.139 from `results/desi-30-prep-2026-12-22/parameters.csv`; the slope of all 30 (0.49 ± 0.16) uses the weighted medians.
+- 2026-12-24: `results/sandro-deck-2026-12-24-pleasant/` (ignored by Git) holds `data.py`, `figures.py` and the stored numbers that redraw every figure of the easier-to-read weekly deck.
+- 2026-12-24: `snr()` in `results/sandro-deck-2026-12-24-pleasant/data.py` measures the 515 LEGA-C clock galaxies (`new_in_young_cut` in `ages_546.csv`); median S/N 38.2 per Å, against 38.3 for the first 348.
+- 2026-12-24: medians of 400 posterior draws move a clock slope by 0.01-0.02 against the weighted medians of all samples (LEGA-C 515: 1.06 against 1.05); the pleasant weekly deck uses the weighted medians, `notes/weekly/2026-12-24.md` the 400 draws.
+- 2026-12-24: the wide-range LEGA-C fits (`results/legac-wide-clock`, arm wide15) need `pilot` as well as `part*` for all 347 galaxies; the spectra end at 5591 Å rest at most, not at the requested 7079 Å.
+- 2026-12-24: the claude.ai deck viewer opens slide N with `#slide-N` after the artifact address (add a new `?r=` value to force a reload).
+- 2026-12-24: in AppleScript, `id of front window` right after Safari's `make new document` can still be his window; find your own window by its address, and check that it has one tab, before you set a URL, resize or close.
+- 2026-12-24: computing the NUV light share per galaxy from the stored GAMA posteriors takes about 2.3 GB per process; run at most 2 at once.
+- 2026-12-24: `scripts/review_fits.py RUN [RUN ...] --name NAME --out DIR` draws every galaxy's photometry and spectrum fit onto sheets of 6 with the number rules beside them; the by-eye verdict of all 1,334 main fits is `results/fit-review-2026-12-24/verdicts.csv` (ignored by Git).
+- 2026-12-24: the 546 LEGA-C fits mix two photometry catalogues, COSMOS2020 (261, zero points applied) and COSMOS2025 (285, none applied); in the 515-galaxy clock their slopes are 0.64 ± 0.22 and 1.45 ± 0.21, and F814W is below the model in all 285.
+- 2026-12-24: LEGA-C catalogue redshifts sit up to about 60 km/s off the absorption lines, by a common amount per slit mask, and the fitted ages follow at 1.25 ± 0.15 Gyr per 100 km/s.
+- 2026-12-24: GAMA CATAID 143600 has a bad g flux, about 60,000 times fainter than its r flux.

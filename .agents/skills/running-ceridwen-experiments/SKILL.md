@@ -5,16 +5,32 @@ description: Configure and run Ceridwen fits on Colab while compute units remain
 
 # Run one Ceridwen experiment
 
-Follow [Reporting Ceridwen fits and clocks](../../../AGENTS.md#reporting-ceridwen-fits-and-clocks).
+Follow [Reporting Ceridwen fits and clocks](../chronometer-checklist/reporting.md).
 Check the local `clock.html` and age–redshift SVG after retrieval. To compare
 several runs, use `ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2`.
+
+## Rules for the GPU services
+
+- A new `experiment.py` run uses Colab first (`scripts/colab.py`, `--backend colab`) while
+  `colab --auth adc usage` shows compute units left, then Modal for the fits still pending
+  (Liu Hao, 2026-11-11: "try and exhaust those before using modal credits?"). Stop every Colab
+  runtime you start, and only your own: check `colab --auth adc sessions`, then `colab --auth adc stop -s <session>`.
+- After Colab, `experiment.py` runs GPU fits on Modal (`scripts/modal_gpu.py`; CLI profiles `censusgalaxy`,
+  `initalincrease`, `liuhaoo3-14`: a launch uses the first one whose billed cost for the month is below its threshold):
+  the compact image pinned in `scripts/vast.py`, selected input uploads, and grids, compile caches and
+  finished fits on Modal Volumes of each workspace. Preserve the image and backend recorded for resumed runs.
+- GPU type: lowest cost per fit in `results/gpu-bench-modal-2026-10-14/REPORT.md` (A100-40GB;
+  `--gpu A100` names the same card on Colab and Modal).
+- Stop every Modal container you start, and only your own apps: check `modal container list`, then
+  `modal app stop -y <app id>`.
+- The Vast path (`--backend vast`, `scripts/vast.py`) still exists; it is not the default.
 
 ## Workflow update: Modal is the default
 
 Liu Hao, 2026-10-14: "switch gpus to initalincrease@gmail.com on modal instead of vast".
 `scripts/experiment.py run` now runs fits on Modal (`scripts/modal_gpu.py`, CLI profiles
 `censusgalaxy`, `initalincrease`, `liuhaoo3-14`; read "Modal credit ends during a run").
-The Modal rules are in `AGENTS.md`.
+The spend limits are in `AGENTS.md`. The other Modal rules are in "Rules for the GPU services".
 Liu Hao, 2026-10-25: "don't discard vast, just note that the workflow is updated".
 The Vast steps stay in this skill. Use them with `--backend vast`. A resumed run
 keeps the backend that its manifest records.
@@ -164,7 +180,7 @@ default is `Uniform(low=0.0, high=6.0)`.
    figures locally. Results are under `run/fits/<arm>/<object>-<target>/`, as on
    Vast. The stage logs are `run/<call id>-*.log`. Repeat the same command and
    `--output` to resume the run. After the run, follow the Modal stop rule in
-   `AGENTS.md`. The manifest records the app id of each attempt (`attempts[].app_id`).
+   "Rules for the GPU services". The manifest records the app id of each attempt (`attempts[].app_id`).
 
    **Run on Vast.** Add `--backend vast` and a Vast GPU name:
    ```bash
