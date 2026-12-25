@@ -1,0 +1,78 @@
+79	117694-M3_117694	yes	yes	ok; CFHT u +1.9, ia624 -1.6
+80	111975-M8_111975	yes	yes	ok; bump +1 at 4453, CFHT u +1.6 and u* -1.7
+81	134391-M2_134391	yes	yes	ok; dip -0.9 at 4308, ia427 -1.5
+82	112827-M8_112827	yes	yes	ok; dip -0.9 at 4645, ia427 -1.5, B +1.6
+83	145294-M8_145294	yes	yes	ia464 -2.0, point far below its neighbours but with a large error; rest ok; noisy pixels up above 4600
+84	146213-M7_146213	no	yes	ia427 +2.4, ia505 -2.4, CFHT u +1.9; spectrum ok
+85	117992-M8_117992	yes	no	narrow deep line at 4310 not in model (pixels to -5, running mean -1.3), bump +1 at 4295; B +1.7, NUV point low within its error
+86	131942-M5_131942	yes	no	dip at 4394 not in model (running mean -1.3, pixels to -5); B +2.2, IRAC1 -1.9; black u* about 2x blue; red history older than blue (7.8 against 6.7 Gyr)
+87	133783-M1_133783	yes	yes	ok; dip -1 at 4155, bump +0.9 at 4455; B +1.8, ia574 +1.8
+88	245325-M11_245325	yes	yes	ok; dip -0.9 at 4154; ia505 -1.7, Ks +1.5; black u* a little above blue
+89	210940-M2_210940	yes	yes	ok; noisy spectrum with many small masked gaps
+90	218701-M9_218701	no	yes	IRAC1 -3.5 with Ks +2.0 and IRAC2 +2.0, IRAC1 point breaks the run; spectrum ok, dip -0.7 at 4310
+91	205655-M2_205655	yes	yes	ok; CFHT u +1.5, bump +0.8 at 4455; many small masked gaps
+92	141436-M19_141436	yes	yes	ok; ia484 -1.8, ia574 +1.6; black u* about 2x blue; noisy pixels down above 4550
+93	129596-M2_129596	yes	yes	ok; ia464 +1.4
+94	210716-M2_210716	yes	yes	ok; NUV +1.7, dip -0.8 at 4312; history highest in the oldest bin
+95	143127-M7_143127	yes	yes	ok; B +1.6, ia427 -1.4, Ks +1.5; noisy spectrum; history mostly in the two oldest bins
+96	147539-M8_147539	yes	yes	ok; ia505 -2.0, B +1.8; history peaks near 3 Gyr
+97	38110-M16_38110	yes	yes	ok; B +1.4; noisy spectrum
+98	215449-M13_215449	yes	yes	ia505 -2.2 only; spectrum ok; red history a little older than blue (11.1 against 10.4 Gyr)
+99	133163-M1_133163	yes	yes	ok; dip -0.9 at 4393, bump +0.7 at 4455; black fluxes a little below blue; history peaks near 2 Gyr
+100	216899-M11_216899	yes	yes	u* -2.0, ia484 and V +1.8; dip -0.8 at 4311; black fluxes about 1.5x blue below 0.35 um, closer in the red; red history younger (9.0 against 10.4 Gyr)
+101	213568-M11_213568	yes	yes	ok; ia464 -1.6 low with a large error; black fluxes a little below blue
+102	209642-M102_209642	no	yes	B -5.5, HSC g +5.2, ia427 +4.0, ia484 +3.7, ia574 +2.7: blue bands scatter about the model; bump +0.9 at 4146; red history much younger than blue (3.0 against 5.4 Gyr)
+103	217260-M11_217260	yes	yes	ia505 -2.4, ia464 -1.5; bump +0.8 at 4451; blue catalogue points scatter strongly, black points run smoothly
+104	150848-M8_150848	yes	yes	ia464 -2.0, B +1.6; dips -0.8 at 4155, 4308 and 4437; blue catalogue has strong outliers (ia427, ia574, ia679, ia505), black does not; black u* about 2x blue
+105	213986-M102_213986	yes	yes	ok; NUV point low within its error; a few narrow pixels down at 4545 and 4653; young history with peak near 1 Gyr
+106	219726-M13_219726	yes	yes	ok; Ks +1.6
+107	165871-M5_165871	yes	yes	ok; Ks +2.0, ia574 +1.8, B +1.7; black fluxes about 1.2x blue in most bands; history peaks near 2 Gyr
+108	162149-M8_162149	yes	yes	ok; bump +0.9 at 4456, B +1.6; NUV point low within its error
+109	164459-M8_164459	yes	yes	NUV -2.0 and ia427 +1.9, both at the limit; spectrum ok, +0.9 at the edge at 4455
+110	96621-M2_96621	yes	yes	ok; ia484 -2.0, Ks +1.6; many small masked gaps; mostly old history with a small rise in the last 1 Gyr
+111	237048-M5_237048	yes	yes	ok; ia464 low within its error; noisy pixels both ways above 4500; history peaks near 2 Gyr
+112	174876-M5_174876	yes	yes	ok; ia464 -1.8, B +1.6; dip -0.6 at 4473
+113	103061-M16_103061	yes	yes	ok; ia767 +1.4; noisy spectrum
+114	109352-M3_109352	yes	yes	Ks +2.2, B +1.5; narrow pixels down to -4.5 at 4494 and 4554; black fluxes above blue: about 3x in u*, 2x in ia427, 1.2 to 1.4x in the optical
+115	209821-M6_209821	yes	no	narrow run of 3 to 4 bad pixels to -5 at 4495 (7752 observed), running mean -1.0 at 4501; one pixel -5 at 4635; photometry ok
+116	132394-M2_132394	yes	yes	ok; CFHT u* -1.7, B +1.5, ia574 +1.5; dip -0.8 at 4607; many small masked gaps
+117	131869-M2_131869	yes	yes	ok; dip -0.8 at 4157; many small masked gaps
+118	209466-M5_209466	yes	yes	ok; B +1.8, Ks +1.6; very noisy spectrum with pixels far down above 4500
+119	120661-M4_120661	yes	yes	IRAC2 +2.7, B +1.9, u* -1.8; spectrum ok but noisy; black fluxes 4 to 8x blue in the red and near infrared, 1.5 to 3x in the blue, and blue points do not fit their own model; red history younger than blue (4.5 against 7.6 Gyr)
+120	212391-M9_212391	yes	yes	ok; bumps +0.8 at 4313 and 4356, then -0.8 at 4395; NUV point low within its error
+121	214145-M102_214145	yes	yes	ok; ia624 -1.6; very noisy spectrum; black u* about 4x blue, blue point there has a large error
+122	109713-M3_109713	no	yes	IRAC2 +3.0 (IRAC1 +4.5, not fitted): model below both IRAC points; spectrum ok; black fluxes about 0.7x blue from 0.35 to 1.3 um
+123	211401-M6_211401	yes	yes	Ks +2.9, u* -1.7; waves up to 0.9: -0.8 at 4312, -1 at the edge at 4392, -0.8 at 4475; black u* and ia427 about 2x blue; red history older (10.9 against 9.7 Gyr)
+124	131393-M1_131393	yes	yes	ok; dip -0.9 at 4312, bump +0.7 at 4333; history peaks below 1 Gyr, then flat
+125	205687-M101_205687	yes	yes	ok; B +1.9; bump +0.8 at 4330; red history a little younger (6.6 against 7.6 Gyr)
+126	211030-M102_211030	yes	yes	ok; rp +1.8; very noisy spectrum with pixels far off both ways above 4500
+127	120308-M3_120308	yes	yes	ok; Ks +1.4; noisy pixels at 4193, one pixel -5 at 4588
+128	209933-M6_209933	yes	yes	ok; ia505 -2.1; noisy pixels up at the edge at 4250
+129	206616-M5_206616	yes	yes	ok
+130	133240-M1_133240	yes	yes	scatter just inside 2 sigma in the blue: ia505 -1.9, B +1.9, HSC g +1.9, ia574 +1.7, ia679 -1.7; ia464 low within its error; black fluxes about 0.8x blue; noisy spectrum
+131	206545-M101_206545	yes	yes	ok; Ks +1.7; bump +0.7 at 4453; black fluxes about 0.75x blue in most optical bands
+132	210564-M6_210564	yes	yes	Ks +2.4, H +1.5; edge -1 at 4432 then bump +0.9 at 4452; black u* and ia427 about 0.3x blue, HSC g 0.5x; blue history has all mass in the oldest bin, red spreads over the two oldest (11.6 against 13.8 Gyr)
+133	215209-M13_215209	yes	yes	Ks +2.2, H +1.6, IRAC2 -1.5; edge -0.8 at 4432; black fluxes 1.2 to 1.6x blue
+134	129897-M5_129897	yes	yes	Ks +2.2, H +1.8, IRAC2 -1.8, B +1.8; dip -0.8 at 4161; black fluxes about 0.8x blue; red history younger (7.1 against 8.5 Gyr)
+135	211736-M6_211736	yes	yes	ok; ia624 -1.5; bump +0.8 at 4454, narrow pixels down to -4 near 4480
+136	133501-M2_133501	yes	yes	ok; narrow pixels to -5 at 4539; young history with peak near 1 Gyr
+137	139384-M6_139384	yes	yes	ok; dip -1.0 at 4311, bump +0.9 at 4453; single pixels up at 4576 and 4604
+138	133833-M6_133833	yes	yes	ok; noisy spectrum; black u* about 0.6x blue; red history younger (7.2 against 8.9 Gyr)
+139	206499-M6_206499	yes	yes	ok; bump +0.7 at 4453; young history with peak below 1 Gyr
+140	205180-M5_205180	no	yes	Ks +3.0, IRAC2 -2.1, H +1.9: model too low at 1 to 1.2 um and too high at 2.6 um; bump +0.7 at 4453, dip -0.6 at 4500; black fluxes about 1.3x blue above 0.4 um; history highest in the oldest bin
+141	236994-M5_236994	no	yes	ia679 +3.9, point breaks the run (blue ia679 is high as well); spectrum ok
+142	209040-M6_209040	yes	yes	ia464 -2.1 low with a large error, B +1.8; dip -0.7 at 4312
+143	128311-M5_128311	yes	yes	ok; ia527 -1.7, B +1.6, Ks +1.6, IRAC2 -1.5; +0.9 at the edge at 4250; black fluxes about 0.75x blue above 0.3 um
+144	213449-M13_213449	yes	yes	ok; dips -0.8 at 4110 and 4309, edge -0.9 at 4433, one pixel -4 at 4498; black u* about 0.6x blue, HSC g 0.7x
+145	212252-M102_212252	yes	yes	ok; noisy spectrum with bad pixels at the edge at 4425; history peaks near 2 to 3 Gyr
+146	133205-M6_133205	yes	yes	ok; dip -0.8 at 4152
+147	129947-M5_129947	yes	yes	ok; ia464 +1.3, ia624 -1.4; very noisy spectrum
+148	240174-M5_240174	yes	yes	ok; ia484 +1.5, ia624 -1.4; narrow pixels down at 4202 (7278 observed)
+149	238668-M5_238668	yes	yes	ia464 +2.1 only; spectrum ok; most mass in one peak near 2 Gyr
+150	238314-M5_238314	yes	yes	ok; ia464 -1.8, B +1.5; narrow pixels to -5 at 4198 (7275 observed); red history older (7.7 against 6.7 Gyr)
+151	80755-M4_80755	no	yes	V +3.0, ia427 -1.6, Ks +1.6; noisy pixels both ways at 4180 to 4200 and above 4470; red history younger (5.6 against 7.9 Gyr)
+152	211337-M102_211337	yes	yes	ia464 -1.9, near zero flux with a large error; pixels to -5 at 4499 and 4513; red history younger (5.4 against 7.5 Gyr)
+153	208172-M102_208172	yes	yes	IRAC1 -2.0, Ks +1.7, H +1.6; noisy spectrum with pixels far down at 4180, 4200 and 4595; black ia574 about 2x blue
+154	213551-M102_213551	yes	yes	ok; very noisy spectrum
+155	207735-M6_207735	yes	yes	Ks +2.0, ia767 +1.7; bump +0.8 at 4295 then dip -0.7 at 4314, dips -0.8 at 4157 and 4501; black u* about 1.4x blue
+156	236682-M5_236682	yes	yes	ok; B +2.0; dip -0.8 at 4154, bump +0.8 at 4446, one pixel -4 at 4565; NUV point low within its error

@@ -1,0 +1,78 @@
+1	124875-M7_124875	yes	yes	ok; CFHT u +1.7, u* -1.6; bump +0.7 at 4458
+2	160400-M8_160400	yes	yes	ia464 -1.8; spectrum waves of +-1: +1 at 4290, dips -1 at 4155, 4310 and 4645
+3	122242-M7_122242	yes	yes	ok; black fluxes about 1.15x blue, more in the bluest bands
+4	211157-M1_211157	yes	no	narrow positive spikes in the data, not in the model, at 4508, 4530, 4555, 4570 and 4588, up to +5; ia464 -2.0, CFHT u +1.9
+5	122001-M3_122001	yes	yes	NUV -2.0, ia464 -1.8; bump +0.8 at 4312; black fluxes about 1.4x blue; red SFH has more recent star formation (age 8.4 against 10.0)
+6	108361-M3_108361	yes	yes	ok; CFHT u +1.5, ia505 -1.4; black fluxes about 0.8x blue
+7	103179-M16_103179	yes	yes	ia574 -2.1, ia464 -1.6; black fluxes about 0.85x blue
+8	32559-M16_32559	yes	yes	ok; ia738 +1.6, ia624 -1.4; bump +0.7 at 4292; SFH has nearly all mass in the oldest bin
+9	118552-M4_118552	yes	yes	ia574 -2.0; dip -0.9 at 4153; black fluxes about 1.15x blue, u* and ia427 about 1.4x
+10	120781-M8_120781	yes	yes	ok; ia464 -1.7; black fluxes about 0.85x blue
+11	116870-M8_116870	no	yes	ia574 -2.5, ia464 -2.1 (point at half the model), CFHT u +1.8; black fluxes about 0.9x blue
+12	206771-M5_206771	yes	yes	ia464 -1.7, ia624 -1.4; noisy spectrum; black fluxes about 1.15x blue, u* about 1.4x
+13	40890-M19_40890	yes	yes	NUV -1.5; narrow spikes down to -4 at 4428, 4447, 4472 and 4505; black fluxes about 0.85x blue
+14	40748-M19_40748	yes	yes	ok; Ks +1.3, ia709 +1.5; single spikes to -4.5 at 4465 and 4500; black fluxes about 1.1x blue
+15	208622-M1_208622	yes	yes	B +1.5; narrow negative spikes to -4 at 4418, 4457 and 4474; black fluxes about 1.1x blue
+16	209935-M101_209935	yes	yes	ok; ia427 +1.2; SFH peaks near 1 Gyr (age 3.2)
+17	210210-M1_210210	yes	yes	photometry ok; spectrum waves of +-1: dip -0.9 at 4153, bumps +0.9 at 4290 and 4450; one pixel +5 at 4528
+18	161346-M8_161346	no	yes	ia427 -3.0 (point at half the model, breaks the run), B +2.1, CFHT u +1.5; dip -0.9 at 4305; black fluxes about 0.85x blue, ia427 0.4x
+19	125017-M8_125017	yes	yes	B +1.6, u* -1.4; noisy, single spikes to +4.5 at 4178 and 4372
+20	130012-M2_130012	yes	yes	ok; several short masked gaps in the spectrum; black fluxes about 0.9x blue
+21	124233-M7_124233	yes	yes	ok; ia527 +1.3; bumps +0.8 at 4315 and 4355
+22	69440-M17_69440	yes	yes	B +1.8, Y -1.3; black fluxes about 1.2x blue, u* about 2x
+23	132761-M101_132761	yes	yes	ia464 -2.0, ia427 +1.6, CFHT u +1.5, u* -1.5; bump +0.8 at 4402; SFH peaks near 1 Gyr (age 4.3); black fluxes about 0.9x blue
+24	72617-M16_72617	yes	yes	u* -1.4, Ks +1.3; spectrum bump +0.9 at 4292, dip -0.7 at 4312
+25	148448-M7_148448	yes	yes	B +1.8, u* -1.6, ia574 -1.6; single spikes to -4.5 at 4149 and 4377
+26	125149-M4_125149	yes	yes	ok; HSC r -1.6, B +1.5; small wave, +0.5 at 4408 then -0.5 at 4428
+27	129957-M1_129957	yes	yes	B +2.0, Ks +1.8; noisy spectrum; black fluxes about 1.1x blue, u* about 1.4x
+28	215711-M11_215711	yes	yes	CFHT u +1.9, ia624 -1.5; black fluxes about 1.1x blue, u* and ia427 about 2x or more; red SFH is older (age 8.5 against 7.0)
+29	215951-M13_215951	yes	yes	ia464 -2.0; spectrum waves of +-1: +1 at 4292, +0.8 at 4490, dips -0.8 at 4390 and 4475; black fluxes about 0.9x blue
+30	151258-M7_151258	yes	yes	NUV -1.6; narrow spikes +3.5 at 4350 and +5 at 4368; bump +0.7 at 4460
+31	106103-M3_106103	yes	no	bad pixels from 4075 to 4190 with many beyond 4 sigma and short masked gaps, running mean swings -1.2 at 4097, +1.2 at 4115, -1.2 at 4140; H-delta absorption not seen in data or model; ia624 -2.0; black fluxes about 0.85x blue
+32	119700-M3_119700	yes	no	narrow negative spikes in the data beyond -4 at 4118, 4347, 4441, 4515 and 4630; photometry ok, ia505 +1.6
+33	151161-M7_151161	yes	yes	ok; Y -1.4; bump +0.8 at 4290; black fluxes about 0.9x blue
+34	247826-M102_247826	yes	yes	ok; Ks +1.3; noisy; single negative spikes to -4 at 4343, 4366 and 4400; black fluxes about 1.15x blue
+35	110509-M3_110509	yes	yes	Ks +1.4; bumps +0.9 at 4288 and +0.8 at 4408; SFH peaks at 1 to 2 Gyr (age 4.8); black fluxes about 0.85x blue
+36	211767-M5_211767	yes	yes	ok; ia505 -1.5; bump +0.8 at 4290, dip -0.7 at 4647; black fluxes about 1.1x blue, u* and ia427 about 1.5x
+37	107960-M8_107960	yes	yes	ok; NUV +1.4; bump +0.9 at 4315, dip -0.9 at 4432
+38	111390-M3_111390	yes	yes	ok; dip -0.8 at 4303; SFH peaks near 2 Gyr (age 5.7); black fluxes about 0.75x blue
+39	211117-M102_211117	yes	yes	ok; noisy, narrow spikes at 4345, 4365, 4388 and 4403 within 4 sigma; red SFH slightly younger (age 6.6 against 7.8)
+40	116829-M4_116829	yes	yes	CFHT u +2.0 and ia574 -1.9, both at the limit, u* -1.4; dips -0.6 at 4275 and 4645; blue ia427 point is far below black
+41	102817-M17_102817	yes	yes	Ks +1.5; dips -0.9 at 4312, 4435 and 4647, bump +0.8 at 4455; black fluxes about 1.1x blue
+42	37524-M19_37524	yes	yes	B +1.6, ia527 +1.3; one spike +5 at 4360, -4 at 4119; bump +0.6 at 4292; black fluxes about 1.1x blue, u* and ia427 more
+43	40840-M17_40840	yes	yes	Ks +1.4, ia624 -1.4; bump +0.8 at 4290, dip -0.7 at 4312; black fluxes about 0.8x blue
+44	117400-M4_117400	yes	yes	B +1.6, CFHT u +1.5, u* -1.4; dip -0.8 at 4155; single spikes +4 at 4165 and -5 at 4435; black u* about 1.4x blue
+45	26438-M14_26438	yes	yes	B +1.6; dips -0.7 at 4155 and 4647, bump +0.7 at 4292 and 4632; short gaps at 4287 and 4337
+46	139662-M101_139662	yes	yes	u* -2.6 with CFHT u +1.8 and B +1.8 beside it; noisy, single spikes to -4.5 at 4400
+47	86744-M4_86744	yes	yes	B +1.7, HSC r -1.6; bump +0.8 at 4290, dips -0.8 at 4305 and 4430; one pixel +5 at 4143
+48	206669-M101_206669	yes	yes	B +2.1, ia624 -1.7, HSC r -1.5; spike +4 and -5 at 4532; black fluxes about 0.9x blue
+49	33093-M14_33093	yes	yes	ok; ia624 +1.2; single spikes to -4 at 4390 and 4635
+50	105474-M4_105474	no	yes	IRAC2 +2.8, ia464 +2.0, ia427 -1.6; spectrum ok, one pixel +5 at 4660; SFH has a strong peak near 0.5 to 1 Gyr (age 3.1); black fluxes about 0.9x blue
+51	38648-M14_38648	yes	yes	Ks +2.0, ia527 +1.3; dip -0.9 at 4432, bump +0.6 at 4455; black u* and ia427 about 1.3x blue
+52	103366-M14_103366	yes	yes	B +1.7, ia464 -1.3; single spikes -5 at 4117 and 4347; black fluxes about 1.1x blue
+53	214899-M9_214899	yes	no	bad pixels from 4140 to 4180, positive block above +5 at 4150 and spikes +4.5 at 4170 to 4178, running mean -0.9 at 4141 and +1.0 at 4175; ia624 -1.5; black fluxes about 0.85x blue
+54	148698-M8_148698	yes	yes	ia427 -2.4 (point below its neighbours), ia464 +1.6, IRAC1 -1.6; one pixel +5 at 4185; SFH has a strong narrow peak near 0.7 Gyr (age 3.8)
+55	142199-M19_142199	yes	yes	ok; ia624 -1.3, HSC r -1.2; one pixel +4 and -5 at 4342
+56	151373-M23_151373	yes	yes	ia464 -1.3; very noisy; bump +0.8 at 4170 with a narrow spike at 4163, dip -0.7 at 4155; one pixel -5 at 4275; black fluxes about 1.1x blue
+57	123261-M8_123261	yes	yes	Ks +2.0, B +1.7, ia624 -1.4, IRAC1 -1.4; bump +1.0 at 4455, dip -0.8 at 4432; black u* far above blue (blue off the plot), rest about 0.9x; red SFH older with less at 2 to 7 Gyr (age 10.7 against 9.2)
+58	118184-M8_118184	yes	yes	B +1.5, ia464 -1.4; bump +1.0 at 4354, +0.8 at 4455; black and blue agree
+59	117010-M3_117010	yes	no	many narrow positive spikes in the data, not in the model, +4 or more at 4319, 4363, 4378, 4602, 4648 and 4656; running mean +0.9 at 4315; photometry ok, B +1.4
+60	107362-M3_107362	yes	yes	ia624 -1.7, B +1.4, ia574 +1.4; single spikes +4.5 at 4379 and 4602, -4 at 4340; black fluxes about 0.85x blue; red SFH has more in the last 2 Gyr
+61	147849-M7_147849	yes	yes	B +1.8, u* -1.6; isolated pixels +4 to +5 at 4093, 4382, 4415 and 4489; black u* and ia427 slightly above blue
+62	124231-M4_124231	no	yes	B +2.8, ia427 +2.0, u* -1.9, ia484 +1.5 (blue-end shape missed); dip -0.7 at 4305 and 4435; one pixel -5 at 4119; black ia427 about 1.5x blue, optical about 0.85x
+63	125213-M4_125213	yes	yes	ok; ia624 -1.4; bump +1.0 at 4455; narrow positive spikes up to +3.5 at 4635 to 4655
+64	31835-M14_31835	yes	yes	ia427 +1.7, B +1.5, ia464 +1.6, ia527 +1.7, all positive; ia574 -1.5; bump +0.7 at 4455; blue ia427 about half of black
+65	108345-M8_108345	yes	yes	ok; B +1.7; bump +0.7 at 4455 and 4355; black fluxes about 0.9x blue
+66	102456-M12_102456	yes	yes	B +2.2; bump +0.9 at 4455, dip -0.6 at 4153; black fluxes about 0.8x blue
+67	180774-M12_180774	yes	yes	ia464 +2.6 (point above its neighbours); one pixel +5 at 4375; bump +0.6 at 4460
+68	216897-M13_216897	yes	yes	B +1.9, CFHT u +1.4, u* -1.4; spectrum waves: +1.3 at 4455, -1.3 at 4437, dips -1.0 at 4309 and 4647, bump +0.9 at 4634
+69	112505-M7_112505	yes	yes	ia505 -2.2 (blue also low there); single spikes +4.5 at 4336 and -4 at 4168; black fluxes about 0.9x blue
+70	210237-M102_210237	yes	yes	ia464 -1.8 (point at a third of the model); noisy; one pixel +4 at 4615; black fluxes about 0.85x blue
+71	182699-M12_182699	yes	yes	Ks +1.7, u* -1.5; one pixel +5 at 4092; bump +0.7 at 4455; black u* about 1.3x blue; red SFH slightly older (age 11.2 against 10.7)
+72	181945-M12_181945	yes	yes	ok; ia624 -1.3, ia738 +1.3; bump +0.9 at 4455, dips -0.7 at 4305 and 4433
+73	119809-M3_119809	no	yes	IRAC2 +7 (off the plot), IRAC1 +1.6, Ks -2.2, ia624 +2.2, model has the wrong shape in the infrared; very noisy spectrum, one pixel +5 at 4322; black fluxes about 1.2x blue in the optical, 1.4x at Ks and more than 2x in IRAC; red SFH is much older with most mass in the oldest bin (age 9.5 against 6.1)
+74	119474-M3_119474	yes	no	narrow positive lines in the data, not in the model, at 4591, 4614, 4639 and 4656, +3 to +3.5; bump +1.1 at 4453; Ks +1.5; SFH has nearly all mass in the oldest bin (red more than blue); black fluxes about 0.85x blue
+75	218207-M11_218207	yes	yes	ia505 -2.0, CFHT u +1.7, ia624 -1.4; bump +0.9 at 4293, dip -1.0 at 4312, bump +0.9 at 4632; data above the model at 4270, pixels to +4
+76	119489-M7_119489	yes	yes	ok; ia624 -1.3, NUV -1.0; bump +0.9 at 4455, dip -0.7 at 4437; single spikes -5 at 4351 and +4.5 at 4646; black fluxes about 0.9x blue
+77	119802-M3_119802	yes	no	narrow positive spikes in the data, not in the model, +4 or more at 4328, 4351, 4359 and 4503, more at 4588, 4610 and 4636; Ks +1.6; SFH peaks near 3 Gyr (age 6.3)
+78	112177-M8_112177	yes	yes	ia574 +1.9; one pixel +4 at 4081; bump +0.5 at 4408; black fluxes about 0.9x blue

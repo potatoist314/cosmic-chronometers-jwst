@@ -1,0 +1,27 @@
+sample,n,photometry,slope,error
+all on COSMOS2020,468,age,1.094,0.164
+native COSMOS2020,247,age,0.644,0.219
+"refitted, COSMOS2020",221,age,1.614,0.23
+"all on COSMOS2020, first 347",301,age,0.832,0.215
+"all on COSMOS2020, added",167,age,1.509,0.233
+"native, first 347",159,age,0.152,0.287
+"refitted, first 347",142,age,1.564,0.29
+"native, added",88,age,1.466,0.293
+"refitted, added",79,age,1.557,0.385
+"paired, clock galaxies",219,COSMOS2025,1.517,0.228
+"paired, clock galaxies",219,COSMOS2020,1.588,0.236
+"paired, clock galaxies",219,D,0.071,0.109
+"paired, cut in both",218,COSMOS2025,1.53,0.225
+"paired, cut in both",218,COSMOS2020,1.611,0.237
+"paired, cut in both",218,D,0.081,0.109
+"paired, first 347",139,COSMOS2025,1.542,0.278
+"paired, first 347",139,COSMOS2020,1.566,0.298
+"paired, first 347",139,D,0.024,0.145
+"paired, added",80,COSMOS2025,1.333,0.394
+"paired, added",80,COSMOS2020,1.511,0.385
+"paired, added",80,D,0.178,0.16
+"paired, all refits",234,COSMOS2025,1.714,0.264
+"paired, all refits",234,COSMOS2020,1.707,0.259
+"paired, all refits",234,D,-0.007,0.143
+all COSMOS2025,268,old,1.474,0.204
+"same 466, mixed catalogues",466,old,1.04,0.161
