@@ -21,6 +21,8 @@ At $z\sim0.7$ the Large Early Galaxy Astrophysics Census \citep[LEGA-C;][]{vande
 % source: AGENTS.md (Ceridwen is the primary model); notebooks/ceridwen_integrated_photometry_spectra.ipynb
 % source: paper/record/sections/tests.tex (coverage); paper/record/sections/model.tex (Planck bins)
 Do stellar ages inferred from LEGA-C spectra increase at the rate required by equation~(\ref{eq:hz})? A common age offset cancels in the difference between redshifts. Two potential sources of bias vary with redshift, however. A fixed observed wavelength interval samples different rest-frame features, and a stellar age limit set by the cosmic age moves with the epoch of observation. We therefore fix both the rest-frame interval and the age grid.
+% source: results/legac-cosmos2020-prep-2026-12-24/{prepare.py,clock_2020.py}; results/legac-groups-2026-12-25/compare_groups.py
+We use COSMOS2020 Classic photometry throughout the clock sample and test whether the slope differs across the field.
 
 % source: sections/data.tex, sections/results.tex and sections/disagree.tex; paper/record/sections/tests.tex
 Sections~\ref{sec:data} and~\ref{sec:model} describe the LEGA-C selection and the \textsc{Ceridwen} fits \citep{Stoffers2026}. We define and measure the clock in Sections~\ref{sec:clock} and~\ref{sec:results}. We then test its sensitivity to the fitting assumptions (Section~\ref{sec:disagree}) and compare our ages and abundances with published measurements (Section~\ref{sec:compare}). Appendices A--D describe separate experiments with SDSS, GAMA, JWST and DESI.

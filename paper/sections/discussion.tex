@@ -1,17 +1,20 @@
 \section{Discussion}
 \label{sec:discussion}
 
-% source: sections/results.tex (original paired fits and final masked fits); results/legac-bad-data-prep-2026-12-22/clock.csv
-A bias in stellar age can leave the clock unchanged. In the original sample, changing the age grid increased the mean age by nearly the same amount in every redshift bin. The intercept absorbed most of this shift. Likewise, our narrow-window ages and the \textsc{alf} ages differ substantially for the same galaxies but give consistent slopes.
+% source: sections/results.tex (original paired fits); record/sections/crosssurvey.tex, sec:cheng
+A bias in stellar age can leave the clock unchanged. In the earlier fits with mixed photometry, changing the age grid increased the mean age by nearly the same amount in every redshift bin. The intercept absorbed most of this shift. Likewise, our narrow-window ages and the \textsc{alf} ages differ substantially for the same galaxies but give consistent slopes.
 
 % source: sections/disagree.tex, tab:lewindows and tab:overlap; record/sections/crosssurvey.tex, sec:cheng
 Wider spectral coverage brings the absolute ages and iron abundances closer to the published values. Its effect on age, however, is greatest at low redshift, where the spectra extend furthest to the red in the rest frame. The resulting bias reverses the slope. The repeat spectra show the effect within individual galaxies. We therefore use the same rest-frame interval throughout the LEGA-C sample.
 
-% source: results/legac-bad-data-prep-2026-12-22/clock.csv; results/legac-young-cut-2026-12-22/clock.csv; notes/weekly/2026-12-24.md (selection and equal-noise test)
-Both selections give slopes consistent with unity before any cut on recent star formation. Since we chose the 10 per cent threshold after seeing the ages, we report the 515-galaxy result alongside the full sample.
+% source: results/legac-cosmos2020-prep-2026-12-24/{paper_numbers.csv,clock_2020.py}; results/legac-young-cut-2026-12-22/clock.csv
+The original and extended COSMOS2020 selections give slopes consistent with unity before any cut on recent star formation. Since we chose the 10 per cent threshold after seeing the ages, we report the 468-galaxy result alongside that for all 495 galaxies.
 
-% source: notes/weekly/2026-12-24.md, Is the LEGA-C clock ready to publish?; record/sections/tests.tex, sec:reweight
-Even at fixed wavelength coverage, the width of the star formation history prior affects the slope. We measured this dependence for the original 347 galaxies. The sensitivity of the LEGA-C clock to the variation in spectral noise with redshift remains unknown.
+% source: results/legac-cosmos2020-prep-2026-12-24/{clock.csv,prior_width.csv}; results/legac-groups-2026-12-25/compare_groups.py; notes/weekly/2026-12-24.md
+Changing the photometric catalogue for the same galaxies has little effect on the slope. With COSMOS2020 photometry throughout, the slope is steeper inside the COSMOS2025 footprint than outside it (Section~\ref{sec:sky}). This unexplained difference limits the confidence we can place in the agreement with unity for the sample as a whole.
+
+% source: results/legac-cosmos2020-prep-2026-12-24/prior_width.csv; notes/weekly/2026-12-24.md (equal-noise test)
+Even at fixed wavelength coverage, the slope for the 468 galaxies depends on the width of the star formation history prior. The sensitivity of the LEGA-C clock to the variation in spectral noise with redshift remains unknown.
 
 % source: paper/sections/discussion.tex at b6ee5ce7; record/sections/discussion.tex; results/legac-fixed-grid-mock-2026-11-24/REPORT.md
 The Planck bins exclude stars older than the Universe by construction. The two grids give nearly identical median $\chi^2$ per pixel in the simulations despite different age biases. How to limit the mass assigned to very old stars without imposing a reference expansion history remains open.
