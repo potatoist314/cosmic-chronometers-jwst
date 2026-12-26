@@ -205,6 +205,40 @@ def processed_target(cell):
     return {'spect_id': target, 'object_id': int(header.stdout), 'manifest_index': 0, 'filename': path.name}
 
 
+def calibration_orders(source):
+    """{cell name: calibration polynomial order} of each fit. The settings, data and mask cells of the
+    pinned notebook run here, so an "auto" order comes from the pixels that the fit will use."""
+    cells = source.get('experiment', [])
+    orders = {cell['name']: cell['settings']['calibration_order'] for cell in cells}
+    automatic = [cell for cell in cells if orders[cell['name']] == 'auto']
+    if automatic:
+        notebook = json.loads(engine.git('show', f"{source['commit']}:{engine.NOTEBOOK}"))
+        program = """
+import contextlib, json, os, sys
+job = json.load(sys.stdin)
+orders = {}
+with contextlib.redirect_stdout(sys.stderr):
+    for cell in job['cells']:
+        os.environ['CERIDWEN_TARGET_ID'] = cell['target']
+        namespace = {'display': lambda *a, **k: None}
+        exec(job['code'][0], namespace)
+        namespace['SETTINGS'].update(cell['settings'])
+        for code in job['code'][1:]:
+            exec(code, namespace)
+        orders[cell['name']] = namespace['SETTINGS']['calibration_order']
+print(json.dumps(orders))
+"""
+        with tempfile.TemporaryDirectory() as scratch:
+            completed = subprocess.run(
+                [str(ROOT / 'ceridwen/.venv/bin/python'), '-c', program], cwd=ROOT, text=True,
+                stdout=subprocess.PIPE, check=True,
+                input=json.dumps({'cells': automatic, 'code': [''.join(notebook['cells'][i]['source']) for i in (2, 4, 6)]}),
+                env={**os.environ, 'JAX_PLATFORMS': 'cpu', 'MPLBACKEND': 'Agg', 'CERIDWEN_PLOTS': '0',
+                     'CERIDWEN_RESULT_DIR': scratch, 'SPS_HOME': str(ROOT / 'external/fsps')})
+        orders.update(json.loads(completed.stdout))
+    return orders
+
+
 def validate_result(directory):
     """Check fit artifacts without assuming a fixed set of model parameters."""
     import h5py
@@ -812,6 +846,7 @@ def main(argv=None):
     args.gpus, args.hosts, args.target, args.seed = [args.gpu], 1, 'experiment', 0
     if args.dry_run:
         print(json.dumps({'source': source, 'backend': args.backend, 'gpu': args.gpu,
+                          'calibration_orders': calibration_orders(source),
                           **({'spend_cap': args.spend_cap} if args.backend == 'vast' else {})}, indent=2))
         return 0
     args.output.mkdir(parents=True, exist_ok=True)

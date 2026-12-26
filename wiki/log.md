@@ -1958,3 +1958,8 @@
 
 - Pages: [[notes/notebook-map]]
 - Change: Added the script that builds the covariance matrices of the ages from a survey file, and the script that writes this input for SDSS, GAMA, JWST and DESI.
+
+## [2026-12-26] codebase | Order of the calibration polynomial follows the fitted range
+
+- Pages: [[notes/model]], [[notes/notebook-map]], [[index]]
+- Change: The default order is the fitted rest-frame range of each galaxy divided by 100 Å, in place of 10. Each fit stores and prints the number, and the dry run of an experiment lists it for each target.

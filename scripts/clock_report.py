@@ -1542,7 +1542,7 @@ def describe(records, stats, sample):
         row("Bandpass masks", "Na D · 5878.50–5911.01 Å vacuum" if "Na D" in masks else ""),
     )
     calibration = metadata[0]
-    widths = calibration["widths"]
+    widths = [f"{v:g}" for v in dict.fromkeys(calibration["widths"])]
     line_counts = [len(m["lines"]) for m in metadata]
     independent = sum(r.point["id"] in (r.settings.get("gas_kinematics") or {}) for r in records)
     gas = f"{independent} separate, {n - independent} tied to stars" if independent else "Tied to stars"
@@ -1561,8 +1561,9 @@ def describe(records, stats, sample):
             "Emission",
             f"{span(line_counts, 0)} marginalised line amplitudes per object" if calibration["emission"] else "Off",
         ),
-        row("Continuum", f"Chebyshev degree {calibration['order']}, marginalised" if calibration["calib"] else ""),
-        row("Coefficient σ", ", ".join(f"{v:g}" for v in widths)),
+        # An automatic order can differ between the galaxies of one sample.
+        row("Continuum", f"Chebyshev degree {span(values('order'), 0)}, marginalised" if calibration["calib"] else ""),
+        row("Coefficient σ", "constant {}, other terms {}".format(*widths) if len(widths) == 2 else ", ".join(widths)),
         row(
             "Spectral floor",
             f"Fraction of {settings['spectrum_floor_anchor']}" if "spectrum_floor_anchor" in settings else "",

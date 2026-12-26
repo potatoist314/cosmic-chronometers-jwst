@@ -58,6 +58,10 @@ def test_compact_notebook_applies_overrides_like_the_worker():
     assert "run_sampler(" not in notebook.cells[10].source
     plain = regen.compact_notebook(GPU_DIR, fit)
     assert "SETTINGS.update" not in plain.cells[2].source
+    # An override that says "auto" does not replace the order that the fit used.
+    automatic = regen.compact_notebook(GPU_DIR, fit, settings_override={"calibration_order": "auto", "sfh_nbins": 8})
+    assert '"calibration_order": 10,' in automatic.cells[2].source
+    assert "SETTINGS.update({'sfh_nbins': 8})" in automatic.cells[2].source
 
 
 def _stream_lines(notebook_path):

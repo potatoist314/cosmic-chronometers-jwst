@@ -75,7 +75,7 @@ The spectral gradient can also remove a separate wavelength-dependent offset for
 The fit notebook can replace the continuity prior with a delayed exponential through `sfh_delayed_tau_max_gyr` (see `notes/model.md`).
 The optional `sfh_recent_log10_fraction` adds a constant rate between 6.3 and 2000 Myr to that model (see `notes/model.md`).
 For abundance controls the notebook can set a truncated Gaussian prior per element using `abundance_normals` (see `notes/model.md`).
-Default normalisation: the order-10 calibration includes `a_0` (prior width 0.3; shape widths 0.1); no sampled `spectrum_scaling` (2026-09-22).
+Default calibration polynomial: order = fitted rest-frame range / 100 Å, per galaxy (2026-12-26); it includes `a_0` (prior width 0.3; shape widths 0.1); no sampled `spectrum_scaling` (2026-09-22).
 Source: `notes/model.md`. Contract: `research/model-page-spec.md`.
 Check against `notebooks/ceridwen_integrated_photometry_spectra.ipynb` when defaults change.
 The 30 Sep 2026 production defaults in `notebooks/ceridwen_integrated_photometry_spectra.ipynb` use the nebular grid, line marginalisation, fixed catalogue redshift, the \(\pm1500\ \mathrm{km\,s^{-1}}\) Ca mask, unmasked oxygen lines, metallicity evolution, `zh_beta_unit` \(\mathrm{Uniform}(0,1)\), and `diffuse_Ebump` \(\mathrm{Uniform}(0,6)\).

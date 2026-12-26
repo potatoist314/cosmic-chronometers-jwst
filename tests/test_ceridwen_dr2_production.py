@@ -5,6 +5,7 @@ import re
 import warnings
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from scripts import run_ceridwen_vast_multi_gpu as runner
@@ -114,7 +115,7 @@ def test_notebook_uses_production_model_and_sampler_contract():
     assert '"sampler": {"num_live": 500, "num_inner_steps": 33, "num_delete": 100, "logZ_tol": -5.0}' in source
     assert '"logzsol": "log10(Z/Z_sun) = [Fe/H] on this grid"' in source
     assert 'SSPDataAfe.load(ssp_path, zsun=0.0185, axis_meaning="feh")' in source
-    assert '"calibration_order": 10,' in source
+    assert '"calibration_order": "auto",' in source
     assert '"sfh_nbins": 14' in source
     assert "sfh_lookback_gyr" not in source
     assert "sfh_tbinmax_yr = universe_age * 0.85 * 1e9" in source
@@ -536,6 +537,7 @@ def test_constant_calibration_active_assembly_and_exports(request):
     fit_cell = ast.parse(next(c for c in cells if "calibration_polynomial =" in c))
     assignment = next(n for n in fit_cell.body if isinstance(n, ast.Assign)
                       and any(isinstance(t, ast.Name) and t.id == "calibration_polynomial" for t in n.targets))
+    env["SETTINGS"]["calibration_order"] = 10  # the observation cell resolves "auto"; it does not run here
     exec(compile(ast.Module(body=[assignment], type_ignores=[]), "calibration", "exec"), env)
     cal = env["calibration_polynomial"]
     assert cal.fit_constant and cal.n_coeff == 11 and cal.order == 10
@@ -638,6 +640,75 @@ def test_replay_preserves_scalar_and_vector_calibration_priors(tmp_path, monkeyp
                     t.id in {"SETTINGS", "calibration_polynomial"} for t in node.targets):
                 exec(compile(ast.Module(body=[node], type_ignores=[]), "replay", "exec"), env)
     np.testing.assert_array_equal(env["calibration_polynomial"].prior_sigma, expected)
+
+
+def _resolved_order(rest, mask, zred, setting="auto"):
+    """The order after the notebook lines that follow the final spectrum mask."""
+    cell = "".join(json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))["cells"][6]["source"])
+    env = {"SETTINGS": {"calibration_order": setting}, "spectrum_wave": rest * (1 + zred),
+           "spectrum_mask": mask, "z_catalog": zred}
+    exec(cell[cell.index("fitted_rest = "):], env)
+    return env["SETTINGS"]["calibration_order"]
+
+
+@pytest.mark.parametrize("low,high,zred,order", [
+    (4074.5, 4666.1, 0.7, 6),  # LEGA-C
+    (3520.0, 5345.0, 0.05, 18),  # DESI
+    (3604.0, 7079.3, 0.08, 35),  # SDSS
+])
+def test_automatic_calibration_order_is_one_per_100_angstrom_of_fitted_rest_range(low, high, zred, order, capsys):
+    rest = np.arange(3000.0, 9000.0, 1.0)
+    mask = (rest >= low) & (rest <= high)
+    resolved = _resolved_order(rest, mask, zred)
+    assert type(resolved) is int and resolved == order
+    assert f"order {order}, fitted rest range" in capsys.readouterr().out
+    # Masked pixels inside the range do not change it; masked pixels at an edge do.
+    assert _resolved_order(rest, mask & ~((rest > low + 200) & (rest < low + 300)), zred) == order
+    assert _resolved_order(rest, mask & (rest > low + 200), zred) == order - 2
+    # An explicit order stays as it is.
+    assert _resolved_order(rest, mask, zred, setting=10) == 10
+
+
+@pytest.mark.parametrize("order", [6, 10, 18, 35])
+def test_marginalised_calibration_equals_direct_least_squares_at_each_order(order):
+    """ln L and its gradient against a QR solution with T_n = cos(n arccos x), no normal matrix."""
+    import jax
+    import jax.numpy as jnp
+    from ceridwen.likelihood import DiagonalGaussianLikelihood, PolynomialCalibration
+
+    jax.config.update("jax_enable_x64", True)
+    rng = np.random.default_rng(20261226)
+    wave = np.linspace(3000.0, 9000.0, 2500)  # the fitted range is the middle of a longer spectrum
+    mask = (wave > 3604) & (wave < 7079) & ~((wave > 5880) & (wave < 5910))
+    x = (2 * wave[mask] - wave[mask].min() - wave[mask].max()) / np.ptp(wave[mask])
+    shape = 1 + 0.4 * np.sin(wave / 300)
+    sigma = 0.03 * shape
+    y = shape * (1.1 + 0.05 * np.cos(wave / 400)) + sigma * rng.normal(size=wave.size)
+    widths = np.array([0.3] + [0.1] * order)
+    basis = np.cos(np.arange(order + 1) * np.arccos(np.clip(x, -1, 1))[:, None])
+    likelihood = DiagonalGaussianLikelihood(calibration=PolynomialCalibration.from_wavelength(
+        wave, order, mask=mask, fit_constant=True, prior_sigma=widths))
+
+    def model(theta):
+        return theta[0] * shape * (1 + theta[1] * jnp.sin(wave / 40))
+
+    def fitted(theta):
+        return likelihood(jnp.asarray(y), model(theta), jnp.asarray(sigma), jnp.asarray(mask))[0]
+
+    def direct(theta):
+        mu = model(theta)[mask]
+        design = jnp.concatenate([basis * (mu / sigma[mask])[:, None], jnp.diag(1 / widths)])
+        target = jnp.concatenate([(y[mask] - mu) / sigma[mask], jnp.zeros(order + 1)])
+        q, r = jnp.linalg.qr(design)
+        residual = target - q @ (q.T @ target)
+        return (-0.5 * residual @ residual - jnp.sum(jnp.log(sigma[mask])) - 0.5 * mask.sum() * jnp.log(2 * jnp.pi)
+                - jnp.sum(jnp.log(jnp.abs(jnp.diagonal(r)))) - jnp.sum(jnp.log(widths)))
+
+    theta = jnp.array([0.95, 0.02])
+    value, gradient = jax.value_and_grad(fitted)(theta)
+    expected, expected_gradient = jax.value_and_grad(direct)(theta)
+    np.testing.assert_allclose(value, expected, rtol=0, atol=1e-8)
+    np.testing.assert_allclose(gradient, expected_gradient, rtol=1e-9)
 
 
 def test_notebook_defaults_to_cosmos2025_photometry():

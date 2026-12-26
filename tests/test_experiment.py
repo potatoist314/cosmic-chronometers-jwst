@@ -385,6 +385,24 @@ def test_upload_selected_inputs_preserves_paths_and_checks_grid(run, monkeypatch
     assert any('input-files.json' in cmd for cmd in commands)
 
 
+@pytest.mark.parametrize('source, target, rest_range, order', [
+    ('legac_dr3', 'M8_119022', [4074.5, 4666.1], 6),
+    ('desi_dr1', '2842665473277952', [3520.0, 5345.0], 18),
+    ('sdss_dr17', '0541-51959-0540', [3604.0, 7079.3], 35),
+    ('jwst_ito2026', 'Archive-711', [3604.0, 7079.3], 29),  # its spectrum ends at 6501 A
+])
+def test_dry_run_gives_the_order_of_the_fitted_pixels(monkeypatch, source, target, rest_range, order):
+    spectrum = exp.ROOT / ('data/raw/legac_dr3' if source == 'legac_dr3' else f'data/processed/{source}/{target}.fits')
+    if not spectrum.exists():
+        pytest.skip(f'needs {spectrum}')
+    monkeypatch.setattr(exp.engine, 'git', lambda *a, **kw: (exp.ROOT / exp.engine.NOTEBOOK).read_text())
+    settings = {'data_source': source, 'rest_range': rest_range, 'calibration_order': 'auto'}
+    cells = [{'name': f'auto/{target}', 'target': target, 'settings': settings},
+             {'name': f'fixed/{target}', 'target': target, 'settings': {**settings, 'calibration_order': 10}}]
+    assert exp.calibration_orders({'commit': 'abc', 'experiment': cells}) == {
+        f'auto/{target}': order, f'fixed/{target}': 10}
+
+
 def test_new_dry_run_records_prebuilt_digest(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(exp, 'preflight', lambda *a, **kw: {'commit': 'abc', 'input_files': []})
     monkeypatch.setattr(exp.vast, '_vastai_json', lambda *_: pytest.fail('rental during dry run'))

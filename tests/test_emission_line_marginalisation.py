@@ -62,6 +62,7 @@ def _build(emission_line_marginalisation, emission_lines=REFERENCE_MASK, ssp_gri
     os.chdir(PROJECT_ROOT)
     try:
         exec(cells[2], namespace)
+        namespace["SETTINGS"]["calibration_order"] = 10  # of the reference fit; the default follows the range
         overrides = {"emission_line_marginalisation": emission_line_marginalisation,
                      "emission_lines": emission_lines, "ssp_grid": ssp_grid,
                      "metallicity_evolution": metallicity_evolution}

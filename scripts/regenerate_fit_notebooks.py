@@ -90,7 +90,7 @@ def compact_notebook(result_dir: Path, fit: dict, settings_override: dict | None
         (r'SEED = int\(os\.environ\.get\("CERIDWEN_RANDOM_SEED", "\d+"\)\)', f'SEED = {fit["seed"]}'),
         (r'RESULT_DIR = Path\(os\.environ\.get\("CERIDWEN_RESULT_DIR", [^\n]*\)\)', f'RESULT_DIR = PROJECT_ROOT / "{result_dir.relative_to(PROJECT_ROOT)}"'),
         (r'QUICK = os\.environ\.get\("CERIDWEN_NOTEBOOK_QUICK"\) == "1"', "QUICK = False"),
-        (r'"calibration_order": \d+,', f'"calibration_order": {fit["calibration_order"]},'),
+        (r'"calibration_order": [^,]+,', f'"calibration_order": {fit["calibration_order"]},'),
         (r'"calibration_fit_constant": (?:True|False),', f'"calibration_fit_constant": {fit["calibration_fit_constant"]},'),
         (r'"calibration_prior_sigma": [^,]+,', f'"calibration_prior_sigma": {fit["calibration_prior_sigma"]},'),
         (r'"calibration_constant_prior_sigma": [^,]+,', f'"calibration_constant_prior_sigma": {fit["calibration_constant_prior_sigma"]},'),
@@ -128,7 +128,9 @@ def compact_notebook(result_dir: Path, fit: dict, settings_override: dict | None
             "joint_initial = {", 'joint_initial = {\n    "spectrum_scaling": jnp.array([1.0]),')
 
     # Arm switches, applied exactly as the GPU worker applies them (appended lines
-    # win over the literals above, as they do over the template on the box).
+    # win over the literals above, as they do over the template on the box). The order stays the
+    # stored one: the override can say "auto".
+    settings_override = {k: v for k, v in (settings_override or {}).items() if k != "calibration_order"}
     if settings_override:
         settings_cell = next(c for c in notebook.cells
                              if c.cell_type == "code" and "SETTINGS = {" in c.source)

@@ -1153,6 +1153,23 @@ def test_manifest_to_self_contained_viewer(tmp_path):
     ElementTree.parse(single / "age-vs-redshift.svg")
 
 
+def test_parameters_give_the_span_of_automatic_calibration_orders(tmp_path):
+    path = tmp_path / "source"
+    cells = [save_target(path, "first", f"id-{i}", z, 7.0 - 2 * z, i) for i, z in enumerate((0.2, 0.4, 0.7))]
+    for i, order in enumerate((29, 35, 35)):
+        with h5py.File(path / f"fits/first/{i}-id-{i}" / report.DERIVED, "r+") as saved:
+            saved.attrs.update(calibration_order=order, calibration_prior_sigma=[0.3] + [0.1] * order)
+        with h5py.File(path / f"fits/first/{i}-id-{i}" / report.POSTERIOR, "r+") as saved:
+            saved["model"].attrs["calibration_marginalized"] = True
+    (path / "manifest.json").write_text(json.dumps(
+        {"source": {"experiment": cells, "commit": "version"}, "completed_cells": [c["name"] for c in cells]}))
+    report.build([path], tmp_path / "report")
+    html = (tmp_path / "report/clock.html").read_text()
+    data = json.loads(html.split('id="clock-data">')[1].split("</script>")[0])
+    assert "Chebyshev degree 29–35, marginalised" in json.dumps(data, ensure_ascii=False)
+    assert "constant 0.3, other terms 0.1" in json.dumps(data, ensure_ascii=False)
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="viewer navigation uses JavaScript")
 def test_bookmark_keeps_the_pair_after_a_new_run_changes_the_arm_numbers():
     html = (report.ROOT / "scripts/clock_viewer.html").read_text()
