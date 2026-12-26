@@ -323,7 +323,9 @@ QUESTIONS = [
      "but that is a difference between galaxies and not an error of the ages.", other_way(SDSS, "log_dispersion")),
 ]
 GAPS = [("Carbon bands left out", "carbon_bands_masked"), ("Second photometry catalogue", "photometry_catalogue"),
-        ("Carbon and nitrogen fixed against free", "carbon_nitrogen"), ("Stellar library, stellar evolution and initial mass function", "model_high")]
+        ("Carbon and nitrogen fixed against free", "carbon_nitrogen"),
+        ("Order of the continuum polynomial (10 in every fit)", "polynomial_order"),
+        ("Stellar library, isochrones and initial mass function", "model_high")]
 
 CSS = f"""
 :root {{ color-scheme: light; --stat: {STAT}; --syst: {SYST}; --ink: {INK}; --muted: {MUTED}; --rule: {RULE}; }}
@@ -393,7 +395,7 @@ high redshift.</p>
     f"{k}: " + ", ".join(f"{t.lower()} " + ("not measured" if n in missing(n, {n: s}) or n not in s.budget.index else f(s.budget['size'][n]) if s.budget.role[n] == "error" else "none found")
                          for n, t in PARTS.items()) + "." for k, s in ALL.items()))}
 <p>A filled dot is counted. An open circle was tested and shows no change above its noise. A hatched cell was never tested, so that survey may have a larger error than shown.</p>
-<p>The full DESI run is still going. I will add its ages when it is finished.</p>
+<p>The full DESI run is paused until the polynomial order is settled. Its ages go through the same steps when it is finished.</p>
 
 <h2>What did each change of the analysis do to the clock?</h2>
 {picture(changes, "Change of C with its error for each test in SDSS, GAMA and JWST, in three groups.")}
