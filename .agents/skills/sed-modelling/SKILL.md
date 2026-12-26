@@ -47,9 +47,9 @@ Wavelengths are rest frame, vacuum, in Å. "His" means Liu Hao.
 
 | Setting | Value now | Reason and who decided | Changes with |
 |---|---|---|---|
-| `rest_range` | One window for each survey. See the survey table. | His, 2026-11-24: "Same within a survey", then "Each survey its own widest". "let's just do the widest range we can per survey and keep it consistent through surveys". | Survey, and the redshift range of the sample. With free C and N the window cannot start below about 3520 Å, because the alf response starts at 3501.0 Å (`notes/learned.md`, 2026-12-22). |
+| `rest_range` | One window for each survey. See the survey table. | His, 2026-11-24: "Same within a survey", then "Each survey its own widest". "let's just do the widest range we can per survey and keep it consistent through surveys". | Survey, and the redshift range of the sample. A different window in a survey that has one changes his decision: ask him. With free C and N the window cannot start below about 3520 Å, because the alf response starts at 3501.0 Å (`notes/learned.md`, 2026-12-22). |
 | `calibration_order` | See "The calibration polynomial". Not 10 by habit. | Sandro, 2026-09-15: order ≈ wavelength range / 100 Å. His, 2026-12-26: "the polynomial order has got to change with wavelength range. sandro said this". | `rest_range`, and the pixels that each galaxy has in it. |
-| `emission_lines` (the Ca masks) | Ca II K 3915.08 to 3954.46, Ca II H 3946.75 to 3993.18, Ca I 4206.77 to 4249.07 (each line ± 1500 km/s) | His, 2026-09-30: "i was told to mask all Ca". The masks and the rules are the same in all surveys (his decision 3 of 2026-11-24). | Nothing. A window that includes a line keeps its mask. |
+| `emission_lines`. The name misleads: the list holds the centres of the Ca absorption masks, `[3934.77, 3966.6, 3973.3, 4227.92]`. Emission lines are not masked. They get free fluxes (`emission_line_marginalisation`). | Ca II K 3915.08 to 3954.46, Ca II H 3946.75 to 3993.18, Ca I 4206.77 to 4249.07 (each line ± 1500 km/s) | His, 2026-09-30: "i was told to mask all Ca". The masks and the rules are the same in all surveys (his decision 3 of 2026-11-24). | Nothing. A window that includes a line keeps its mask. |
 | `masked_absorption_features` | `["NaD"]` when the window includes 5878.50 to 5911.01 Å. The notebook default is an empty list. | His, 2026-11-24: "okay, mask na d". | `rest_range`. SDSS, GAMA and JWST wide: set it. LEGA-C narrow and DESI: the window stops before Na D. |
 | Other masks | Table "Masked pixels" in `chronometer-checklist` | His, 2026-11-24: "we need to be very clear on what is masked and have a valid physical justification". | A new mask needs his word and a row in that table and in `wiki/notes/spectral-masks.md`. |
 | `mask_bad_data` | `true` for LEGA-C DR3 | His, 2026-12-23, on the two rules for bad LEGA-C pixels: "but yeah clean this up". | Survey. No fit of a different survey sets it. The setting is only on the branch `legac-bad-data-prep` (commit `5faf79a9`). It is not in the notebook of `absorption-mask`. |
@@ -61,24 +61,28 @@ Wavelengths are rest frame, vacuum, in Å. "His" means Liu Hao.
 | `sigma_err_fraction` | 0.0388 in LEGA-C, the SDSS 501 fits and the GAMA and JWST pilots. `None` in DESI, the GAMA clock fits and the 57 JWST fits. | It replaces a missing catalogue error. 0.0388 is the median fractional error of 194 LEGA-C galaxies (`results/dr3-more-galaxies-2026-11-16/REPORT.md`). No record gives a reason to use it in a different survey. | Survey catalogue. |
 | `jwst_resolving_power_scale` | 1.0 | No reason is recorded. Ito et al. use 1.3 (notebook comment). His, 2026-11-20: "Medium grating only". | Instrument. |
 | `log_f_calib` prior | Default: Uniform ln 0.01 to ln 0.10. SDSS 501, GAMA and JWST: ln 0.001 to ln 0.10. LEGA-C and DESI: the default. | No record gives the person or the reason for 0.001. Sandro, 2026-09-15: f_calib "is hitting the upper bound of the prior". DESI DR1 errors are too small above S/N 20 to 30 per pixel (`notes/learned.md`). | No record. |
-| `sampler.num_inner_steps` | Default 33. LEGA-C clock and DESI: 65. SDSS, GAMA, JWST: 33. | 33: his, 2026-11-23: "seems fine", then "halved default". No record gives a reason for 65 in the December runs. | Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
+| `sampler.num_inner_steps` | 33 is the current value: the notebook default, and his latest recorded decision. LEGA-C clock and DESI: 65. SDSS, GAMA, JWST: 33. | 33: his, 2026-11-23: "seems fine", then "halved default". The LEGA-C fits of 2026-11-11 and 2026-11-16 used 65, the default before that date. The December LEGA-C and DESI configurations kept 65. No record shows that he decided this. | Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
 | `abundance_response` | The alf files. C and N are free. | His, 2026-11-29: "C/N free should be default! c/n fixed should never be used atp". | Nothing. Free C and N need a fixed redshift, a total dispersion of 100 km/s or more, and the fixed-grid step SFH (`chronometer-checklist`, "How free C and N work"). |
 | SFH fast path | On in each fit | His, 2026-09-29: "i don't see a situation where i ever want to run without fastpath". | A new setting or model feature. Check `sfh_basis_fastpath` before a paid fit. |
 
-His rule for all surveys, 2026-11-20: "let's do identical settings for now. this are not necessarily the final settings but i'd like consistent settings across different surveys". The window is the exception that he decided on 2026-11-24.
+His rule for all surveys, 2026-11-20: "let's do identical settings for now. this are not necessarily the final settings but i'd like consistent settings across different surveys".
+
+- Different by his decision: the window (2026-11-24) and the photometry of each survey. The Na D mask and the polynomial order follow the window.
+- Different with no decision of his on record: the lower limit of `log_f_calib`, `num_inner_steps`, `sigma_err_fraction`, and `sfh_grid_age` 5.0 in JWST. No record says which value a new run uses. Ask him.
 
 ## The calibration polynomial
 
 - **Rule.** Sandro and MJ Park, meeting of 2026-09-15 (`wiki/notes/meeting-2026-09-15-mj-park-sandro.md`): "Polynomial modes must not be shorter than 100 Å." "The empirical rule of thumb is order ≈ wavelength range / 100, with no physical basis." "Too high an order can mimic spectral signals; too low an order can leave flux-calibration problems." "Inspect the polynomial's shape."
 - **Frame.** Liu Hao, 2026-12-26: "rest frame i believe." Sandro did not confirm this yet.
+- **The rule replaces order 10.** His words of 2026-12-26 apply to each new fit in each survey. Do not set 10 because the stored fits have it.
 - **Stored fits.** All use order 10. Liu Hao, 2026-09-17: "Order 10 has speed-ups implemented and should be the default for future fits." At that date the fits used all valid LEGA-C pixels. `rest_range` is from 2026-11-09.
-- **Order from the rule, rest frame** (`notes/weekly/2026-12-24.md`): LEGA-C 4074.5 to 4666.1 Å: 6. LEGA-C wide: 12 to 15. DESI 3520 to 5345 Å: 18. SDSS 3604 to 7079 Å: 35.
+- **Order from the rule, rest frame** (`notes/weekly/2026-12-24.md`): LEGA-C 4074.5 to 4666.1 Å: 6. LEGA-C wide: 12 to 15, because each galaxy has a different fitted range. DESI 3520 to 5345 Å: 18. SDSS 3604 to 7079 Å: 35.
 - **Automatic order.** His, 2026-12-26: "automatic polynomial order sounds good." On 2026-12-26 this work is not committed. The committed default is 10. This command shows the committed default:
   ```bash
   git show HEAD:notebooks/ceridwen_integrated_photometry_spectra.ipynb | grep -o '\\"calibration_order\\": [^#]*#[^\\]*'
   ```
   If the value is `"auto"`, the notebook calculates the order for each galaxy: (last fitted rest wavelength − first fitted rest wavelength) / 100 Å, to the nearest whole number. A whole number in `experiment.json` replaces it. `scripts/experiment.py run --dry-run` then prints `calibration_orders`. If the value is 10, calculate the order from the rule and show it to him in the plan.
-- **Effect on a clock.** Not tested. The full DESI run is paused: "yes pause until settled" (2026-12-26).
+- **Effect on a clock.** Not tested. The full DESI run is paused: "yes pause until settled" (2026-12-26). He said this about the DESI run only. For a fit in a different survey, give the order in the plan that he reviews.
 - **`calibration_prior_sigma`** is 0.1 for each shape coefficient at each order. No record gives a reason for 0.1, or shows if it must change with the order.
 
 ## The surveys on 2026-12-26
@@ -88,14 +92,14 @@ Each row is from the `manifest.json` of the run. "Rule" is the order from the ru
 | Survey, run | `rest_range` | Order: used, rule | `data_source`, photometry | Na D mask | `sfh_grid_age` | `log_f_calib` lower limit | Inner steps |
 |---|---|---|---|---|---|---|---|
 | LEGA-C clock, `results/legac-cosmos2020-prep-2026-12-24/part-1` to `part-7` | 4074.5 to 4666.1 | 10, 6 | `legac_dr3`, `cosmos2020_classic` | Not in the window | 15.0 | ln 0.01 | 65 |
-| SDSS 501, `results/sdss-500-2026-11-26` | 3604.0 to 7079.3 | 10, 35 | `sdss_dr17_model` | Yes | 15.0 | ln 0.001 | 33 |
+| SDSS 501, `results/sdss-500-2026-11-26` | 3604.0 to 7079.3 | 10, 35 | `sdss_dr17_model` (modelFlux ugriz, WISE W1 and W2) | Yes | 15.0 | ln 0.001 | 33 |
 | GAMA, `results/gama-hunt-clock/part01` to `part11` | 3673.0 to 6829.0 | 10, 32 | `gama_dr4`, FUV excluded | Yes | 15.0 | ln 0.001 | 33 |
 | DESI pilot, `results/desi-30-prep-2026-12-22` | 3520.0 to 5345.0 | 10, 18 | `desi_dr1` | Not in the window | 15.0 | ln 0.01 | 65 |
 | JWST 57, `results/jwst-t90-bins-2026-11-26/run-47` | 3604.0 to 7079.3 | 10, 35 | `jwst_ito2026` | Yes | `None` (Planck bins) | ln 0.001 | 33 |
 
 C and N are free in each row. The JWST clock fits are in `results/jwst-fixed-clock/`. Read each `experiment.json` there.
 
-The rows have different values in the last two columns. No record gives a reason for the differences. Ask Liu Hao which value a new run uses.
+The rows have different values in the last two columns. No record gives a reason for the differences. SDSS 501 is the latest SDSS sample.
 
 ## Settings with no recorded reason
 
