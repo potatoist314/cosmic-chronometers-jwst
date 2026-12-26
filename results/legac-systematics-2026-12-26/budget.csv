@@ -1,0 +1,22 @@
+name,title,role,kind,n,change,error,change_B,error_B,size,total_if_switched,largest_change_95
+prior_width,"Star formation history prior, 0.2 to 0.5 dex",error,reweighted,468,0.3190,0.0863,3.0032,0.8084,0.1595,0.3003,0.4610
+carbon_bands_masked,Carbon bands left out of the fit,error,paired,194,-0.1754,0.0695,-1.6101,0.6457,0.1610,0.2995,0.2898
+velocity_offset,Line shift against the catalogue redshift,error,covariate,468,-0.1987,0.0737,-1.8451,0.6946,0.1845,0.2856,0.3199
+prior_learned,Prior width chosen by the whole sample,same as prior width,reweighted,468,-0.0705,0.0203,-0.6708,0.1896,0.0705,0.3473,0.1039
+prior_flat_age,Prior flat in age,same as prior width,reweighted,468,0.2244,0.0381,2.1055,0.3551,0.2244,0.4074,0.2871
+half_information,Data given half their weight,same as prior width,reweighted,468,-0.1629,0.0461,-1.5414,0.4339,0.1629,0.3770,0.2388
+photometry_catalogue,COSMOS2025 to COSMOS2020 photometry,no change found,paired,219,0.0714,0.1153,0.6943,1.0752,0.0000,0.3400,0.2610
+noise_trend,Same signal-to-noise at every redshift,no change found,paired,468,-0.0369,0.0435,-0.3098,0.4106,0.0000,0.3400,0.1084
+carbon_nitrogen,C and N fixed to free,no change found,paired,60,0.0159,0.1442,0.0855,1.3289,0.0000,0.3400,0.2532
+blue_limit_3850,Blue limit 4075 to 3850 Å,no change found,paired,60,0.1064,0.2883,0.8636,2.6434,0.0000,0.3400,0.5806
+blue_limit_3604,Blue limit 4075 to 3604 Å,no change found,paired,36,0.0475,0.3265,0.4137,2.9552,0.0000,0.3400,0.5846
+age_limit_10,Oldest stars 15 to 10 Gyr,no change found,paired,36,-0.1133,0.2339,-1.0803,2.1730,0.0000,0.3400,0.4981
+noise_floor,Smallest noise floor 1 to 0.1 per cent,no change found,paired,36,-0.1129,0.2143,-1.1075,1.9872,0.0000,0.3400,0.4655
+log_dispersion,Same velocity dispersion at every redshift,selection,covariate,468,0.1846,0.0721,1.7363,0.6781,0.1699,0.3801,0.3031
+no_visible_misfit,Only fits with no visible misfit,selection,subset,373,-0.1821,0.1128,-1.6711,1.0697,0.1429,0.3688,0.3676
+original_sample,Only the original sample,selection,subset,301,-0.2622,0.1271,-2.4853,1.1716,0.2293,0.4101,0.4713
+inside_cosmos2025,Inside against outside the COSMOS2025 patch,selection,split,468,0.9699,0.3161,8.9644,2.9409,0.4585,0.5708,1.4898
+all_wavelengths,All usable wavelengths,known cause,paired,347,-1.5639,0.2286,-14.7423,2.1014,1.5471,1.5840,1.9399
+alf_ages,Ages from alf (Cheng et al. 2025),cross-check,paired,214,0.1491,0.2324,1.3477,2.1567,0.0000,0.3400,0.5314
+model_low,"Library, isochrones and IMF, 5.5 per cent",not measured,fraction,0,,,,,0.0585,0.3450,
+model_high,"Library, isochrones and IMF, 11 per cent",not measured,fraction,0,,,,,0.1170,0.3596,

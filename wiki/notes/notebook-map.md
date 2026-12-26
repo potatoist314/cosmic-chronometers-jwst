@@ -241,6 +241,15 @@ The second function applies the same regression to negative lookback times in th
 </details>
 
 <details>
+<summary>Statistical and systematic errors of a clock</summary>
+
+<p><code>scripts/clock_covariance.py</code> adds one matrix per systematic effect to the scatter of the galaxy ages, then fits the clock value with the sum. A <code>survey.json</code> file names the galaxies and the effects, so each survey runs through the same code.</p>
+
+<pre><code>ceridwen/.venv/bin/python scripts/clock_covariance.py results/legac-systematics-2026-12-26/survey.json</code></pre>
+
+</details>
+
+<details>
 <summary>Age–redshift viewer and settings for each fit</summary>
 
 After a successful run, <code>scripts/experiment.py</code> calls <code>scripts/clock_report.py</code>. The run directory contains <code>clock.html</code> and one SVG per arm. The viewer works offline.

@@ -1953,3 +1953,8 @@
 
 - Pages: [[notes/vast-ai-gpu-workflow]]
 - Change: Experiments rent interruptible instances first and continue the pending fits on another host after a machine is lost.
+
+## [2026-12-26] codebase | Clock value with statistical and systematic errors
+
+- Pages: [[notes/notebook-map]]
+- Change: Added the script that builds the covariance matrices of the ages from a survey file.

@@ -20,6 +20,7 @@ The MIST grid support check and the rates in each time bin are in `scripts/per_g
 Intrinsic optical light-weighted ages and iron abundances use `optical_light_draws` in the same module (see `notes/notebook-map.md`).
 The measured age gradient and its prediction for a trial cosmology use the same redshifts (`src/chronometer.py`, `notes/notebook-map.md`).
 The viewer compares fixed-grid age gradients with the two flat dark energy models in the paper, including within matched wavelength groups.
+The covariance of the ages and the systematic error of a clock are in `scripts/clock_covariance.py` (see `notes/notebook-map.md`).
 The offline fit viewer compares fitted wavelengths, fluxes, errors and photometry. It measures slopes within matched wavelength groups. Bookmarks retain the selected runs and section (`scripts/clock_report.py`, `notes/notebook-map.md`).
 The viewer separates all mass formed in the last 2 Gyr from the share assigned to an additional constant rate.
 The galaxy view gives the half-mass age and the 20–80% and 10–90% formation intervals. The JWST comparisons use the interval defined in each paper and flag time bins that exclude the published central values.

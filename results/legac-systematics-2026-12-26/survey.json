@@ -1,0 +1,37 @@
+{
+ "survey": "LEGA-C",
+ "label": "mass weighted, cosmology independent",
+ "galaxies": "galaxies.csv",
+ "sample": "clock",
+ "pairs": "pairs.csv",
+ "bins": [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 1.0],
+ "seed": 20261226,
+ "resamples": 10000,
+ "effects": [
+  {"name": "prior_width", "title": "Star formation history prior, 0.2 to 0.5 dex", "kind": "reweighted", "scale": 0.5, "role": "error"},
+  {"name": "carbon_bands_masked", "title": "Carbon bands left out of the fit", "kind": "paired", "role": "error"},
+  {"name": "velocity_offset", "title": "Line shift against the catalogue redshift", "kind": "covariate", "column": "velocity_offset", "role": "error"},
+
+  {"name": "prior_learned", "title": "Prior width chosen by the whole sample", "kind": "reweighted", "role": "same as prior width"},
+  {"name": "prior_flat_age", "title": "Prior flat in age", "kind": "reweighted", "role": "same as prior width"},
+  {"name": "half_information", "title": "Data given half their weight", "kind": "reweighted", "role": "same as prior width"},
+
+  {"name": "photometry_catalogue", "title": "COSMOS2025 to COSMOS2020 photometry", "kind": "paired", "role": "no change found"},
+  {"name": "noise_trend", "title": "Same signal-to-noise at every redshift", "kind": "paired", "role": "no change found"},
+  {"name": "carbon_nitrogen", "title": "C and N fixed to free", "kind": "paired", "role": "no change found"},
+  {"name": "blue_limit_3850", "title": "Blue limit 4075 to 3850 Å", "kind": "paired", "role": "no change found"},
+  {"name": "blue_limit_3604", "title": "Blue limit 4075 to 3604 Å", "kind": "paired", "role": "no change found"},
+  {"name": "age_limit_10", "title": "Oldest stars 15 to 10 Gyr", "kind": "paired", "role": "no change found"},
+  {"name": "noise_floor", "title": "Smallest noise floor 1 to 0.1 per cent", "kind": "paired", "role": "no change found"},
+
+  {"name": "log_dispersion", "title": "Same velocity dispersion at every redshift", "kind": "covariate", "column": "log_dispersion", "role": "selection"},
+  {"name": "no_visible_misfit", "title": "Only fits with no visible misfit", "kind": "subset", "column": "no_visible_misfit", "role": "selection"},
+  {"name": "original_sample", "title": "Only the original sample", "kind": "subset", "column": "original_sample", "role": "selection"},
+  {"name": "inside_cosmos2025", "title": "Inside against outside the COSMOS2025 patch", "kind": "split", "column": "inside_cosmos2025", "scale": 0.5, "role": "selection"},
+
+  {"name": "all_wavelengths", "title": "All usable wavelengths", "kind": "paired", "role": "known cause"},
+  {"name": "alf_ages", "title": "Ages from alf (Cheng et al. 2025)", "kind": "paired", "role": "cross-check"},
+  {"name": "model_low", "title": "Library, isochrones and IMF, 5.5 per cent", "kind": "fraction", "fraction": 0.055, "role": "not measured"},
+  {"name": "model_high", "title": "Library, isochrones and IMF, 11 per cent", "kind": "fraction", "fraction": 0.11, "role": "not measured"}
+ ]
+}
