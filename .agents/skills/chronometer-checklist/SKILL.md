@@ -61,7 +61,7 @@ Updated 2026-12-14. The masks are in `SETTINGS` (cell 2) and cell 6 of `notebook
 P25 and C14 are defined in the next section.
 
 - **Na D is a setting of the run.** Set `"masked_absorption_features": ["NaD"]` in `experiment.json`. The notebook default is an empty list.
-- **Wavelength range.** LEGA-C DR3 uses 4074.5–4666.1 Å in the narrow runs. The wide fits use available pixels at 3604.0–7079.3 Å in LEGA-C, SDSS and JWST. The GAMA selection with SDSS spectra uses 3673–6829 Å.
+- **Wavelength range.** LEGA-C DR3 uses 4074.5–4666.1 Å in the narrow runs. The wide fits use available pixels at 3604.0–7079.3 Å in LEGA-C, SDSS and JWST. The GAMA selection with SDSS spectra uses 3673–6829 Å. DESI uses 3520.0–5345.0 Å.
 - **Not masked: Hβ, [O II], [O III].** Each emission line of the FSPS list gets a free flux (`emission_line_marginalisation: True`). Liu Hao, 2026-09-30: "keep o unmasked as default is fine". The LEGA-C DR2 fits before that date masked Hβ and [O III]. The current code does not.
 - **No sky-line mask.** `sky_lines_air` is an empty list.
 - **Wiki table:** `wiki/notes/spectral-masks.md`, built as the page `/n/spectral-masks/`.
@@ -72,7 +72,7 @@ Liu Hao, 2026-11-25: "carbon very important - this free parameter stuff is equal
 
 Updated 2026-12-14. A parameter is free when the sampler draws it. `PRIORS` (cell 2) of `notebooks/ceridwen_integrated_photometry_spectra.ipynb` gives each prior. Cells 6 and 8 remove a prior when a setting makes its parameter fixed. The settings of each fit are in `source.experiment[i].settings` of the `manifest.json` of its run.
 
-The reference fit uses `fix_afe` null, `metallicity_evolution` true, `birth_cloud_dust` true, `emission_line_marginalisation` true, `calibration_order` 10, `sfh_nbins` 14. The run table identifies overrides. The original LEGA-C `dr3_cn_free_w` fits averaged adjacent node rates within each bin. The later step fits use one rate per bin.
+The reference fit uses `fix_afe` null, `metallicity_evolution` true, `birth_cloud_dust` true, `emission_line_marginalisation` true, `calibration_order` 10 in each stored fit, `sfh_nbins` 14. For the order of a new fit, read the skill `sed-modelling`. The run table identifies overrides. The original LEGA-C `dr3_cn_free_w` fits averaged adjacent node rates within each bin. The later step fits use one rate per bin.
 
 | Parameter | State | Prior or value | Source |
 |---|---|---|---|
@@ -87,12 +87,12 @@ The reference fit uses `fix_afe` null, `metallicity_evolution` true, `birth_clou
 | `diffuse_tau_noll`, `diffuse_delta`, `diffuse_Ebump` | Free | Uniform 0 to 1, −1.0 to 0.4, 0 to 6 | `PRIORS` |
 | `dust_ratio` | Free | Normal: mean 1.0, sigma 0.3. Limits 0 to 2. | `PRIORS` |
 | `sigma_smooth`, σ★ | Free | Normal about the catalogue σ★. Its width is the catalogue error. Limits ± 3 errors. | Cell 8, `joint_priors["sigma_smooth"]`. `sigma_clip` in `SETTINGS`. |
-| `log_f_calib` | Free | Uniform ln 0.01 to ln 0.10 by default. The December clock fits use ln 0.001 to ln 0.10. | `PRIORS` |
+| `log_f_calib` | Free | Uniform ln 0.01 to ln 0.10 by default. The SDSS 501, GAMA and JWST fits use ln 0.001 to ln 0.10. The LEGA-C clock fits and the DESI fits use the default. | `PRIORS` |
 | `zred` | Fixed | Catalogue redshift | Cell 6: `PRIORS.pop("zred", None)` when `emission_line_marginalisation` is true or `zred_half_width` is zero |
 | `diffuse_c_r` | Fixed | 0 | Cell 8, `joint_transforms` |
 | `alpha_pow` | Fixed | −1 | Cell 8, `joint_transforms` |
 | `tau_pow` | Tied | `dust_ratio` × `diffuse_tau_noll` | Cell 8, `joint_transforms` |
-| Calibration polynomial, 11 coefficients | Free, not sampled | Chebyshev of order 10, and a constant. The fit solves them analytically. | `SETTINGS`: `calibration_order`, `calibration_fit_constant` |
+| Calibration polynomial | Free, not sampled | Chebyshev, and a constant. Each stored fit uses order 10, which gives 11 coefficients. The order of a new fit follows the fitted rest range (skill `sed-modelling`). The fit solves the coefficients analytically. | `SETTINGS`: `calibration_order`, `calibration_fit_constant` |
 | Emission-line fluxes | Free, not sampled | 0 or more. The calibration solve gives them. | `SETTINGS`: `emission_line_marginalisation` |
 
 - **Do not use the `priors` block of a manifest.** It lists `cfe` and `nfe` in each fit, also when they are fixed. Read `settings.abundance_response`.
