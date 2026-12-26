@@ -94,18 +94,20 @@ because each fit here has its own free metallicity, whose error is already in th
 <h2>Your call</h2>
 <table class="calls">
 <thead><tr><th></th><th>What I would do</th><th>Total error the other way (now 0.34)</th></tr></thead>
-<tbody><tr><td>1</td><td><b>How wide is the prior term?</b> I would keep 0.2 to 0.5 dex as ±1 sigma. The total is lower if every width in that range is equally likely, and higher if the prior flat in age sets the size.</td><td>0.31 or 0.37</td></tr><tr><td>2</td><td><b>Count the carbon bands?</b> I would, until they are tested in the main setup.</td><td>0.30</td></tr><tr><td>3</td><td><b>Count the line shift?</b> I would, because the redshift is fixed in every fit. But the shift also follows the abundances, so part of it may be the stellar models.</td><td>0.29</td></tr><tr><td>4</td><td><b>Count the wavelength range?</b> I would not. Using all wavelengths moves the clock by −1.56, because nearby galaxies then show redder lines than distant ones. Every galaxy here uses 4075 to 4666&nbsp;Å.</td><td>1.58</td></tr><tr><td>5</td><td><b>Count differences between galaxies?</b> I would report them beside the clock. The half of the galaxies inside COSMOS2025 gives a clock 0.97 ± 0.32 above the other half, with no known cause. Comparing galaxies at the same velocity dispersion raises the clock by 0.18 ± 0.07.</td><td>0.57 (half of that gap) or 0.38 (velocity dispersion)</td></tr></tbody>
+<tbody><tr><td>1</td><td><b>How wide is the prior term?</b> I would keep 0.2 to 0.5 dex as ±1 sigma. The total is lower if every width in that range is equally likely, and higher if the prior flat in age sets the size.</td><td>0.31 or 0.37</td></tr><tr><td>2</td><td><b>Count the carbon bands?</b> I would, until they are tested in the main setup.</td><td>0.30</td></tr><tr><td>3</td><td><b>Count the line shift?</b> I would, because the redshift is fixed in every fit. But the shift is also tied to the fitted [α/Fe] (rank correlation −0.43), so part of it may be the stellar models.</td><td>0.29</td></tr><tr><td>4</td><td><b>Count the wavelength range?</b> I would not. Using all wavelengths moves the clock by −1.56, because the nearest galaxies then include Hβ and Mg&nbsp;b and most of the farthest do not. Every galaxy here uses 4075 to 4666&nbsp;Å.</td><td>1.58</td></tr><tr><td>5</td><td><b>Count differences between galaxies?</b> I would report them beside the clock. The half of the galaxies inside COSMOS2025 gives a clock 0.97 ± 0.32 above the other half, with no known cause. Comparing galaxies at the same velocity dispersion raises the clock by 0.18 ± 0.07.</td><td>0.57 (half of that gap) or 0.38 (velocity dispersion)</td></tr></tbody>
 </table>
 
 <h2>Not measured yet</h2>
-<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. Moresco et al. (2020) find
-5.5 to 11 per cent for these with the 4000&nbsp;Å break. That would raise the total to 0.35 to 0.36.</p>
+<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. For the
+4000&nbsp;Å break, Moresco et al. (2020, table 3, z = 0.725) find changes of H(z) that add in quadrature to 12.3 per cent, or
+7.9 per cent without the most discrepant evolution model. The same percentage of the clock value would raise the total to
+0.36 or 0.35.</p>
 <table class="fits">
 <thead><tr><th>Smallest set of fits</th><th>Fits</th></tr></thead>
 <tbody><tr><td>Stellar library (MILES against C3K)</td><td>60, and 60 for the reference</td></tr><tr><td>Stellar evolution (BPASS against MIST)</td><td>60, same reference</td></tr><tr><td>Initial mass function (Chabrier against Kroupa)</td><td>60</td></tr><tr><td>Carbon bands in the main setup</td><td>60</td></tr><tr><td>Redshift taken from the absorption lines</td><td>60</td></tr><tr><td>Metallicity history, dust law, continuum polynomial</td><td>60 each</td></tr><tr><td>Simulated galaxies with a known clock, main setup</td><td>72</td></tr></tbody>
 </table>
 <p>60 galaxies means the 30 nearest and the 30 farthest. That measures a change of the clock to about 0.08 to 0.15, for ages that differ by
-0.5 to 1 Gyr from fit to fit. About $0.10 per fit. None has been run.</p>
+0.5 to 1 Gyr from fit to fit. Past fits cost $0.02 (Vast) to $0.11 (Modal) each. None of these has been run.</p>
 
 <footer><p>The tests with no change found used 36 to 468 galaxies. The weakest, on the blue limit, could still hide a
 change of 0.6.</p></footer>

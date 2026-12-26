@@ -72,7 +72,7 @@ if __name__ == "__main__":
     for folder, new in (("legac", False), ("legac-2020", True)):
         g = pd.read_csv(REVIEW / folder / "galaxies.csv")
         look.append(pd.DataFrame({"target": g.target.str.split("-", n=1).str[1], "refit": new, "sn": g.sn,
-                                  "velocity_offset": g.velocity_offset, "log_mass": g.logmass}))
+                                  "velocity_offset": g.velocity_offset, "log_mass": g.logmass, "alpha_fe": g.afe}))
     d = d.merge(pd.concat(look), on=["target", "refit"], how="left", validate="one_to_one")
     v = pd.read_csv(REVIEW / "verdicts.csv").query("survey == 'legac'")
     old = dict(zip(v.target.str.split("-", n=1).str[1], (v.photometry == "yes") & (v.spectrum == "yes")))
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     d["group"] = d.target.str.split("_").str[0]
     d["clock"] = d.young < .1
     d["inside_cosmos2025"], d["original_sample"] = d.refit, d.new_in_347
-    cols = ["target", "z", "group", "age", "young", "clock", "sn", "velocity_offset", "log_dispersion", "log_mass",
+    cols = ["target", "z", "group", "age", "young", "clock", "sn", "velocity_offset", "log_dispersion", "log_mass", "alpha_fe",
             "no_visible_misfit", "inside_cosmos2025", "original_sample"]
     d[cols].to_csv(HERE / "galaxies.csv", index=False, float_format="%.6g")
     k = d[d.clock].set_index("target")

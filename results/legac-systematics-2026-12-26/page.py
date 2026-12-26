@@ -188,11 +188,12 @@ QUESTIONS = [
      f"{f(total_with_prior(size.prior_width / 3 ** .5))} or {f(total_with_prior(size.prior_flat_age))}"),
     ("Count the carbon bands?", "I would, until they are tested in the main setup.", f(switched.carbon_bands_masked)),
     ("Count the line shift?",
-     "I would, because the redshift is fixed in every fit. But the shift also follows the abundances, so part of it may be the stellar "
-     "models.", f(switched.velocity_offset)),
+     "I would, because the redshift is fixed in every fit. But the shift is also tied to the "
+     f"fitted [α/Fe] (rank correlation {f(galaxies.velocity_offset.corr(galaxies.alpha_fe, method='spearman'))}), so part of it may be the "
+     "stellar models.", f(switched.velocity_offset)),
     ("Count the wavelength range?",
-     f"I would not. Using all wavelengths moves the clock by {f(budget.change.all_wavelengths)}, because nearby galaxies then show redder "
-     "lines than distant ones. Every galaxy here uses 4075 to 4666&nbsp;Å.", f(switched.all_wavelengths)),
+     f"I would not. Using all wavelengths moves the clock by {f(budget.change.all_wavelengths)}, because the nearest galaxies then include "
+     "Hβ and Mg&nbsp;b and most of the farthest do not. Every galaxy here uses 4075 to 4666&nbsp;Å.", f(switched.all_wavelengths)),
     ("Count differences between galaxies?",
      f"I would report them beside the clock. The half of the galaxies inside COSMOS2025 gives a clock {f(budget.change.inside_cosmos2025)} "
      f"± {f(budget.error.inside_cosmos2025)} above the other half, with no known cause. Comparing galaxies at the same velocity dispersion "
@@ -309,14 +310,16 @@ because each fit here has its own free metallicity, whose error is already in th
 </table>
 
 <h2>Not measured yet</h2>
-<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. Moresco et al. (2020) find
-{percent[0]} to {percent[1]} per cent for these with the 4000&nbsp;Å break. That would raise the total to {f(model[0])} to {f(model[1])}.</p>
+<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. For the
+4000&nbsp;Å break, Moresco et al. (2020, table 3, z = 0.725) find changes of H(z) that add in quadrature to {percent[1]} per cent, or
+{percent[0]} per cent without the most discrepant evolution model. The same percentage of the clock value would raise the total to
+{f(model[1])} or {f(model[0])}.</p>
 <table class="fits">
 <thead><tr><th>Smallest set of fits</th><th>Fits</th></tr></thead>
 <tbody>{fits}</tbody>
 </table>
 <p>60 galaxies means the 30 nearest and the 30 farthest. That measures a change of the clock to about 0.08 to 0.15, for ages that differ by
-0.5 to 1 Gyr from fit to fit. About $0.10 per fit. None has been run.</p>
+0.5 to 1 Gyr from fit to fit. Past fits cost $0.02 (Vast) to $0.11 (Modal) each. None of these has been run.</p>
 
 <footer><p>The tests with no change found used {untested.n.min()} to {untested.n.max()} galaxies. The weakest, on the blue limit, could still hide a
 change of {f(untested.largest_change_95.max(), 1)}.</p></footer>

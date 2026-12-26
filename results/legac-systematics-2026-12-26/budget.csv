@@ -18,5 +18,5 @@ original_sample,Only the original sample,selection,subset,301,-0.2622,0.1271,-2.
 inside_cosmos2025,Inside against outside the COSMOS2025 patch,selection,split,468,0.9699,0.3161,8.9644,2.9409,0.4585,0.5708,1.4898
 all_wavelengths,All usable wavelengths,known cause,paired,347,-1.5639,0.2286,-14.7423,2.1014,1.5471,1.5840,1.9399
 alf_ages,Ages from alf (Cheng et al. 2025),cross-check,paired,214,0.1491,0.2324,1.3477,2.1567,0.0000,0.3400,0.5314
-model_low,"Library, isochrones and IMF, 5.5 per cent",not measured,fraction,0,,,,,0.0585,0.3450,
-model_high,"Library, isochrones and IMF, 11 per cent",not measured,fraction,0,,,,,0.1170,0.3596,
+model_low,"Library, isochrones and IMF, 7.9 per cent",not measured,fraction,0,,,,,0.0840,0.3502,
+model_high,"Library, isochrones and IMF, 12.3 per cent",not measured,fraction,0,,,,,0.1309,0.3643,

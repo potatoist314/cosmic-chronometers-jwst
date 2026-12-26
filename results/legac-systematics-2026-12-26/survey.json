@@ -31,7 +31,7 @@
 
   {"name": "all_wavelengths", "title": "All usable wavelengths", "kind": "paired", "role": "known cause"},
   {"name": "alf_ages", "title": "Ages from alf (Cheng et al. 2025)", "kind": "paired", "role": "cross-check"},
-  {"name": "model_low", "title": "Library, isochrones and IMF, 5.5 per cent", "kind": "fraction", "fraction": 0.055, "role": "not measured"},
-  {"name": "model_high", "title": "Library, isochrones and IMF, 11 per cent", "kind": "fraction", "fraction": 0.11, "role": "not measured"}
+  {"name": "model_low", "title": "Library, isochrones and IMF, 7.9 per cent", "kind": "fraction", "fraction": 0.079, "role": "not measured"},
+  {"name": "model_high", "title": "Library, isochrones and IMF, 12.3 per cent", "kind": "fraction", "fraction": 0.123, "role": "not measured"}
  ]
 }
