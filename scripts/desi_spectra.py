@@ -86,7 +86,7 @@ def process(target: dict, photometry: dict, fastspecfit: dict) -> dict:
         "healpix": int(target["healpix"]), "photometry": "sdss_model_wise", "z": float(target["z"]),
         "sigma": sigma, "sigma_err": SIGMA_ERR_FRACTION * sigma,
         "sigma_fastspecfit": float(fastspecfit["vdisp"]),
-        "sigma_fastspecfit_err": float(fastspecfit["vdisp_ivar"]) ** -0.5,
+        "sigma_fastspecfit_err": float(np.float64(fastspecfit["vdisp_ivar"]) ** -0.5),  # inf where FastSpecFit has none
         "ebvgal": ebv, "aperture_scale": aperture_scale, "valid_fraction": float(valid.mean()),
         **{f"synthetic_over_model_{b}": float(aperture_scale * synthetic[k] / maggies[b]) for k, b in ((0, "g"), (2, "i"))},
         "median_pixel_sn": float(np.median(flux[valid] / error[valid])),

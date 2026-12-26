@@ -132,18 +132,20 @@ def resolution(targets):
 
     folder = RAW / "resolution"
     folder.mkdir(parents=True, exist_ok=True)
-    wanted = {(int(row["targetid"]), row["survey"], row["program"]) for row in targets
-              if not (folder / f"{row['targetid']}.npz").exists()}
-    if not wanted:
-        return
-    found = SparclClient(connect_timeout=20, read_timeout=600).retrieve_by_specid(
-        specid_list=[key[0] for key in wanted],
-        include=["specid", "survey", "program", "wavelength", "wave_sigma"],
-        dataset_list=["DESI-DR1"], limit=500)
-    for record in found.records:
-        if (record.specid, record.survey, record.program) in wanted:
-            np.savez_compressed(folder / f"{record.specid}.npz", wavelength=record.wavelength,
-                                wave_sigma=record.wave_sigma)
+    wanted = [(int(row["targetid"]), row["survey"], row["program"]) for row in targets
+              if not (folder / f"{row['targetid']}.npz").exists()]
+    client = SparclClient(connect_timeout=20, read_timeout=600)
+    for start in range(0, len(wanted), 50):
+        batch = set(wanted[start:start + 50])
+        found = client.retrieve_by_specid(
+            specid_list=[key[0] for key in batch],
+            include=["specid", "survey", "program", "wavelength", "wave_sigma"],
+            dataset_list=["DESI-DR1"], limit=500)
+        for record in found.records:
+            if (record.specid, record.survey, record.program) in batch:
+                np.savez_compressed(folder / f"{record.specid}.npz", wavelength=record.wavelength,
+                                    wave_sigma=record.wave_sigma)
+        print(start, len(found.records), flush=True)
 
 
 def fastspecfit_row(row):
