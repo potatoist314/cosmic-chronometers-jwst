@@ -98,13 +98,14 @@ because each fit here has its own free metallicity, whose error is already in th
 </table>
 
 <h2>Not measured yet</h2>
-<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. For the
+<p>The stored fits all use the α-MC models of Park et al. (2025): α-enhanced aMIST isochrones, C3K spectra and a Kroupa initial mass
+function. MILES and BPASS grids in Ceridwen have no α axis, so they are not a like-for-like test. For the
 4000&nbsp;Å break, Moresco et al. (2020, table 3, z = 0.725) find changes of H(z) that add in quadrature to 12.3 per cent, or
 7.9 per cent without the most discrepant evolution model. The same percentage of the clock value would raise the total to
 0.36 or 0.35.</p>
 <table class="fits">
 <thead><tr><th>Smallest set of fits</th><th>Fits</th></tr></thead>
-<tbody><tr><td>Stellar library (MILES against C3K)</td><td>60, and 60 for the reference</td></tr><tr><td>Stellar evolution (BPASS against MIST)</td><td>60, same reference</td></tr><tr><td>Initial mass function (Chabrier against Kroupa)</td><td>60</td></tr><tr><td>Carbon bands in the main setup</td><td>60</td></tr><tr><td>Redshift taken from the absorption lines</td><td>60</td></tr><tr><td>Metallicity history, dust law, continuum polynomial</td><td>60 each</td></tr><tr><td>Simulated galaxies with a known clock, main setup</td><td>72</td></tr></tbody>
+<tbody><tr><td>Isochrones and stellar library together, both α-enhanced (sMILES against α-MC; its grid must be added first)</td><td>60, and 60 for the reference</td></tr><tr><td>Initial mass function (Chabrier against Kroupa)</td><td>60</td></tr><tr><td>Carbon bands in the main setup</td><td>60</td></tr><tr><td>Redshift taken from the absorption lines</td><td>60</td></tr><tr><td>Metallicity history, dust law, continuum polynomial</td><td>60 each</td></tr><tr><td>Simulated galaxies with a known clock, main setup</td><td>72</td></tr></tbody>
 </table>
 <p>60 galaxies means the 30 nearest and the 30 farthest. That measures a change of the clock to about 0.08 to 0.15, for ages that differ by
 0.5 to 1 Gyr from fit to fit. Past fits cost $0.02 (Vast) to $0.11 (Modal) each. None of these has been run.</p>

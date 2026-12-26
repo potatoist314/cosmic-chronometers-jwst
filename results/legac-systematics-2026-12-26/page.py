@@ -200,7 +200,7 @@ QUESTIONS = [
      f"raises the clock by {f(budget.change.log_dispersion)} ± {f(budget.error.log_dispersion)}.",
      f"{f(switched.inside_cosmos2025)} (half of that gap) or {f(switched.log_dispersion)} (velocity dispersion)"),
 ]
-FITS = [("Stellar library (MILES against C3K)", "60, and 60 for the reference"), ("Stellar evolution (BPASS against MIST)", "60, same reference"),
+FITS = [("Isochrones and stellar library together, both α-enhanced (sMILES against α-MC; its grid must be added first)", "60, and 60 for the reference"),
         ("Initial mass function (Chabrier against Kroupa)", "60"), ("Carbon bands in the main setup", "60"),
         ("Redshift taken from the absorption lines", "60"), ("Metallicity history, dust law, continuum polynomial", "60 each"),
         ("Simulated galaxies with a known clock, main setup", "72")]
@@ -310,7 +310,8 @@ because each fit here has its own free metallicity, whose error is already in th
 </table>
 
 <h2>Not measured yet</h2>
-<p>The stored fits all use one stellar library, one set of stellar evolution tracks and one initial mass function. For the
+<p>The stored fits all use the α-MC models of Park et al. (2025): α-enhanced aMIST isochrones, C3K spectra and a Kroupa initial mass
+function. MILES and BPASS grids in Ceridwen have no α axis, so they are not a like-for-like test. For the
 4000&nbsp;Å break, Moresco et al. (2020, table 3, z = 0.725) find changes of H(z) that add in quadrature to {percent[1]} per cent, or
 {percent[0]} per cent without the most discrepant evolution model. The same percentage of the clock value would raise the total to
 {f(model[1])} or {f(model[0])}.</p>
