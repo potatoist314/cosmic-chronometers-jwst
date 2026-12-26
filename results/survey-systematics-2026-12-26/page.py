@@ -435,7 +435,10 @@ The SDSS clock changes by {change(SDSS, "noise_trend")}. A lower weight does not
 <thead><tr><th>Test</th><th>Missing in</th></tr></thead>
 <tbody>{gaps}</tbody>
 </table>
-<p>For the last one, <a href="https://doi.org/10.3847/1538-4357/ab9eb0">Moresco et al. (2020)</a>, table 3, <i>z</i>&nbsp;=&nbsp;0.175, find changes of <i>H</i>(<i>z</i>) from the 4000&nbsp;Å break that add in quadrature to
+<p>Every fit uses the α-MC models of <a href="https://doi.org/10.3847/1538-4357/ae0cba">Park et al. (2025)</a>: α-enhanced aMIST isochrones, C3K spectra and a Kroupa initial mass function. A like-for-like
+test of the isochrones and the library needs other models that also vary α. sMILES (<a href="https://doi.org/10.1093/mnras/stad1647">Knowles et al. 2023</a>, BaSTI
+isochrones) does, but its grid is not in Ceridwen yet. It covers 3540 to 7410&nbsp;Å only, so photometry outside that range would have to be left out.</p>
+<p>For the size of the last row, <a href="https://doi.org/10.3847/1538-4357/ab9eb0">Moresco et al. (2020)</a>, table 3, <i>z</i>&nbsp;=&nbsp;0.175, find changes of <i>H</i>(<i>z</i>) from the 4000&nbsp;Å break that add in quadrature to
 {percent["model_high"]} per cent, or {percent["model_low"]} per cent without the most discrepant evolution model. The same percentage of the clock would raise the SDSS total from {f(SDSS.C.total)} to
 {f(SDSS.budget.total_if_switched.model_high)} or {f(SDSS.budget.total_if_switched.model_low)}. Their table stops at <i>z</i>&nbsp;=&nbsp;1.475, so it says nothing for JWST.</p>
 
