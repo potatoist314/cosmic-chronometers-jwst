@@ -1,0 +1,21 @@
+name,title,role,kind,n,change,error,change_B,error_B,size,total_if_switched,largest_change_95
+prior_width,"Star formation history prior, 0.2 to 0.5 dex",error,reweighted,501,0.3259,0.0330,4.3526,0.4385,0.1629,0.4516,0.3801
+carbon_bands_masked,Carbon bands left out of the fit,error,paired,50,0.3117,0.1417,4.1298,1.8818,0.2777,0.3917,0.5448
+velocity_offset,Line shift against the catalogue redshift,no change found,covariate,501,0.0146,0.0218,0.2044,0.2938,0.0000,0.4801,0.0504
+noise_trend,Same signal-to-noise at every redshift,error,paired,501,-0.3470,0.0207,-4.5719,0.2770,0.3464,0.3324,0.3811
+prior_flat_age,Prior flat in age,same as prior width,reweighted,501,0.0785,0.0148,1.0465,0.1965,0.0785,0.4865,0.1028
+half_information,Data given half their weight,same as prior width,reweighted,501,-0.1405,0.0221,-1.8793,0.2949,0.1405,0.5002,0.1769
+photometry_catalogue,SDSS cModel to model magnitudes,no change found,paired,50,0.0527,0.0643,0.6867,0.8594,0.0000,0.4801,0.1585
+sodium_masked,Na D left out of the fit,no change found,paired,50,-0.1589,0.1088,-2.1644,1.4453,0.1158,0.4939,0.3378
+sfh_bins,Oldest three age bins split into eight,no change found,paired,10,-0.2087,0.1345,-2.8164,1.8477,0.1595,0.5059,0.4299
+same_wavelengths,Same rest wavelengths at every redshift,no change found,paired,60,-0.0899,0.1816,-1.2921,2.3834,0.0000,0.4801,0.3886
+spectrum_correction,Common residual removed from the spectra,no change found,paired,60,0.0686,0.0818,0.8900,1.0765,0.0000,0.4801,0.2031
+log_dispersion,Same velocity dispersion at every redshift,selection,covariate,501,0.1667,0.0309,2.2088,0.4124,0.1638,0.5073,0.2175
+no_visible_misfit,Only fits with no visible misfit,selection,subset,448,0.0060,0.0352,0.0611,0.4634,0.0000,0.4801,0.0640
+narrow_range,Only 4075 to 4666 Å,wavelength range,paired,50,-0.3965,0.2325,-5.3456,3.0834,0.3212,0.5776,0.7789
+blue_part,Only 3604 to 4735 Å,wavelength range,paired,60,-0.8552,0.2296,-11.3641,3.0392,0.8238,0.9535,1.2329
+single_burst,Short burst in place of free history,fits worse,paired,60,-0.8743,0.2106,-11.5894,2.7742,0.8486,0.9750,1.2207
+firefly_elodie,"Ages from Firefly, ELODIE library",cross-check,paired,499,-0.6003,0.1697,-8.0575,2.2534,0.5759,0.7497,0.8794
+firefly_miles,"Ages from Firefly, MILES library",cross-check,paired,499,-1.1316,0.1789,-15.0370,2.3769,1.1173,1.2161,1.4258
+model_low,"Library, isochrones and IMF, 9.2 per cent",not measured,fraction,0,,,,,0.1157,0.4939,
+model_high,"Library, isochrones and IMF, 15.3 per cent",not measured,fraction,0,,,,,0.1925,0.5173,

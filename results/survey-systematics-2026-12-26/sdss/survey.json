@@ -1,0 +1,31 @@
+{
+ "survey": "SDSS",
+ "label": "mass weighted, cosmology independent",
+ "galaxies": "galaxies.csv",
+ "pairs": "pairs.csv",
+ "bins": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
+ "seed": 20261226,
+ "resamples": 10000,
+ "effects": [
+  {"name": "prior_width", "title": "Star formation history prior, 0.2 to 0.5 dex", "kind": "reweighted", "role": "error", "scale": 0.5},
+  {"name": "carbon_bands_masked", "title": "Carbon bands left out of the fit", "kind": "paired", "role": "error"},
+  {"name": "velocity_offset", "title": "Line shift against the catalogue redshift", "kind": "covariate", "role": "no change found", "column": "velocity_offset"},
+  {"name": "noise_trend", "title": "Same signal-to-noise at every redshift", "kind": "paired", "role": "error"},
+  {"name": "prior_flat_age", "title": "Prior flat in age", "kind": "reweighted", "role": "same as prior width"},
+  {"name": "half_information", "title": "Data given half their weight", "kind": "reweighted", "role": "same as prior width"},
+  {"name": "photometry_catalogue", "title": "SDSS cModel to model magnitudes", "kind": "paired", "role": "no change found"},
+  {"name": "sodium_masked", "title": "Na D left out of the fit", "kind": "paired", "role": "no change found"},
+  {"name": "sfh_bins", "title": "Oldest three age bins split into eight", "kind": "paired", "role": "no change found"},
+  {"name": "same_wavelengths", "title": "Same rest wavelengths at every redshift", "kind": "paired", "role": "no change found"},
+  {"name": "spectrum_correction", "title": "Common residual removed from the spectra", "kind": "paired", "role": "no change found"},
+  {"name": "log_dispersion", "title": "Same velocity dispersion at every redshift", "kind": "covariate", "role": "selection", "column": "log_dispersion"},
+  {"name": "no_visible_misfit", "title": "Only fits with no visible misfit", "kind": "subset", "role": "selection", "column": "no_visible_misfit"},
+  {"name": "narrow_range", "title": "Only 4075 to 4666 Å", "kind": "paired", "role": "wavelength range"},
+  {"name": "blue_part", "title": "Only 3604 to 4735 Å", "kind": "paired", "role": "wavelength range"},
+  {"name": "single_burst", "title": "Short burst in place of free history", "kind": "paired", "role": "fits worse"},
+  {"name": "firefly_elodie", "title": "Ages from Firefly, ELODIE library", "kind": "paired", "role": "cross-check"},
+  {"name": "firefly_miles", "title": "Ages from Firefly, MILES library", "kind": "paired", "role": "cross-check"},
+  {"name": "model_low", "title": "Library, isochrones and IMF, 9.2 per cent", "kind": "fraction", "role": "not measured", "fraction": 0.092},
+  {"name": "model_high", "title": "Library, isochrones and IMF, 15.3 per cent", "kind": "fraction", "role": "not measured", "fraction": 0.153}
+ ]
+}

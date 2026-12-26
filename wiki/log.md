@@ -1957,4 +1957,4 @@
 ## [2026-12-26] codebase | Clock value with statistical and systematic errors
 
 - Pages: [[notes/notebook-map]]
-- Change: Added the script that builds the covariance matrices of the ages from a survey file.
+- Change: Added the script that builds the covariance matrices of the ages from a survey file, and the script that writes this input for SDSS, GAMA, JWST and DESI.

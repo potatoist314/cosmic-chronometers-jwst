@@ -1,0 +1,16 @@
+name,title,role,kind,n,change,error,change_B,error_B,size,total_if_switched,largest_change_95
+prior_width,"Star formation history prior, 0.2 to 0.5 dex",error,reweighted,190,0.3051,0.0528,3.9879,0.6938,0.1525,0.6179,0.3919
+photometry_catalogue,GAMA to SDSS and WISE photometry,error,paired,170,0.5903,0.0875,7.6138,1.1637,0.5838,0.2534,0.7342
+velocity_offset,Line shift against the catalogue redshift,no change found,covariate,190,0.0025,0.0206,0.0280,0.2696,0.0000,0.6364,0.0363
+noise_trend,Same signal-to-noise at every redshift,error,paired,190,-0.1666,0.0450,-2.0968,0.5944,0.1604,0.6159,0.2407
+prior_flat_age,Prior flat in age,same as prior width,reweighted,190,-0.0001,0.0349,0.0131,0.4598,0.0001,0.6364,0.0575
+half_information,Data given half their weight,same as prior width,reweighted,190,-0.1895,0.0367,-2.4623,0.4824,0.1895,0.6640,0.2499
+nuv_left_out,NUV flux left out,same as photometry,paired,79,0.4678,0.1357,6.0112,1.7893,0.4476,0.7781,0.6910
+nuv_catalogue,NUV flux from the other GAMA catalogue,same as photometry,paired,79,0.2262,0.0971,2.9037,1.2826,0.2044,0.6684,0.3859
+same_wavelengths,Same rest wavelengths at every redshift,no change found,paired,22,-0.0654,0.0849,-0.8030,1.1254,0.0000,0.6364,0.2050
+log_dispersion,Same velocity dispersion at every redshift,selection,covariate,190,0.0126,0.0196,0.1568,0.2524,0.0000,0.6364,0.0448
+no_visible_misfit,Only fits with no visible misfit,selection,subset,134,0.0552,0.1189,0.6817,1.5568,0.0000,0.6364,0.2508
+single_burst,Short burst in place of free history,fits worse,paired,22,-0.3621,0.3703,-4.9480,4.7836,0.0000,0.6364,0.9712
+magphys,Ages from MAGPHYS,cross-check,paired,189,0.4242,0.1449,5.5354,1.8907,0.3986,0.7509,0.6625
+model_low,"Library, isochrones and IMF, 9.2 per cent",not measured,fraction,0,,,,,0.0554,0.6388,
+model_high,"Library, isochrones and IMF, 15.3 per cent",not measured,fraction,0,,,,,0.0922,0.6431,

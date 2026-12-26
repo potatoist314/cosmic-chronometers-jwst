@@ -243,7 +243,7 @@ The second function applies the same regression to negative lookback times in th
 <details>
 <summary>Statistical and systematic errors of a clock</summary>
 
-<p><code>scripts/clock_covariance.py</code> adds one matrix per systematic effect to the scatter of the galaxy ages, then fits the clock value with the sum. A <code>survey.json</code> file names the galaxies and the effects, so each survey runs through the same code.</p>
+<p><code>scripts/clock_covariance.py</code> adds one matrix per systematic effect to the scatter of the galaxy ages, then fits the clock value with the sum. A <code>survey.json</code> file names the galaxies and the effects, so each survey runs through the same code. <code>results/survey-systematics-2026-12-26/inputs.py</code> writes the input tables of SDSS, GAMA, JWST and DESI from the stored fits.</p>
 
 <pre><code>ceridwen/.venv/bin/python scripts/clock_covariance.py results/legac-systematics-2026-12-26/survey.json</code></pre>
 
