@@ -61,7 +61,7 @@ Wavelengths are rest frame, vacuum, in Å. "His" means Liu Hao.
 | `sigma_err_fraction` | 0.0388 in LEGA-C, the SDSS 501 fits and the GAMA and JWST pilots. `None` in DESI, the GAMA clock fits and the 57 JWST fits. | It replaces a missing catalogue error. 0.0388 is the median fractional error of 194 LEGA-C galaxies (`results/dr3-more-galaxies-2026-11-16/REPORT.md`). No record gives a reason to use it in a different survey. | Survey catalogue. |
 | `jwst_resolving_power_scale` | 1.0 | No reason is recorded. Ito et al. use 1.3 (notebook comment). His, 2026-11-20: "Medium grating only". | Instrument. |
 | `log_f_calib` prior | Default: Uniform ln 0.01 to ln 0.10. SDSS 501, GAMA and JWST: ln 0.001 to ln 0.10. LEGA-C and DESI: the default. | No record gives the person or the reason for 0.001. Sandro, 2026-09-15: f_calib "is hitting the upper bound of the prior". DESI DR1 errors are too small above S/N 20 to 30 per pixel (`notes/learned.md`). | No record. |
-| `sampler.num_inner_steps` | 33 is the current value: the notebook default, and his latest recorded decision. LEGA-C clock and DESI: 65. SDSS, GAMA, JWST: 33. | 33: his, 2026-11-23: "seems fine", then "halved default". The LEGA-C fits of 2026-11-11 and 2026-11-16 used 65, the default before that date. The December LEGA-C and DESI configurations kept 65. No record shows that he decided this. | Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
+| `sampler.num_inner_steps` | 33 is the current value: the notebook default, and his latest recorded decision. LEGA-C clock and DESI: 65. SDSS, GAMA, JWST: 33. | 33: his, 2026-11-23: "seems fine", then "halved default". Before that, on 2026-10-25, he declined 33 and `logZ_tol` −3: "don't bother changing sampler settings" (`bd memories sampler`). The LEGA-C fits of 2026-11-11 and 2026-11-16 used 65, the default before that date. The December LEGA-C and DESI configurations kept 65. No record shows that he decided this. | Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
 | `abundance_response` | The alf files. C and N are free. | His, 2026-11-29: "C/N free should be default! c/n fixed should never be used atp". | Nothing. Free C and N need a fixed redshift, a total dispersion of 100 km/s or more, and the fixed-grid step SFH (`chronometer-checklist`, "How free C and N work"). |
 | SFH fast path | On in each fit | His, 2026-09-29: "i don't see a situation where i ever want to run without fastpath". | A new setting or model feature. Check `sfh_basis_fastpath` before a paid fit. |
 
@@ -113,7 +113,7 @@ Each setting has a value. No record that was read on 2026-12-26 gives the reason
 - `sfh_nbins` 14.
 - `logsfr_ratios` Student-t scale 0.3 and 2 degrees of freedom (his, 2026-09-06). The LEGA-C clock is 0.94 at 0.2 dex, 1.09 at 0.3 and 1.26 at 0.5.
 - `sfh_grid_age` 5.0 in the JWST clock fits.
-- `sampler`: 500 live points, 100 deleted, `logZ_tol` −5. Also 65 inner steps in the December LEGA-C and DESI runs.
+- `sampler`: 500 live points, 100 deleted, `logZ_tol` −5 (he declined −3 on 2026-10-25). Also 65 inner steps in the December LEGA-C and DESI runs.
 - `cfe` limits −0.3 to +0.5 and `nfe` limits −0.3 to +1.0.
 - `logmass` 8 to 13, `dust_ratio` Normal(1.0, 0.3) from 0 to 2, `zh_beta_unit` 0 to 1.
 - `diffuse_tau_noll` 0 to 1 (his, 2026-09-17).

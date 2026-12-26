@@ -137,8 +137,11 @@ def branches(repo, base, label):
     """One entry for each worktree with changes that are not committed and each branch that the base does not have."""
     seen, entries = set(), []
     for path in git("worktree", "list", "--porcelain", repo=repo).split("worktree ")[1:]:
-        path = git("rev-parse", "--show-toplevel", repo=path.splitlines()[0])
-        files = [line.split(maxsplit=1)[1] for line in git("status", "--porcelain", "--untracked-files=no", repo=path).splitlines()]
+        try:  # skip a worktree that git cannot read: its folder was deleted, or its status fails
+            path = git("rev-parse", "--show-toplevel", repo=path.splitlines()[0])
+            files = [line.split(maxsplit=1)[1] for line in git("status", "--porcelain", "--untracked-files=no", repo=path).splitlines()]
+        except subprocess.CalledProcessError:
+            continue
         if files and Path(path) != ROOT:
             entries.append(["%s worktree %s  %s  %d files changed, not committed" % (
                 label, path, git("rev-parse", "--abbrev-ref", "HEAD", repo=path), len(files)), "    files: " + ", ".join(files[:4])])
