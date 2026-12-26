@@ -6,16 +6,21 @@ Each PART is a folder here with an experiment.json; its fits go to PART/run and 
     python3 results/desi-full-2026-12-26/run_parts.py [--jobs 4] [--budget 16] PART [PART ...]
 """
 import argparse
+import io
 import json
+import shlex
 import signal
 import subprocess
 import sys
+import tarfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 REVISION = 'e1dd9883'
+NOTEBOOK = 'notebooks/ceridwen_integrated_photometry_spectra.ipynb'
 CAP = 1.0  # the runner's USD cap of one part
 
 
@@ -41,11 +46,68 @@ def state(part):
     return spend(manifest), done, retryable
 
 
+def upload(run, attempt):
+    """The runner's upload with a third of the bytes: the rental takes Ceridwen from GitHub and the published grid from
+    Zenodo, and the packed rest (pack_upload.py) goes up in parallel. The runner checks every input's SHA-256 as before."""
+    from benchmark import REMOTE, vast
+    source, instance = run.data['source'], attempt['instance_id']
+    target, port = vast._ssh_target(instance)
+    here, there = HERE / 'upload', f'{REMOTE}/upload'
+    vast._ssh(instance, f'mkdir -p {there} {REMOTE}/grid {REMOTE}/ceridwen', timeout=run.timeout(attempt))
+
+    def send(path):
+        for _ in range(4):  # a stalled stream resumes where it stopped
+            try:
+                return subprocess.run(['rsync', '-a', '--partial', '--inplace', '--timeout=60', '-e',
+                                       shlex.join(['ssh', *vast._ssh_options(port)]), str(path), f'{target}:{there}/'],
+                                      check=True, capture_output=True, timeout=run.timeout(attempt, 900))
+            except subprocess.CalledProcessError as caught:
+                error = caught
+        raise error
+
+    def fetch():
+        commit = source['submodules']['ceridwen']
+        vast._ssh(instance, f'set -e; cd {there}; '
+                  f'curl -sfL --retry 5 https://codeload.github.com/potatoist314/ceridwen/tar.gz/{commit} '
+                  f'| tar -xz --strip-components=1 -C {REMOTE}/ceridwen; '
+                  'curl -sfL --retry 5 -o published.h5 '
+                  '"https://zenodo.org/records/22937956/files/amist_c3k_hr_krou_afe.h5?download=1"',
+                  timeout=run.timeout(attempt, 900))
+
+    run.archive(attempt, ROOT, source['commit'], ('scripts', NOTEBOOK))
+    run.archive(attempt, ROOT / 'external/sedpy_jax', source['submodules']['external/sedpy_jax'])
+    rest = here / f'inputs-{instance}.txz'
+    with tarfile.open(rest, 'w:xz') as archive:
+        for name in source['input_files']:
+            if not name.startswith('data/raw/alf/'):
+                archive.add(ROOT / name, name)
+        listing = json.dumps(source['input_files']).encode()
+        info = tarfile.TarInfo('input-files.json')
+        info.size = len(listing)
+        archive.addfile(info, io.BytesIO(listing))
+    try:
+        with ThreadPoolExecutor(9) as pool:
+            jobs = [pool.submit(fetch)] + [pool.submit(send, p) for p in (here / 'unpack_grid.py', rest, *sorted(here.glob('grid-*.xz')), *sorted(here.glob('alf-*.txz')))]
+            for job in jobs:
+                job.result()
+    finally:
+        rest.unlink()
+    grid, = source['grids']
+    remote_grid = f"{REMOTE}/grid/{grid['remote_name']}"
+    check = f"{grid['grid_sha256']}  {remote_grid}"
+    # The image has no xz program; Python unpacks.
+    unpack = 'import sys, tarfile; [tarfile.open(p).extractall(sys.argv[1]) for p in sys.argv[2:]]'
+    vast._ssh(instance, f'set -e; cd {there}; python3 -c {shlex.quote(unpack)} {REMOTE} *.txz; '
+              f"python3 unpack_grid.py published.h5 {remote_grid} {Path(grid['grid']).stat().st_size} grid-*.xz; "
+              f'printf %s {shlex.quote(check)} | sha256sum -c -; rm published.h5', timeout=run.timeout(attempt, 600))
+
+
 def one(part):
     """One part in this process: the project's runner with its figure rebuild switched off."""
     sys.path.insert(0, str(ROOT / 'scripts'))
     import experiment
     experiment.regenerate_figures = lambda output: None
+    experiment.Run.upload = upload
     # As the runner does: a terminated driver still destroys its rental.
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:
