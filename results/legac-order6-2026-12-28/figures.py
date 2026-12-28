@@ -268,8 +268,8 @@ def page():
 <p class="answer">Galaxies come out 0.36 ± 0.08 Gyr older at order 6. Whether the near ones shift more than the far ones is not settled by 60 galaxies.</p>
 {section(picture(ages, "Change of age for each of 60 galaxies. The mean is +0.44 Gyr for the near group and +0.28 Gyr for the far group."),
 "The ages move; the clock might",
-"Change in mass weighted age, order 6 minus order 10, for each galaxy. Large points: mean and its error, near +0.44 ± 0.10 Gyr, far +0.28 ± 0.12 Gyr. Running the same fit twice with different random numbers changes an age by about 0.17 Gyr (grey band), so most of the spread is real.",
-"The near galaxies shift by 0.16 ± 0.15 Gyr more than the far ones. In these 60 galaxies the clock slope goes from 1.22 to 1.33, a change of +0.12 ± 0.09. For scale, the full clock of 468 galaxies is 1.09 ± 0.16. Refitting all 468 would bring the error on the change down to about 0.06.")}
+"Change in mass weighted age, order 6 minus order 10, for each galaxy. Large points: mean and its error, near +0.44 ± 0.10 Gyr, far +0.28 ± 0.12 Gyr. Two runs of one fit with different random numbers differ by about 0.17 Gyr (grey band, from an earlier test of 12 galaxies), so most of the spread is real.",
+"The near galaxies shift by 0.16 ± 0.15 Gyr more than the far ones. In these 60 galaxies the clock slope goes from 1.22 to 1.33, a change of +0.12 ± 0.09. For scale, the full clock of 468 galaxies is 1.09 ± 0.16 (every galaxy with equal weight, as here; 1.06 ± 0.17 weighted; statistical errors). Refitting all 468 would bring the error on the change down to about 0.06.")}
 {section(picture(polynomials_rows, "Calibration curves of three galaxies. The order 10 curve has more bends than the order 6 curve."),
 "What the two curves look like",
 "Fitted calibration curves for the nearest galaxy, the one in the middle of the 60, and the farthest. Band: 16 to 84 % of the posterior.")}
@@ -284,7 +284,8 @@ def page():
 <div class="scroll" tabindex="0" role="region" aria-label="Galaxies with a flag">{flags()}</div></details>
 <details><summary>Settings</summary>
 <p>LEGA-C DR3 spectra, 4074.5 to 4666.1 Å rest frame; COSMOS2020 photometry; bad pixels and bands masked; 14 age bins up to 15 Gyr, independent of cosmology; [Fe/H], [α/Fe], [C/Fe], [N/Fe], dust and dispersion free; noise floor free between 1 and 10 %; prior width 0.1 on each polynomial coefficient; 500 live points, 65 inner steps, seed 20260832. Near: <i>z</i> 0.603 to 0.622. Far: <i>z</i> 0.895 to 0.999.</p>
-<p>Ages are posterior medians; errors on means come from resampling galaxies. χ² uses the measured errors and the order 10 noise floor for both fits. The seed test is ten LEGA-C galaxies fitted twice at order 10.</p></details>
+<p>Ages are posterior medians; errors on means come from resampling galaxies. χ² uses the measured errors and the order 10 noise floor for both fits.</p>
+<p>Repeat noise: 0.17 Gyr is the rms difference between two runs (seeds 20260832 and 20260833) of 12 LEGA-C galaxies, 5 of them among these 60. Order, wavelength window and age bins are the same as here. Those runs differ from these in three ways: [C/Fe] and [N/Fe] were fixed, the sampler took 33 inner steps, and 6 of the 12 used COSMOS2025 photometry. With [C/Fe] and [N/Fe] free and 65 steps, 35 of 36 galaxies fitted twice differ by 0.25 Gyr. The lower limit of the noise floor also changed between those runs, so part of that may not be noise; the galaxy left out, M20_84014, changed by 1.0 Gyr because its floor sat at the old limit.</p></details>
 </section></main></body></html>
 """
 
