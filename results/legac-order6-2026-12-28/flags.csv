@@ -1,0 +1,61 @@
+target,z,end,flags_10,flags_6
+M7_124875,0.6027,near,,
+M8_160400,0.6028,near,,age over 12 Gyr
+M7_122242,0.6033,near,,
+M18_93681,0.6067,near,,
+M1_211157,0.6067,near,,
+M22_237307,0.6072,near,,
+M26_240621,0.6075,near,subaru_suprimecam_ia574 band -3.4 sigma,subaru_suprimecam_ia574 band -3.5 sigma
+M18_92979,0.6077,near,,
+M3_122001,0.608,near,,
+M24_201669,0.6082,near,,
+M24_189449,0.6084,near,,
+M24_191915,0.6087,near,,
+M10_226316,0.6089,near,,
+M10_226298,0.6091,near,,
+M10_227672,0.6093,near,,
+M12_94982,0.6095,near,[alpha/Fe] at its lower limit; dust at its upper limit,dust at its upper limit
+M18_185312,0.6102,near,,
+M13_248217,0.6106,near,[N/Fe] at its lower limit,age over 12 Gyr
+M24_191051,0.6107,near,,
+M18_96346,0.6108,near,,
+M24_188496,0.6109,near,,
+M10_228215,0.6109,near,,
+M9_232005,0.6112,near,,
+M16_25285,0.6123,near,,
+M24_192340,0.6162,near,[N/Fe] at its upper limit,
+M10_233129,0.6182,near,,
+M13_232627,0.6207,near,,
+M16_103179,0.6216,near,,
+M3_108361,0.6216,near,,
+M16_32559,0.6219,near,age over 12 Gyr,age over 12 Gyr
+M20_77982,0.8947,far,[C/Fe] at its lower limit; noise floor at its lower limit,noise floor at its lower limit
+M7_109259,0.8956,far,,
+M10_224942,0.8975,far,[N/Fe] at its lower limit,[N/Fe] at its lower limit
+M20_76593,0.8986,far,,
+M101_140050,0.8989,far,,
+M23_163025,0.9023,far,,
+M32_56580,0.9033,far,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M30_54494,0.9071,far,noise floor at its upper limit,noise floor at its upper limit
+M22_167853,0.9151,far,,
+M16_29691,0.9195,far,noise floor at its upper limit,noise floor at its upper limit
+M7_106111,0.9216,far,[C/Fe] at its lower limit; dust at its upper limit; noise floor at its upper limit,[C/Fe] at its lower limit; dust at its upper limit; noise floor at its upper limit
+M21_203218,0.9236,far,noise floor at its upper limit,noise floor at its upper limit
+M3_119005,0.9249,far,[C/Fe] at its lower limit; noise floor at its upper limit,[C/Fe] at its lower limit; noise floor at its upper limit
+M12_185631,0.9255,far,noise floor at its upper limit,noise floor at its upper limit
+M21_189698,0.9264,far,,
+M2_128648,0.9269,far,[C/Fe] at its lower limit,[C/Fe] at its lower limit; [N/Fe] at its upper limit
+M31_246766,0.9285,far,,
+M4_110578,0.9297,far,cfht_megacam_us_9301 band -3.3 sigma,cfht_megacam_us_9301 band -3.1 sigma
+M101_126275,0.9302,far,,
+M14_40657,0.9321,far,noise floor at its lower limit,
+M14_40014,0.9365,far,,[N/Fe] at its upper limit
+M7_161004,0.9428,far,,
+M8_109076,0.9511,far,,
+M14_104877,0.9552,far,noise floor at its upper limit,noise floor at its upper limit
+M22_234027,0.9571,far,,
+M17_140425,0.9594,far,dust at its upper limit,[C/Fe] at its lower limit; dust at its upper limit
+M101_125244,0.9769,far,[N/Fe] at its lower limit; spitzer_irac_ch2 band +3.9 sigma,spitzer_irac_ch2 band +4.0 sigma
+M4_112534,0.9836,far,dust at its upper limit; noise floor at its lower limit,dust at its upper limit; noise floor at its lower limit
+M16_27659,0.9905,far,subaru_suprimecam_ia427 band -3.1 sigma,over 10 % of the mass formed in the last 1 Gyr
+M10_217653,0.9993,far,,

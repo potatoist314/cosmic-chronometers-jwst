@@ -1963,3 +1963,8 @@
 
 - Pages: [[notes/model]], [[notes/notebook-map]], [[index]]
 - Change: The default order is the fitted rest-frame range of each galaxy divided by 100 Å, in place of 10. Each fit stores and prints the number, and the dry run of an experiment lists it for each target.
+
+## [2026-12-28] codebase | Bad pixels and bands masked from the data
+
+- Pages: [[notes/spectral-masks]]
+- Change: Added the setting `mask_bad_data`, off by default. It masks single pixels and photometry bands that lie far from their neighbours.
