@@ -55,7 +55,7 @@ print('log_f_calib =', e['priors']['log_f_calib'])
 
 ## What the launcher prints
 
-`python3 scripts/experiment.py run <experiment.json> --gpu L40S --backend modal --output <new folder> --dry-run` rents nothing. The GPU and the back end in this command are examples. It prints one JSON object. Two keys are for this skill: `calibration_orders` and `changed_settings`. A launch writes the same `changed_settings` lines to its log.
+`python3 scripts/experiment.py run <experiment.json> --gpu L40S --backend modal --output <new folder> --dry-run` rents nothing. The GPU and the back end in this command are examples. It prints one JSON object. Two keys are for this skill: `calibration_orders` and `changed_settings`. A new launch writes the same `changed_settings` lines to its log before it rents a machine. A launch that continues a stored run does not.
 
 This is `changed_settings` from a dry run of 2026-12-28. The file had two SDSS 501 targets, the SDSS 501 settings, and no `log_f_calib` prior:
 
