@@ -1,10 +1,10 @@
 # DESI full sample: where each run is and how to start it
 
-**PAUSED since 2026-12-26, no fit has finished. Do not start it.** Liu Hao: "yes pause until settled" (the order of the calibration polynomial). The folder is ready for order 18 since 2026-12-28.
+**Running since 2026-12-28.** Liu Hao, 28 Dec: "go ahead with desi as well". Part-1 is complete: 10 of 10 fits at order 18, 88 to 132 s of sampling each, $0.193. Parts 2 to 17 started at 16:03, 8 at once, process 16630. Log of the starter: `driver.log`. `mask_bad_data` is off.
 
 - Order: every `experiment.json` has `calibration_order` "auto", one order per 100 Å of fitted rest-frame range. A dry run of all 17 parts at revision `06fc8a4f` gives order 18 for each of the 543 galaxies.
 - `part-1` holds the first 10 galaxies and tests the upload and the cost. `part-2` to `part-16` hold the other 503. `part-17` is the pilot's 30 galaxies again: their fits have order 10.
-- Fits: `part-N/run/fits/desi_cn_free_age15_wide/<id>-<id>/`. Log of a part: `part-N/driver.log`. Log of the starter: `driver.log`. The machines are Vast RTX 5090 rentals.
+- Fits: `part-N/run/fits/desi_cn_free_age15_wide/<id>-<id>/`. Log of a part: `part-N/driver.log`. Log of the starter: `driver.log`; process 55391. The machines are Vast RTX 5090 rentals.
 - `part-1-stopped/` is the first try of 2026-12-26 at order 10: 5 rentals, $0.31, no fit. `--budget` still counts it.
 - Pilot fits at order 10: `../desi-30-prep-2026-12-22/run-1`, `run-2`, `run-3`. All other settings are the same.
 
