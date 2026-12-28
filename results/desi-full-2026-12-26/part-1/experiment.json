@@ -16,7 +16,8 @@
     "data_source": "desi_dr1",
     "sampler": {
       "num_inner_steps": 65
-    }
+    },
+    "calibration_order": "auto"
   },
   "priors": {},
   "arms": {

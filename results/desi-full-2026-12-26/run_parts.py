@@ -3,7 +3,7 @@
 
 Each PART is a folder here with an experiment.json; its fits go to PART/run and its log to PART/driver.log.
 
-    python3 results/desi-full-2026-12-26/run_parts.py [--jobs 4] [--budget 16] PART [PART ...]
+    ceridwen/.venv/bin/python results/desi-full-2026-12-26/run_parts.py [--jobs 4] [--budget 16] PART [PART ...]
 """
 import argparse
 import io
@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-REVISION = 'e1dd9883'
+REVISION = '06fc8a4f'  # calibration_order "auto": the order follows the fitted rest-frame range
 NOTEBOOK = 'notebooks/ceridwen_integrated_photometry_spectra.ipynb'
 CAP = 1.0  # the runner's USD cap of one part
 
@@ -156,7 +156,7 @@ def main():
                   f'not run: {" ".join(p for p, _ in queue)}', flush=True)
             return 1
         time.sleep(20)
-    return 0
+    return 0 if all(state(part)[1] for part in args.parts) else 1
 
 
 if __name__ == '__main__':

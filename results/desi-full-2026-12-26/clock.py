@@ -2,7 +2,7 @@
 
     ceridwen/.venv/bin/python results/desi-full-2026-12-26/clock.py < /dev/null
 
-Reads review/galaxies.csv (scripts/review_fits.py over the pilot and every part), candidates.csv and inputs.csv.
+Reads review/galaxies.csv (scripts/review_fits.py over every part; part-17 is the pilot), candidates.csv and inputs.csv.
 Age: posterior median of the mass weighted age. Young cut: under 10 % of the mass formed in the last 1 Gyr. Errors:
 bootstrap over galaxies, 10,000 resamples, seed 20261213. Writes ages.csv, clock.csv and trends.csv.
 """

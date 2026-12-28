@@ -29,9 +29,8 @@ change = np.pad(old ^ new, (0, -new_length % 8))
 jobs = []
 for i, start in enumerate(range(0, len(change), PIECE)):
     jobs.append((f"grid-{i:02d}.xz", change[start:start + PIECE].reshape(-1, 8).T.tobytes()))  # byte planes pack better
-files = sorted((ROOT / "data/raw/alf").rglob("*.s100"))
-listed = set(json.loads((HERE / "part-1/run/manifest.json").read_text())["source"]["input_files"])
-files = [f for f in files if str(f.relative_to(ROOT)) in listed]
+arm, = json.loads((HERE / "part-1/experiment.json").read_text())["arms"].values()
+files = sorted((ROOT / arm["settings"]["abundance_response"]).glob("*.abund.krpa.s100"))
 for i in range(6):
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
