@@ -49,6 +49,73 @@ def test_arms_merge_nested_controls_and_preserve_baseline(config):
     assert baseline['seed'] == changed['seed'] == 4
 
 
+@pytest.mark.parametrize('settings, reference, new, refused', [
+    ({}, False, True, True),
+    ({'sfh_grid_age': 15.0}, False, True, False),
+    ({}, True, True, False),
+    ({}, False, False, False),  # a resume of a stored run
+])
+def test_new_fits_with_planck_age_bins_need_the_reference_mark(config, monkeypatch, settings, reference, new, refused):
+    top = 'SETTINGS = {"ssp_grid": "default", "sfh_grid_age": None}\nPRIORS = {}'
+    monkeypatch.setattr(exp.engine, 'git', lambda *args, **kw: json.dumps({'cells': [{'source': [top]}]}))
+    config.write_text(json.dumps({'reference': reference, 'arms': {'bins': {'settings': settings}}}))
+    if refused:
+        with pytest.raises(ValueError, match='arm bins: sfh_grid_age null.*Planck'):
+            exp.configuration(config, 'abc', new=new)
+    else:
+        assert exp.configuration(config, 'abc', new=new)[0]['settings']['sfh_grid_age'] == settings.get('sfh_grid_age')
+
+
+@pytest.mark.parametrize('stored', [True, False])
+def test_only_a_stored_run_is_exempt_from_the_planck_check(tmp_path, monkeypatch, stored):
+    if stored:
+        (tmp_path / 'manifest.json').write_text(json.dumps({'source': {'commit': 'abc'}}))
+    asked = []
+    monkeypatch.setattr(exp, 'preflight', lambda *a, new, **kw: asked.append(new) or {'commit': 'abc'})
+    exp.main(['run', 'config.json', '--gpu', 'RTX 5090', '--backend', 'vast', '--output', str(tmp_path), '--dry-run'])
+    assert asked == [not stored]
+
+
+def fits(source, finished=True, **settings):
+    cells = [{'name': 'arm/1', 'priors': {'dust': 'Uniform(0, 1)'},
+              'settings': {'data_source': source, 'ssp_grid': '/remote/abc.h5', **settings}}]
+    return {'source': {'commit': 'abc', 'experiment': cells, 'grids': [{'remote_name': 'abc.h5', 'grid': '/x/neb.h5'}]},
+            'completed_cells': ['arm/1'] if finished else []}
+
+
+def test_changed_settings_name_the_last_finished_run_of_the_survey(tmp_path):
+    runs = [('old', 1, fits('legac_dr2', calibration_order=35)),
+            ('last', 2, fits('legac_dr3', calibration_order=10, sampler={'num_live': 500, 'steps': 65})),
+            ('failed', 3, fits('legac_dr3', finished=False, calibration_order='auto')),
+            ('mock', 4, fits('legac_dr3', mock_data='a.npz', calibration_order=1)),
+            ('other', 5, fits('desi_dr1', calibration_order=2))]
+    for name, created, manifest in runs:
+        (tmp_path / name / 'run').mkdir(parents=True)
+        (tmp_path / name / 'run/manifest.json').write_text(json.dumps({**manifest, 'created': created}))
+    new = fits('legac_dr3', calibration_order='auto', mask=True, sampler={'num_live': 500, 'steps': 33})['source']
+    new['experiment'][0]['priors']['dust'] = 'Uniform(0, 2)'
+    assert exp.changed_settings(new, tmp_path) == [
+        'legac: last run last/run (1970-01-01); settings that differ: 4',
+        '  calibration_order: 10 -> "auto"', '  mask: not a setting -> true',
+        '  prior dust: "Uniform(0, 1)" -> "Uniform(0, 2)"', '  sampler.steps: 65 -> 33']
+    assert exp.changed_settings(runs[1][2]['source'], tmp_path) == [
+        'legac: last run last/run (1970-01-01); settings that differ: none']
+    assert exp.changed_settings(fits('gama_dr4')['source'], tmp_path) == [
+        f'gama: no earlier run with a finished fit in {tmp_path}']
+
+
+def test_launch_lists_changed_settings_and_a_resume_does_not(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(exp, 'preflight', lambda *a, **kw: {'commit': 'abc'})
+    monkeypatch.setattr(exp, 'changed_settings', lambda source: ['order: 10 -> 6'])
+    monkeypatch.setattr(exp, 'Run', lambda args, source: SimpleNamespace(execute=lambda: 1))
+    launch = ['run', 'config.json', '--gpu', 'RTX 5090', '--backend', 'vast', '--output', str(tmp_path)]
+    exp.main(launch)
+    assert 'order: 10 -> 6' in capsys.readouterr().out
+    (tmp_path / 'manifest.json').write_text(json.dumps({'source': {'commit': 'abc'}}))
+    exp.main(launch)
+    assert 'order: 10 -> 6' not in capsys.readouterr().out
+
+
 def test_mock_data_target_placeholder_gives_each_target_its_file(config, monkeypatch):
     top = 'SETTINGS = {"ssp_grid": "default", "mock_data": None}\nPRIORS = {}'
     monkeypatch.setattr(exp.engine, 'git', lambda *args, **kw: json.dumps({'cells': [{'source': [top]}]}))
@@ -256,7 +323,7 @@ def test_preflight_freezes_every_grid_and_target_before_rental(tmp_path, monkeyp
     monkeypatch.setattr(exp, 'ROOT', tmp_path)
     cells = [dict(name=f'{name}/target', target='target', seed=42, settings={'ssp_grid': grid, 'window': (1, 2), 'photometry': 'cosmos_total'})
              for name, grid in [('base', 'registered'), ('other', 'local.h5')]]
-    monkeypatch.setattr(exp, 'configuration', lambda *a: cells)
+    monkeypatch.setattr(exp, 'configuration', lambda *a, **kw: cells)
     def git(*args, **kwargs):
         if args[0] == 'rev-parse':
             return 'pinned'

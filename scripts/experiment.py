@@ -50,11 +50,12 @@ def merge(base, changes):
     return result
 
 
-def configuration(path, revision):
+def configuration(path, revision, *, new=False):
+    """The fits of an experiment file. `new`: not a resume, so Planck age bins need "reference": true in the file."""
     raw = json.loads(path.read_text())
     if not isinstance(raw, dict):
         raise ValueError('experiment configuration must be an object')
-    unknown = raw.keys() - {'targets', 'seed', 'settings', 'priors', 'arms'}
+    unknown = raw.keys() - {'targets', 'seed', 'settings', 'priors', 'arms', 'reference'}
     if unknown:
         raise ValueError(f'unknown experiment fields: {sorted(unknown)}')
     notebook = json.loads(engine.git('show', f'{revision}:{engine.NOTEBOOK}'))
@@ -88,6 +89,10 @@ def configuration(path, revision):
         # Liu Hao, 2026-11-29: "c/n fixed should never be used atp".
         if 'abundance_response' in arm_settings and arm_settings['abundance_response'] is None:
             raise ValueError(f'arm {name}: abundance_response null fixes C and N; new fits keep them free')
+        # Liu Hao, 2026-12-21: new fits use cosmology independent bins only; Planck runs are a reference at most.
+        if new and arm_settings.get('sfh_grid_age') is None and not raw.get('reference'):
+            raise ValueError(f'arm {name}: sfh_grid_age null ends the age bins at the age of the Universe (Planck '
+                             'bins); set it, e.g. 15.0, or mark a reference run with "reference": true in the file')
         arm_priors = merge(priors, arm.get('priors', {}))
         for expression in arm_priors.values():
             if not isinstance(expression, str):
@@ -103,10 +108,10 @@ def configuration(path, revision):
     return cells
 
 
-def preflight(path, revision, *, fetch_missing=False, commands=('git', 'ssh', 'rsync', 'vastai')):
+def preflight(path, revision, *, fetch_missing=False, commands=('git', 'ssh', 'rsync', 'vastai'), new=False):
     """Freeze settings, source, target metadata and every grid before renting."""
     revision = engine.git('rev-parse', f'{revision}^{{commit}}')
-    cells = configuration(path, revision)
+    cells = configuration(path, revision, new=new)
     if not (ROOT / 'external/fsps/data/emlines_info.dat').is_file():
         raise ValueError('missing external/fsps/data/emlines_info.dat')
     grid_revision = engine.git('ls-tree', revision, 'ceridwen').split()[2]
@@ -237,6 +242,63 @@ print(json.dumps(orders))
                      'CERIDWEN_RESULT_DIR': scratch, 'SPS_HOME': str(ROOT / 'external/fsps')})
         orders.update(json.loads(completed.stdout))
     return orders
+
+
+def survey(cell):
+    """(survey, mock or real): legac_dr2 and legac_dr3 are one survey, mocks are compared with mocks."""
+    settings = cell['settings']
+    return settings.get('data_source', 'legac_dr2').split('_')[0], bool(settings.get('mock_data'))
+
+
+def setting_values(source, cells):
+    """{setting or prior: its values in these fits, as text}, with nested settings as sampler.num_live."""
+    grids = {entry['remote_name']: Path(entry['grid']).name for entry in source.get('grids', [])}
+    values = {}
+
+    def add(key, value):
+        if isinstance(value, dict):
+            for name, item in value.items():
+                add(f'{key}.{name}', item)
+            return
+        if key == 'ssp_grid':
+            digest = Path(value).stem
+            value = f'{grids.get(Path(value).name, "grid")} ({digest[:12]})'
+        values.setdefault(key, set()).add(json.dumps(value))
+
+    for cell in cells:
+        for key, value in cell['settings'].items():
+            if key != 'mock_data':  # one file for each target
+                add(key, value)
+        for key, value in cell['priors'].items():
+            add(f'prior {key}', value)
+    return {key: ' and '.join(sorted(found)) for key, found in values.items()}
+
+
+def changed_settings(source, results=ROOT / 'results'):
+    """Lines that name the last stored run of each survey and every setting that differs from it, old -> new.
+
+    A run without a finished fit does not count: after a failed launch the change must still show.
+    """
+    last = {}
+    for path in results.glob('**/manifest.json'):
+        manifest = json.loads(path.read_text())
+        if manifest.get('completed_cells') and manifest.get('source', {}).get('experiment'):
+            for name in {survey(cell) for cell in manifest['source']['experiment']}:
+                if name not in last or manifest['created'] > last[name][0]:
+                    last[name] = manifest['created'], path, manifest['source']
+    lines = []
+    for name in sorted({survey(cell) for cell in source.get('experiment', [])}):
+        label = f'{name[0]} mocks' if name[1] else name[0]
+        if name not in last:
+            lines.append(f'{label}: no earlier run with a finished fit in {results}')
+            continue
+        created, path, stored = last[name]
+        old, new = (setting_values(s, [c for c in s['experiment'] if survey(c) == name]) for s in (stored, source))
+        changes = [f'  {key}: {old.get(key, "not a setting")} -> {new.get(key, "not a setting")}'
+                   for key in sorted(old.keys() | new.keys()) if old.get(key) != new.get(key)]
+        lines += [f'{label}: last run {path.parent.relative_to(results)} ({datetime.fromtimestamp(created, UTC):%Y-%m-%d}); '
+                  f'settings that differ: {len(changes) or "none"}', *changes]
+    return lines
 
 
 def validate_result(directory):
@@ -832,7 +894,8 @@ def main(argv=None):
     elif args.backend == 'colab':
         args.gpu = colab.gpu_type(args.gpu)
     commands = {'modal': ('git', 'uv'), 'colab': ('git', 'ssh', 'rsync')}.get(args.backend, ('git', 'ssh', 'rsync', 'vastai'))
-    source = preflight(args.config.resolve(), args.revision, fetch_missing=not args.dry_run, commands=commands)
+    source = preflight(args.config.resolve(), args.revision, fetch_missing=not args.dry_run, commands=commands,
+                       new=not saved.exists())
     if saved.exists() and 'input_files' not in json.loads(saved.read_text())['source']:
         source.pop('input_files', None)
         for cell in source.get('experiment', []):
@@ -847,10 +910,14 @@ def main(argv=None):
     if args.dry_run:
         print(json.dumps({'source': source, 'backend': args.backend, 'gpu': args.gpu,
                           'calibration_orders': calibration_orders(source),
+                          'changed_settings': changed_settings(source),
                           **({'spend_cap': args.spend_cap} if args.backend == 'vast' else {})}, indent=2))
         return 0
     args.output.mkdir(parents=True, exist_ok=True)
     engine.log(f"committed source {source['commit'][:12]}; output {args.output}")
+    if not saved.exists():
+        for line in changed_settings(source):
+            engine.log(line)
     record_started_by(args.output)
     with (args.output / '.lock').open('w') as lock:
         try:
