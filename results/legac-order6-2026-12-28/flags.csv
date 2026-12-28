@@ -26,9 +26,417 @@ M16_25285,0.6123,near,,
 M24_192340,0.6162,near,[N/Fe] at its upper limit,
 M10_233129,0.6182,near,,
 M13_232627,0.6207,near,,
-M16_103179,0.6216,near,,
 M3_108361,0.6216,near,,
+M16_103179,0.6216,near,,
 M16_32559,0.6219,near,age over 12 Gyr,age over 12 Gyr
+M4_118552,0.6221,middle,,
+M21_199454,0.6223,middle,,
+M30_70697,0.627,middle,,
+M8_120781,0.6281,middle,,
+M8_116870,0.6289,middle,,
+M5_206771,0.6297,middle,,
+M24_193196,0.6298,middle,,
+M22_169219,0.6325,middle,[alpha/Fe] at its upper limit; dust at its upper limit,[alpha/Fe] at its upper limit; dust at its upper limit
+M17_60792,0.6363,middle,,
+M19_40890,0.6369,middle,,
+M17_58802,0.638,middle,[N/Fe] at its lower limit,
+M19_40748,0.6384,middle,,
+M27_250784,0.6405,middle,,
+M32_60715,0.6439,middle,[C/Fe] at its lower limit; [N/Fe] at its lower limit; dust at its upper limit,[C/Fe] at its lower limit; dust at its upper limit
+M1_208622,0.6476,middle,,
+M28_145476,0.6491,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M1_210210,0.6541,middle,,
+M9_231276,0.6544,middle,,
+M10_231544,0.6545,middle,,
+M9_214324,0.6549,middle,,
+M15_77662,0.656,middle,dust at its upper limit,dust at its upper limit
+M21_198893,0.6565,middle,[C/Fe] at its lower limit,
+M8_161346,0.6568,middle,,subaru_suprimecam_ia427 band -3.1 sigma
+M24_203503,0.6571,middle,,
+M21_193071,0.6573,middle,,
+M8_125017,0.6574,middle,,
+M2_130012,0.6577,middle,,
+M21_199242,0.6586,middle,,
+M28_145882,0.6586,middle,,
+M30_140459,0.6588,middle,,
+M21_198634,0.6591,middle,[N/Fe] at its lower limit,
+M27_246592,0.6596,middle,,
+M32_65319,0.6601,middle,,
+M27_244472,0.6602,middle,,
+M7_124233,0.6605,middle,,[N/Fe] at its upper limit
+M32_56708,0.6608,middle,[C/Fe] at its lower limit,[alpha/Fe] at its lower limit
+M30_54952,0.6608,middle,[N/Fe] at its lower limit,
+M28_147912,0.6611,middle,,
+M19_65156,0.6611,middle,[N/Fe] at its lower limit,
+M9_219834,0.6612,middle,,
+M17_69440,0.6613,middle,,
+M22_240573,0.6616,middle,,
+M32_69751,0.6617,middle,,
+M19_57389,0.6619,middle,,
+M101_132761,0.6619,middle,,
+M32_57970,0.662,middle,[N/Fe] at its lower limit; dust at its upper limit; noise floor at its upper limit,dust at its upper limit; noise floor at its upper limit
+M30_53123,0.6621,middle,,
+M16_72617,0.6628,middle,,
+M17_27062,0.6631,middle,,
+M7_148448,0.6633,middle,,
+M20_88689,0.6637,middle,,
+M30_141949,0.664,middle,,[N/Fe] at its upper limit
+M30_54242,0.6641,middle,,
+M23_150870,0.6641,middle,subaru_suprimecam_ia427 band -3.5 sigma,subaru_suprimecam_ia427 band -3.5 sigma
+M4_125149,0.6652,middle,,
+M1_129957,0.6653,middle,noise floor at its lower limit,noise floor at its lower limit
+M11_215711,0.6654,middle,,
+M11_259363,0.6654,middle,,
+M11_257455,0.6655,middle,,
+M13_215951,0.6657,middle,,
+M27_261268,0.6658,middle,,
+M7_151258,0.6659,middle,,
+M15_73976,0.6664,middle,,
+M3_106103,0.6665,middle,[N/Fe] at its lower limit,[C/Fe] at its lower limit; [N/Fe] at its upper limit
+M3_119700,0.6666,middle,[N/Fe] at its lower limit,
+M7_151161,0.6667,middle,,
+M102_247826,0.6673,middle,,
+M3_110509,0.6674,middle,,
+M5_211767,0.6675,middle,,
+M3_111390,0.6676,middle,,
+M102_248444,0.6676,middle,,
+M8_107960,0.6676,middle,,
+M16_4949,0.668,middle,subaru_suprimecam_ia464 band -3.1 sigma,subaru_suprimecam_ia464 band -3.1 sigma
+M102_211117,0.668,middle,,
+M19_57080,0.6682,middle,,
+M4_116829,0.6685,middle,,
+M17_102817,0.6686,middle,,
+M19_56670,0.6686,middle,,
+M19_37524,0.6689,middle,,
+M4_117400,0.669,middle,,
+M17_40840,0.669,middle,,
+M13_254350,0.669,middle,[C/Fe] at its lower limit; dust at its upper limit,[C/Fe] at its lower limit; dust at its upper limit
+M15_86122,0.6703,middle,,
+M14_26438,0.6712,middle,,
+M101_139662,0.6713,middle,noise floor at its upper limit,noise floor at its upper limit
+M101_206669,0.6716,middle,,
+M4_86744,0.6716,middle,,
+M23_142991,0.6717,middle,[N/Fe] at its lower limit; noise floor at its upper limit,[N/Fe] at its lower limit; noise floor at its upper limit
+M14_33093,0.672,middle,,
+M24_187501,0.6721,middle,[C/Fe] at its lower limit; [N/Fe] at its upper limit,[N/Fe] at its upper limit
+M18_182407,0.6726,middle,,
+M15_79563,0.6729,middle,,
+M30_55118,0.6732,middle,,
+M32_68126,0.6735,middle,,
+M30_59531,0.6741,middle,subaru_suprimecam_ia427 band -3.7 sigma,subaru_suprimecam_ia427 band -3.9 sigma
+M26_240536,0.6742,middle,,
+M14_38648,0.6744,middle,,dust at its upper limit
+M14_103366,0.6745,middle,,
+M9_214899,0.6754,middle,[N/Fe] at its lower limit,[N/Fe] at its lower limit
+M26_239244,0.6761,middle,,
+M19_142199,0.6762,middle,,
+M23_151373,0.6764,middle,,
+M21_196917,0.6765,middle,dust at its upper limit,[N/Fe] at its upper limit; dust at its upper limit
+M8_123261,0.6767,middle,,
+M6_169076,0.6768,middle,,age over 12 Gyr
+M8_118184,0.6768,middle,,
+M3_107362,0.6769,middle,,
+M3_117010,0.6769,middle,[N/Fe] at its lower limit,[N/Fe] at its lower limit
+M22_239682,0.677,middle,,
+M23_144593,0.677,middle,,
+M7_147849,0.6774,middle,,
+M12_185653,0.6774,middle,,
+M4_124231,0.6775,middle,,
+M14_31835,0.6775,middle,,
+M4_125213,0.6775,middle,,
+M8_108345,0.6775,middle,,
+M30_140731,0.6776,middle,,
+M23_158484,0.6777,middle,dust at its upper limit,[alpha/Fe] at its upper limit; [N/Fe] at its lower limit; dust at its upper limit
+M12_102456,0.6779,middle,,
+M14_27068,0.6783,middle,dust at its upper limit,dust at its upper limit
+M12_180774,0.6784,middle,,
+M6_180162,0.6784,middle,,
+M13_216897,0.6785,middle,,
+M2_184916,0.6788,middle,age over 12 Gyr,age over 12 Gyr
+M7_112505,0.6789,middle,,
+M102_210237,0.6792,middle,[N/Fe] at its lower limit,[N/Fe] at its lower limit
+M12_182699,0.6796,middle,,
+M12_181945,0.6797,middle,,
+M3_119809,0.6801,middle,[alpha/Fe] at its upper limit; dust at its upper limit; spitzer_irac_ch2 band +7.1 sigma,[alpha/Fe] at its upper limit; dust at its upper limit; spitzer_irac_ch2 band +7.2 sigma
+M3_119474,0.6805,middle,age over 12 Gyr,age over 12 Gyr
+M21_187758,0.6807,middle,,
+M11_218207,0.6815,middle,,
+M7_119489,0.6818,middle,,
+M3_119802,0.6819,middle,[C/Fe] at its lower limit,
+M30_57434,0.682,middle,,
+M8_112177,0.6822,middle,,
+M19_59396,0.6824,middle,,
+M3_117694,0.6827,middle,,
+M8_111975,0.6828,middle,,
+M2_134391,0.6833,middle,,
+M8_112827,0.6841,middle,,
+M30_60369,0.6851,middle,,
+M8_145294,0.6852,middle,,
+M7_146213,0.6871,middle,,
+M8_117992,0.6876,middle,,
+M28_156700,0.6896,middle,,
+M26_172885,0.6902,middle,,
+M32_142912,0.6904,middle,,
+M5_131942,0.6921,middle,,
+M1_133783,0.6924,middle,,
+M11_245325,0.6936,middle,,
+M2_210940,0.6944,middle,dust at its upper limit; noise floor at its upper limit,dust at its upper limit; noise floor at its upper limit
+M2_205655,0.6947,middle,,
+M9_218701,0.6947,middle,spitzer_irac_ch1 band -3.5 sigma,spitzer_irac_ch1 band -3.4 sigma
+M19_65494,0.695,middle,,
+M19_141436,0.6951,middle,,
+M2_129596,0.6952,middle,,
+M10_230983,0.6953,middle,age over 12 Gyr,age over 12 Gyr
+M2_210716,0.6954,middle,,
+M11_229551,0.6955,middle,,
+M7_143127,0.6957,middle,,
+M8_147539,0.6959,middle,,
+M16_38110,0.696,middle,,
+M12_97931,0.6962,middle,,
+M13_215449,0.6963,middle,,[N/Fe] at its upper limit
+M1_133163,0.6963,middle,,
+M13_231554,0.6964,middle,,
+M13_228340,0.6969,middle,,
+M11_221163,0.6972,middle,,
+M11_232962,0.6975,middle,,
+M11_216899,0.6976,middle,,
+M11_245864,0.6977,middle,,
+M11_213568,0.6978,middle,,
+M13_230747,0.6982,middle,,
+M11_217260,0.6987,middle,,
+M20_79475,0.6994,middle,,
+M6_238743,0.6995,middle,,
+M30_71529,0.7001,middle,,
+M31_253516,0.7004,middle,[N/Fe] at its lower limit; noise floor at its upper limit,noise floor at its upper limit
+M8_150848,0.7006,middle,,
+M30_56578,0.7008,middle,[C/Fe] at its lower limit,
+M27_260083,0.7011,middle,subaru_suprimecam_ia574 band +5.4 sigma; subaru_suprimecam_ia709 band +3.6 sigma,subaru_suprimecam_ia574 band +5.5 sigma; subaru_suprimecam_ia709 band +3.8 sigma
+M13_219726,0.7016,middle,[C/Fe] at its lower limit,[C/Fe] at its lower limit; [N/Fe] at its upper limit
+M32_140463,0.7016,middle,,
+M9_225431,0.7016,middle,,
+M31_243920,0.7017,middle,[N/Fe] at its lower limit; dust at its upper limit,dust at its upper limit
+M27_247278,0.7018,middle,,
+M28_143107,0.702,middle,,
+M13_259737,0.703,middle,[C/Fe] at its lower limit; [N/Fe] at its lower limit; noise floor at its upper limit,noise floor at its upper limit
+M23_150346,0.7031,middle,,
+M5_165871,0.7035,middle,,
+M8_162149,0.7036,middle,noise floor at its lower limit,
+M8_164459,0.7036,middle,,
+M27_249882,0.7041,middle,,
+M27_259497,0.7042,middle,,
+M20_74882,0.7095,middle,,
+M2_96621,0.713,middle,,
+M5_237048,0.7161,middle,,
+M31_255973,0.7179,middle,,
+M15_74190,0.7188,middle,,
+M5_174876,0.7225,middle,,
+M15_75008,0.7232,middle,,
+M16_103061,0.7238,middle,,
+M3_109352,0.7246,middle,,
+M6_209821,0.7247,middle,,
+M2_132394,0.7247,middle,,
+M18_96327,0.7248,middle,galex_NUV band -3.2 sigma,[N/Fe] at its upper limit; galex_NUV band -3.1 sigma
+M2_131869,0.7254,middle,,
+M5_209466,0.7255,middle,,
+M4_120661,0.7257,middle,,
+M9_212391,0.7263,middle,,
+M102_214145,0.7265,middle,,
+M18_96617,0.7268,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M18_94726,0.7275,middle,,
+M3_109713,0.7276,middle,,
+M101_205687,0.7277,middle,,
+M6_211401,0.7277,middle,,
+M3_120308,0.7281,middle,,
+M9_229883,0.7281,middle,,
+M102_211030,0.7281,middle,,
+M6_209933,0.7281,middle,,
+M5_206616,0.7282,middle,,
+M1_133240,0.7283,middle,,
+M101_206545,0.7285,middle,,
+M6_210564,0.7286,middle,,
+M13_215209,0.7286,middle,,
+M5_129897,0.7288,middle,,
+M6_211736,0.7289,middle,,
+M6_233902,0.729,middle,,
+M10_220538,0.729,middle,,
+M2_133501,0.7292,middle,,
+M6_139384,0.7296,middle,,
+M9_227630,0.7298,middle,,
+M6_133833,0.73,middle,,
+M5_205180,0.7303,middle,,age over 12 Gyr
+M5_236994,0.7303,middle,subaru_suprimecam_ia679 band +3.8 sigma,subaru_suprimecam_ia679 band +3.7 sigma
+M6_209040,0.7304,middle,,
+M5_128311,0.7304,middle,[N/Fe] at its upper limit,
+M13_213449,0.7305,middle,,
+M5_238580,0.7305,middle,,
+M102_212252,0.7316,middle,,
+M6_133205,0.7318,middle,,[N/Fe] at its upper limit
+M5_129947,0.7319,middle,,[N/Fe] at its upper limit
+M5_240174,0.732,middle,,
+M5_238668,0.7324,middle,,
+M5_238314,0.7325,middle,,
+M4_80755,0.7326,middle,,
+M22_234502,0.7326,middle,,[N/Fe] at its upper limit
+M102_211337,0.7327,middle,,
+M9_225678,0.7328,middle,dust at its upper limit,dust at its upper limit
+M14_27265,0.7329,middle,,
+M13_243871,0.7333,middle,,
+M6_237437,0.7334,middle,,
+M102_208172,0.7334,middle,,
+M102_213551,0.7334,middle,noise floor at its upper limit,noise floor at its upper limit
+M31_248248,0.7339,middle,,
+M6_207735,0.734,middle,,
+M13_246149,0.7342,middle,[N/Fe] at its lower limit,
+M27_248918,0.7342,middle,,
+M5_236682,0.7343,middle,,
+M31_255976,0.7344,middle,,
+M8_119022,0.7345,middle,noise floor at its upper limit,noise floor at its upper limit
+M4_107643,0.7346,middle,,
+M14_37219,0.7348,middle,,[N/Fe] at its upper limit
+M11_245621,0.7348,middle,,
+M15_74563,0.7354,middle,,
+M17_142131,0.7356,middle,,
+M20_86474,0.7356,middle,,
+M5_239469,0.7357,middle,,
+M31_250372,0.7358,middle,,
+M26_179047,0.7359,middle,galex_NUV band +4.1 sigma,galex_NUV band +3.9 sigma
+M19_27328,0.736,middle,,
+M14_37723,0.7361,middle,,
+M19_26693,0.7362,middle,,
+M102_207914,0.7364,middle,,
+M17_104155,0.7365,middle,noise floor at its upper limit,noise floor at its upper limit
+M11_213599,0.7365,middle,,
+M102_223199,0.7366,middle,,
+M11_229591,0.737,middle,,
+M13_244239,0.7375,middle,,
+M6_207397,0.7381,middle,,
+M6_209322,0.7381,middle,,
+M17_29406,0.7382,middle,[C/Fe] at its lower limit,[C/Fe] at its lower limit
+M1_134169,0.7383,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M13_220107,0.7385,middle,subaru_suprimecam_ia464 band -3.1 sigma,subaru_suprimecam_ia464 band -3.1 sigma
+M14_36550,0.7387,middle,,
+M6_240899,0.7392,middle,dust at its upper limit,dust at its upper limit
+M4_87479,0.7408,middle,,
+M22_174436,0.7431,middle,[N/Fe] at its lower limit; subaru_suprimecam_ia427 band -3.3 sigma,subaru_suprimecam_ia427 band -3.3 sigma
+M18_185040,0.7442,middle,,
+M12_182890,0.7448,middle,,[alpha/Fe] at its upper limit
+M24_189281,0.7457,middle,[alpha/Fe] at its upper limit,[alpha/Fe] at its upper limit
+M23_163892,0.7459,middle,,
+M21_204050,0.7463,middle,,
+M5_205715,0.7467,middle,,
+M26_167748,0.7472,middle,,
+M19_71670,0.7477,middle,[C/Fe] at its lower limit,
+M7_122025,0.7477,middle,,
+M18_92132,0.7478,middle,,
+M12_92258,0.748,middle,,
+M11_215585,0.7484,middle,,
+M2_134021,0.7491,middle,,
+M23_150680,0.7494,middle,[C/Fe] at its lower limit,[C/Fe] at its lower limit
+M24_196789,0.7496,middle,,
+M101_126578,0.7503,middle,,
+M24_202009,0.7505,middle,,
+M8_145276,0.7509,middle,,
+M9_230779,0.7521,middle,,
+M30_65131,0.7533,middle,,
+M13_245763,0.7539,middle,noise floor at its upper limit,noise floor at its upper limit
+M31_256863,0.7543,middle,[N/Fe] at its lower limit; noise floor at its lower limit,noise floor at its lower limit
+M10_213051,0.7548,middle,dust at its upper limit; spitzer_irac_ch1 band +5.6 sigma; spitzer_irac_ch2 band +6.9 sigma,dust at its upper limit; vista_vircam_J band -3.1 sigma; spitzer_irac_ch1 band +5.2 sigma; spitzer_irac_ch2 band +6.6 sigma
+M22_167044,0.7561,middle,,
+M102_222287,0.7568,middle,,
+M8_163989,0.7583,middle,,
+M27_259012,0.763,middle,,
+M32_58143,0.7631,middle,[C/Fe] at its lower limit,
+M11_248829,0.7632,middle,,
+M32_54549,0.7634,middle,,
+M6_178560,0.7634,middle,subaru_suprimecam_ia484 band +3.9 sigma,subaru_suprimecam_ia484 band +3.9 sigma
+M28_155889,0.7639,middle,,
+M31_259181,0.7641,middle,[N/Fe] at its lower limit,
+M32_142641,0.7648,middle,,
+M9_232890,0.7658,middle,,
+M18_102094,0.7767,middle,,
+M10_227516,0.7794,middle,,
+M20_78701,0.781,middle,,
+M17_57237,0.7872,middle,,
+M7_152125,0.7873,middle,,
+M32_53058,0.7896,middle,subaru_suprimecam_rp band -4.8 sigma,subaru_suprimecam_rp band -4.9 sigma
+M27_254451,0.7897,middle,,
+M7_162587,0.7898,middle,,
+M22_166382,0.7915,middle,,
+M22_167481,0.7929,middle,,
+M24_197593,0.795,middle,,
+M20_84014,0.7951,middle,[C/Fe] at its upper limit; dust at its upper limit; noise floor at its lower limit; hsc_r band +3.1 sigma; subaru_suprimecam_ia624 band +4.2 sigma; subaru_suprimecam_rp band +3.7 sigma; subaru_suprimecam_ia679 band +3.2 sigma; subaru_suprimecam_ia709 band +3.1 sigma; subaru_suprimecam_ia738 band +5.4 sigma; subaru_suprimecam_ip band +5.6 sigma; subaru_suprimecam_ia767 band +7.1 sigma; hsc_i band +5.4 sigma; subaru_suprimecam_ia827 band +5.4 sigma; hsc_z band +3.7 sigma; subaru_suprimecam_zp band +4.4 sigma; hsc_y band +3.2 sigma,[C/Fe] at its upper limit; dust at its upper limit; noise floor at its lower limit; subaru_suprimecam_ia624 band +3.9 sigma; subaru_suprimecam_rp band +3.4 sigma; subaru_suprimecam_ia738 band +5.3 sigma; subaru_suprimecam_ip band +5.6 sigma; subaru_suprimecam_ia767 band +6.9 sigma; hsc_i band +5.3 sigma; subaru_suprimecam_ia827 band +5.3 sigma; hsc_z band +3.7 sigma; subaru_suprimecam_zp band +4.4 sigma; hsc_y band +3.3 sigma
+M10_197591,0.7961,middle,,
+M4_123161,0.7997,middle,,
+M20_80632,0.8092,middle,,
+M24_190831,0.8146,middle,,
+M10_204096,0.8168,middle,,
+M10_201233,0.8179,middle,,
+M31_247498,0.818,middle,,
+M21_203376,0.8198,middle,,
+M20_86906,0.8213,middle,,
+M15_76336,0.8243,middle,,
+M24_189707,0.8248,middle,[C/Fe] at its lower limit,[C/Fe] at its lower limit
+M10_230319,0.8249,middle,,
+M12_95323,0.8251,middle,,
+M15_77632,0.8257,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M15_77745,0.8259,middle,[C/Fe] at its lower limit,[N/Fe] at its upper limit
+M12_96860,0.8264,middle,,
+M16_14375,0.8279,middle,,
+M4_108989,0.828,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M14_39865,0.8296,middle,,
+M8_156118,0.8299,middle,subaru_suprimecam_ia427 band +3.1 sigma,subaru_suprimecam_ia427 band +3.1 sigma
+M19_36470,0.83,middle,noise floor at its lower limit,noise floor at its lower limit
+M17_64957,0.8313,middle,noise floor at its upper limit,noise floor at its upper limit
+M28_158128,0.8319,middle,,
+M20_87207,0.8326,middle,,
+M23_146184,0.8329,middle,,
+M27_247749,0.8337,middle,,
+M2_130005,0.8339,middle,,
+M15_86363,0.8353,middle,,
+M20_87121,0.8359,middle,,
+M27_256994,0.8361,middle,,
+M26_168961,0.8368,middle,noise floor at its upper limit,noise floor at its upper limit
+M8_158934,0.8371,middle,,
+M31_249433,0.8372,middle,,
+M18_96616,0.8376,middle,,
+M23_143947,0.8381,middle,,
+M4_106394,0.8389,middle,,[N/Fe] at its upper limit
+M15_88032,0.8391,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M20_79276,0.8397,middle,,
+M18_91497,0.8401,middle,noise floor at its upper limit,noise floor at its upper limit
+M5_135659,0.8422,middle,,
+M27_258059,0.8423,middle,,
+M26_169606,0.8428,middle,[C/Fe] at its lower limit; noise floor at its upper limit,noise floor at its upper limit
+M22_174149,0.843,middle,,
+M26_236597,0.8432,middle,,
+M4_107370,0.8437,middle,[C/Fe] at its lower limit,
+M26_178628,0.8463,middle,,
+M7_147270,0.8474,middle,,
+M20_84766,0.8497,middle,,
+M31_246037,0.8505,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M12_101089,0.8515,middle,[C/Fe] at its lower limit; noise floor at its upper limit,[C/Fe] at its lower limit; noise floor at its upper limit
+M27_245661,0.8518,middle,,
+M101_129358,0.8524,middle,[N/Fe] at its upper limit,[N/Fe] at its upper limit
+M30_65982,0.8704,middle,,
+M101_205548,0.8746,middle,noise floor at its upper limit,noise floor at its upper limit
+M20_86195,0.875,middle,,
+M27_256211,0.8758,middle,,
+M6_169320,0.8762,middle,,
+M26_173964,0.8776,middle,,[alpha/Fe] at its upper limit
+M12_96221,0.8782,middle,dust at its upper limit,[alpha/Fe] at its lower limit; [N/Fe] at its upper limit; dust at its upper limit
+M16_37384,0.879,middle,,
+M18_182962,0.8824,middle,,[C/Fe] at its lower limit
+M6_236382,0.8854,middle,,
+M30_55149,0.8861,middle,[C/Fe] at its lower limit,[C/Fe] at its lower limit
+M9_212718,0.8897,middle,,
+M8_158315,0.89,middle,,
+M9_213587,0.8902,middle,,
+M18_181686,0.8906,middle,,
+M7_161188,0.8907,middle,[alpha/Fe] at its upper limit,[N/Fe] at its upper limit; over 10 % of the mass formed in the last 1 Gyr
+M10_215290,0.8909,middle,noise floor at its lower limit,noise floor at its lower limit
+M16_31873,0.8931,middle,,
+M10_217020,0.8935,middle,[N/Fe] at its upper limit; subaru_suprimecam_ia574 band -3.1 sigma,[N/Fe] at its upper limit; subaru_suprimecam_ia574 band -3.0 sigma
+M20_77477,0.8937,middle,,
 M20_77982,0.8947,far,[C/Fe] at its lower limit; noise floor at its lower limit,noise floor at its lower limit
 M7_109259,0.8956,far,,
 M10_224942,0.8975,far,[N/Fe] at its lower limit,[N/Fe] at its lower limit

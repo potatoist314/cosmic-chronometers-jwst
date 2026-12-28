@@ -1,12 +1,15 @@
-"""The 60 LEGA-C fits at order 6 (the automatic order) against the same galaxies at order 10. Evaluates no model.
+"""The 468 LEGA-C clock galaxies at order 6 (one order per 100 A) against the same galaxies at order 10. Evaluates no model.
 
-    ceridwen/.venv/bin/python results/legac-order6-2026-12-28/compare.py
+    nice -n 5 ceridwen/.venv/bin/python results/legac-order6-2026-12-28/compare.py
 
-Values: posterior medians of the summary table (C and N: weighted samples). change = order 6 - order 10. Clock effect: change of the least-squares
-slope of age against Planck age of the universe over the same galaxies, bootstrap over galaxies within each end (10,000,
-seed 20261213). Fit quality at one noise floor: chi2 of the median model of each fit with the measured error and the
-order-10 fit's floor added in quadrature. Writes comparison.csv (galaxies), summary.csv (both ends) and
-residuals.csv (mean spectrum residual of each end).
+Values: posterior medians of the summary table (C and N: weighted samples). change = order 6 - order 10. The sample is the
+clock of results/legac-cosmos2020-prep-2026-12-24, chosen at order 10. Clock: slope of the mass weighted age against the
+Planck 2018 age of the Universe. Unweighted: least squares, error from resampling galaxies (as clock_2020.py). Weighted:
+scatter() and gls() of scripts/clock_covariance.py (as results/legac-systematics-2026-12-26). Change of the clock: both
+orders on the same resamples, error the largest of resampling galaxies, slit masks and redshift slices of 0.01, because the
+age change differs from slice to slice (the last lines printed). Fit quality at one noise floor: chi2 of
+the median model of each fit with the measured error and the order-10 fit's floor added in quadrature.
+Writes comparison.csv (galaxies), summary.csv (mean change and its trend), clock.csv and residuals.csv.
 """
 import sys
 from pathlib import Path
@@ -18,6 +21,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "external/sedpy_jax")]
+from clock_covariance import draws, gls, line, scatter  # noqa: E402
 from experiment import validate_result  # noqa: E402
 
 PARAMETERS = {"age": "mass-weighted age [Gyr]", "feh": "logzsol", "afe": "afe", "cfe": "cfe", "nfe": "nfe",
@@ -44,6 +48,7 @@ def read(folder):
             out |= {k: v[0], k + "_err": (v[2] - v[1]) / 2, k + "_lo": v[1], k + "_hi": v[2]}
         edges, mass = h["sfh/lookback_time_gyr"][:], h["sfh/mass_fraction_draws"][:]
         out["young"] = np.median([np.interp(1.0, edges, m) for m in np.concatenate([np.zeros((len(mass), 1)), np.cumsum(mass, 1)], 1)])
+        out["scale"] = 1 + s["q50"][at["calibration a_0"]]  # flux scale of the spectrum against the photometry
         d = h["diagnostics"].attrs
         out |= {"lnz": d["log_evidence"], "ess": d["posterior_weight_ess"], "phot_chi2": d["photometry_chi2"], "phot_n": d["photometry_ndof"]}
         spec = {k: h[f"spectrum/{k}"][:] for k in ("wavelength", "mask", "observed", "uncertainty", "posterior_q50")}
@@ -59,26 +64,26 @@ def chi2(spec, floor):
 
 
 def stack(d):
-    """Mean over the galaxies of an end of the median (data - model) / model [per cent] in 4 A rest-frame bins."""
+    """Mean over the galaxies of a redshift third of the median (data - model) / model [per cent] in 4 A rest-frame bins."""
     edge = np.arange(4075, 4667, 4.0)
     out = {"rest": edge + 2}
-    for end in ("near", "far"):
+    for third, g in d.groupby("third"):
         for n in ("10", "6"):
             rows = []
-            for t in d[d.end == end].itertuples():
+            for t in g.itertuples():
                 s = read(ROOT / getattr(t, "folder" + n))[1]
                 m = s["mask"] > 0
                 w, r = s["wavelength"][m] / (1 + t.z), 100 * (s["observed"] / s["posterior_q50"] - 1)[m]
                 rows.append([np.median(r[(w >= a) & (w < a + 4)]) if ((w >= a) & (w < a + 4)).sum() > 3 else np.nan for a in edge])
             rows = np.array(rows)
-            few = np.isfinite(rows).sum(0) < 10
-            mean, se = np.nanmean(rows, 0), np.nanstd(rows, 0) / np.sqrt(np.maximum(np.isfinite(rows).sum(0), 1))
-            out |= {f"{end}_{n}": np.where(few, np.nan, mean), f"{end}_{n}_se": np.where(few, np.nan, se)}
+            number = np.isfinite(rows).sum(0)
+            mean, se = np.nanmean(rows, 0), np.nanstd(rows, 0) / np.sqrt(np.maximum(number, 1))
+            out |= {f"{third}_{n}": np.where(number < 10, np.nan, mean), f"{third}_{n}_se": np.where(number < 10, np.nan, se)}
     return pd.DataFrame(out)
 
 
 def table():
-    new = {p.parent.name.split("-", 1)[1]: p.parent for run in ("pilot", "rest") for p in (HERE / run).glob("run/fits/**/ceridwen_derived_outputs.h5")}
+    new = {p.parent.name.split("-", 1)[1]: p.parent for run in ("pilot", "rest", "others") for p in (HERE / run).glob("run/fits/**/ceridwen_derived_outputs.h5")}
     rows = []
     for t in pd.read_csv(HERE / "targets.csv").itertuples():
         a, sa, pa, qa = read(ROOT / t.folder)
@@ -100,37 +105,72 @@ def table():
     return pd.DataFrame(rows)
 
 
+def weighted_slope(x, y, group):
+    """Value and error of the weighted clock, the slit-mask variance over the single-galaxy variance, and the line at the mean x."""
+    s2, tau2, cov = scatter(x, y, group)
+    value, variance = gls(x, y, cov)
+    weight = np.linalg.solve(cov, np.ones(len(x)))
+    return value, variance ** .5, tau2 / s2, weight @ (y - value * (x - x.mean())) / weight.sum()
+
+
+def clock(d, name, n=1000):
+    """Both orders and the paired change, unweighted and weighted."""
+    x, group = d.universe.to_numpy(), d.target.str.split("_").str[0].to_numpy()
+    ages = [d.age_10.to_numpy(), d.age_6.to_numpy()]
+    rng = np.random.default_rng(20261213)
+    slices = np.floor(d.z / .01).astype(int).to_numpy()
+    ways = {"galaxies": draws(len(d), rng, 10000), "masks": draws(len(d), rng, 10000, group), "slices": draws(len(d), rng, 10000, slices)}
+    b = {k: [line(x, y, weights=w) for y in ages] for k, w in ways.items()}
+    rows = [dict(sample=name, n=len(d), fit="unweighted", order_10=line(x, ages[0]), error_10=b["galaxies"][0].std(), order_6=line(x, ages[1]),
+                 error_6=b["galaxies"][1].std(), **{f"change_error_{k}": (v[1] - v[0]).std() for k, v in b.items()})]
+    fits = [weighted_slope(x, y, group) for y in ages]
+    change = {}
+    for k, by in (("galaxies", np.arange(len(d))), ("masks", group), ("slices", slices)):
+        members, out = [np.flatnonzero(by == g) for g in np.unique(by)], []
+        for _ in range(n):
+            pick = rng.integers(0, len(members), len(members))
+            i = np.concatenate([members[p] for p in pick])
+            label = np.concatenate([np.full(len(members[p]), q) for q, p in enumerate(pick)]) if k == "masks" else group[i]
+            same = label[:, None] == label
+            out.append([gls(x[i], y[i], np.eye(len(i)) + f[2] * same)[0] for y, f in zip(ages, fits)])
+        change[k] = np.diff(out, axis=1).std()
+    rows.append(dict(sample=name, n=len(d), fit="weighted", order_10=fits[0][0], error_10=fits[0][1], order_6=fits[1][0], error_6=fits[1][1],
+                     universe_mean=x.mean(), age_there_10=fits[0][3], age_there_6=fits[1][3],
+                     **{f"change_error_{k}": v for k, v in change.items()}))
+    return rows
+
+
 if __name__ == "__main__":
     d = table()
+    d["third"] = pd.qcut(d.z, 3, labels=["near", "middle", "far"]).astype(str)
     d.to_csv(HERE / "comparison.csv", index=False)
     stack(d).round(3).to_csv(HERE / "residuals.csv", index=False)
-    near, far = (d[d.end == e].reset_index(drop=True) for e in ("near", "far"))
-    pick = np.random.default_rng(20261213)
-    i, j = pick.integers(0, len(near), (10000, len(near))), pick.integers(0, len(far), (10000, len(far)))
+    x, group = d.universe.to_numpy(), d.target.str.split("_").str[0]
+    rng = np.random.default_rng(20261213)
+    ways = [draws(len(d), rng, 10000), draws(len(d), rng, 10000, group), draws(len(d), rng, 10000, np.floor(d.z / .01).astype(int))]
     out = []
-    for k in (*PARAMETERS, "young", "lnz", "spec_chi2", "phot_chi2"):
-        a, b = ((x[k + "_6"] - x[k + "_10"]).to_numpy() for x in (near, far))
-        out.append((k, a.mean(), a[i].mean(1).std(), np.median(a), (a > 0).sum(), a.std(ddof=1), b.mean(), b[j].mean(1).std(), np.median(b), (b > 0).sum(), b.std(ddof=1),
-                    b.mean() - a.mean(), (b[j].mean(1) - a[i].mean(1)).std()))
-    t = pd.DataFrame(out, columns=["quantity", "near", "near_se", "near_median", "near_up", "near_sd", "far", "far_se", "far_median", "far_up", "far_sd", "far_minus_near", "error"]).set_index("quantity")
+    for k in (*PARAMETERS, "young", "scale", "lnz", "spec_chi2", "phot_chi2"):
+        c = (d[k + "_6"] - d[k + "_10"]).to_numpy()
+        thirds = {f"{t}{e}": v for t, g in d.assign(c=c).groupby("third") for e, v in (("", g.c.mean()), ("_se", g.c.std() / len(g) ** .5))}
+        out.append(dict(quantity=k, mean=c.mean(), mean_se=max((w @ c / w.sum(1)).std() for w in ways), median=np.median(c), up=(c > 0).sum(), sd=c.std(ddof=1),
+                        per_gyr=line(x, c), per_gyr_se=max(line(x, c, weights=w).std() for w in ways), **thirds))
+    t = pd.DataFrame(out).set_index("quantity")
     t.round(4).to_csv(HERE / "summary.csv")
     print(t.round(3).to_string())
-    x = np.concatenate([near.universe.to_numpy()[i], far.universe.to_numpy()[j]], 1)
-    xc = x - x.mean(1, keepdims=True)
-    slope = {}
-    for n in ("_10", "_6"):
-        y = np.concatenate([near["age" + n].to_numpy()[i], far["age" + n].to_numpy()[j]], 1)
-        slope[n] = (np.polyfit(np.r_[near.universe, far.universe], np.r_[near["age" + n], far["age" + n]], 1)[0], (xc * y).sum(1) / (xc ** 2).sum(1))
-        print("slope of the 60, order", n[1:], "%.3f +- %.3f" % (slope[n][0], slope[n][1].std()))
-    print("change of the slope %+.3f +- %.3f" % (slope["_6"][0] - slope["_10"][0], (slope["_6"][1] - slope["_10"][1]).std()))
-    print("mean age change of all 60 %+.3f; in own sigma, median %.2f, |shift|>1 sigma: %d" % (
-        (d.age_6 - d.age_10).mean(), ((d.age_6 - d.age_10) / d.age_err_10).median(), ((d.age_6 - d.age_10).abs() > d.age_err_10).sum()))
-    print("young cut (over 10 % in the last Gyr) at order 6:", d.target[d.young_6 >= .1].tolist(), "ess min", d.ess_6.min())
-    kept = d[d.young_6 < .1]
-    print("slopes without it %.3f %.3f" % tuple(np.polyfit(kept.universe, kept[c], 1)[0] for c in ("age_10", "age_6")))
-    full = pd.read_csv(ROOT / "results/legac-cosmos2020-prep-2026-12-24/ages.csv")
-    full = full[(full.young < .1) & full.on2020]
-    print("error of the same slope change with all %d clock galaxies: %.3f" % (len(full), (d.age_6 - d.age_10).std() / len(full) ** .5 / full.universe.std()))
-    print("older than the Planck universe: order 10, order 6", {e: (int((x.age_10 > x.universe).sum()), int((x.age_6 > x.universe).sum())) for e, x in d.groupby("end")})
-    z = d.lnz_6 - d.lnz_10
-    print("ln Z prefers order 6 by over 5:", int((z > 5).sum()), "order 10 by over 5:", int((z < -5).sum()))
+    odd = (d.scale_6 < .5) | (d.scale_6 > 2) | (d.scale_10 < .5) | (d.scale_10 > 2)
+    print("flux scale below 0.5 or above 2:", d.loc[odd, ["target", "z", "scale_10", "scale_6", "phot_chi2_10", "phot_chi2_6", "age_10", "age_6"]].round(2).to_string())
+    print("over 10 % of the mass in the last Gyr at order 6:", d.loc[d.young_6 >= .1, ["target", "z", "young_10", "young_6", "age_10", "age_6"]].round(3).to_string())
+    c = pd.DataFrame(clock(d, "all") + clock(d[~odd].reset_index(drop=True), "without the wrong flux scales")
+                     + clock(d[d.young_6 < .1].reset_index(drop=True), "young cut also at order 6"))
+    c["change"] = c.order_6 - c.order_10
+    c["change_error"] = c[["change_error_galaxies", "change_error_masks", "change_error_slices"]].max(axis=1)
+    c.round(4).to_csv(HERE / "clock.csv", index=False)
+    print(c.round(3).to_string())
+    z, a = d.lnz_6 - d.lnz_10, d.age_6 - d.age_10
+    print("ln Z prefers order 6 by over 5:", int((z > 5).sum()), "order 10:", int((z < -5).sum()), "sum", round(z.sum(), 1))
+    print("age change in own sigma: median %.2f, over 1 sigma %d; older than the Universe %d -> %d" % (
+        (a / d.age_err_10).median(), (a.abs() > d.age_err_10).sum(), (d.age_10 > d.universe).sum(), (d.age_6 > d.universe).sum()))
+    k = np.floor(d.z / .01).astype(int)
+    print(d.assign(c=a).groupby(k).c.agg(["size", "mean", "sem"]).query("size > 7").round(2).T.to_string())
+    x, slices = d.universe.to_numpy(), draws(len(d), np.random.default_rng(20261213), 10000, k)
+    print("error of the clock itself from resampling slices: order 10 %.3f, order 6 %.3f" % tuple(line(x, d[c].to_numpy(), weights=slices).std() for c in ("age_10", "age_6")))

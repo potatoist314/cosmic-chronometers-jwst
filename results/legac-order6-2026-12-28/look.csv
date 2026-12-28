@@ -1,0 +1,409 @@
+target,z,photometry,spectrum,posterior,note
+M4_118552,0.6221,yes,yes,yes,"ia574 -2.0; dip -0.9 at 4650 in both fits; [N/Fe] up 0.66>0.84, near the upper end"
+M21_199454,0.6223,yes,yes,yes,"ia427 +2.0; bump +0.9 at 4290 and 4410, dip -0.9 at 4645; [C/Fe] up -0.13>-0.05"
+M30_70697,0.627,yes,yes,yes,ok; [a/Fe] up 0.32>0.39
+M8_120781,0.6281,yes,yes,yes,ia464 -1.7; new slightly lower at 4530 and 4645 (-0.8); DIFFERS [C/Fe] -0.15>0.00 and [N/Fe] 0.23>0.48
+M8_116870,0.6289,no,yes,yes,ia464 -2.1 and ia574 -2.4 (old the same); [C/Fe] up -0.03>0.09
+M5_206771,0.6297,yes,yes,yes,ia464 -1.7; DIFFERS [N/Fe] 0.01>0.35; [C/Fe] up 0.02>0.12
+M24_193196,0.6298,yes,yes,yes,CFHT u +1.9; dip -1.1 at 4435; age 8.8>7.3 with more recent star formation; DIFFERS [N/Fe] -0.09>0.31
+M22_169219,0.6325,yes,yes,no,fit ok; [a/Fe] and dust tau against the upper end in both fits
+M17_60792,0.6363,yes,yes,yes,"NUV -1.5, ia574 -1.5; DIFFERS [N/Fe] 0.10>0.36"
+M19_40890,0.6369,yes,yes,yes,"NUV -1.1 (point well below model, large error); [N/Fe] -0.02>0.23, [C/Fe] 0.02>0.14; [a/Fe] reaches the upper end"
+M17_58802,0.638,yes,yes,yes,ok; DIFFERS [N/Fe] -0.16>0.19
+M19_40748,0.6384,yes,yes,yes,ia709 +1.7; DIFFERS [N/Fe] -0.05>0.37
+M27_250784,0.6405,yes,yes,yes,"ia427 +1.7, NUV -1.5; [N/Fe] 0.08>0.22"
+M32_60715,0.6439,yes,yes,no,"rp -1.7; [C/Fe] and [N/Fe] against the lower end, dust tau against the upper end, both fits"
+M1_208622,0.6476,yes,yes,no,B +1.4; [a/Fe] against the lower end in both fits; [N/Fe] -0.10>0.09
+M28_145476,0.6491,yes,yes,no,NUV -1.6; [N/Fe] against the upper end in both fits
+M1_210210,0.6541,yes,yes,yes,"dip -1.2 at 4645 deeper than old (-0.7); waves +-0.9 at 4155, 4440, 4450"
+M9_231276,0.6544,yes,yes,yes,"B +1.5; dip -0.9 at 4435, bump +0.9 at 4450, dip -0.8 at 4645; [N/Fe] 0.65>0.81 near the upper end"
+M10_231544,0.6545,yes,yes,yes,"ia464 -2.3 (point below its neighbours, both fits); dip -0.8 at 4645; DIFFERS [N/Fe] -0.02>0.35"
+M9_214324,0.6549,yes,yes,yes,"ia427 -1.4; bump +1 at 4455, new +0.7 at 4570 and -0.8 at 4645 where old is flatter; age 6.8>7.9, [a/Fe] 0.26>0.34"
+M15_77662,0.656,yes,yes,no,Ks +1.5; ripple +-0.7 near 4145-4160; dust tau against the upper end in both; [a/Fe] reaches the lower end; DIFFERS [N/Fe] -0.07>0.35
+M21_198893,0.6565,yes,yes,yes,Ks +2.1; dip -0.7 at 4435 and 4645; [C/Fe] low near the lower end in both; [N/Fe] 0.44>0.62; most mass in the oldest bin
+M8_161346,0.6568,no,yes,yes,"ia427 -3.1 (point breaks the run) and B +2.0, old the same; dip -0.9 at 4645; age 7.1>8.1"
+M24_203503,0.6571,yes,yes,no,"V +1.3; [N/Fe] 0.65>0.85, new against the upper end"
+M21_193071,0.6573,no,yes,no,"ia427 -2.4 (no flux) and Ks +2.1, H +1.8; [a/Fe] against the upper end; [N/Fe] nearly flat, old was against the upper end"
+M8_125017,0.6574,yes,yes,no,B +1.6; dip -0.6 at 4475; age has a second narrow peak near 2.5 Gyr in the new fit only
+M2_130012,0.6577,yes,yes,yes,ok; dip -0.7 at 4645; DIFFERS [N/Fe] 0.09>0.47
+M28_145882,0.6586,yes,yes,yes,"B +2.0; age 6.0>7.0, [C/Fe] -0.17>-0.04"
+M21_199242,0.6586,yes,yes,yes,ia624 -1.4; [N/Fe] -0.04>0.22
+M30_140459,0.6588,yes,yes,yes,dip -1.1 at 4645 in both; new -0.5 near 4520; DIFFERS [N/Fe] 0.48>0.75
+M21_198634,0.6591,yes,yes,no,"NUV -1.5; dip -1.0 at 4645; age 8.6>7.5; DIFFERS [N/Fe] -0.18>0.31, almost no overlap"
+M27_246592,0.6596,yes,yes,yes,"ia574 +1.6, CFHT u* -1.6; dip -1.0 at 4645; [N/Fe] 0.31>0.56"
+M32_65319,0.6601,yes,yes,no,"fit ok, new wave +0.7 at 4120 and -0.7 at 4155; DIFFERS [N/Fe] 0.15>0.72, no overlap"
+M27_244472,0.6602,yes,yes,yes,"NUV +2.2 (point above its neighbours), ia709 +1.7; bump +0.9 at 4455, dip -0.9 at 4645; [N/Fe] 0.07>0.34"
+M7_124233,0.6605,yes,yes,no,"fit ok; bumps +0.7 at 4315 and 4355; [N/Fe] against the upper end, [a/Fe] close to it"
+M30_54952,0.6608,yes,yes,no,"NUV -1.7; bump +0.7 at 4455; DIFFERS [N/Fe] -0.21>0.21, almost no overlap (old against the lower end)"
+M32_56708,0.6608,no,yes,no,"ia464 -2.2 and rp -2.2 (old the same); waves +-0.8; [a/Fe] against the lower end; DIFFERS [N/Fe] -0.08>0.60, no overlap"
+M28_147912,0.6611,yes,yes,yes,ia427 -1.8; dip -0.7 at 4155; mass mostly at 2-4 Gyr; [N/Fe] 0.48>0.71
+M19_65156,0.6611,yes,yes,no,"NUV +1.4; dip -0.7 at 4650; young, peak of star formation at 1-2 Gyr; [N/Fe] against the lower end; [C/Fe] -0.08>0.11"
+M9_219834,0.6612,yes,yes,no,"ia427 -1.9; new bump +0.9 at 4560 larger than old; DIFFERS [N/Fe] -0.04>0.55, little overlap"
+M17_69440,0.6613,yes,yes,yes,B +1.5; [a/Fe] reaches the lower end; DIFFERS [N/Fe] -0.10>0.39
+M22_240573,0.6616,yes,yes,yes,"ia527 -1.6, NUV -1.3; [N/Fe] 0.12>0.29"
+M32_69751,0.6617,yes,yes,yes,"ia427 -2.0; bump +0.9 at 4290 and 4405, dip -0.9 at 4150 and -0.7 at 4645; [N/Fe] close to the upper end in both; [C/Fe] 0.00>0.10"
+M101_132761,0.6619,yes,yes,yes,"ia464 -2.1; bump +0.8 at 4405; young, peak of star formation near 1 Gyr; [N/Fe] 0.24>0.49"
+M19_57389,0.6619,yes,yes,yes,"Ks +1.6, NUV -1.2; dip -1.3 at 4645 deeper than old (-0.8), data step down at 4640; DIFFERS [N/Fe] -0.01>0.34; [a/Fe] close to the lower end"
+M32_57970,0.662,yes,yes,no,"ia427 +2.4, Ks +1.6; noisy; [a/Fe] and [N/Fe] against the lower end, dust tau against the upper end; ln floor at its upper end; age 6.9>5.6"
+M30_53123,0.6621,yes,yes,yes,"NUV -2.3, ia427 -1.6; dip -0.6 at 4645; DIFFERS [N/Fe] 0.18>0.54; age 8.3>7.5"
+M16_72617,0.6628,yes,yes,yes,"ia709 +1.4; bump +0.9 at 4295, dip -0.8 at 4645; [N/Fe] 0.62>0.85 near the upper end"
+M17_27062,0.6631,yes,yes,yes,"CFHT u +2.1, CFHT u* -1.7, ia505 -1.7; dip -0.7 at 4310 and 4345; DIFFERS [N/Fe] 0.16>0.53"
+M7_148448,0.6633,yes,yes,yes,"B +1.8, ia574 -1.7, Y -1.6; spectrum ok"
+M20_88689,0.6637,yes,yes,yes,B +1.6; spectrum ok; star formation peaks at 2 Gyr
+M30_141949,0.664,yes,yes,no,B +1.8; [N/Fe] and [a/Fe] against the upper end in both fits
+M23_150870,0.6641,no,yes,yes,"ia427 -3.5 (no flux, both fits); bump +0.8 at 4295; [N/Fe] 0.09>0.38; [a/Fe] reaches the lower end"
+M30_54242,0.6641,yes,yes,yes,NUV -1.7; spectrum ok; [N/Fe] 0.61>0.76 and [a/Fe] 0.26>0.36
+M4_125149,0.6652,yes,yes,yes,ia505 -1.6; new slightly wavier (-0.4 at 4320); DIFFERS [N/Fe] 0.29>0.70; [C/Fe] -0.06>0.06
+M1_129957,0.6653,yes,yes,no,"B +2.0, Ks +1.8; ln floor and [a/Fe] against the lower end in both fits; [N/Fe] 0.10>0.41"
+M11_215711,0.6654,yes,yes,yes,CFHT u +1.8; dip -0.6 at 4645; DIFFERS [N/Fe] 0.02>0.48
+M11_259363,0.6654,yes,yes,yes,ia464 +2.4 (both fits); dip -0.6 at 4645; DIFFERS [N/Fe] 0.31>0.61
+M11_257455,0.6655,yes,yes,yes,B +1.3; dip -0.9 at 4650 deeper than old; [N/Fe] 0.15>0.41
+M13_215951,0.6657,yes,yes,yes,"ia464 -2.1; new waves +0.9 at 4185, -0.7 at 4320, -1 at 4475; dip -0.8 at 4645; [C/Fe] -0.15>-0.03"
+M27_261268,0.6658,yes,yes,yes,ok; most mass in the two oldest bins; DIFFERS [N/Fe] 0.02>0.38
+M7_151258,0.6659,yes,yes,yes,NUV -1.6; bump +0.7 at 4460
+M15_73976,0.6664,yes,yes,yes,"CFHT u +1.7; noisy; [N/Fe] and [a/Fe] very wide, both reach the lower end; [C/Fe] 0.05>0.20"
+M3_106103,0.6665,yes,no,no,"many bad pixels below 4210: +2.1 at 4115, step to -1.4 at 4140, -1.3 at 4175, old only +1.2 and -1; ia505 -1.7; DIFFERS [N/Fe] -0.26>0.93 (end to end), [a/Fe] 0.31>0.01, [C/Fe] -0.06>-0.21, dust tau 0.52>0.63; new clearly worse"
+M3_119700,0.6666,yes,yes,no,ia505 +1.6; dip -0.6 at 4435; [N/Fe] against the lower end in both fits
+M7_151161,0.6667,yes,yes,yes,"Y -1.5; dip -0.9 at 4645 deeper than old, -0.7 at 4325; DIFFERS [N/Fe] 0.11>0.46; [C/Fe] -0.08>0.03"
+M102_247826,0.6673,yes,yes,no,"Ks +1.5, ia505 -1.4; [N/Fe] and [a/Fe] against the upper end; DIFFERS [N/Fe] 0.04>0.71"
+M3_110509,0.6674,yes,yes,yes,"Ks +1.6; new waves larger: -0.7 at 4135, +0.8 at 4190, -0.7 at 4325; dip -0.7 at 4645; DIFFERS [C/Fe] -0.16>0.02; [N/Fe] 0.20>0.47, [a/Fe] 0.17>0.29, age 4.9>6.1"
+M5_211767,0.6675,yes,yes,yes,"ia505 -1.6; bump +0.8 at 4290 and 4635, dip -0.8 at 4645; [C/Fe] -0.14>-0.04"
+M8_107960,0.6676,yes,yes,yes,"NUV +1.9, Y -1.6; bumps +0.8 at 4185, 4315, 4450, dip -0.9 at 4645; DIFFERS [N/Fe] -0.13>0.30; [C/Fe] -0.12>0.01"
+M3_111390,0.6676,yes,yes,yes,"CFHT u* -1.2; dip -0.7 at 4305, -0.5 at 4645; [C/Fe] -0.16>-0.06"
+M102_248444,0.6676,yes,yes,yes,"B +1.2, NUV -1.2; spectrum ok; [a/Fe] reaches the upper end in both; [C/Fe] 0.02>0.09"
+M102_211117,0.668,yes,yes,no,"ok, very noisy; [N/Fe] against the lower end, [a/Fe] fills its range; [C/Fe] -0.04>0.15"
+M16_4949,0.668,no,yes,yes,"ia464 -3.1 (point breaks the run, both fits); bump +0.7 at 4455; DIFFERS [N/Fe] -0.03>0.43; [C/Fe] -0.06>0.05"
+M19_57080,0.6682,yes,yes,yes,"ia827 -1.5; new +0.7 at 4455, -0.6 at 4310; DIFFERS [C/Fe] -0.03>0.19; more star formation in the last 3 Gyr than old"
+M4_116829,0.6685,yes,yes,yes,"CFHT u +1.8, ia574 -1.8, CFHT u* -1.5; bump +0.7 at 4460, dip -0.8 at 4645; [N/Fe] 0.43>0.57"
+M17_102817,0.6686,yes,yes,yes,"Ks +1.6; dip -0.9 at 4310, -1 at 4435, +0.9 at 4455, -0.9 at 4645, both fits; [N/Fe] 0.13>0.30"
+M19_56670,0.6686,yes,yes,yes,"CFHT u* -1.5; dip -0.9 at 4310 and 4390, +0.9 at 4455, -1.2 at 4645; small bump of star formation in the last 1 Gyr; age 9.9>10.7"
+M19_37524,0.6689,yes,yes,yes,"B +1.6; two high pixels at 4360; DIFFERS [N/Fe] 0.36>0.79, new near the upper end"
+M4_117400,0.669,yes,yes,yes,"CFHT u and B +1.6; bump +0.8 at 4460, dip -0.7 at 4155 and 4645; DIFFERS [C/Fe] -0.01>0.13"
+M13_254350,0.669,yes,yes,no,"CFHT u +1.8; noisy; [C/Fe] against the lower end, dust tau and [N/Fe] against the upper end; DIFFERS [N/Fe] 0.21>0.68"
+M17_40840,0.669,yes,yes,yes,"Ks +1.5; dip -0.8 at 4155 and 4315; [C/Fe] -0.10>-0.01, [N/Fe] 0.17>0.37"
+M15_86122,0.6703,yes,yes,yes,"Ks +1.7, ia624 -1.5; dip -0.9 at 4150 and -0.8 at 4645, bump +0.8 at 4290; DIFFERS [N/Fe] 0.17>0.49"
+M14_26438,0.6712,yes,yes,yes,"B +1.4; dip -0.7 at 4325 and 4540, -1.0 at 4645; age 7.3>8.3, [C/Fe] -0.09>0.00; small bump of star formation in the last 1 Gyr"
+M101_139662,0.6713,yes,yes,no,"CFHT u* -2.6 with CFHT u +1.7 and B +1.8 beside it; noisy; [N/Fe] against the lower end, new [C/Fe] against the upper end; DIFFERS [C/Fe] 0.12>0.30"
+M101_206669,0.6716,yes,yes,yes,"B +2.0, Ks +1.5; bump +0.7 at 4455; DIFFERS [N/Fe] 0.24>0.73; [C/Fe] 0.01>0.10"
+M4_86744,0.6716,yes,yes,yes,"HSC r -1.3; bump +0.9 at 4450, dip -0.8 at 4430, -1.1 at 4645; new -0.6 at 4525; [N/Fe] 0.30>0.48, [C/Fe] -0.07>0.03"
+M23_142991,0.6717,yes,yes,no,"ok, noisy; [N/Fe] against the lower end, dust tau close to the upper end, ln floor at its upper end, both fits"
+M14_33093,0.672,yes,yes,no,ok; [N/Fe] and [a/Fe] against the lower end; age 6.0>7.4
+M24_187501,0.6721,yes,yes,no,"ia427 +1.7; dip -0.8 at 4305 and -0.6 at 4325, 4645; [N/Fe] against the upper end in both fits"
+M18_182407,0.6726,yes,yes,yes,"NUV +2.7 (point above the model), CFHT u +1.5; dip -0.8 at 4430 and 4645; [C/Fe] -0.11>0.03; small bump of star formation near 0.5 Gyr in the new fit"
+M15_79563,0.6729,yes,yes,yes,"IRAC1 +1.2; dip -0.7 at 4155, -0.6 at 4645; age 5.3>6.8; [N/Fe] 0.74>0.49"
+M30_55118,0.6732,yes,yes,yes,"rp -1.4; dip -0.8 at 4150 and 4305, bump +0.7 at 4165; [C/Fe] 0.02>0.09"
+M32_68126,0.6735,yes,yes,no,"B +1.4, ia427 -1.4 (almost no flux); [N/Fe] against the lower end in both; [C/Fe] 0.02>0.16"
+M30_59531,0.6741,no,yes,yes,"ia427 -3.9 (point breaks the run, both fits); dip -0.9 at 4530 end of the red part, -0.7 at 4305 and 4645; mass mostly in the oldest bin, age 10.6>11.7 with a second bump at 13.3 near the upper end; [C/Fe] -0.03>0.09"
+M26_240536,0.6742,yes,yes,yes,B +2.4; dip -0.6 at 4305; [C/Fe] -0.03>0.06
+M14_38648,0.6744,yes,yes,no,"Ks +2.1, H +1.4; dip -0.8 at 4430, bump +0.8 at 4455, new -0.9 at 4530; dust tau close to the upper end (0.90>0.94); age 7.7>8.9"
+M14_103366,0.6745,yes,yes,yes,B +1.5; spectrum ok; [C/Fe] 0.02>0.14
+M9_214899,0.6754,yes,no,no,"run of bad pixels at 4145-4180 (many beyond 4 sigma), -1.0 at 4140 and +1.0 at 4175, old the same; [N/Fe] against the lower end, [a/Fe] near the upper end; DIFFERS [C/Fe] 0.11>0.24"
+M26_239244,0.6761,yes,yes,yes,"B +2.3, CFHT u* -1.6; [C/Fe] 0.09>0.22; star formation peaks at 2-3 Gyr"
+M19_142199,0.6762,yes,yes,yes,ia624 -1.4; dip -0.7 at 4310 and 4645; [N/Fe] -0.07>0.28; most mass in the two oldest bins
+M23_151373,0.6764,yes,yes,no,"ia464 -1.3; high pixels at 4165 (+4), dip -0.7 at 4155; [N/Fe] and [a/Fe] against the lower end in both fits"
+M21_196917,0.6765,yes,yes,no,"ia574 -2.1, ia484 -1.6; noisy; [N/Fe] and dust tau against the upper end in both fits"
+M8_123261,0.6767,yes,yes,yes,"Ks +1.9, ia624, Y and IRAC1 -1.5; bump +1.1 at 4455, new -0.7 at 4525, dip -0.8 at 4600 and 4650; most mass in the two oldest bins"
+M8_118184,0.6768,yes,yes,yes,"B +1.5, ia464 and ia505 -1.4; bump +0.9 at 4355 and 4455, dip -1.1 at 4645 deeper than old; [N/Fe] 0.44>0.63"
+M6_169076,0.6768,no,yes,no,"ia464 -2.1, Ks +2.2, IRAC2 -2.0, CFHT u +1.7; dip -1.0 at 4645; nearly all mass in the oldest bin, age 12.0>13.4 piled at the upper limit; new worse in age"
+M3_107362,0.6769,yes,yes,yes,ia624 -1.7; spectrum ok; [N/Fe] 0.19>0.38
+M3_117010,0.6769,yes,yes,no,"B +1.5; high pixels at 4320, 4365 and 4380 not in model, black line +0.9 at 4318; [N/Fe] against the lower end in both; age 6.0>7.2"
+M23_144593,0.677,yes,yes,yes,Ks +1.3; spectrum ok; DIFFERS [N/Fe] 0.59>0.17 (down); age 9.7>10.8
+M22_239682,0.677,yes,yes,yes,"ia464 -2.4, B +1.8, ia505 -1.7, ia574 +1.7; bump +0.8 at 4455; [N/Fe] 0.25>0.49"
+M7_147849,0.6774,yes,yes,yes,"B +1.7, CFHT u* -1.7; dip -0.6 at 4645; [N/Fe] 0.37>0.23"
+M12_185653,0.6774,no,yes,yes,"CFHT u* -2.1 and ia505 -2.1, CFHT u +1.9, ia527 +1.5 (old the same); spectrum ok; [N/Fe] 0.02>0.24"
+M8_108345,0.6775,yes,yes,yes,B +1.6; bump +0.8 at 4455; dip -0.6 at 4305
+M4_124231,0.6775,no,yes,yes,"B +2.7, ia427 +2.0, CFHT u* -2.1, ia484 and ia527 +1.6 (old the same); dip -0.7 at 4305, bump +0.8 at 4455; [N/Fe] 0.59>0.38, [C/Fe] -0.03>0.08, age 7.0>8.7"
+M4_125213,0.6775,yes,yes,yes,"ia624 -1.6; bump +1.0 at 4455, dip -0.5 at 4645; [N/Fe] 0.78>0.55, [a/Fe] 0.27>0.36"
+M14_31835,0.6775,yes,yes,yes,"ia427, ia464, ia527 +1.6 to +1.8, ia574 -1.7; bump +0.7 at 4455, dip -0.6 at 4375 and 4645; DIFFERS [C/Fe] -0.05>0.07; age 6.9>8.2"
+M30_140731,0.6776,no,yes,yes,"ia427 -2.1 and CFHT u +2.0 (borderline, old the same), ia464 +1.5; bump +0.9 at 4455, dip -0.6 at 4645; high pixel at 4365"
+M23_158484,0.6777,yes,yes,no,"Ks +1.5; [a/Fe] and dust tau against the upper end, [N/Fe] against the lower end (0.01>-0.18, new more so)"
+M12_102456,0.6779,yes,yes,yes,"B +2.3; bump +0.9 at 4455, dip -0.6 at 4150 and 4645; [N/Fe] 0.21>0.39"
+M14_27068,0.6783,yes,yes,no,"ia427 -1.5, ia527 +1.6; bump +0.7 at 4635; dust tau against the upper end in both; [C/Fe] -0.17>-0.07"
+M6_180162,0.6784,yes,yes,yes,"ia527 -1.7, ia427 +1.5; bump +0.8 at 4455, a few high pixels; dust tau close to the upper end"
+M12_180774,0.6784,yes,yes,yes,"ia464 +2.7 (point above its neighbours, both fits); spectrum ok"
+M13_216897,0.6785,yes,yes,yes,"CFHT u* -1.8, B +1.6; largest waves of the set: -1.0 at 4310, -1.4 at 4435, +1.4 at 4455, -1.2 at 4645, old nearly the same; age 7.7>8.9; UV bump up"
+M2_184916,0.6788,yes,yes,no,"Ks and ia738 +1.6; bump +0.9 at 4295 and 4455, dip -0.9 at 4645; age piled at the upper limit (13.4) in both fits, nearly all mass in the oldest bin; DIFFERS [N/Fe] 0.13>0.52"
+M7_112505,0.6789,yes,yes,yes,"ia505 -2.2; bump +0.7 at 4455; age 10.0>10.9, [C/Fe] -0.13>-0.04"
+M102_210237,0.6792,yes,yes,no,ia464 -1.8; bump +0.7 at 4455; [N/Fe] against the lower end in both fits
+M12_182699,0.6796,yes,yes,yes,"Ks +1.6; bump +0.6 at 4455, dip -0.6 at 4645; most mass in the oldest bin; age 11.1>11.9 with a second bump at 13.3 near the upper end in the new fit"
+M12_181945,0.6797,yes,yes,yes,"ia624 -1.6; bump +0.9 at 4455, dip -0.8 at 4305, new -0.5 at 4510; DIFFERS age 7.5>9.6 (star formation history flat > rising to the past); [N/Fe] 0.60>0.43"
+M3_119809,0.6801,no,yes,no,"IRAC2 about +7 (off scale), ia624 +2.3, Ks -2.1, old the same; very noisy spectrum; [a/Fe] and dust tau against the upper end, [N/Fe] against the lower end; age shoulder at 12.5; star formation rises in the last 0.5 Gyr"
+M3_119474,0.6805,yes,yes,no,"Ks +1.4, ia484 -1.4; bump +1.0 at 4460, dip -0.7 at 4435 and 4645, high pixels near 4590; age 12.5>13.3 piled at the upper limit, nearly all mass in the oldest bin; [a/Fe] reaches the lower end; [N/Fe] 0.24>0.52"
+M21_187758,0.6807,yes,yes,yes,"B and ia464 +1.5, ia624 -1.5; dip -0.7 at 4155 and 4435, -0.8 at 4645; [a/Fe] 0.26>0.35"
+M11_218207,0.6815,yes,yes,yes,"ia505 -2.3, CFHT u +1.6; dip -1.0 at 4310 and -1.1 at 4645 (deeper than old), bump +0.8 at 4295; [N/Fe] 0.17>0.34"
+M7_119489,0.6818,yes,yes,yes,"ia624 -1.4; bump +0.8 at 4455, dip -0.8 at 4645; new -0.6 at 4510; [N/Fe] 0.00>0.22"
+M3_119802,0.6819,yes,yes,yes,Ks +1.6; many single high pixels at 4320-4365; bump +0.6 at 4450; [C/Fe] near the lower end and dust tau near the upper end in both
+M30_57434,0.682,yes,yes,yes,"ia427 -1.5; bump +0.7 at 4455 and 4595; [N/Fe] 0.62>0.37, [C/Fe] -0.16>-0.04, age 9.5>10.4"
+M8_112177,0.6822,yes,yes,yes,"ia574 +2.0; spectrum ok, high pixels at 4080; [N/Fe] 0.84>0.71"
+M19_59396,0.6824,yes,yes,yes,"ok; dip -1.0 at 4645, -0.8 at 4307, bump +0.7 at 4455; [a/Fe] -0.02>0.05"
+M3_117694,0.6827,yes,yes,yes,"CFHT u +2.0, ia624 -1.5; dip -0.6 at 4500; [a/Fe] reaches the lower end; DIFFERS [N/Fe] 0.24>0.63"
+M8_111975,0.6828,yes,yes,yes,"ok; B +1.8; dip -1 at 4645; [a/Fe] 0.14>0.22, N 0.85>0.74"
+M2_134391,0.6833,yes,yes,no,"phot and spectrum ok; N 0.26>0.62 DIFFERS, [Fe/H] -0.32>-0.45, age +0.9"
+M8_112827,0.6841,yes,yes,yes,"dip -1 at 4645; N 0.74>0.54, age 7.8>8.9"
+M30_60369,0.6851,yes,yes,yes,"dip -1 at 4647, slightly deeper than old; [a/Fe] 0.00>0.13, N 0.71>0.49, age +0.7"
+M8_145294,0.6852,yes,yes,yes,"ia464 -2.0; positive spikes at 4318, 4600, 4640-4660; N 0.00>0.20"
+M7_146213,0.6871,no,yes,yes,"ia427 +2.3, ia505 -2.4, u +1.9; N 0.09>0.25"
+M8_117992,0.6876,yes,no,yes,"G band core deeper than model, dip -1.5 at 4310, pixels to -5; [a/Fe] 0.09>0.19, C 0.06>0.13, N 0.55>0.38, age -0.6"
+M28_156700,0.6896,no,yes,yes,"IRAC2 +3.0, Ks -2.1; N -0.09>0.05, old N at lower end"
+M26_172885,0.6902,yes,yes,yes,"B +2.1; narrow spikes down at 4567 and 4587; C -0.13>-0.03, age 3.8>4.7"
+M32_142912,0.6904,yes,yes,no,"ia427 -2.4, B +1.9; dip -1 at 4647; C 0.01>0.12 DIFFERS, N 0.58>0.47"
+M5_131942,0.6921,no,no,yes,"B +2.0, IRAC1 -2.0; trough -1.5 at 4395 not in model, pixels to -4; N 0.05>0.21"
+M1_133783,0.6924,yes,yes,yes,"B +1.7, ia574 +1.8; dip -1.2 at 4157, bump +1 at 4455; C -0.14>-0.05, N 0.14>0.25"
+M11_245325,0.6936,yes,yes,no,"dip -1.1 at 4155; N 0.00>0.38 DIFFERS, [a/Fe] 0.28>0.37"
+M2_210940,0.6944,yes,yes,no,"noisy, many small gaps; dust tau piled at upper end 1.0 (both), N -0.07>0.44 DIFFERS, ln floor at upper end"
+M2_205655,0.6947,yes,yes,yes,"ok; dip -0.9 at 4647, slightly deeper than old"
+M9_218701,0.6947,no,yes,yes,"IRAC1 -3.5, Ks +2.1, IRAC2 +2.0; dip -0.9 at 4645; N -0.09>0.23 DIFFERS"
+M19_65494,0.695,no,yes,yes,"ia464 -2.6, B +2.0; bump +1 at 4450; N 0.26>0.50"
+M19_141436,0.6951,yes,yes,yes,"ok; ia484 -1.8, noisy; N -0.01>0.28, old N at lower end"
+M2_129596,0.6952,yes,yes,no,phot and spectrum ok; [a/Fe] piled at lower end (both); N -0.04>0.11
+M10_230983,0.6953,yes,yes,no,"u +1.7; N -0.01>0.46 DIFFERS, age piled at upper end 14 (both); nearly all mass in the oldest bin"
+M2_210716,0.6954,yes,yes,no,"NUV +1.9; N 0.20>0.58 DIFFERS; old age has a second peak at 13.5, new has one peak, age -0.8"
+M11_229551,0.6955,yes,yes,yes,ok; IRAC1 -1.4; dip -0.8 at 4647; N 0.04>0.27
+M7_143127,0.6957,yes,yes,no,"Ks and B +1.7; noisy, spikes at 4290 and 4570-4590; N 0.28>0.73 DIFFERS and now at upper end 1.0, age second peak at 14 (both)"
+M8_147539,0.6959,yes,yes,yes,"ia505 -1.7, B +1.6; dip -1 at 4645; N 0.48>0.33, age 5.9>6.9"
+M16_38110,0.696,yes,yes,yes,"ok, noisy; C -0.10>0.03, N -0.03>0.27, old N at lower end"
+M12_97931,0.6962,yes,yes,yes,"ia624 -2.0, u* -1.8, B +1.7; dip -1.1 at 4647 deeper than old, bump +1 at 4455; C -0.06>-0.01"
+M1_133163,0.6963,yes,yes,yes,"ok; bump +0.8 at 4120; dip -0.8 at 4643 only in new; age 5.3>4.0, N -0.02>0.14, [a/Fe] 0.07>0.15"
+M13_215449,0.6963,yes,yes,no,"ia505 -2.3; bump +1 at 4295; N 0.34>0.87 DIFFERS and now piled at upper end 1.0, age 11.1>10.3"
+M13_231554,0.6964,yes,yes,no,"ia484 -2.0; noisy, spikes up 4270, 4365, 4610-4660; [a/Fe] 0.15>0.02 now runs into lower end, N 0.04>0.36"
+M13_228340,0.6969,yes,yes,yes,"ok; ia484 -1.4; N 0.16>0.35, C -0.06>0.00"
+M11_221163,0.6972,yes,yes,yes,"ia574 +2.0, ia484 -1.7, ia624 -1.7; open ia464 +19; dip -1 at 4155, bump +1 then dip -0.9 at 4515-4535; N 0.30>0.47"
+M11_232962,0.6975,yes,yes,no,"ia484 -2.1, u +1.7; N 0.12>0.60 DIFFERS"
+M11_216899,0.6976,yes,yes,yes,"V +1.8, ia574 +1.7, u* -1.8; noisy; N -0.10>0.19, old N piled at lower end"
+M11_245864,0.6977,yes,no,no,"bad pixels in the G band at 4305, flux down to 0, dip -2.4 (both); ia527 and V +1.9; [a/Fe] 0.34>0.48 now piled at upper end, N 0.42>0.04 DIFFERS, now near lower end"
+M11_213568,0.6978,yes,yes,no,"phot and spectrum ok, noisy; ia464 -1.7; C piled at lower end (both)"
+M13_230747,0.6982,yes,yes,yes,"ok; dip -0.8 at 4390; N 0.11>0.38, [a/Fe] 0.09>-0.01"
+M11_217260,0.6987,yes,yes,yes,"ia505 -2.4, ia574 +1.6; bump +1 at 4452, dip -0.7 at 4535; N 0.36>0.55"
+M20_79475,0.6994,yes,yes,no,"ok, noisy, deep single pixels at 4570 and 4587; [a/Fe] piled at lower end (both), C 0.03>-0.05"
+M6_238743,0.6995,yes,yes,yes,ia527 +2.7 beside ia505 -1.9 and ia484 +1.8; N 0.23>0.28
+M30_71529,0.7001,yes,yes,yes,"ia427 -2.8; [a/Fe] 0.14>0.03, C -0.13>-0.04, N reaches lower end"
+M31_253516,0.7004,yes,yes,no,"ia464 -2.1; very noisy; N and [a/Fe] piled at lower end (both), ln floor at upper end; C 0.03>0.10"
+M8_150848,0.7006,yes,yes,yes,"ia464 -2.1, B +1.5; dip -1 at 4535 and -0.9 at 4645, both a little deeper than old; N 0.31>0.56"
+M30_56578,0.7008,yes,yes,no,"ia464 +2.3; bump +0.9 at 4580, dip -0.7 at 4648; [a/Fe] piled at lower end (both), C at lower end"
+M27_260083,0.7011,no,yes,yes,"ia574 +5.6 and ia709 +3.8 stand above their neighbours (both); dip -0.7 at 4305 and 4648; C -0.20>-0.02 DIFFERS, old C at lower end"
+M32_140463,0.7016,yes,yes,yes,"ok; ia505 -1.7, IRAC2 -1.6; C -0.12>-0.03"
+M13_219726,0.7016,yes,yes,no,"phot and spectrum ok, Ks +1.6; [a/Fe] and C piled at lower end (both), N 0.42>0.89 DIFFERS and now piled at upper end 1.0"
+M9_225431,0.7016,yes,yes,yes,"ok; deep narrow spikes at 4567, 4595, 4640; C -0.02>0.08, [a/Fe] 0.26>0.34, age +0.9"
+M31_243920,0.7017,no,yes,no,"ia527 -2.0, ia574 +2.0; dust tau piled at upper end 1.0 and N at lower end (both)"
+M27_247278,0.7018,yes,yes,yes,"ia574 +2.0; dip -0.9 at 4647, bump +0.9 at 4455; N -0.08>0.15, old N at lower end"
+M28_143107,0.702,yes,yes,no,"Ks +1.7, B +1.5; dip -0.8 at 4647 deeper than old; [a/Fe] 0.14>0.33 DIFFERS, C -0.02>0.09, [Fe/H] -0.29>-0.40, old age has a small second peak at 3, new not"
+M13_259737,0.703,no,yes,no,"run of bands from HSC r to HSC z all -1.5 to -2.1 (ia709, ia738, HSC r -2); very noisy spectrum; C and N at lower end (both), ln floor at upper end"
+M23_150346,0.7031,yes,yes,yes,"ok; deep narrow line at 4647 not in model, dip -0.8; new = old"
+M5_165871,0.7035,no,yes,yes,"Ks +2.1, ia574 +2.0; bump +0.9 at 4455; C 0.13>0.27 DIFFERS, N -0.07>0.08, old N at lower end"
+M8_162149,0.7036,yes,yes,yes,"bump +1 at 4455; dip -1.1 at 4647 deeper than old; C -0.06>0.03 DIFFERS, [a/Fe] 0.21>0.29, ln floor -4.42>-4.29 near lower end"
+M8_164459,0.7036,yes,yes,no,"ia427 +2.1, NUV -1.7; new residual wavier than old redward of 4500: bump +0.8 at 4567, dip -1 at 4640; [a/Fe] -0.05>0.17 DIFFERS, [Fe/H] -0.14>-0.30 DIFFERS, N 0.05>0.32"
+M27_249882,0.7041,yes,yes,yes,"ia574 +1.9, ia464 +1.6; dip -0.7 at 4647, bump +0.9 at 4455; C -0.18>-0.06, N 0.25>0.41, old C at lower end"
+M27_259497,0.7042,yes,yes,yes,ok; ia574 +1.7; few deep pixels in the G band core at 4308; N 0.38>0.53
+M20_74882,0.7095,yes,yes,yes,"ok; dip -0.7 at 4645; N 0.08>0.35 DIFFERS, C 0.06>0.15, [a/Fe] 0.20>0.29"
+M2_96621,0.713,yes,yes,yes,"ia484 -1.9, Ks +1.7; bump +0.8 at 4293; small recent star formation in both; N 0.29>0.39, [a/Fe] 0.02>0.09"
+M5_237048,0.7161,yes,yes,no,"phot ok; spikes up at 4518, 4560 and 4660; N piled at lower end (both)"
+M31_255973,0.7179,yes,yes,no,"phot and spectrum ok, noisy; dip -0.6 at 4645; N 0.10>0.62 DIFFERS, now reaches upper end"
+M15_74190,0.7188,yes,yes,yes,"ok; bump +0.9 at 4412; [a/Fe] 0.03>0.12, N 0.00>0.16, age +0.7"
+M5_174876,0.7225,yes,yes,no,"ia464 -2.0; new residual wavier than old redward of 4450: +0.9 at 4487, -0.8 at 4645; N -0.12>0.35 DIFFERS"
+M15_75008,0.7232,yes,yes,yes,"phot ok; dip -1.2 at 4645 deeper than old, bump +0.9 at 4630; small wave in the G band -0.8 at 4300, -0.8 at 4327; N 0.52>0.64, C 0.00>0.05"
+M16_103061,0.7238,yes,yes,yes,"phot and spectrum ok, noisy; N 0.26>0.65 DIFFERS, reaches upper end"
+M3_109352,0.7246,yes,yes,no,"Ks +2.2; deep narrow spikes at 4495 and 4555, spikes up at 4522 and 4590; [a/Fe] runs into lower end (both), C near lower end"
+M2_132394,0.7247,yes,yes,no,"phot ok; new residual a little wavier than old redward of 4450: -0.8 at 4500 and at 4650; [Fe/H] -0.37>-0.52 DIFFERS, [a/Fe] -0.03>0.09, age 9.6>10.9"
+M6_209821,0.7247,yes,yes,no,"phot ok; new residual clearly wavier than old redward of 4440: +1.1 at 4450, -1.1 at 4502, -1.1 at 4647, +1 at 4665; N 0.21>0.49 DIFFERS, [a/Fe] -0.11>0.00, [Fe/H] -0.37>-0.48, dispersion 251>245"
+M18_96327,0.7248,no,no,no,"NUV -3.1; broad bump up at 4495-4510 not in model, +2.0, pixels to +5 (both); N piled at upper end 1.0 (both)"
+M2_131869,0.7254,yes,yes,yes,ok; dip -0.8 at 4155; N -0.09>0.07 near lower end
+M5_209466,0.7255,yes,yes,no,"Ks and B +1.7; noisy, spikes at 4588; [a/Fe] piled at lower end (both)"
+M4_120661,0.7257,yes,yes,no,"IRAC2 +2.7, B +1.9, u* -1.9; many up and down spikes redward of 4440; N piled at upper end 1.0 (both)"
+M9_212391,0.7263,yes,yes,yes,"ok; bump +0.9 at 4313 and 4357; dip -0.6 at 4642 only in new; N 0.27>0.50 DIFFERS, C -0.07>0.02"
+M102_214145,0.7265,yes,yes,no,"phot and spectrum ok, very noisy; N piled at lower end (both), [a/Fe] near lower end"
+M18_96617,0.7268,yes,yes,no,"phot ok; dip -0.6 at 4645; N piled at upper end 1.0 (both, new more); age 8.4>9.2"
+M18_94726,0.7275,yes,yes,yes,phot ok; deep narrow spikes at 4567 and 4585; N 0.05>0.35 DIFFERS
+M3_109713,0.7276,no,yes,yes,"IRAC2 +2.9 with Y to Ks all -1 to -1.5, open IRAC1 +4.4; dip -0.8 at 4645; N 0.17>0.47 DIFFERS"
+M101_205687,0.7277,yes,yes,yes,"B +1.9; bump +0.7 at 4330; C 0.01>0.15 DIFFERS, [a/Fe] 0.18>0.33 DIFFERS"
+M6_211401,0.7277,yes,yes,yes,"Ks +2.8; dip -1 at 4647 deeper than old, G band wave +0.7 at 4297 then -0.8 at 4312, bump +0.9 at 4450; [a/Fe] -0.07>0.02, age 10.9>11.9, more mass in the oldest bin than old"
+M3_120308,0.7281,yes,yes,yes,ok; emission-like spikes at 4193; dip -0.6 at 4645; [a/Fe] 0.14>0.22
+M6_209933,0.7281,yes,yes,yes,ia505 -2.1; deep narrow spike at 4525; C -0.12>-0.05
+M102_211030,0.7281,yes,yes,yes,"ok, very noisy; rp +1.7; N very wide in both"
+M9_229883,0.7281,yes,yes,no,"ia574 +2.0; dip -0.5 at 4645; [a/Fe] -0.04>-0.09 piled at lower end, N 0.32>0.61 DIFFERS"
+M5_206616,0.7282,yes,yes,yes,"ok; dip -0.8 at 4500 and -0.6 at 4640; [a/Fe] 0.16>0.25, C -0.02>0.04"
+M1_133240,0.7283,yes,yes,no,"ia505 -2.0, B and ia574 +1.7, ia679 -1.7; dip -0.8 at 4392; [a/Fe] 0.00>-0.08 now piled at lower end, N 0.40>0.76 DIFFERS and reaches upper end"
+M101_206545,0.7285,yes,yes,yes,"Ks +1.7; dip -0.7 at 4643 only in new, bump +0.9 at 4453; [a/Fe] 0.04>0.19 DIFFERS, C -0.03>0.07, [Fe/H] -0.29>-0.39"
+M6_210564,0.7286,yes,yes,no,"Ks +2.4; dip -1 at 4647 deeper than old, bump +1 at 4453; age has two peaks 11.5 and 13.5 (both); [a/Fe] -0.06>0.07, C -0.18>-0.08, [Fe/H] -0.43>-0.54; most mass in the oldest bin"
+M13_215209,0.7286,yes,yes,no,"Ks +2.3, H +1.6; N 0.18>0.63 DIFFERS"
+M5_129897,0.7288,yes,yes,yes,"Ks +2.1, IRAC2 -1.9; bump +0.8 at 4140; N reaches upper end (both)"
+M6_211736,0.7289,yes,yes,no,"ia624 -1.6; bump +0.9 at 4455; age now has a second peak at 13.3 beside 11, old has one; C -0.11>-0.01, [Fe/H] -0.63>-0.72"
+M10_220538,0.729,yes,yes,yes,Ks +2.1; N 0.06>0.34 DIFFERS
+M6_233902,0.729,yes,yes,no,ia484 +1.8; many spikes redward of 4440; N piled at upper end 1.0 (both)
+M2_133501,0.7292,yes,yes,yes,"ok; small gaps; one deep pixel group at 4538; C -0.13>-0.01, N -0.11>0.13, old N at lower end, age 4.3>5.1"
+M6_139384,0.7296,yes,yes,yes,"phot ok; dip -1 at 4312, bump +1 at 4455, dip -0.8 at 4647, spikes up at 4577, 4605, 4622; [a/Fe] 0.09>0.21, age 8.3>9.3"
+M9_227630,0.7298,no,yes,yes,"ia464 +3.0, point breaks the run; bump +0.6 at 4455; N -0.09>0.25 DIFFERS, old N at lower end"
+M6_133833,0.73,yes,yes,no,"phot and spectrum ok, noisy; N piled at lower end (both)"
+M5_205180,0.7303,no,yes,no,"Ks +3.1, IRAC2 -2.2, H +2.0; bump +0.7 at 4480; age has two peaks 11.5 and 14, the one at the end 14 now higher (11.6>12.4), nearly all mass in the oldest bin"
+M5_236994,0.7303,no,yes,yes,"ia679 +3.8, point breaks the run (both); dip -0.7 at 4645; [a/Fe] 0.16>0.07, N 0.33>0.51"
+M5_128311,0.7304,yes,yes,yes,"ia527 -1.6, Ks +1.4; bump +0.7 at 4140; N 0.94>0.77 leaves the upper end where old was piled, [a/Fe] 0.02>0.15"
+M6_209040,0.7304,yes,yes,yes,"ia464 -2.2, B +1.7; dip -0.7 at 4647, -0.7 at 4313 and 4157; N 0.50>0.70, [a/Fe] 0.09>0.19"
+M13_213449,0.7305,yes,yes,yes,"phot ok; waves near 1 sigma in both: +0.8 at 4092, -0.8 at 4110, -0.9 at 4157, -0.9 at 4312, -0.8 at 4645; N 0.63>0.81 close to upper end"
+M5_238580,0.7305,no,yes,yes,"ia464 -3.0, ia624 -1.7, Ks +1.6; dip -0.6 at 4645; N 0.33>0.46, C 0.01>0.07"
+M102_212252,0.7316,yes,yes,no,"phot ok; noisy; dip -0.8 at 4643 deeper than old; N reaches and piles at upper end (both); age 5.1>6.6, [Fe/H] -0.24>-0.37, [a/Fe] 0.30>0.41"
+M6_133205,0.7318,yes,yes,no,"phot ok; dip -0.8 at 4157, -0.8 at 4647; N 0.62>0.93 DIFFERS and now piled at upper end 1.0, age 10.4>9.8"
+M5_129947,0.7319,yes,yes,no,ia624 -1.7; very noisy; N piled at upper end 1.0 (both)
+M5_240174,0.732,yes,yes,yes,"ok; ia484 +1.5; spikes up at 4475, 4517, 4617, down at 4633; [a/Fe] 0.23>0.29, C 0.10>0.16"
+M5_238668,0.7324,yes,yes,yes,ia464 +2.1; dip -0.7 at 4517; C 0.07>0.19 DIFFERS
+M5_238314,0.7325,yes,yes,yes,"ia464 -2.0; narrow spikes down at 4182, 4200, 4487, 4615; dip -0.5 at 4645; new = old"
+M22_234502,0.7326,yes,yes,no,"phot ok; bump +0.8 at 4293, dip -0.9 at 4645 deeper than old; N 0.37>0.92 DIFFERS and now piled at upper end 1.0, age 10.7>10.0"
+M4_80755,0.7326,no,yes,yes,"V +3.0, point breaks the run; deep bad pixels at 4180, 4200 and 4473 (both); N 0.28>0.54"
+M102_211337,0.7327,yes,yes,no,"ia464 -2.0; noisy, pixels to -5 at 4500 and 4515; N 0.09>0.60 DIFFERS and now reaches upper end, C piled at lower end (both), age 5.3>6.9, [Fe/H] -0.34>-0.51"
+M9_225678,0.7328,yes,yes,no,"u +1.8, ia624 -1.6; deep single pixels at 4200 and 4343; dust tau piled at upper end 1.0 (both); N -0.03>0.21"
+M14_27265,0.7329,yes,yes,yes,NUV -2.0; deep pixels at 4200 and 4474; dip -0.8 at 4480; N 0.51>0.77
+M13_243871,0.7333,yes,yes,yes,"ia574 +2.3, ia464 +1.7; N 0.28>0.55 DIFFERS, C 0.02>0.11"
+M102_208172,0.7334,yes,yes,no,"IRAC1 -2.0, H and Ks +1.7; noisy, deep single pixels at 4197 and 4595; [a/Fe] and C piled at lower end, N 0.41>0.75 now piled at upper end 1.0"
+M102_213551,0.7334,yes,yes,yes,"ok, very noisy; N 0.29>0.49 wide; ln floor at upper end"
+M6_237437,0.7334,yes,yes,yes,"ok; G band core deeper than model, dip -0.9 at 4310, pixels to -4 (both); N 0.23>0.41"
+M31_248248,0.7339,yes,yes,yes,"phot ok, ia624 -1.5; dip -0.9 at 4647 deeper than old, bump +0.8 at 4568; N 0.61>0.82"
+M6_207735,0.734,yes,yes,no,"Ks +2.0, ia767 +1.8; waves +0.8 at 4297, -0.8 at 4155, -0.9 at 4647; age now has two peaks 11.5 and 13.3, old one (10.9>12.0), [Fe/H] -0.45>-0.57, most mass in the oldest bin"
+M13_246149,0.7342,yes,yes,no,"u* -1.6; dip -0.6 at 4645; N -0.21>0.22 DIFFERS, old N piled at lower end and new not, age 11.0>10.0"
+M27_248918,0.7342,yes,yes,yes,"ia464 +2.1, ia624 -1.6; dip -1 at 4645 deeper than old; N 0.38>0.55, [a/Fe] 0.08>0.19"
+M5_236682,0.7343,yes,yes,yes,"B +2.0; bump +0.8 at 4457 and 4483, dips -0.7 at 4153, 4592 and 4645; C 0.01>0.07"
+M31_255976,0.7344,yes,yes,yes,phot ok; dip -0.8 at 4647; [a/Fe] 0.24>0.33
+M8_119022,0.7345,yes,no,no,"spectrum redward of 4420 much noisier than its errors, pixels to +-4, waves +1 at 4455 and -0.9 at 4503 (both); dust tau 0.44>0.29 DIFFERS, C 0.10>-0.03 DIFFERS, N 0.76>0.55; ln floor at upper end"
+M4_107643,0.7346,yes,yes,yes,"ia574 +1.8, ia624 -1.5; spikes up at 4450; N 0.43>0.72 DIFFERS"
+M11_245621,0.7348,yes,yes,yes,"ia464 +2.0; deep pixels at 4570 and 4597; dip -0.7 at 4593; N 0.50>0.26, C 0.11>0.03"
+M14_37219,0.7348,yes,yes,no,phot ok; dip -0.6 at 4642; N 0.72>0.86 piled at upper end 1.0
+M15_74563,0.7354,yes,yes,yes,"u* -1.7; bump +1 at 4455, dip -0.7 at 4643; N 0.66>0.85 close to upper end"
+M17_142131,0.7356,yes,yes,yes,"ia505 -1.9, IRAC2 -1.8, Ks and IRAC1 +1.6; noisy; N -0.12>0.34 DIFFERS, old N piled at lower end, [a/Fe] 0.22>0.12, C 0.18>0.09, age 10.3>9.3"
+M20_86474,0.7356,yes,yes,no,"phot ok; dip -1.1 at 4643 deeper than old, dip -0.8 at 4157; age 3.8>5.9 DIFFERS (old burst at 2 Gyr gone), [a/Fe] 0.17>0.36 DIFFERS, N 0.72>0.39 DIFFERS, C -0.04>0.07"
+M5_239469,0.7357,yes,yes,yes,"phot ok; dip -0.9 at 4157, -0.8 at 4643, bump +0.8 at 4455; N close to upper end (both), [a/Fe] 0.17>0.25"
+M31_250372,0.7358,yes,yes,no,"u +1.9, u* -1.8, rp +1.7; dip -1 at 4640 deeper than old, new wavier redward of 4500; N 0.33>0.72 DIFFERS, C -0.14>-0.01 DIFFERS, [Fe/H] -0.35>-0.49, [a/Fe] 0.15>0.27, dispersion 259>251"
+M26_179047,0.7359,no,yes,no,"NUV +4.0; noisy, spikes at 4445 and 4567; [a/Fe] piled at upper end (both), C 0.29>0.22"
+M19_27328,0.736,yes,yes,yes,"NUV +2.0; noisy; small recent star formation (both); [a/Fe] 0.06>0.17, C -0.06>0.03"
+M14_37723,0.7361,yes,yes,yes,phot ok; dip -0.9 at 4643; deep pixel at 4465; new = old
+M19_26693,0.7362,yes,yes,no,"ia574 -1.8; very noisy; [a/Fe] piled at upper end (both), N wide and against lower end"
+M102_207914,0.7364,yes,yes,no,"ia505 -1.5; noisy, deep single pixels at 4465 and 4587; C piled at lower end (both); old age has a second peak at 2.5, new not; N 0.21>0.43"
+M17_104155,0.7365,yes,yes,no,"ia767 +1.9, ia624 -1.8; very noisy, deep pixels at 4465 and 4605; N piled at lower end (both), age has a small second peak at 14 in new, ln floor at upper end"
+M11_213599,0.7365,no,yes,no,"NUV +2.2, ia464 -2.2, ia505 -2.1 (old same); [N/Fe] DIFFERS 0.47>0.81 and runs into the upper end"
+M102_223199,0.7366,yes,yes,yes,"ok; [N/Fe] 0.22>0.51, [C/Fe] 0.04>0.17"
+M11_229591,0.737,yes,yes,yes,"ok; [N/Fe] 0.29>0.53, [a/Fe] 0.07>0.19; small dip near 4645 only in new"
+M13_244239,0.7375,yes,yes,no,"[N/Fe] DIFFERS -0.07>0.52, barely overlap; new dips slightly at 4645"
+M6_207397,0.7381,yes,yes,no,"age has a second peak at the upper end near 13.5 Gyr (old too); mass mostly in oldest bin; dip -1 at 4645, deeper than old; ia427 -1.9"
+M6_209322,0.7381,yes,yes,yes,Ks +2.2; [N/Fe] 0.32>0.51
+M17_29406,0.7382,yes,yes,no,"[C/Fe] piles up at lower end (old too); [N/Fe] DIFFERS 0.25>0.64, high at upper end; ia427 -2.4"
+M1_134169,0.7383,yes,yes,no,[N/Fe] piles up at upper end (0.85>0.93); dip -1 at 4647
+M13_220107,0.7385,no,yes,yes,"ia464 -3.1, point below its neighbours (old same)"
+M14_36550,0.7387,yes,yes,yes,ok; ln floor tail to low values shorter in new; dip -0.7 at 4645 deeper than old
+M6_240899,0.7392,yes,yes,no,"dust tau against upper end (0.93); ia427 -2.0, ia505 -1.8; [N/Fe] 0.34>0.58"
+M4_87479,0.7408,yes,yes,yes,ia505 -2.1; [a/Fe] 0.19>0.35; dip -0.8 at 4645
+M22_174436,0.7431,no,yes,yes,ia427 -3.4 and ia527 +2.8 (old same); bump +1 near 4290
+M18_185040,0.7442,yes,yes,yes,"ok; [N/Fe] 0.33>0.61; [a/Fe] high, reaches upper end"
+M12_182890,0.7448,yes,yes,yes,ok; [a/Fe] 0.51 near upper end; [N/Fe] 0.38>0.61; small spike of old age at the upper end not in new
+M24_189281,0.7457,yes,yes,no,[a/Fe] piles up at upper end (old too); ia527 +2.4
+M23_163892,0.7459,yes,yes,yes,ok; ia427 -1.9
+M21_204050,0.7463,yes,yes,yes,ia427 -2.1; [N/Fe] 0.07>0.30
+M5_205715,0.7467,yes,yes,no,"[N/Fe] DIFFERS 0.18>0.50, barely overlap; dip -1.1 at 4645, deeper than old (-0.6)"
+M26_167748,0.7472,yes,yes,yes,"[N/Fe] DIFFERS 0.44>0.73; dip -0.7 at 4645, deeper than old"
+M7_122025,0.7477,yes,yes,yes,ok; dip -0.7 at 4645 only in new
+M19_71670,0.7477,yes,yes,no,"[C/Fe] DIFFERS -0.24>-0.09, small overlap (old was at the lower end); age 7.8>9.0; more of a bump near 1 Gyr in the history; +0.7 at 4095, -0.7 at 4110 and 4320"
+M18_92132,0.7478,no,yes,yes,"H +2.1, Ks +2.9, IRAC2 -2.4, wrong shape in near infrared (old same); [C/Fe] DIFFERS 0.12>0.34, high towards upper end"
+M12_92258,0.748,yes,yes,no,"[N/Fe] DIFFERS 0.05>0.47, barely overlap; ia464 +2.6; dip -0.9 at 4645"
+M11_215585,0.7484,yes,yes,no,"[N/Fe] DIFFERS 0.24>0.55, small overlap; waves of +-1 (+0.9 at 4455, -0.9 at 4155 and 4648); dispersion against the left end of its axis"
+M2_134021,0.7491,yes,yes,no,"[N/Fe] DIFFERS -0.00>0.48, small overlap; age 8.8>7.4; ia505 -2.1"
+M23_150680,0.7494,yes,yes,no,[N/Fe] DIFFERS 0.33>0.78 and piles up at upper end; [C/Fe] at lower end; [a/Fe] 0.28>0.13; ia427 -2.1 (no positive flux)
+M24_196789,0.7496,yes,yes,yes,"NUV +2.8, model far below the point (old same)"
+M101_126578,0.7503,yes,yes,yes,ok; [N/Fe] 0.22>0.47
+M24_202009,0.7505,yes,yes,yes,"ia464 -2.8; age 5.2>6.6; dip -0.8 at 4645, a little deeper than old"
+M8_145276,0.7509,yes,yes,yes,"ok; [N/Fe] 0.79, reaches the upper end (old too); ln floor low (-4.0) but not at the end"
+M9_230779,0.7521,yes,yes,yes,"dip -1.2 at 4643 then +0.9 at the red end, old only -0.5; [C/Fe] -0.11>-0.01; spike of star formation near 0.5 Gyr in new"
+M30_65131,0.7533,yes,yes,no,"small second age peak at 2.5 Gyr, only in new; age median same; spectrum ok"
+M13_245763,0.7539,yes,yes,no,[N/Fe] piles up at lower end (old too); [a/Fe] nearly flat; ia574 -1.8; noisy
+M31_256863,0.7543,yes,yes,no,ln floor piles up at lower end (old too); [N/Fe] -0.16>0.08 leaves the lower end; ia574 +2.0
+M10_213051,0.7548,no,yes,no,"IRAC1 +5.3, IRAC2 above +5.5 (off scale), J -3.1, H -2.6, z, y and Y about -2.2, V +2.2, ia574 +2.6: wrong shape (old same); dust tau 0.99 and [a/Fe] at upper end, [Fe/H] very low -2.1; [N/Fe] DIFFERS 0.03>0.80, now piled up at upper end"
+M22_167044,0.7561,yes,yes,yes,ok; [a/Fe] 0.24>0.38
+M102_222287,0.7568,yes,yes,yes,"ia464 -2.3; dip -0.9 at 4645, a little deeper than old"
+M8_163989,0.7583,yes,yes,yes,ok; ia464 -1.8; [a/Fe] high 0.47
+M27_259012,0.763,yes,yes,yes,ia574 +2.0; [C/Fe] 0.02>-0.07; dip -0.6 at 4645 in new
+M32_58143,0.7631,yes,yes,yes,"[C/Fe] DIFFERS -0.25>-0.12, old piled up at the lower end, new does not"
+M11_248829,0.7632,yes,yes,no,"[C/Fe] DIFFERS -0.06>0.13, small overlap; old age spike near 3 Gyr gone in new (5.4>6.4); [N/Fe] close to lower end; NUV +2.2"
+M6_178560,0.7634,no,yes,yes,"ia484 +3.9 breaks the run, ia464 +2.0 (old same); [a/Fe] and [C/Fe] lean to the lower end; age 7.5>8.5; dip -0.7 at 4645 deeper than old"
+M32_54549,0.7634,yes,yes,yes,ia427 -2.2 (no positive flux); [C/Fe] leans to lower end
+M28_155889,0.7639,yes,yes,yes,"NUV -2.9; [N/Fe] -0.02>0.26, age 8.4>7.1; dip -0.6 at 4643 in new"
+M31_259181,0.7641,yes,yes,yes,"[N/Fe] DIFFERS -0.19>0.08, old piled up at lower end; [a/Fe] 0.14>-0.01; age 4.6>3.7; mass mostly formed near 2 Gyr"
+M32_142641,0.7648,yes,yes,yes,ok; ia427 -2.0
+M9_232890,0.7658,yes,yes,yes,"[N/Fe] DIFFERS 0.16>0.51; [C/Fe] leans to lower end; Y -1.5, J -1.4"
+M18_102094,0.7767,yes,yes,no,"[N/Fe] DIFFERS 0.04>0.56, small overlap; [C/Fe] leans to lower end; IRAC1 -1.8"
+M10_227516,0.7794,yes,yes,yes,Ks +2.0; dip -0.9 at 4155; dip -0.7 at 4645; ln floor low (-3.9)
+M20_78701,0.781,yes,yes,yes,ok; dip -0.7 at 4640
+M17_57237,0.7872,yes,yes,yes,"noisy, bad pixels near 4475 (about 7995 observed); [N/Fe] wide and leans to lower end"
+M7_152125,0.7873,yes,yes,yes,"IRAC2 +2.2, H -1.7, Y -1.4; young, age 2-3 Gyr; [N/Fe] 0.29>0.55"
+M32_53058,0.7896,no,yes,no,"rp -4.9, ia464 -2.7, Ks +2.6, ia624 +2.0 (old same), rp point below its neighbours; [a/Fe] at lower end (old too); [N/Fe] DIFFERS 0.27>0.63"
+M27_254451,0.7897,yes,yes,no,"[C/Fe] DIFFERS -0.04>0.13, barely overlap; ia427 +1.9, ia484 +1.7; new line leaves the old one near 4320 (-0.5) and 4540 (-0.6)"
+M7_162587,0.7898,yes,yes,yes,"ok; bad pixels near 4635, bump +0.8 at 4632 and dip -0.7 at 4648; [N/Fe] wide"
+M22_166382,0.7915,yes,yes,yes,"ok; age 8.4>9.2, [N/Fe] 0.64>0.47"
+M22_167481,0.7929,yes,yes,yes,"[Fe/H] -0.44>-0.63, [a/Fe] 0.20>0.35, age 7.3>8.6: all three move; dip -0.7 at 4312 deeper than old; noisy above 4640"
+M24_197593,0.795,yes,yes,no,[a/Fe] piles up at upper end (old too); spectrum ok
+M20_84014,0.7951,no,yes,no,"all bands from V to Y +2 to +6, ia738 to ia827 beyond +5: model too faint from 0.30 to 0.57 micron, wrong shape (old same); [C/Fe] and dust tau at upper end, [N/Fe] and [a/Fe] at lower end, ln floor at lower end; spectrum residual smaller in new than in old; most mass in the oldest bins"
+M10_197591,0.7961,yes,yes,no,"[C/Fe] DIFFERS -0.10>0.11, barely overlap; new has dips -1.0 at 4322 and -0.8 at 4550 that old does not have"
+M4_123161,0.7997,yes,yes,yes,"[C/Fe] DIFFERS 0.00>0.10, [N/Fe] 0.24>0.45; dip -0.8 at 4530, old -0.4"
+M20_80632,0.8092,yes,yes,yes,"ok; Ks +1.5, IRAC2 -1.3"
+M24_190831,0.8146,yes,yes,no,"[N/Fe] DIFFERS 0.47>0.83, small overlap and close to upper end; ia679 -2.1; bad pixels near 4570"
+M10_204096,0.8168,yes,yes,yes,"ia464 -2.0; age 6.5>7.8, [Fe/H] -0.29>-0.43; dip -0.6 at 4475 in new"
+M10_201233,0.8179,yes,yes,yes,"[a/Fe] 0.15>0.28, [N/Fe] 0.61>0.43; noisy"
+M31_247498,0.818,yes,yes,yes,"[N/Fe] DIFFERS 0.31>0.66, [C/Fe] -0.03>0.09; ia427 -2.1; dip -1.0 at 4647 (old same)"
+M21_203376,0.8198,yes,yes,no,[N/Fe] piles up at upper end (old too); [C/Fe] leans to lower end; dip -0.7 at 4303
+M20_86906,0.8213,yes,yes,yes,"B +2.1; [a/Fe] 0.10>0.21, [N/Fe] 0.77>0.62; dip -0.7 at 4305, -0.9 at 4645 (old -0.6)"
+M15_76336,0.8243,yes,yes,no,"dust tau DIFFERS 0.34>0.58 with a flat second hump, dust slope flips from -0.7 to +0.3; [Fe/H] -0.24>-0.47; [C/Fe] at lower end (old too); B +2.0 and u* -1.9, both a little larger than old"
+M24_189707,0.8248,yes,yes,no,"[N/Fe] DIFFERS -0.01>0.60, small overlap; [C/Fe] piles up at lower end (old too); u* -1.8"
+M10_230319,0.8249,yes,yes,yes,[a/Fe] 0.11>0.25; dip -0.9 at 4647; Ks +1.5
+M12_95323,0.8251,yes,yes,no,[N/Fe] piles up at upper end (old too); HSC g +2.0
+M15_77632,0.8257,yes,yes,no,"[N/Fe] piles up at upper end (old too); [C/Fe] DIFFERS -0.12>0.03, small overlap; [a/Fe] 0.20>0.31; dip -0.8 at 4645"
+M15_77745,0.8259,yes,yes,no,"age has two peaks at 11.5 and 13.5 Gyr (old too), mass mostly in the oldest bin; [N/Fe] piles up at upper end; [C/Fe] DIFFERS -0.23>-0.09; dip -1.0 at 4645, old about -0.4; Ks +1.8"
+M12_96860,0.8264,yes,yes,yes,"HSC g +1.9, NUV -1.7, ia679 -1.7; [a/Fe] 0.00>0.14; dip -0.6 at 4637 in new"
+M16_14375,0.8279,yes,yes,yes,"ok; [N/Fe] -0.12>0.03 leaves the lower end; bump +0.8 at 4415, dip -0.8 at 4435 and 4647"
+M4_108989,0.828,yes,yes,no,"[N/Fe] at upper end (old too); [C/Fe] DIFFERS 0.06>0.20, small overlap; B +2.2; dip -1.1 at 4538, dip -0.9 at 4645"
+M14_39865,0.8296,yes,yes,yes,noisy; [a/Fe] leans to lower end; B +1.5
+M8_156118,0.8299,no,yes,yes,"ia427 +3.2 breaks the run, ia505 +1.9, B +1.7 (old same); [N/Fe] wide"
+M19_36470,0.83,no,yes,no,"ip +2.7, ia624 +2.0, most bands from HSC r to HSC y +1 to +1.5 (old same); ln floor at lower end; [a/Fe] and [N/Fe] nearly flat, [C/Fe] at lower end"
+M17_64957,0.8313,yes,yes,no,[N/Fe] piles up at lower end (old too); [C/Fe] -0.02>0.17; ia827 +1.9; very noisy
+M28_158128,0.8319,yes,yes,yes,ia464 -2.3; dip -0.7 at 4305
+M20_87207,0.8326,yes,yes,no,"small second age peak near 2.8 Gyr, only in new; ia427 and ia464 low but large errors; dip -0.6 at 4540"
+M23_146184,0.8329,no,yes,yes,"u* -2.2, ia624 +2.1, NUV +1.6 (old same); [a/Fe] 0.33>0.40"
+M27_247749,0.8337,yes,yes,yes,ok; B +1.7; dip -0.7 at 4645
+M2_130005,0.8339,yes,yes,yes,ok
+M15_86363,0.8353,yes,yes,yes,ok; B +1.8; [N/Fe] 0.53>0.68
+M20_87121,0.8359,yes,yes,yes,"dip -1.0 at 4315; [N/Fe] 0.23>0.39; Ks +1.5, IRAC1 -1.3"
+M27_256994,0.8361,yes,yes,yes,u* -1.9; [C/Fe] -0.03>0.05; dip -0.6 at 4645
+M26_168961,0.8368,yes,yes,no,[N/Fe] piles up at upper end (old too); ia624 +1.9; noisy
+M8_158934,0.8371,yes,yes,no,"[C/Fe] DIFFERS -0.11>0.02, small overlap; B +1.9, ia464 +1.8, u* -1.6; dispersion against the left end of its axis"
+M31_249433,0.8372,yes,yes,no,"[N/Fe] DIFFERS 0.03>0.59, small overlap; IRAC1 +1.6"
+M18_96616,0.8376,yes,yes,yes,"ia767 point far off but not fitted; B +2.1; dip -0.9 at 4302, bump +0.8 at 4355 (old same)"
+M23_143947,0.8381,yes,yes,yes,"ia427 +1.7; [N/Fe] 0.40>0.61, wide; bad pixels near 4540"
+M4_106394,0.8389,yes,yes,no,"[N/Fe] piles up at upper end (0.85, old too); ia574 -2.1; noisy near 4510"
+M15_88032,0.8391,yes,yes,no,"[N/Fe] piles up at upper end (0.95, old too); [C/Fe] DIFFERS -0.15>-0.01; HSC g +1.9, B +1.7"
+M20_79276,0.8397,yes,yes,yes,"[N/Fe] 0.59>0.80, near upper end; dip -0.6 at 4645 in new"
+M18_91497,0.8401,yes,yes,no,"[N/Fe] piles up at upper end, more than old; [a/Fe] leans to lower end; ia505 +1.9 next to ia527 -1.7; dip -0.8 at 4600; noisy"
+M5_135659,0.8422,yes,yes,no,"[N/Fe] DIFFERS 0.48>0.79, small overlap; [C/Fe] -0.11>0.01; dip -1.0 at 4647 and -0.8 at 4535, both deeper than old; u* -1.7"
+M27_258059,0.8423,yes,yes,no,"[N/Fe] DIFFERS 0.16>0.50, barely overlap; B +2.6, ia679 -1.7; dips -0.9 at 4533 and 4645, deeper than old"
+M26_169606,0.8428,yes,yes,no,"[a/Fe] piles up at upper end in new (0.37>0.47); [C/Fe] -0.21>-0.11 leaves the lower end; ia484 +2.0, ia427 +1.9; very noisy"
+M22_174149,0.843,no,yes,no,"ia574 -2.9, ia464 +2.5, ia505 -2.0 (old same); [a/Fe] piles up towards upper end (old too)"
+M26_236597,0.8432,yes,yes,yes,ok; ia709 -1.8
+M4_107370,0.8437,yes,yes,no,"[C/Fe] at lower end and [N/Fe] at upper end (old too); age 4.3>5.1; dip -1.0 at 4557, dip -0.8 at 4645"
+M26_178628,0.8463,yes,yes,no,[N/Fe] piles up at upper end (old too); ia574 -1.9 next to ia624 +1.8; bump +0.9 at 4445; dip -0.7 at 4645 deeper than old
+M7_147270,0.8474,yes,yes,no,"[N/Fe] DIFFERS -0.08>0.25, small overlap; [C/Fe] -0.04>0.07, [a/Fe] 0.26>0.36; B +1.9, CFHT u -1.6; dip -0.8 at 4645 deeper than old"
+M20_84766,0.8497,yes,yes,yes,"NUV +1.9; [C/Fe] 0.00>0.08; dip -0.9 at 4380 and -0.7 at 4643, deeper than old"
+M31_246037,0.8505,yes,yes,no,"[N/Fe] piles up at upper end (0.91, old too); dip -0.7 at 4555"
+M12_101089,0.8515,yes,yes,no,[C/Fe] piles up at lower end (old too); ia709 -2.3; noisy
+M27_245661,0.8518,yes,yes,yes,"ia624 +2.3, ia464 +1.6; dip -0.8 at 4470; [a/Fe] 0.14>0.25"
+M101_129358,0.8524,yes,yes,no,"[N/Fe] piles up at upper end (0.91, old too); [C/Fe] DIFFERS 0.03>0.20, small overlap; dip -1.1 at 4535 deeper than old; ia464 -1.8"
+M30_65982,0.8704,yes,no,no,"run of bad pixels, bump +1.3 at 4487 (8390 observed), old same; [N/Fe] piles up towards upper end (old too), [a/Fe] nearly flat; CFHT u -1.9; mass mostly in the oldest bins"
+M101_205548,0.8746,yes,yes,yes,"[N/Fe] 0.72>0.50, old piled up at upper end, new does not; ia574 -1.5; noisy above 4480"
+M20_86195,0.875,yes,yes,yes,"[a/Fe] DIFFERS 0.11>0.25; [N/Fe] 0.81>0.61, age 6.0>7.2; CFHT u -1.5; dip -0.7 at 4473"
+M27_256211,0.8758,no,yes,yes,"rp +2.7, ia527 -2.2 (old same); [a/Fe] 0.06>0.17; dip -0.7 at 4500 and 4643 in new, bump +0.8 at 4170"
+M6_169320,0.8762,yes,yes,yes,ia427 +2.8; [C/Fe] 0.00>0.12; dip -0.7 at 4635
+M26_173964,0.8776,yes,yes,no,"[a/Fe] piles up at upper end, more than old; ia574 -2.4, ia464 -1.9; [N/Fe] 0.45>0.24"
+M12_96221,0.8782,no,no,no,"run of bad pixels, bump +1.5 at 4275 to 4297 (8030 to 8070 observed), pixels above 4 sigma, old same; IRAC1 +1.8 and IRAC2 +2.1 with Y and HSC y -1.5, ia574 -1.9, IRAC2 a little worse than old; [a/Fe] DIFFERS 0.24>-0.12 and piles up at lower end, [Fe/H] -0.45>-0.13, [N/Fe] 0.58>0.86 and dust tau at upper end"
+M16_37384,0.879,yes,yes,no,"[N/Fe] DIFFERS 0.20>0.69, barely overlap; [a/Fe] 0.06>-0.07, [C/Fe] -0.18>-0.08; ia574 -2.3"
+M18_182962,0.8824,yes,yes,no,"[C/Fe] piles up at lower end; ia484 -1.8, B +1.7, ia574 -1.6; dip -0.7 at 4403, bump +0.7 at 4457"
+M6_236382,0.8854,yes,yes,yes,"ia527 +2.2, ia464 +1.7; [N/Fe] -0.00>0.19; noisy above 4640"
+M30_55149,0.8861,yes,yes,no,"[C/Fe] piles up at lower end (old too); [N/Fe] DIFFERS -0.02>0.40, [a/Fe] 0.33>0.14, dust tau 0.43>0.54; old age spike near 2.5 Gyr gone in new"
+M9_212718,0.8897,yes,yes,no,"[C/Fe] DIFFERS -0.18>0.07, barely overlap; [N/Fe] 0.64>0.82, piles up towards upper end; dip -0.6 at 4530 deeper than old"
+M8_158315,0.89,yes,yes,yes,"B +2.0, u* -1.6, Ks +1.6; dip -0.7 at 4640"
+M9_213587,0.8902,yes,yes,yes,"dip -1.2 at 4393 (old same), dip -1.2 at 4645 deeper than old (-0.7); [C/Fe] -0.13>-0.04"
+M18_181686,0.8906,yes,yes,yes,ok; [N/Fe] 0.19>0.44; dip -0.6 at 4535
+M7_161188,0.8907,yes,yes,no,"[N/Fe] DIFFERS 0.24>0.85, barely overlap and piles up at upper end; [a/Fe] DIFFERS 0.53>0.29, old was at the upper end; dust tau 0.35>0.48; old age spike near 2 Gyr gone in new; dip -0.7 at 4540"
+M10_215290,0.8909,yes,yes,no,"ln floor piles up at lower end (old too); [N/Fe] 0.49>0.76, leans to upper end"
+M16_31873,0.8931,yes,no,no,"run of bad pixels, bumps +1.2 at 4412 and 4447 (8350 to 8470 observed), pixels above 4 sigma, old same; age DIFFERS 10.1>11.5, broad with a second hump at the upper end near 13 Gyr, mass moves to the oldest bin; Ks +2.0; dip -0.9 at 4313"
+M10_217020,0.8935,no,yes,no,"ia574 -3.1, ia464 +2.5, ia679 -2.0, HSC g +1.9 (old same); [N/Fe] piles up at upper end (old too); [a/Fe] 0.18>0.31, [C/Fe] -0.08>0.04; dip -0.9 at 4648"
+M20_77477,0.8937,yes,yes,yes,ok; [a/Fe] 0.20>0.31; dip -0.7 at 4393

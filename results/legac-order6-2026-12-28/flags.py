@@ -1,4 +1,4 @@
-"""Flags of the 60 galaxies at both orders. Writes flags.csv. All galaxies stay in the comparison.
+"""Flags of the 468 galaxies at both orders. Writes flags.csv. All galaxies stay in the comparison.
 
     ceridwen/.venv/bin/python results/legac-order6-2026-12-28/flags.py
 
@@ -34,6 +34,3 @@ for n in ("10", "6"):
 d[["target", "z", "end", "flags_10", "flags_6"]].to_csv(HERE / "flags.csv", index=False)
 print(d[["target", "flags_10", "flags_6"]][(d.flags_10 != "") | (d.flags_6 != "")].to_string())
 print("flagged at order 10, 6:", (d.flags_10 != "").sum(), (d.flags_6 != "").sum())
-c = d.age_6 - d.age_10
-ok = d.flags_6 == ""
-print("age change of the unflagged, near and far:", {e: (int((ok & (d.end == e)).sum()), round(c[ok & (d.end == e)].mean(), 3)) for e in ("near", "far")})

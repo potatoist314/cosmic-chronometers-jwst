@@ -1,0 +1,7 @@
+sample,n,fit,order_10,error_10,order_6,error_6,change_error_galaxies,change_error_masks,change_error_slices,universe_mean,age_there_10,age_there_6,change,change_error
+all,468,unweighted,1.0944,0.1614,1.0874,0.1648,0.0588,0.0684,0.0955,,,,-0.007,0.0955
+all,468,weighted,1.0639,0.1738,1.0724,0.1745,0.0577,0.0712,0.0948,7.1328,8.2163,8.4154,0.0085,0.0948
+without the wrong flux scales,464,unweighted,1.1132,0.1628,1.112,0.1665,0.0583,0.0687,0.0972,,,,-0.0012,0.0972
+without the wrong flux scales,464,weighted,1.076,0.1747,1.0915,0.1752,0.06,0.0681,0.0987,7.1334,8.2092,8.4071,0.0155,0.0987
+young cut also at order 6,466,unweighted,1.0315,0.1587,1.0351,0.1634,0.0581,0.069,0.0957,,,,0.0036,0.0957
+young cut also at order 6,466,weighted,0.996,0.1751,1.016,0.1761,0.0574,0.0713,0.0956,7.1372,8.2326,8.4297,0.0199,0.0956
