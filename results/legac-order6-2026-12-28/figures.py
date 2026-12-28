@@ -274,9 +274,9 @@ def page():
 "What the two curves look like",
 "Fitted calibration curves for the nearest galaxy, the one in the middle of the 60, and the farthest. Band: 16 to 84 % of the posterior.")}
 {section(picture(residuals, "Mean residual against rest-frame wavelength for near and far galaxies. Both dip near 4645 Å, more at order 6."),
-"The larger order hides part of a flaw in the stellar model",
+"The larger order hides part of a dip near 4645 Å",
 "Mean difference between data and model. Near 4645 Å the data fall 2 to 4 % below the model at both ends. Shaded: error of the mean.",
-"That dip sits at the same rest wavelength in both groups, although it falls near 7,500 Å on the detector for the near galaxies and near 9,000 Å for the far ones. So it comes from the stars in the model and not from the flux calibration. At order 10 the curve bends enough to cover about 1 % of it. At order 6 it cannot.</p><p>The price is a slightly worse fit in every galaxy: χ² rises by 27 on average, for four fewer coefficients. The evidence is split: 21 galaxies favour order 6 and 14 favour order 10 by more than 5 in ln Z, and 25 are undecided.")}
+"The dip follows the galaxies, not the observed wavelength. We split the 60 into five redshift groups, where it falls anywhere from 7,445 to 9,287 Å observed. In each group the lowest point stays between 4641 and 4649 Å rest and the depth between 2.7 and 3.6 % at order 6, the same within the errors. A calibration error at a fixed observed wavelength would not do that, so this points to the stellar model. It does not prove it: the dip is also close to the red end of the fitted window in every galaxy. At order 10 the curve bends enough to cover about a third of the dip.</p><p>The price is a slightly worse fit in every galaxy: χ² rises by 27 on average, for four fewer coefficients. The evidence is split: 21 galaxies favour order 6 and 14 favour order 10 by more than 5 in ln Z, and 25 are undecided.")}
 <section class="rest"><h2>Everything that changed</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Everything that changed">{changes()}</div>
 <details><summary>Galaxies with a flag</summary>
