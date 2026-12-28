@@ -16,6 +16,15 @@ The cause: Sandro gave a rule in September for the order of the calibration poly
 3. Show him the plan before the launch. Liu Hao, 2026-11-28: "for future experiments always get me to review experiment planning and implementation before proceeding". The plan gives each setting that is different from the last run of the same survey.
 4. Tell him immediately when a sample mixes two data sources or two values of one setting. Liu Hao, 2026-12-25, on the two COSMOS catalogues in LEGA-C: "i thought every galaxy used 2025".
 
+## Rules of 2026-12-28
+
+The lead proposed these rules. The question to Liu Hao was: "add the five skill suggestions with the 1% limit and 33 sampler steps as defaults for new fits?" His answer, 2026-12-28: "u can do some stuff overnight". The lead reads that as yes. The rules are not his words.
+
+1. **Compared runs.** Runs that you compare use the same `log_f_calib` prior and the same `num_inner_steps`. The exception: one of these two is the setting that the comparison tests.
+2. **New fits.** A new fit in each survey uses the notebook defaults: `log_f_calib` Uniform ln 0.01 to ln 0.10 (a 1 % lower limit of the noise floor) and 33 inner steps. Do not set these two in `experiment.json`. Use a different value only when he says so.
+3. **Fits for a comparison with stored fits.** These keep the two values of the stored fits. The 60 LEGA-C fits of 2026-12-28 at order 6 keep 65 inner steps, because the stored fits have 65.
+4. **New polynomial order.** Before a batch with a new order, show him the fitted polynomial of three galaxies at the old order and at the new order.
+
 Other skills hold these subjects. Read them there:
 
 - Masks with their reasons, free and fixed parameters, C and N, model limits: `.agents/skills/chronometer-checklist/SKILL.md`.
@@ -60,15 +69,16 @@ Wavelengths are rest frame, vacuum, in Å. "His" means Liu Hao.
 | `sigma_smooth` prior | Normal about the catalogue dispersion. Width: the catalogue error. Limits: ± `sigma_clip` (3) errors. | Sandro and MJ Park, 2026-09-15: fit the dispersion as a broadening parameter. His, 2026-11-24: "use published within survey." | Survey catalogue. DESI: STARLIGHT `vd_sl` has no error, and FastSpecFit VDISP is 13 to 15 % higher (`notes/learned.md`, 2026-12-22). |
 | `sigma_err_fraction` | 0.0388 in LEGA-C, the SDSS 501 fits and the GAMA and JWST pilots. `None` in DESI, the GAMA clock fits and the 57 JWST fits. | It replaces a missing catalogue error. 0.0388 is the median fractional error of 194 LEGA-C galaxies (`results/dr3-more-galaxies-2026-11-16/REPORT.md`). No record gives a reason to use it in a different survey. | Survey catalogue. |
 | `jwst_resolving_power_scale` | 1.0 | No reason is recorded. Ito et al. use 1.3 (notebook comment). His, 2026-11-20: "Medium grating only". | Instrument. |
-| `log_f_calib` prior | Default: Uniform ln 0.01 to ln 0.10. SDSS 501, GAMA and JWST: ln 0.001 to ln 0.10. LEGA-C and DESI: the default. | No record gives the person or the reason for 0.001. Sandro, 2026-09-15: f_calib "is hitting the upper bound of the prior". DESI DR1 errors are too small above S/N 20 to 30 per pixel (`notes/learned.md`). | No record. |
-| `sampler.num_inner_steps` | 33 is the current value: the notebook default, and his latest recorded decision. LEGA-C clock and DESI: 65. SDSS, GAMA, JWST: 33. | 33: his, 2026-11-23: "seems fine", then "halved default". Before that, on 2026-10-25, he declined 33 and `logZ_tol` −3: "don't bother changing sampler settings" (`bd memories sampler`). The LEGA-C fits of 2026-11-11 and 2026-11-16 used 65, the default before that date. The December LEGA-C and DESI configurations kept 65. No record shows that he decided this. | Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
+| `log_f_calib` prior | Default: Uniform ln 0.01 to ln 0.10. SDSS 501, GAMA and JWST: ln 0.001 to ln 0.10. LEGA-C and DESI: the default. | New fits use the default (rule 2 of 2026-12-28). No record gives the person or the reason for 0.001. Sandro, 2026-09-15: f_calib "is hitting the upper bound of the prior". DESI DR1 errors are too small above S/N 20 to 30 per pixel (`notes/learned.md`). | Nothing in a new fit. A fit for a comparison with stored fits keeps their prior (rule 3). |
+| `sampler.num_inner_steps` | 33: the notebook default, his latest recorded decision, and the value of each new fit (rule 2 of 2026-12-28). Stored fits: LEGA-C clock and DESI 65. SDSS, GAMA and the 57 JWST fits 33. | 33: his, 2026-11-23: "seems fine", then "halved default". Before that, on 2026-10-25, he declined 33 and `logZ_tol` −3: "don't bother changing sampler settings" (`bd memories sampler`). The LEGA-C fits of 2026-11-11 and 2026-11-16 used 65, the default before that date. The December LEGA-C and DESI configurations kept 65. No record shows that he decided this. | Nothing in a new fit. A fit for a comparison with stored fits keeps their value (rule 3). Ceridwen's 5 n rule sets it from the number of sampled parameters (`wiki/notes/model.md`, "Nested sampler"). The fits do not use that rule. |
 | `abundance_response` | The alf files. C and N are free. | His, 2026-11-29: "C/N free should be default! c/n fixed should never be used atp". | Nothing. Free C and N need a fixed redshift, a total dispersion of 100 km/s or more, and the fixed-grid step SFH (`chronometer-checklist`, "How free C and N work"). |
 | SFH fast path | On in each fit | His, 2026-09-29: "i don't see a situation where i ever want to run without fastpath". | A new setting or model feature. Check `sfh_basis_fastpath` before a paid fit. |
 
 His rule for all surveys, 2026-11-20: "let's do identical settings for now. this are not necessarily the final settings but i'd like consistent settings across different surveys".
 
 - Different by his decision: the window (2026-11-24) and the photometry of each survey. The Na D mask and the polynomial order follow the window.
-- Different with no decision of his on record: the lower limit of `log_f_calib`, `num_inner_steps`, `sigma_err_fraction`, and `sfh_grid_age` 5.0 in JWST. No record says which value a new run uses. Ask him.
+- Different in the stored fits, and the same in new fits since 2026-12-28: the lower limit of `log_f_calib` and `num_inner_steps` (rules 1 to 3).
+- Different with no decision of his on record: `sigma_err_fraction`, and `sfh_grid_age` 5.0 in JWST. No record says which value a new run uses. Ask him.
 
 ## The calibration polynomial
 
@@ -82,7 +92,8 @@ His rule for all surveys, 2026-11-20: "let's do identical settings for now. this
   - **Read the order of a fit.** The `manifest.json` keeps `"auto"`. The whole number is in each fit folder: attribute `calibration_order` of group `model` in `ceridwen_result.h5`, and root attribute `calibration_order` in `ceridwen_derived_outputs.h5`. The galaxies of one sample can have different orders.
   - **Orders that the notebook gives** (`poly-order`, 2026-12-26): LEGA-C DR3 clock window 6. DESI 18. SDSS 35 for 480 of 501 galaxies, 30 to 34 for the others. JWST 35 for 35 of 41 galaxies, 29 to 33 for the others. LEGA-C DR2 with no `rest_range`: 15 (2 galaxies).
   - **Old revision.** A run that is pinned to a revision before `59e3981e` keeps order 10. `results/desi-full-2026-12-26/run_parts.py` pins one (`REVISION`).
-- **Effect on a clock.** Not tested. The full DESI run is paused: "yes pause until settled" (2026-12-26). He said this about the DESI run only. For a fit in a different survey, give the order in the plan that he reviews.
+- **Show the polynomial.** Rule 4 of 2026-12-28: before a batch with a new order, show him the fitted polynomial of three galaxies at the old order and at the new order.
+- **Effect on a clock.** Not tested before 2026-12-28. The 60 LEGA-C fits at order 6 of 2026-12-28 are the first test. The full DESI run is paused: "yes pause until settled" (2026-12-26). He said this about the DESI run only. For a fit in a different survey, give the order in the plan that he reviews.
 - **`calibration_prior_sigma`** is 0.1 for each shape coefficient at each order. No record gives a reason for 0.1, or shows if it must change with the order.
 
 ## The surveys on 2026-12-26
@@ -99,7 +110,13 @@ Each row is from the `manifest.json` of the run. "Rule" is the order from the ru
 
 C and N are free in each row. The JWST clock fits are in `results/jwst-fixed-clock/`. Read each `experiment.json` there.
 
-The rows have different values in the last two columns. No record gives a reason for the differences. SDSS 501 is the latest SDSS sample.
+The last two columns are different from row to row. No record gives a reason. The differences come from the configurations, read on 2026-12-28:
+
+- `"num_inner_steps": 65`: each `experiment.json` of the LEGA-C clock (`part-1` to `part-7`), of the DESI pilot and of the full DESI run (`results/desi-full-2026-12-26/part-*`).
+- `"num_inner_steps": 99`: 10 of the 45 `experiment.json` files in `results/jwst-fixed-clock/`.
+- `log_f_calib` lower limit ln 0.001: `results/sdss-500-prep-2026-11-26/run.json`, each `experiment.json` in `results/gama-hunt-clock/` and in `results/jwst-fixed-clock/`.
+
+Do not copy these lines into the configuration of a new fit (rule 2 of 2026-12-28). SDSS 501 is the latest SDSS sample.
 
 ## Settings with no recorded reason
 
@@ -107,13 +124,13 @@ Each setting has a value. No record that was read on 2026-12-26 gives the reason
 
 - `photometry_floor` 0.05.
 - `calibration_prior_sigma` 0.1 and `calibration_constant_prior_sigma` 0.3 (his, 2026-09-22).
-- `log_f_calib` limits: ln 0.01, ln 0.001 and ln 0.10.
+- `log_f_calib` limits: the lower limit ln 0.001 of the stored SDSS, GAMA and JWST fits, and the upper limit ln 0.10. The lower limit of a new fit is ln 0.01 (rule 2 of 2026-12-28).
 - `sigma_clip` 3.0 (his, 2026-09-17).
 - `sigma_err_fraction` 0.0388 in a survey that is not LEGA-C.
 - `sfh_nbins` 14.
 - `logsfr_ratios` Student-t scale 0.3 and 2 degrees of freedom (his, 2026-09-06). The LEGA-C clock is 0.94 at 0.2 dex, 1.09 at 0.3 and 1.26 at 0.5.
 - `sfh_grid_age` 5.0 in the JWST clock fits.
-- `sampler`: 500 live points, 100 deleted, `logZ_tol` −5 (he declined −3 on 2026-10-25). Also 65 inner steps in the December LEGA-C and DESI runs.
+- `sampler`: 500 live points, 100 deleted, `logZ_tol` −5 (he declined −3 on 2026-10-25). Also 65 inner steps in the December LEGA-C and DESI configurations. A new fit uses 33 (rule 2 of 2026-12-28).
 - `cfe` limits −0.3 to +0.5 and `nfe` limits −0.3 to +1.0.
 - `logmass` 8 to 13, `dust_ratio` Normal(1.0, 0.3) from 0 to 2, `zh_beta_unit` 0 to 1.
 - `diffuse_tau_noll` 0 to 1 (his, 2026-09-17).
