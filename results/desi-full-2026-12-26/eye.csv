@@ -1,0 +1,544 @@
+targetid,z,age,number_rules,photometry,spectrum,note,posterior_note
+39633300616121217,0.0503,7.0178,,yes,yes,"ok; bump +1.3 at 4460 and 4595, dip -1.2 at 5175",
+39633300595148513,0.0505,7.1248,other parameter at prior edge,yes,no,"run of low pixels at 4132-4148 (about 4350 observed), black line -1.0, not in model; bump +1.6 at 4595, dip -1.4 at 4645",
+39627950869449795,0.0506,5.2968,other parameter at prior edge,yes,yes,"ok; bump +1.4 at 4600, dip -1.3 at 4505",
+39628433940023538,0.0507,9.7875,other parameter at prior edge,yes,yes,ok; dip -1.4 at 5175; star formation history rises to the oldest bin,"old-age tail reaches the dotted line (13 Gyr), a few samples at it"
+2842665473277952,0.0515,5.1312,other parameter at prior edge,yes,yes,"bump +1.4 at 4595, dip -1.3 at 4650; dust slope and metallicity slope at the upper edge",
+39633332190839632,0.0516,7.0453,other parameter at prior edge,yes,yes,ok; dip -1 at 5175,"dispersion about 238, blue line about 263 outside the posterior"
+39633307779992839,0.0519,7.1902,other parameter at prior edge,yes,yes,"ok; small step +1.0 to -0.9 at 4145-4158, W2 +1.2","age flat from 4 to 10 Gyr, no single peak, sharp cut at 10; dispersion about 166 against blue line 190, no overlap"
+2842562209513473,0.0522,4.958,other parameter at prior edge,yes,yes,"ok; bump +1.5 at 4600, dip -1.3 at 5170; most mass in one bin at 3.5-5 Gyr",
+2843229397450780,0.0526,6.8617,other parameter at prior edge,yes,yes,"ok; bump +1.6 at 4590, dips -1.4 at 4500 and 5175",
+2842525970726912,0.0528,6.4324,other parameter at prior edge,yes,yes,ok; bump +1.2 at 4595,
+39633236216775096,0.0529,8.0448,dispersion off,yes,yes,"ok; small wiggles below 1 sigma, W1 -0.8","dispersion about 228, blue line about 303, far off; posterior reaches near the lower edge of the prior"
+39627479551315360,0.0536,5.5963,,yes,no,"data bump at 4137-4152 (about 4365 observed), black line +1.3, model flat there",
+2842919279001607,0.0538,8.233,other parameter at prior edge,yes,yes,"ok; dip -1.3 at 4915, Mg b 5175 -1.1","dispersion about 185, blue line 207 (10 % lower), outside the posterior"
+2842485067874310,0.0539,6.3218,two peaks,yes,yes,"ok; g +1.1; bump +1.3 at 4455, Mg b 5175 -1.2","dispersion about 232, blue line 261 (11 % lower), outside the posterior; age with a sharp peak at 5 and a second hump at 7 Gyr"
+39627675475644661,0.054,6.0774,,yes,yes,ok; a few high single pixels at 5240-5290,
+2842517414346754,0.054,7.7433,other parameter at prior edge,yes,yes,ok; dip -1.4 at 5175; most mass at 5-8 Gyr,"dispersion about 169 against blue line 196, no overlap"
+39627944921924791,0.0541,3.8032,other parameter at prior edge,yes,yes,bump +1.2 at 4630 then drop to -1; g +1.2; SFH peaks at 2-3.5 Gyr,
+39627806467948664,0.0541,6.991,,yes,yes,ok; bump +1.2 at 4300,"dispersion about 204, blue line 233 (12 % lower), outside the posterior"
+2842635991515136,0.0544,8.965,other parameter at prior edge,yes,yes,"ok; dip -1.4 at 4510, Mg b 5175 -1.3; narrow [O II] 3728 peak in data and model","dispersion about 297, blue line 345 (14 % lower), outside the posterior"
+2842587702493187,0.0545,6.9512,other parameter at prior edge,yes,yes,"ok; dip -1.3 at 5180 (Mg b), bump +1.2 at 4600",
+39633157007346207,0.0546,6.0823,,yes,yes,ok; one spike pixel +5 at 4965,"[N/Fe] tail reaches the lower edge (-0.3), no pile-up"
+2843236494213121,0.0547,9.6065,,yes,yes,ok; bump +1.6 at 4590; star formation history peaks at 8-13 Gyr,
+39633335592419926,0.0547,8.1684,other parameter at prior edge,yes,yes,ok; dips -1.3 at 4500 and 4645,
+39633321818325822,0.0548,8.2012,other parameter at prior edge,yes,no,"narrow deep dip in the data at 4122 (4347 observed), about half the flux, not in model; bump +1.4 at 4590",
+2843317205204996,0.0548,7.3751,,yes,yes,ok; bump +1.3 at 4590,
+2842569583099913,0.0551,6.2114,,no,yes,"z +2.4, z point stands above the run of its neighbours (r, i, W1 all near -1); dip -1.3 at 5175",
+39628488512112587,0.0553,6.6126,other parameter at prior edge; two peaks,yes,yes,"bumps +1.6 at 4455 and +1.2 at 4355, Mg b 5175 -1.3","dispersion about 205, blue line 255 (20 % lower), far outside the posterior; small separate age peak at 4.5 beside the main one at 7 Gyr"
+2842606035795968,0.0554,4.4365,other parameter at prior edge,yes,yes,"ok; one-pixel spike at 5577 observed; bump +1.3 at 4805, Mg b 5175 -1.2",
+39627881126563968,0.0555,4.2462,other parameter at prior edge,yes,yes,"ok; W2 +1.4, W1 -0.9; mass mostly at 1.5-5 Gyr",
+2842533319147520,0.0556,6.8745,other parameter at prior edge; two peaks,yes,yes,"bump +1.7 at 4590, dip -1.7 at 4645, dip -1.4 at 4510; W2 +1.2","two age peaks: narrow one at 4 Gyr, main one at 7.5 Gyr"
+2843332434722816,0.0558,4.2238,other parameter at prior edge,yes,yes,ok; dip -1.4 at 5175; mass mostly at 2-5 Gyr,
+2851208029011968,0.0558,5.7023,,yes,yes,ok; one-pixel data spike up near 5275 rest (5578 observed),
+2842568664547339,0.056,7.3846,two peaks,yes,yes,narrow dip -1.3 at 4125; one-pixel spike at 5577 observed; Mg b 5175 -1.2,small separate age peak at 4.5 beside the main one at 7 Gyr
+2842545503600642,0.056,6.2444,,yes,yes,"bump +1.4 at 4590, dip -1 at 4700 and 5175","dispersion about 204, blue line about 220 at the edge of the posterior"
+2842592643383296,0.0561,8.0254,,yes,yes,ok; one-pixel spike at 5577 observed; Mg b 5175 -1.1,"dispersion about 132, blue line 151 (13 % lower), outside the posterior"
+39628527020016288,0.0562,6.1082,,yes,yes,ok; dip -1.3 at 4650,"dispersion about 138, low against the catalogue line at 149; two joined age peaks near 5 and 7 Gyr"
+2842478025637894,0.0567,8.7574,,yes,yes,ok; dip -1.4 at 4645,
+39633321822519791,0.0575,7.5557,,yes,yes,ok; bump +1.3 at 4590,"dispersion about 171 against blue line 208, no overlap (largest offset of the 60)"
+2842680484691969,0.0576,6.1153,,yes,yes,"ok; bump +1.4 at 4590, dip -1.2 at 4645","dispersion about 178 against blue line 203, no overlap"
+2842998077390848,0.0577,7.29,other parameter at prior edge,yes,yes,"bump +1.7 at 4590, dips -1.6 at 4645 and 4697; small bump +1.1 at 4138",
+2842566416400384,0.0581,8.2313,other parameter at prior edge,yes,yes,ok; bump +1.5 at 4590,"dispersion about 227 against blue line 257, no overlap"
+39633318341249759,0.0582,5.5411,other parameter at prior edge,yes,yes,"ok; dip -1.5 at 4650, bump +1.5 at 4590; small data spike near 4085","dispersion about 232, whole posterior below the catalogue line at 255"
+39628419683587098,0.0583,7.3317,,yes,yes,"ok; W2 +0.9, g +0.8",
+2842565632065563,0.0586,7.8281,other parameter at prior edge,yes,yes,"bump +1.7 at 4590, dip -1.4 at 5180 (Mg b), both under 2; SFH almost flat from 1.5 Gyr back","dispersion about 293, whole posterior far below the catalogue line at 335; [N/Fe] high, about 0.8, tail runs into the upper edge at 1"
+39632996168371381,0.0589,4.7203,,yes,yes,ok,
+2842472501739523,0.059,7.241,other parameter at prior edge,yes,yes,"ok; bump +1.1 at 4595, dips -1.2 at 4648 and -1.1 at 4697",
+39633318353831669,0.0591,6.059,,yes,yes,ok; W2 +0.9; Mg b 5175 -1.1,"two age peaks, 3.5 and 7 Gyr; dispersion about 276, blue line 309 (11 % lower), outside the posterior"
+2842349705101312,0.0591,3.4517,other parameter at prior edge,yes,yes,ok; W2 +1.2 and W1 -1.0 opposite; Mg b 5175 -1.1,
+2843292609806346,0.0594,6.8663,other parameter at prior edge,yes,yes,"bump +1.6 at 4600, dips -1.3 at 4520, 4650 and 5175; small down spike at 5577 observed",
+39627603392335444,0.0597,5.286,,yes,yes,"ok; bump +1.4 at 4590, dip -1.3 at 4700, dip -1.2 at 4515",
+2842517787639815,0.0598,7.9202,other parameter at prior edge,yes,yes,"bump +1.7 at 4595, dip -1.6 at 5178, dip -1.4 at 4700",
+39633162644489489,0.0598,7.3403,other parameter at prior edge,yes,yes,"ok; bump +1.4 at 4590, dips -1.1 at 4515, 4645 and 4920",
+2851388694462464,0.0599,3.8896,other parameter at prior edge,yes,yes,"ok; dip -1.4 at 4650, bump +1.3 at 4585",
+2842502608453633,0.0599,4.2726,other parameter at prior edge,yes,yes,"bump +1.4 at 4595, dips -1.6 at 4647 and -1.4 at 5178; mass mostly at 2-5 Gyr",
+39627585432324909,0.0599,7.0027,,yes,yes,"narrow up and down spikes at 5265 (sky line 5577 observed), model not pulled; single pixels +5 at 4690 and -4.5 at 4137",
+2842652659679234,0.0602,7.4484,,yes,yes,"ok; bump +1.3 at 4590, dip -1.1 at 4920","age flat from 4.5 to 9 Gyr, no single peak; dispersion about 166 against blue line 193, no overlap"
+2842861083033602,0.0603,5.1924,other parameter at prior edge,yes,yes,"ok; dip -1.4 at 5180, dip -1.3 at 4700; most mass in one bin at 3.5-5 Gyr",
+39633118709157431,0.0606,5.4912,other parameter at prior edge,yes,yes,narrow bump +1.5 at 4355,
+2842818250801157,0.061,7.2954,,yes,yes,dip -1 at 4650; two age peaks (4 and 8 Gyr); dispersion lower than the catalogue,
+39633274850509203,0.0612,6.8266,,yes,yes,ok; g +0.9,"[N/Fe] high, median 0.7, tail cut by the upper edge at 1; dispersion about 228, blue line 252 (10 % lower)"
+2842853390680069,0.0612,9.4702,,yes,yes,ok; most mass formed before 5 Gyr lookback,
+2842698683777033,0.0613,6.4361,two peaks,yes,yes,"Mg b 5175 -1.8, data deeper than model; bump +1.3 at 4300","two clear age peaks of equal height, 4.5 and 7 Gyr"
+2842547856605186,0.0617,8.5331,,yes,yes,ok; bump +1.5 at 4595; i +1.1,
+2842511194193924,0.0617,6.6131,other parameter at prior edge,yes,yes,"ok; dip -1.6 at 4645, dip -1.3 at 5175; bump +1.1 at 4590",
+39633149600204582,0.0619,5.4794,,yes,yes,"ok; dips -1.0 at 4645 and 4695, single pixel -3.7 at 3825",
+2842698683777025,0.062,5.8269,,yes,yes,"ok; bump +1.3 at 4590, dip -1.2 at 5175",
+2842683093549064,0.0623,5.3933,,yes,yes,"bump +1.4 at 4590, dip -1.2 at 5175; narrow up spike at 5577 observed, model not pulled","dispersion about 183, blue line about 203 outside the posterior"
+2842952409808898,0.0624,4.9116,,yes,yes,"bump +1 at 4620, dip -1.2 at 4645","two close age peaks near 4 and 5.5 Gyr; dispersion about 140, blue line about 149 at the edge"
+39628063582981134,0.0629,6.2497,,yes,yes,"ok; bump +1.4 at 4590, dip -1.2 at 4920",
+39633289689960726,0.063,5.3277,other parameter at prior edge,yes,yes,"dip -1.5 at 4510 and -1.4 at 4645, bump +1.3 at 4800; W2 +1.0, W1 -0.8","dispersion about 203 against blue line 229, no overlap; age has a sharp cut at 2.7 Gyr"
+39627781729947907,0.0632,5.0222,other parameter at prior edge,yes,yes,"ok; dips -1.2 at 4645, 4920 and 5175; strong Balmer absorption, matched by the model; low star formation continues to today","dispersion about 105 against blue line 118, no overlap"
+2842678647586818,0.0632,4.0766,other parameter at prior edge,yes,yes,"W2 +1.7, z -0.9; dip -1.3 at 4645 and 4920; narrow down spike at 5246 (5577 observed), model not pulled; single pixel -5 at 3700","dust slope hard against the upper edge (0.4), narrow pile-up and not the usual broad slope"
+2842453535096833,0.0637,4.8383,other parameter at prior edge,yes,yes,"W2 +1.2; bump +1.4 at 3750, wavy residual of +-1.5 over the whole range; a few pixels beyond 4 sigma at 3730-3850",
+2842734977089536,0.0639,6.0416,other parameter at prior edge,yes,yes,ok; narrow dip -1.2 at 4085,
+2842538654302208,0.0639,3.2115,other parameter at prior edge; young stars,yes,yes,"ok; W2 +0.9, W1 -0.7; Mg b 5175 -1.3, bump +1.3 at 4460",
+39627652977395961,0.0641,6.1612,,yes,yes,"tall up-and-down pixel spike at 5577 observed (5240 rest), model not pulled; rest ok","dispersion about 223, blue line 253 (12 % lower), outside the posterior"
+2842574561738753,0.0646,5.2974,other parameter at prior edge,yes,yes,"dip -1.6 at 4648, bump +1.3 at 4590; W2 +1.1, W1 -0.9",
+39633228348262537,0.0646,6.5879,,yes,yes,"ok; bump +1.3 at 4798, bump +1.2 at 4595, dip -1.2 at 5175; W1 -0.7",
+2842496337969158,0.0646,3.6264,other parameter at prior edge,yes,yes,"bump +1.4 at 4590 and 4790, dips -1.3 at 4645 and 4700; narrow spike at 5236 (5577 observed), model not pulled",
+39633336208984735,0.0646,4.532,,yes,yes,"ok; bump +1.3 at 4588, W1 and r -0.7",
+2842589652844545,0.0648,3.9207,,yes,yes,ok,
+39627881067842925,0.065,6.6298,,yes,yes,ok; bump +1 at 4115 and 4590,
+39633140934773050,0.0652,7.132,other parameter at prior edge,yes,yes,"ok; dip -1.5 at 4650, dip -1.3 at 5180 (Mg b)",
+2843199408177173,0.0653,4.5819,other parameter at prior edge,yes,yes,"sharp one-pixel up-and-down spike in the data at 5578 observed (5237 rest), model not pulled; dip -1.3 at 5180 (Mg b)","dispersion about 327, above the catalogue line at 305"
+39627917214354602,0.0656,6.443,,yes,yes,"ok; bump +1.2 at 4585, dips -1.1 at 4505, 4645 and 5175; i +0.9","[N/Fe] tail reaches the lower edge (-0.3), no pile-up"
+2842704656465921,0.0658,4.6489,,yes,yes,"narrow up spike at 5232 (5577 observed), model not pulled; dip -1.1 at 4695; W1 -1.0, W2 +0.9",
+2842760356823040,0.0664,5.1672,,yes,yes,"ok; bump +1.2 at 4590, dip -1.3 at 4645; most mass in one bin at 3.5-5 Gyr",
+2842576084271105,0.0666,5.0572,,yes,yes,"ok; residual small, dip -1.0 at 4645; W1 -1.0, z +0.8","dispersion about 153 against blue line 178, no overlap"
+2842642014535680,0.0671,3.8794,other parameter at prior edge,yes,yes,ok; dip -1.1 at 4650,
+2842662612762626,0.0672,4.1303,other parameter at prior edge,yes,yes,"bump +1.3 at 4035 then dip -1.6 at 4062, dip -1.5 at 4650, all under 2; W2 +1.0",
+2842526239162368,0.0674,4.7318,other parameter at prior edge,yes,yes,ok; W2 +0.8; Mg b 5175 -1.1,
+2842622955618307,0.0676,5.921,,yes,yes,ok; dip -1.3 at 4920,
+39627944821264462,0.0682,6.5802,other parameter at prior edge,yes,yes,"ok; short data spike at 5578 observed (5223 rest), dip -1.3 at 5170 (Mg b)","dispersion about 239, whole posterior below the catalogue line at 256; small second age peak near 4.5 Gyr under the main one at 6.5"
+2842501937364992,0.0691,5.3676,,yes,yes,ok; dip -1.2 at 5175; photometry all within 0.6,"dispersion about 192 against blue line 215, no overlap"
+39628273805693811,0.0691,4.229,,yes,yes,"dip -1.4 at 4510, bump +1.4 at 4587, dip -1.1 at 5175; g +0.9",
+39633066808836240,0.0692,5.5356,other parameter at prior edge,yes,yes,"Mg b 5175 -1.7, data deeper than model; bumps +1.3 at 4455 and 4805","dispersion about 288, blue line 319 (10 % lower), outside the posterior"
+39633308073593436,0.0694,6.9618,other parameter at prior edge,yes,yes,"bump +1.6 at 4025; W1 -0.8, i +0.8; dip -1.4 at 4510; one-pixel spike down at 5577 observed",
+2842529481359360,0.0694,4.6274,other parameter at prior edge,yes,yes,"ok; bump +1.1 at 4590, dip -1.1 at 4645; W2 +1.0, r and W1 -0.7","[N/Fe] low (median 0.0), tail reaches the lower edge (-0.3)"
+2842647563599875,0.0695,7.1075,other parameter at prior edge,yes,yes,"ok; dips -1.1 at 4645, 4700 and 5175",
+39633216650350440,0.0696,4.0601,,yes,yes,"ok; dip -1.2 at 4645, dip -1.1 at 4920; g +1.0",
+2842611245121540,0.0698,4.1584,,yes,yes,"dip -1.6 at 5175, dips -1.3 at 4645, 4700 and 4920, bump +1.2 at 4795",
+2842477706870784,0.07,6.5091,,yes,yes,"dip -1.5 at 5177, bump +1.4 at 4590, dip -1.4 at 4510; bump +1.2 at 4290 beside the G band; i and W2 +0.8, W1 -0.7","[N/Fe] tail reaches the upper edge (1.0), no pile-up"
+2843412277493765,0.0703,7.1688,other parameter at prior edge,yes,yes,"ok; dips -1.3 at 4645 and 5175, bump +1.2 at 4290; single low pixels at 4923 (-4) and 5212 (near 5577 observed)",
+39627775228777296,0.0707,6.685,other parameter at prior edge,yes,yes,"bump +1.4 at 4805, Mg b 5175 -1.4",[N/Fe] tail reaches the upper edge at 1
+2842556601729026,0.0713,3.3502,other parameter at prior edge,yes,yes,"narrow bad pixels (down and up) at 5497 observed (5133 rest), model not pulled; +1.2 at 4025, dip -1.2 at 4650; SFH peaks at 1.5-3.5 Gyr",
+2842667767562241,0.072,3.8709,other parameter at prior edge,yes,yes,dip -1.3 at 4650 and 5175; g +1.2,"[N/Fe] low, tail reaches the lower edge"
+2842562637332480,0.0721,6.4724,,yes,yes,ok; one-pixel spike down at 5577 observed; dip -1.3 at 4510,
+2842502700728321,0.0723,4.8801,other parameter at prior edge,yes,yes,"close to the limit: dip -1.9 at 4650 with pixels to -3.7, bumps +1.7 at 4020 and +1.6 at 4600, Mg b 5175 -1.4; W2 +1.0",
+2842580198883328,0.0726,7.7901,,yes,yes,ok; dip -1.2 at 4645,"dispersion about 108, whole posterior far below the catalogue line at 123"
+2842551191076870,0.073,7.9902,,yes,yes,ok; one-pixel spike above +4 at 4050; dip -1.2 at 5178 (Mg b),
+2842647425187841,0.0742,4.1327,other parameter at prior edge,yes,yes,"ok; dip -1.3 at 4645, dip -1.2 at 4922; g +1.1",
+2842538868211713,0.0747,7.3155,,yes,yes,"ok; dip -1.2 at 4650, dip -1.1 at 4695; W2 +1.1; single pixel -3.7 at 4158",
+2842652521267203,0.0749,9.2797,two peaks,yes,yes,"bump +1.6 at 4588, dip -1.6 at 5177, bump +1.4 at 4793, dip -1.3 at 4700; nearly all mass older than 5 Gyr",two age peaks: 7.5 and 10 Gyr
+39633421911198044,0.075,6.8072,,yes,yes,ok; dip -1.7 at 4648,
+39628451673539259,0.075,4.396,other parameter at prior edge,yes,yes,"ok; dips -1.3 at 4642 and 4693; W2 +1.0, W1 -0.8",
+2842665456500743,0.0754,9.5829,two peaks,yes,yes,ok; dip -1.5 at 5175; one pixel beyond -5 at 4037,
+2842658858860544,0.0755,4.2059,,yes,yes,ok; bump +1.4 at 4590; star formation peak at 2-3.5 Gyr,"dispersion about 229 against 215 catalogue, posterior mostly clear of the blue line"
+39633311303205383,0.0758,3.8752,,yes,yes,ok; dip -1.2 at 4650; star formation peak at 1.5-3.5 Gyr,
+39633099109171464,0.076,4.3431,,yes,yes,"ok; g +0.8, W2 +0.7","[N/Fe] tail reaches the lower edge at -0.3; two age humps, 3 and 5.5 Gyr"
+2842502386155523,0.0762,4.7703,other parameter at prior edge,yes,yes,"dip -1.6 at 4650 and bump +1.3 at 4595, under 2; dip -1.2 at 5178 (Mg b); W2 +1.0","dispersion about 196, whole posterior below the catalogue line at 211"
+2842612071399429,0.077,5.8275,,yes,yes,"Mg b 5175 -1.4, data deeper than model; dip -1.2 at 4510",
+2842544589242373,0.0772,8.0074,,yes,yes,ok; short data spike at 5578 observed inside Mg b (5180 rest),"dispersion about 159, whole posterior below the catalogue line at 172"
+2842647429382147,0.0772,7.3681,,yes,yes,"narrow spike at 5577 observed (in Mg b), model not pulled; dip -1 at 4650 and 5175",
+2842442122395650,0.0774,5.2711,other parameter at prior edge,yes,yes,ok,
+2842796528500736,0.0776,6.3098,,yes,yes,"bump +1.8 at 3701, dip -1.2 at 3657, both narrow",
+2842569583099909,0.0776,8.309,,yes,yes,ok; dip -1.3 at 4648; few low pixels at 5577 observed inside Mg b,
+2842460929654784,0.0776,6.0785,other parameter at prior edge,yes,yes,ok; dips -1.4 at 4650 and -1.3 at 4918; g +1.0,
+2842537962242055,0.0776,7.8854,,yes,yes,"wave +1.7 at 4590, -1.4 at 4645 and 4695, -1.4 at 5175; i +1.0",
+39627757470092332,0.0777,6.8809,,yes,yes,dip -1.7 at 4648; bump +1.3 at 4795,
+2842575438348291,0.0778,7.0046,other parameter at prior edge,yes,yes,"dip -1.4 at 5175, -1.2 at 4650; bumps +1.1 at 4455 and 4590",
+2842509491306499,0.0778,8.0256,other parameter at prior edge,yes,yes,"bump +1.6 at 4590, dip -1.3 at 4648; W1 -0.9 and W2 +0.9 small","dispersion about 291 against 330 catalogue, clear of the blue line"
+2842629481955334,0.078,6.6866,two peaks,yes,yes,ok; dip -1.4 at 4648,"two age peaks, narrow one near 4.8 Gyr and main one near 7 Gyr"
+2842545168056322,0.0784,8.1916,,yes,yes,"sharp low spike at 5577 observed inside Mg b, model not pulled; dip -1.3 at 5175",
+2842624134217735,0.0786,7.0802,other parameter at prior edge; two peaks,yes,yes,"dip -1.4 at 5175 (Mg b), data deeper than the model with a one-pixel low spike at 5578 observed",
+2851365424463872,0.0786,7.9787,other parameter at prior edge; high dust,yes,yes,"g +1.6 and W2 +1.3, z and W1 -0.7: model a little too red in the optical; up-and-down pixel spike at 5577 observed inside Mg b","tau_V high, median 0.82, tail reaches the upper edge at 1"
+39627757482675055,0.0787,7.1784,other parameter at prior edge,yes,yes,"g +1.0, W1 -0.9, W2 +0.9; Mg b 5175 -1.3 with 5577 observed on it",
+2842630174015490,0.0787,7.69,other parameter at prior edge,yes,yes,"strong up-and-down pixel spike at 5577 observed inside Mg b, a few pixels near -3.5 there, black line only -0.9",
+2842563081928704,0.0788,8.2319,,yes,yes,"ok; g +1.0; Mg b 5175 -1.1, 5577 observed falls on it",
+39628472506648529,0.0788,5.6506,other parameter at prior edge,yes,yes,"up-and-down pixel spike at 5577 observed inside Mg b, black line -0.8; W2 +0.9","dispersion about 145, blue line 173 (16 % lower), far outside the posterior"
+2842587245314048,0.079,5.7068,,yes,yes,"bump +1.4 at 4590, dip -1.4 at 5175, -1.2 at 4920","dispersion about 262, blue line about 286 outside the posterior"
+39628472502453442,0.0791,4.6556,,yes,yes,"narrow up-down spike at 5577 observed at blue edge of Mg b, model not pulled; W2 +1.3",
+2842648213717002,0.0792,5.0636,other parameter at prior edge; high dust,yes,yes,"tall pixel spike at 5577 observed inside Mg b (+4 then low), black line -1.2; W1 -1.0 and W2 +1.1 opposite","tau_V high, median 0.87, tail reaches the upper edge at 1; age broad with humps at 3.5 and 6 Gyr"
+2842680715378688,0.0796,4.3885,,yes,yes,"wave +1.5 at 4585, -1.7 at 4650; dip -1.5 at 5175; star formation nearly all at 2-5 Gyr",
+2842606228733952,0.0796,6.6211,,yes,yes,"dip -1.5 at 4505; W2 +1.2, W1 -0.9",
+39627854593393572,0.0799,9.187,,yes,yes,g +1.4; dips -1.2 at 4650 and 5175,"dispersion about 283 against 313 catalogue, clear of the blue line"
+2842580916109317,0.0799,4.5806,other parameter at prior edge,yes,yes,narrow high spike at 5577 observed at blue edge of Mg b; dip -1.4 at 4648; W2 +1.0,
+2842508857966592,0.0804,5.187,,yes,yes,"dip -1.5 at 4650, -1.3 at 5175; star formation mostly in one bin at 3.5-5 Gyr",
+2842562507309058,0.0807,5.673,,yes,yes,"bump +1.2 at 4595, dip -1.2 at 4650",
+2851249800085504,0.0808,4.6878,other parameter at prior edge,yes,yes,ok; dip -1.0 at 4650; star formation peak at 2-5 Gyr,
+2842472598208514,0.0816,6.8355,two peaks,yes,yes,"ok; Mg b 5175 -1.3, W2 +0.8","two clear age peaks, narrow at 5 and broad at 7 Gyr"
+2842556417179649,0.0817,5.2902,,yes,yes,narrow dip -1.3 at 4035; W2 +0.8; small spike at 5577 observed,
+2842545105141762,0.0817,6.1446,,yes,yes,"ok; dips -1.2 at 4510 and 5175, bump +1 at 4590",
+39627793838902475,0.0824,5.8638,,yes,yes,ok; pixel spike at 5577 observed on the blue edge of Mg b; Mg b -1.1,
+2842507742281729,0.0826,4.8592,other parameter at prior edge,yes,yes,"ok; bump +1.3 at 3992 at the edge of the mask, dip -1.2 at 4650; W2 +1.1",
+2842635379146755,0.0828,7.2184,two peaks,yes,yes,"dip -1.6 at 5178; bump +1.3 at 4455, dip -1.1 at 4925","two age peaks, near 4.7 and 7.5 Gyr; dispersion about 227 against 254 catalogue, clear of the blue line"
+2842557218291715,0.0828,6.9959,,yes,yes,"ok; pixel spike at 5577 observed on the blue edge of Mg b; Mg b -1.2, bump +1.2 at 4455","two age peaks, 5 and 7.5 Gyr, not fully separate"
+39628435806491872,0.0828,7.9819,other parameter at prior edge,yes,yes,"dip -1.5 at 4648, dip -1.3 at 5175 (Mg b), both under 2; SFH flat from 1.5 Gyr back","dispersion about 227, whole posterior far below the catalogue line at 254"
+2843137231814658,0.0829,6.1627,,yes,yes,"ok; dip -1.1 at 4275 and 4650, bump +1 at 3750","dispersion about 270, whole posterior far below the catalogue line at 301"
+39627781662837191,0.0834,8.4894,,yes,yes,"ok; bump +1.5 at 4590, dip -1.3 at 5175 (Mg b)",
+2842515539492877,0.0838,8.025,,yes,yes,"bump +1.4 at 4590, dip -1.3 at 4648; bump +1.4 at 4795, dip -1.2 at 4922","small second age peak near 5 Gyr beside the main one near 9; dispersion about 214 against 236 catalogue, clear of the blue line"
+39627775660789449,0.0842,6.0034,,yes,yes,"sharp up-down spike at 5577 observed (5145 rest), model not pulled; dip -1.3 at 4650, -1.3 at 4922; W2 +0.9","[N/Fe] low, tail reaches the lower edge"
+2843302340591617,0.0843,7.3812,,yes,yes,"strong up-down spike at 5577 observed (5145 rest), model not pulled; dip -1.3 at 4922",
+2842680908316672,0.0845,7.4041,,yes,yes,"ok; bump +1.5 at 4795, dip -1.6 at 5180",
+2842502084165639,0.0851,8.7844,other parameter at prior edge,yes,yes,ok; bump +1.3 at 4590; dips -1.3 at 4922 and 5175,
+2842642056478722,0.0851,7.3276,two peaks,yes,yes,narrow bump +1.5 at 4030; bump +1.4 at 4590; dip -1.3 at 5175,"two age peaks, near 4.8 and 7.5 Gyr; dispersion about 238 against 260 catalogue, clear of the blue line"
+2842549983117317,0.086,4.4744,,yes,yes,"ok; dip -1.3 at 5185, bump +1.3 at 4590",age has a sharp lower edge with narrow peaks at 2.8 and 3.8 Gyr; dispersion about 25 km/s below the blue line
+2842648024973312,0.0861,7.9116,other parameter at prior edge,yes,yes,ok; dips -1.2 at 4648 and 4920; W2 +1.1,
+2842572099682314,0.0867,7.6485,,yes,yes,"narrow spike up and down at 5578 observed, model not pulled; dip -1.4 at 4645",small second age peak near 5 Gyr beside the main one at 7.5; dispersion about 15 km/s below the blue line
+2842447986032643,0.087,7.0336,,yes,yes,"strong narrow spike up and down at 5578 observed, model not pulled; bump +1.3 at 4590","[N/Fe] high (0.7), tail reaches the upper edge; dispersion about 30 km/s below the blue line"
+2842497415905280,0.0872,7.0538,,yes,yes,"W2 +1.5 with W1 -1.1, small; dip -1.4 at 4648","dispersion about 176, whole posterior below the catalogue line at 192"
+39627794669371655,0.0876,6.2015,,yes,yes,"g +1.7 and W2 +1.4 small; spectrum clean, dip -1 at 4510",
+2842448426434560,0.0883,5.5341,,yes,yes,ok; dip -1.5 at 5177 (Mg b),
+39633071393211946,0.0885,6.6119,other parameter at prior edge,yes,yes,"dip -1.7 at 4648; spike at 5577 observed (5121 rest), model not pulled",
+39628516311962031,0.0888,7.9732,other parameter at prior edge,yes,yes,ok; dip -1.3 at 4645,
+2842539002429444,0.089,7.695,,yes,yes,bump +1.4 at 4590; dips -1.3 at 4922 and 5175; W2 +0.8,
+2842523261206533,0.0892,7.8137,,yes,yes,"W1 -1.3 and W2 +1.4 opposite; bump +1.4 at 4590, dip -1.5 at 4650; small low spike at 5577 observed",
+2842556014526465,0.0895,8.7109,,yes,yes,W1 -0.9 and W2 +1.2 opposite; bump +1.4 at 4590; dip -1.1 at 4650,age tail just reaches past the dotted line
+39633034080684446,0.0903,6.6618,other parameter at prior edge,yes,yes,"small spike up at 5577 observed; bump +1.3 at 4455, dip -1.3 at 5180",
+2842693109547009,0.0907,7.0337,two peaks,yes,yes,"spike up at 5577 observed, model not pulled; bump +1.3 at 4590, dip -1.3 at 5180","two age peaks, small near 4.7 and main near 7 Gyr"
+39627853666454927,0.0907,5.5901,,yes,yes,"ok; dip -1.1 at 4650; W2 +1.1; noisy pixels at the red end, 5340 rest",
+39633090380824621,0.0914,7.912,,yes,yes,"ok; dips -1.1 at 4650, 4922 and 5175",second narrow age peak near 4.8 Gyr beside the main one near 8
+2842502021251072,0.0917,5.2458,other parameter at prior edge,yes,yes,ok; one-pixel up-and-down data spike at 5578 observed (5108 rest); dip -1.4 at 5175 (Mg b) and -1.4 at 4650; nearly all mass in the one 3.5-5.3 Gyr bin,
+39633090376630883,0.092,5.1282,,yes,yes,"ok; dip -1.2 at 5175 (Mg b), -1.1 at 4645",
+2842460250177536,0.0921,5.3821,,yes,yes,"ok; dip -1.4 at 4645, bump +1.2 at 4795",
+2842600000192518,0.0921,6.3356,other parameter at prior edge,yes,yes,"spike down at 5577 observed, model not pulled; bump +1.4 at 4455, dip -1.4 at 5180","[N/Fe] high (0.6), tail reaches the upper edge"
+39633038824440819,0.0923,5.9394,,yes,yes,"spike up and down at 5577 observed, model not pulled; dip -1.2 at 5175",narrow extra age peak at 2.8 Gyr beside the main one near 5.5
+39633094952616054,0.0926,6.594,,yes,yes,ok; dip -1.3 at 4920 and -1.2 at 5175 (Mg b),
+2843756919259148,0.0929,7.829,,yes,yes,ok; bump +1.2 at 4460; W2 +0.9,
+39628461970560166,0.093,7.7897,other parameter at prior edge,yes,yes,"W2 +1.5, W1 -1.3, g +1.2 small; bump +1.4 at 4595",
+39633085385411027,0.0939,5.1302,,yes,yes,ok; dip -1.2 at 4650; star formation peak at 2-5 Gyr,
+2842634645143553,0.0946,7.0919,,yes,yes,ok; bump +1.3 at 4595,"dispersion about 328 against 300 catalogue, clear of the blue line on the high side"
+39633071485489291,0.0947,4.8757,,yes,yes,"ok; g +1.0, W1 -0.9; dip -1.1 at 5175","noise floor low, tail reaches the lower edge; dispersion about 218 against 240 catalogue, clear of the blue line"
+39633381637491532,0.0949,6.1261,,yes,yes,"spike up beyond 4 sigma at 5577 observed, model not pulled; bump +1.2 at 4795",
+2851256045404160,0.0952,4.2019,other parameter at prior edge,yes,yes,"bump +1.5 at 4795, dip -1.3 at 4652; one pixel at -4 at 5014; star formation nearly all at 2-5 Gyr",
+2842640613638144,0.0958,4.9207,,yes,yes,ok; bump +1.2 at 4590; g +1.1,"dispersion about 196, whole posterior far below the catalogue line at 217"
+2842556576563201,0.0958,7.8028,,yes,yes,ok; sharp peak at 3727 in data and model; short data spike at 5578 observed (5090 rest),"dispersion about 228, whole posterior below the catalogue line at 246"
+2851322470596608,0.0969,6.54,other parameter at prior edge,yes,yes,"spike up at 5577 observed, model not pulled; W1 -0.9 and W2 +0.9",dispersion about 25 km/s below the blue line; small extra age peak at 2.8 Gyr
+2842658649145347,0.0972,5.1303,,yes,yes,"ok; a few high pixels near 5290, dip -1 at 5180",
+2842532677419009,0.0972,4.6477,other parameter at prior edge,yes,yes,"ok; dip -1.4 at 4650; W2 +1.1, W1 -0.9",
+2842520115478529,0.0977,5.3968,,yes,yes,ok; small spike down at 5577 observed,dispersion about 23 km/s below the blue line
+39628186006327308,0.0981,5.601,other parameter at prior edge,yes,yes,"ok; W2 +1.2, W1 -1.0; dip -1.4 at 4510","dispersion about 231, whole posterior far below the catalogue line at 258"
+2842587773796352,0.0987,3.9898,,yes,yes,"W2 +1.1 with W1 -1.0, small; dip -1.1 at 5175 (Mg b); one narrow SFH peak at 2.2-3.5 Gyr",
+39628451786788206,0.0994,5.7585,,yes,yes,ok; dip -1.1 at 4495 and at 5180,
+2842930846892032,0.1008,4.9669,other parameter at prior edge,yes,yes,"spike down at 5577 observed, model not pulled; dip -1.1 at 4645",
+39633358887587168,0.1025,4.6639,,yes,yes,"W2 +1.6 with W1 -1.2, W1 square visibly above the point; one pixel near +4 at 4600; dip -1.1 at 4650",
+2843137529610245,0.1034,5.1561,,yes,yes,ok; W1 -0.9 and W2 +0.9; noisy pixels at 5340,"dispersion about 265 against 291 catalogue, clear of the blue line; noise floor higher than its neighbours, not at an edge"
+2843282388287489,0.1034,5.3203,other parameter at prior edge,yes,yes,"ok; up-down spike at 5577 observed (5056 rest), model not pulled; star formation mostly in one bin at 3.5-5 Gyr",
+2842606081933312,0.1035,5.3402,other parameter at prior edge,yes,yes,"high spike off the panel at 5577 observed (5056 rest), single, model not pulled; dips -1.2 at 4505 and 5175; g +1.0; star formation mostly in one bin at 3.5-5 Gyr","dispersion about 212 against 240 catalogue, clear of the blue line"
+2842588138700801,0.1038,5.1228,,yes,yes,"dip -1.2 at 5175, single high pixels at 4455; nearly all mass in one bin at 3.5-5.3 Gyr",age very narrow at 4.7 Gyr with a thin tail to 8; dispersion about 13 km/s below the blue line
+39627745398886402,0.1042,4.3196,,yes,yes,dips -1.3 at 4509 and 4692; small spike at 5577 observed; star formation peak at 2-5 Gyr,age has a sharp cut and a narrow spike at 2.7 Gyr
+39633339006585748,0.1052,5.2707,,yes,yes,ok; noisy upward pixels at the mask edge near 3915; dip -1.2 at 4650,
+2842472103280644,0.1054,4.0221,other parameter at prior edge,yes,yes,ok; bump +1.3 at 4590,"age piles up at a sharp lower edge near 3 Gyr, tail to 8"
+1009771901616128,0.1056,6.2585,,yes,yes,"narrow down spike at 5577 observed (5043 rest), model not pulled; bump +1.1 at 4590, dip -1 at 4650",two age peaks near 4.5 and 7 Gyr
+39627793704683642,0.1059,4.8781,other parameter at prior edge,yes,yes,"ok; one pixel near +5 at 4460; dip -1.4 at 4510, -1.2 at 5177 (Mg b)",
+2842538733993984,0.106,5.7311,other parameter at prior edge,yes,yes,ok; dip -1.2 at 4648,
+39627757486867470,0.1063,7.545,,yes,yes,"W2 +1.4, W1 -1.2, g +1.1 small; spectrum clean","[N/Fe] near the lower edge, tail cut at -0.3"
+39633263383283395,0.1064,4.633,,yes,yes,"g +1.2 small; bump +1.3 at 4455, dip -1.2 at 4645",
+39628505985586057,0.1067,5.1242,,yes,yes,ok; one-pixel low data spike at 5578 observed (5039 rest); g +1.3,
+2842539010818050,0.1071,5.0108,,yes,yes,"dip -1.5 at 5175; bump +1.4 at 4590, dip -1.1 at 4650",
+39628045761382356,0.1087,6.5575,other parameter at prior edge,yes,yes,"ok; bump +1.3 at 4590, residual -1.3 at the mask edge 4250",
+2842647500685319,0.1087,4.2122,other parameter at prior edge,yes,yes,"high spike at 5577 observed (5029 rest), single, model not pulled; W2 +1.3; bump +1.2 at 4585, dip -1.2 at 4650","[N/Fe] low, cut by the lower edge"
+2842508274958337,0.1088,4.4509,other parameter at prior edge; high dust,no,yes,"z -2.0, W2 +1.9, g +1.6: z point sits below the run of its neighbours; spectrum dip -1.4 at 4648","tau_V near 0.87, tail reaches the upper edge at 1; dust slope pinned in a narrow spike at the upper edge 0.4"
+2843297479393282,0.1123,4.4373,other parameter at prior edge,yes,yes,ok; dip -1.4 at 4649; star formation peak at 2-3.5 Gyr,
+39628430471333578,0.1131,3.5718,,yes,yes,"dip -1.1 at 4655 and -1 at 5175; g +1.2, W2 +1.1, W1 -0.9","[N/Fe] low, tail reaches the lower edge"
+39633244039152288,0.114,6.2512,other parameter at prior edge,yes,yes,ok; dip -1.0 at 4650,
+2843266957443077,0.1152,5.8303,other parameter at prior edge,yes,yes,"dip -1.4 at 4645, bumps +1.2 at 4595 and 5240",
+2842574754676737,0.1163,5.1963,other parameter at prior edge,yes,yes,"W2 +1.6, W1 -1.0 small; dip -1.4 at 4645, bump +1.3 at 4590","[N/Fe] piles up near the lower edge (-0.15), tail cut at -0.3"
+2843337098788864,0.1164,4.5319,abundance or dust amount at prior edge,yes,yes,dips -1.3 at 4650 and 4915; [N/Fe] at the lower edge,
+2842587421474818,0.1196,5.11,,yes,yes,dip -1.1 at 5175; single pixels to +4 at 4985; most mass at 3.5-5.3 Gyr,"dispersion about 24 km/s below the blue line; noise floor low, tail reaches the lower edge"
+2843287245291520,0.1207,5.2625,,yes,yes,"g +1.2 small; bump +1.2 at 4595, dip -1.2 at 5180",dispersion about 18 km/s below the blue line
+2842447386247168,0.1227,5.0724,other parameter at prior edge,yes,yes,"dip -1.6 at 5178 (Mg b), data deeper than the model; dip -1.2 at 4645; nearly all mass in the one 3.5-5.3 Gyr bin",
+2842563631382528,0.1234,4.1852,,yes,yes,"bump +1.5 at 4590, dip -1.4 at 5175",age has a sharp lower edge near 2.8 Gyr
+2842574704345089,0.1313,5.9095,other parameter at prior edge,yes,yes,"narrow up spike at 5577 observed (4932 rest), model not pulled; bump +1.3 at 4600",
+39628462268352009,0.1329,6.5043,other parameter at prior edge,yes,yes,"ok; bump +1.2 at 4585, dip -1 at 4650 and 5180",
+2842674662998016,0.134,4.6702,,yes,yes,"dip -1.4 at 5175 with +0.9 just blueward (Mg b); W2 +1.1, W1 -1.0","dispersion about 280, whole posterior above the catalogue line at 256"
+2305843017820423601,0.1347,7.9521,other parameter at prior edge,yes,yes,bump +1.3 at 4590; small spike up at 5577 observed; star formation history flat to the oldest bin,dispersion about 16 km/s above the blue line; age tail comes close to the dotted line
+39628511144578417,0.1375,6.0151,,yes,yes,"ok; bump +1.3 at 4590, dip -1.4 at 4646",
+2842599173914624,0.1378,5.2628,,yes,yes,ok; one low pixel -3.5 at 4093; W2 +0.9,
+39628441011618912,0.1444,4.8247,,yes,yes,"few pixels beyond 4: high at 4294, low at 5157; dip -1.2 at 4672; W1 -0.9","[N/Fe] high near 0.8, cut by the upper edge at 1"
+39633071493878118,0.1502,4.529,other parameter at prior edge,yes,yes,"ok; g +1.1; one-pixel data spike at 5578 observed (4850 rest), beside H-beta",noise floor piled up at the lower edge; [N/Fe] broad and runs into the lower edge at -0.3
+39628162799240001,0.1509,6.1588,,yes,yes,"ok; dip -1.4 at 4648, -1.1 at 4920",
+2842496421855232,0.1517,5.0794,,yes,yes,"ok; W2 +1.3, W1 -1.1; dip -1.1 at 4650",
+39633207909417755,0.1518,6.9176,,yes,yes,"one-pixel data spike up at 5578 observed (4842 rest), beside H-beta, and a noisy patch at 5810 observed (5043 rest); model not pulled; W2 +1.1",
+39633315501705851,0.1524,3.9335,,yes,yes,ok; dip -1.0 at 4920,"age rises as a cliff at 2.7 Gyr, highest bin at that cliff"
+39633085796450805,0.1529,5.4283,,yes,yes,"W2 +1.5 with W1 -1.0, small; spectrum ok",
+39628433260545831,0.1531,5.7436,,yes,yes,ok; dips -1.0 at 4925 and 5177,
+2842515531104259,0.1538,7.1781,,yes,yes,"ok; one-pixel data spikes: up at 5578 observed (4834 rest), down at 4375 observed (3791 rest); W1 -0.9, W2 +0.9",
+2851462770065408,0.1545,5.6885,,yes,yes,"one-pixel data spike up near +5 at 5578 observed (4834 rest), model not pulled; bump +1.2 at 4590; W2 +1.1",
+39633228138547132,0.1558,6.449,,yes,yes,ok; one-pixel up-and-down data spike at 5578 observed (4825 rest),"dispersion about 218, below the catalogue line at 237"
+39633563590591903,0.1558,6.5266,,yes,yes,ok,
+2842391681695747,0.1565,4.4878,other parameter at prior edge; young stars,yes,yes,"W2 +1.8 with W1 -1.2, W2 point above the square; one-pixel data spikes up at 5578 observed (4825 rest) and down to zero at 4333 observed (3748 rest); SFH youngest of the sheet, peak at 1-2 Gyr",
+39633067249239943,0.1569,4.1132,,yes,yes,ok; g +1.0; noisier pixels at 3765 and near 5013; star formation peak at 2-3.5 Gyr,age has a sharp cut at 2.7 Gyr with much of the mass next to it; noise floor tail near the lower edge
+39633043131990880,0.1577,6.6054,,yes,no,"run of bad pixels at 5800-5840 observed (5010-5040 rest) and noisy pixels at 4330 observed (3740 rest); high spike off the panel at 5577 observed (4817 rest); model not pulled, black line flat; g +1.2",
+39627751585483178,0.1577,8.0559,,yes,yes,"W2 +1.7, g +1.2, W1 -1.0; noisier pixels at 5780-5800 observed; star formation stays near 0.01-0.02 per Gyr in the last 2 Gyr",
+39633122156872522,0.1581,6.099,,yes,yes,"one-pixel data spike up at 5578 observed (4817 rest), model not pulled; W2 +1.2, W1 -1.0; -1.1 at the mask edge 4250",
+39628516563619914,0.1589,3.831,,yes,yes,low data spike to zero at 4328 observed (3734 rest) and a noisy patch at 5805 observed (5009 rest); model not pulled,"[N/Fe] piled up at the lower edge at -0.3; dispersion about 172, above the catalogue line at 161; age rises as a cliff at 2.7 Gyr, highest bin at that cliff"
+39633289991946674,0.159,4.7186,,yes,yes,"ok; noisier pixels, dip -1 at 5175, single high pixels at 5577 observed",
+39633152255202499,0.1592,4.7812,,yes,yes,"one-pixel data spike up near +5 at 5578 observed (4813 rest) and noisy pixels near 5810 and 5890 observed (5013, 5080 rest); model not pulled",[N/Fe] broad and cut by the upper edge at 1
+2851425478508547,0.1604,6.1184,,yes,yes,"ok; one-pixel up-and-down data spike at 5578 observed (4809 rest); W2 +1.1, g +1.1",
+39633300897138191,0.1612,6.7473,,yes,yes,"strong one-pixel up-and-down data spike at 5578 observed (4805 rest), second spike at 5803 observed (4998 rest), noisy patch at 4370 observed (3764 rest); model not pulled; bump +1.2 at 3712; W2 +1.2",
+39628511568201158,0.1614,8.1005,other parameter at prior edge,yes,yes,"narrow bump +1.3 at 3745, data above model there; W2 +1.2; single low pixel at 5577 observed; SFH flat and old",age tail reaches the dotted line
+2851310042873856,0.1614,4.6801,,yes,yes,ok; dip -1.1 at 4695 and 5177,
+39633240050371946,0.1616,6.1468,,yes,yes,"ok; dip -1 at 4500, W2 +1.0",[N/Fe] tail reaches the lower edge
+39632950064579077,0.1624,6.365,,yes,yes,"ok; bump +1.2 at 4030 then -1.0 at 4060, dip -1.2 at 4650",
+39633090405991442,0.1627,6.8267,other parameter at prior edge,yes,yes,ok; g +1.4; dip -1.0 at 5178 (Mg b),noise floor piled up at the lower edge
+39627809592707334,0.1641,8.9169,,yes,yes,"ok; bump +1 near 4600, noisy pixels near 3740",age tail beyond the dotted line (small)
+2843287748608000,0.1643,6.1949,,yes,yes,"high spike off the panel at 5577 observed (4791 rest), single, lifts the black line to +1.0; g +1.0","noise floor low, cut by the lower edge"
+39633429741963923,0.1653,4.6062,,no,yes,"W2 +2.4, W1 -1.4, z -0.8: model too steep from W1 to W2; spectrum ok","[N/Fe] piles up toward the lower edge -0.3; dispersion about 126 against 138 catalogue, mostly clear of the blue line; noise floor tail near the lower edge"
+39627872708594738,0.166,7.374,,yes,yes,"ok; bumps +1.2 at 4585 and 4800, dip -1.2 at 4650",
+2852078795882497,0.1663,5.3771,,yes,yes,"strong narrow spike up and down at 5577 observed (4783 rest), model not pulled; W2 +1.2, W1 -1.1","[N/Fe] piles up towards the upper edge; dispersion about 276, blue line about 299 at the edge of the posterior"
+39628510972614350,0.1697,7.665,,yes,yes,"noisy pixels 4960-5000 (5800-5850 observed), errors cover them; bump +1 at 4455",noise floor near the lower edge
+39628505960420051,0.1709,5.6159,other parameter at prior edge,yes,yes,"W2 +1.4, W1 -0.9; noisy pixels near 4970 (5800-5850 observed); bump +1.2 at 4595","small separate age peak at 3 Gyr beside the main one at 6; dispersion about 215 against 241 km/s, blue line outside the posterior"
+39627763606356081,0.1711,5.4041,,yes,yes,ok; bump +1 at 4595,noise floor near the lower edge
+39632950060386841,0.1724,4.5771,young stars,yes,yes,"W2 +1.7, W1 -1.2; noisy pixels near 5800 observed (4945 rest); dip -1 at 4920",
+39632940484790938,0.174,5.6289,,yes,yes,"strong narrow spike up and down at 5577 observed (4750 rest), model not pulled; dip -1.1 at 4645",
+39627641052989473,0.1747,5.7853,,yes,yes,"W2 +1.0; dip -1.1 at 5015, dip -1 at 4510; single low pixel at 5577 observed",
+39633232123134748,0.1759,3.7992,,yes,yes,"W2 +1.5, W1 -1.1; narrow dip -1.2 at 4645; step in the noise near 4895 (5755 observed)","dispersion above the blue line, about 160 against 150 km/s"
+39633399094184627,0.1764,6.8514,,yes,yes,ok; noisier pixels near 4320 and 5800-5830 observed,"dispersion about 204, blue line about 182 outside the posterior (fit higher)"
+39628521470951512,0.1779,8.8555,,yes,yes,ok; dip -0.9 at 5180,
+39633564349763115,0.1784,6.1605,other parameter at prior edge,yes,yes,"W1 -1.2, W2 +1.0; dip -1.2 at 5180, bump +1.1 at 4800; pixel spike at 5577 observed",noise floor near the lower edge
+39633043127797201,0.1785,5.3737,,yes,yes,"g +1.3; noisy pixels near 4940 (5800-5850 observed) and spike at 5577 observed, model not pulled",
+39628516735585626,0.1786,5.4404,,yes,yes,ok; dip -1.0 at 4650,"[N/Fe] high, tail cut by the upper edge"
+2843261962027008,0.1817,4.5701,,yes,yes,narrow bump +1.3 at 4450; dip -1.3 at 4650 and 5175,"dispersion about 286, blue line about 303 at the edge of the posterior"
+39628168625131171,0.1819,4.1259,,yes,yes,dip -1.3 at 4509; one pixel at -4.5 at 4816; star formation nearly all in one bin at 2-3.5 Gyr,age peak sits at a sharp cut at 2.7 Gyr with a long tail to 7 Gyr
+39628511564005698,0.182,5.9937,,yes,yes,"noisy pixels 5800-5870 observed (4910-4965 rest) and a low spike at 4320 observed, model not pulled; dip -1.3 at 4645; g +1.1",noise floor piles up at the lower edge; age broad with a separate spike near 3 Gyr
+39627781755112682,0.183,7.1835,,yes,yes,"W2 +1.3, W1 -1.0; narrow dip -1.1 at 4645",
+2842527245795328,0.1835,9.1254,abundance or dust amount at prior edge; other parameter at prior edge; low [Fe/H],yes,yes,W2 +1.0; single low pixel at 5577 observed; almost no star formation in the last 3 Gyr,"[alpha/Fe] piles up at the upper edge 0.6; [N/Fe] piles up at the upper edge 1; [Fe/H] low, about -1.2, all others near 0; dispersion about 243 against 269 km/s, blue line outside the posterior; age reaches the dotted line"
+39633563569622681,0.1842,7.94,,yes,yes,"strong pixel spike both ways at 5577 observed (4710), beyond 4 sigma, model not pulled; noisy pixels 5800-5850 observed",
+39632941340427357,0.1843,9.8553,,yes,yes,"narrow spike up and down at 5577 observed (4710 rest), model not pulled; dip -1.1 at 4710; SFH rises to the oldest bins (9.8 Gyr)","age piles up against the dotted line, tail beyond it"
+39633066783671935,0.1858,6.2779,,yes,yes,"narrow spikes at 5577 and 5800 observed (4890 rest), low pixel at 4320 observed, model not pulled; dip -1 at 4645; g +1.2",noise floor tail reaches the lower edge
+39627805947857078,0.1861,6.1663,,yes,yes,"W2 +2.0 and W1 -1.7, borderline, model W1-W2 too blue; deep narrow spike -5 at 5577 observed (4703 rest), model not pulled","dispersion about 243, blue line about 277 outside the posterior; noise floor tail reaches the lower edge"
+39628417129255189,0.187,4.2155,other parameter at prior edge,yes,yes,"g +1.3; bump +1.1 at 4595, dip -0.9 at 5180",noise floor near the lower edge
+39628174421660520,0.188,5.2448,,yes,yes,"ok; bump +1.1 at 4590, dip -1 at 4500","dispersion below the blue line, about 233 against 252 km/s"
+39628168612545093,0.1883,4.8508,,yes,yes,ok; W2 +1.1; dip -0.9 at 4645,noise floor tail reaches the lower edge
+2842882469789698,0.1896,5.0081,,yes,yes,"W2 +1.7, g +1.2, W1 -1.0 small; spectrum clean",noise floor tail reaches the lower edge
+39627665128292572,0.1898,8.0933,,yes,yes,"W1 -1.4, W2 +1.4; metallicity slope at the lower edge",
+39633023808832392,0.1905,5.283,,yes,yes,"W2 +1.0; dip -1.3 at 5180, dip -1.1 at 4650, bump +1.1 at 4800; low pixels at 4955 (5895 observed)",
+39628168599968700,0.1906,6.054,,yes,yes,"dip -1.2 at 5180, bump +1.1 at 4800, dip -1 at 4650",
+39627872687622051,0.1919,7.2464,,yes,yes,"W2 +1.2, W1 -0.9; bump +1.2 at 4595, dip -1 at 5180; spike at 5577 observed",
+39632934847646435,0.1919,6.7333,other parameter at prior edge,yes,yes,"g +1.2; spike at 5577 observed, else clean",noise floor piles up at the lower edge
+2842544694099972,0.1965,5.9022,,yes,no,"run of noisy bad pixels at 5800-5830 observed, on H-beta (4850-4875 rest), model not pulled; spike at 5577 observed (4663 rest); bump +1.2 at 4590",narrow age peak near 4.5 Gyr on a broad one near 6; [N/Fe] tail reaches the upper edge
+39633561178869626,0.1971,7.0447,,yes,no,run of bad pixels at 5800-5820 observed at the blue edge of H-beta (4850 rest); large up-down spike beyond 4 at 5577 observed (4659 rest); spike at 5264 rest; dip -1.3 at 4922; W1 -1.6 and W2 +1.7 opposite,"[N/Fe] high near 0.75, cut by the upper edge"
+39627800436541640,0.1976,5.6206,,yes,yes,"very strong narrow spike up and down at 5578 observed, model not pulled; W2 +1.4, W1 -1.2",narrow extra age peak at 2.8 Gyr beside the main one near 6
+39627793784376178,0.1984,5.5681,other parameter at prior edge,yes,yes,"ok; bump +1.2 at 4800, dip -1 at 4500","narrow separate age peak at 3 Gyr beside the main one at 6; noise floor near the lower edge; dispersion about 261 against 286 km/s, blue line outside the posterior"
+39633562797868947,0.1987,4.1859,,yes,yes,"W2 +1.4, W1 -1.3; bump +1.2 at 4595, dips -1.2 at 4655, 4925 and 5180; noisy pixels 4840-4870 (5800-5850 observed) next to H-beta","dispersion below the blue line, about 257 against 276 km/s"
+39633033577369797,0.1998,4.6199,,yes,yes,"noisy pixels 5800-5850 observed (4835-4880 rest, at H-beta) and at 4315 observed; dip -1.2 at 4915; g +1.1",
+39627799824172976,0.2002,6.3599,,yes,yes,g +1.0; bump +0.9 at 4600; single high pixel at 5577 observed,noise floor near the lower edge
+39628521433204611,0.2014,5.1739,other parameter at prior edge,yes,yes,"g +1.0; strong noisy pixels 4820-4870 (5800-5850 observed) next to H-beta, spike at 5577 observed, model not pulled","noise floor piles up at the lower edge; dispersion about 221 against 242 km/s, blue line outside the posterior"
+39628511148773186,0.2074,6.7161,,yes,yes,"bump +1.3 at 4795 and +1.2 at 4590, dip -1.1 at 5180","[N/Fe] high (0.65), tail reaches the upper edge"
+39632940363155370,0.2088,4.4297,,yes,yes,ok; bump +1 at 4600,
+39633565738074932,0.2156,5.6546,,yes,yes,"narrow low spike at 5890 observed (4845 rest, beside H-beta), model not pulled; g +1.3","noise floor piles up at the lower edge; dispersion about 200, blue line about 186 at the edge (fit higher)"
+39633300867777466,0.2174,4.7995,,yes,yes,"spike down at 5578 observed, model not pulled; W1 -1.0, W2 +1.1","[N/Fe] near the lower edge, cut at -0.3"
+39633560386144393,0.223,7.5514,,yes,yes,"ok; bump +0.9 at 4600, dip -1 at 4650",small age tail beyond the dotted line
+39633062560009286,0.2289,7.8452,,yes,yes,W2 +1.1; clean spectrum; star formation history flat to today,[N/Fe] piles up at the lower edge -0.3; age tail beyond the dotted line
+39628162803437845,0.2303,4.3442,,yes,yes,"g +1.1; bump +1 at 4600, dip -1 at 4645; single low pixel at 5577 observed",
+39632940077943391,0.233,5.5525,other parameter at prior edge; high dust,yes,yes,"narrow spike up and down at 5577 observed (4523 rest), model not pulled; W2 +1.2, W1 -1.0",
+39632931454453606,0.2439,9.1745,,yes,yes,"W2 +1.6, W1 -1.3; bump +1.4 at 4590; narrow spike at 5577 observed; SFH flat and old (9.1 Gyr)","age runs up to the dotted line, tail beyond it"
+39633207917806725,0.2467,4.5333,,yes,no,"run of bad pixels at 5800-5830 observed (4650-4675 rest), model not pulled; spike at 5577 observed (4472 rest); W2 +1.0",
+39632929747371528,0.2467,5.2947,,yes,yes,"low spike at 5577 observed (4472 rest); dip -1.3 at 5176, -1.1 at 3787; g +1.0","[N/Fe] high near 0.8, cut by the upper edge"
+39627805931082073,0.2472,6.2711,poor photometry fit,no,yes,"W2 +4.1 and W1 -3.0, model W1-W2 too blue; single low pixel at 5890 observed",noise floor piles up at the lower edge
+39628526906771118,0.2508,4.9057,,yes,yes,"W2 +1.5, W1 -1.5 (opposite signs); noisy low pixels 4640-4665 (5800-5835 observed), low pixel at 5577 observed, model not pulled; bump +1 at 4800",
+39627682719208904,0.2543,8.5922,,yes,yes,"W2 +1.6, r +1.1, W1 -1.0; dip -1.2 at 5180, dip -0.9 at 3685",age runs up to and past the dotted line
+39633342940842737,0.2565,5.5094,other parameter at prior edge,yes,yes,"W2 +1.4; strong pixel spike both ways at 5577 observed (4435), beyond 4 sigma, model not pulled",
+39628214871523851,0.2576,3.4506,,yes,no,"narrow line in data beyond +5 sigma at 6563 observed (5217 rest), not in model; spike at 5577 observed; bump +1.3 at 4590",
+39633440294831140,0.2581,5.0709,,no,yes,"W2 +3.1 and W1 -2.2, model W1-W2 too blue; noisy pixels 5800-5830 observed (4610-4635 rest), low spike -5 at 5577 observed; bump +1.2 at 4590",
+39627658618736015,0.2598,4.2753,,yes,yes,"spike up at 5577 observed, model not pulled; W2 +1.2, W1 -0.9; bump +1.4 at 4595","two age peaks, a sharp one at the lower edge 2.8 and a broad one near 5 Gyr; dispersion about 16 km/s below the blue line"
+39633304839786051,0.264,3.7059,other parameter at prior edge; young stars,yes,yes,ok; low pixel at 5577 observed,[N/Fe] piles up at the lower edge -0.3
+39632970104964180,0.2671,3.8369,,no,yes,"g -2.4, i +2.3, r +1.4: model too flat from g to i; strong spike up and down at 5578 observed, small spike down at 6300 observed, model not pulled",
+39632934977669596,0.2694,4.7036,,yes,yes,dip -1.4 at 4650 and 5175 (low pixels to -4.5 in Mg b); bump +1.2 at 4590,
+39627682723400896,0.2718,6.1259,,yes,no,"narrow emission line at 5160 (6562 observed) on the blue edge of Mg b, several pixels, up to +5, not in model; bump +1.4 at 4600, dips -1.2 at 4655, 4720 and 5180, bump +1.2 at 4955",
+39632945127884908,0.2726,7.703,,yes,yes,"strong narrow spike up and down at 5577 observed (4381 rest, G band), model not pulled; dip -1 at 4645 and 5175",age tail reaches a little beyond the dotted line
+39633487405253423,0.2728,6.3058,,yes,yes,"strong narrow spike up and down at 5577 observed (4381 rest), model not pulled; W2 +1.4, W1 -1.1; noisy high pixels near 5820 observed (4570 rest)","dispersion about 263, blue line about 306 outside the posterior"
+39628379154025555,0.2755,6.7587,,yes,yes,ok; small high spike at 5577 observed (4374 rest); dip -1 at 4650,"noise floor piles up at the lower edge; [N/Fe] high, tail reaches the upper edge"
+39627694748475692,0.2788,4.1235,,yes,yes,"bump +1.6 at 4590, dips -1.3 at 4640 and 5180, dip -1.2 at 5000, bump +1.3 at 4800; strong low pixel at 5577 observed, one high pixel near +5 at 5130 (6562 observed)","dispersion below the blue line, about 255 against 271 km/s"
+39632939935336855,0.2824,7.1386,,yes,yes,"photometry clean; spike up at 5577 observed, model not pulled; dip -1.1 at 5180",age tail reaches the dotted line; dispersion about 14 km/s below the blue line
+39628506157552179,0.2841,4.2538,,yes,yes,"strong pixel spike both ways at 5577 observed (4345), beyond 4 sigma, model not pulled; noisy pixels near 4530 (5800-5830 observed)",
+39628500985971561,0.2862,7.3521,,yes,yes,ok; spike at 5577 observed (4337 rest); one pixel above +4 at 5105,age tail goes a little beyond the dotted line
+39633286376457480,0.2869,5.0194,,yes,yes,noisy pixels 4500-4530 (5800-5830 observed); one high pixel near +5 at 5100 (6562 observed); dip -0.9 at 5180,
+39632944830091439,0.2871,4.2084,young stars; poor spectrum fit,yes,no,"narrow emission line at 5100 (6562 observed), beyond +5, not in model; spike both ways at 5577 observed (4333), model not pulled; g and W2 +0.9","dispersion about 277 against 254 km/s, blue line outside the posterior; noise floor near the lower edge"
+39632930141635905,0.2883,3.8303,,yes,yes,ok; spike at 5577 observed; dip -0.9 at 4650,
+39632980091602557,0.2922,7.1304,,yes,yes,"W2 +1.4, W1 -0.8; single high pixel +4 at 6105 observed (4725 rest)","dispersion about 163, blue line about 190 outside the posterior; [N/Fe] low, tail reaches the lower edge; age tail beyond the dotted line"
+39627781788667294,0.2925,4.4168,,yes,yes,"ok; narrow dip -1.1 at 4925; single high pixel at 5577 observed, inside the G band edge","dispersion about 240 against 214 km/s, blue line outside the posterior"
+39627676662630998,0.2934,5.6482,,yes,yes,"bump +1.1 at 4600, dip -1.2 at 4650, dip -1.1 at 5180; high and low pixels at 5577 observed",
+39627646581080267,0.2951,3.6351,other parameter at prior edge,yes,yes,"W2 +1.0; bump +1.3 at 4595, dip -1.3 at 5180; low pixel at 5577 observed inside the G band",
+39633123205451101,0.2952,3.9554,abundance or dust amount at prior edge; high dust,yes,yes,"r +1.5, z -0.8; bump +1.2 at 4585, dip -1.1 at 4650",tau_V piles up at the upper edge (1); [N/Fe] tail reaches the upper edge
+39627700792463259,0.2963,4.8283,other parameter at prior edge,yes,yes,"W2 +1.1, W1 -0.9; spike both ways at 5577 observed inside the G band, model not pulled",
+39627794476434390,0.2965,6.795,,yes,no,"narrow emission line at 5063 (6562 observed), several pixels, up to +4.7, not in model; dip -1 at 5180; low pixel at 5577 observed inside the G band",
+39628346086133254,0.2981,4.4238,,yes,yes,"bump +1.3 at 4590, dip -1 at 4550; weak narrow line at 5056 (6562 observed), +4, not in model; high pixel at 5577 observed","dispersion above the blue line, about 346 against 326 km/s"
+39632940337987947,0.2982,3.7791,,yes,yes,one high pixel +4.4 at 5056 (6562 observed); dip -0.9 at 5180,"dispersion about 250 against 281 km/s, blue line outside the posterior"
+39632940329600700,0.3015,4.0608,,yes,yes,"bump +1 at 4595, dip -1 at 4650; spike both ways at 5577 observed, model not pulled",
+39628311701227837,0.3026,4.0574,,yes,no,"narrow emission line at 5038 (6562 observed), beyond +4.5, running mean +1, not in model; bump +1.2 at 4595, dip -1.3 at 4650",
+39628300485657283,0.3031,3.4049,,yes,yes,"W1 +1.1, W2 -1.0; dip -1.2 at 4700; most of the mass in one bin near 3 Gyr",
+39627782317148319,0.3068,4.2991,other parameter at prior edge,yes,yes,"W1 +1.8, W2 -1.3 (opposite signs, W1 point above the model); dip -1.2 at 5180; very strong pixel spike both ways at 5577 observed (4268), noisy high pixels at 4445 (5810 observed), model not pulled","dispersion below the blue line, about 267 against 285 km/s"
+39633566392386829,0.3085,4.1699,,yes,yes,"narrow spikes at 5577 (4260 rest), 5890 (4500 rest, up and down to -5) and 6300 observed, model not pulled; dip -1 at 4640","dispersion about 196, blue line about 208 at the edge of the posterior"
+39627652608297021,0.309,5.1846,,yes,yes,ok; narrow high spike at 5577 observed; dip -1 at 4650 and 5175,
+39627835547059935,0.3105,5.454,,yes,yes,dip -1.2 at 4650; noise spike at 4810,
+39627829503066759,0.3117,5.1594,,yes,yes,"strong narrow spike up and down at 6300 observed (4803 rest) and noisy pixels 5800-5850 observed (4420-4460 rest), model not pulled; dip -1 at 5175",
+39627706840647620,0.3129,4.1032,,yes,yes,"narrow spike at 6300 observed (4800 rest), model not pulled; dips -0.9 at 4650, 4930 and 5175",
+39627700805048427,0.3163,6.1644,,yes,yes,"very narrow high spike +5 at 6563 observed (4988 rest), model not pulled; W2 +1.1, W1 -1.0; dip -1 at 4650 and 5175",
+39627658618739029,0.317,8.9355,,yes,yes,"W2 +1.4, W1 -1.0; dips -1 at 4435, 4650 and 5175; SFH flat and old (8.9 Gyr)","age runs up to the dotted line, tail beyond it"
+39633149646342011,0.3174,4.504,,yes,yes,"bump +1.3 at 4980 with pixels to +4.4 (6560 observed), weak line not in model; dip -1.1 at 4925",
+39632956377007320,0.3189,4.0221,young stars,yes,yes,ok; noisy pixels near 5810 observed (4405 rest); dip -0.9 at 4650; SFH peaks at 1.5-2 Gyr,
+39628526978076001,0.3216,6.2514,,yes,yes,"ok; noisy pixels 4390-4410 (5800-5830 observed) in the Fe4383 region; W1 +0.8, W2 -0.7",
+39632955068383789,0.3224,4.077,other parameter at prior edge,yes,yes,"noisy low pixels 5800-5830 observed (4390-4410 rest) and narrow high spike +4.5 at 6565 observed (4966 rest), model not pulled","dispersion about 203, blue line about 226 outside the posterior"
+39628526927741806,0.3263,7.8191,,yes,no,"emission-like line in data, several pixels wide, peak +4.4 and mean +1, at 6565 observed (4951 rest), not in model; dip -1 at 4480, 4650 and 5175","dispersion about 228, blue line about 254 outside the posterior; age tail reaches the dotted line"
+39628526923548111,0.3278,2.4706,other parameter at prior edge; young stars,yes,yes,"narrow high spike at 5577 observed (4200 rest, at a gap edge); small high pixels +3.5 at 6568 observed (4946 rest); dip -1.1 at 4650; SFH nearly all mass at 1-2 Gyr",
+39627706832264824,0.3281,4.6701,,yes,yes,"bump +1.2 at 4595, dip -1 at 4650, dip -0.9 at 5180",
+39632961426948677,0.3282,4.6027,other parameter at prior edge; young stars,yes,yes,ok; strong Balmer lines fitted; SFH still at 0.05 per Gyr in the youngest bins; noisy pixels near 5800 observed (4370 rest),noise floor piles up at the lower edge
+39627700813434919,0.3283,4.8048,,yes,yes,"narrow spikes at 5577 (4200 rest, down to -5), 6300 (4744 rest) and 6562 observed (4941 rest, +5), model not pulled; bump +1.2 at 4590, dip -1 at 5175",
+39632944989472044,0.3288,8.1552,,yes,yes,"strong narrow spike up and down at 5577 observed (4197 rest), model not pulled; SFH flat and old (8.1 Gyr)","age runs up to the dotted line, tail beyond it; dispersion about 301, blue line about 271 outside the posterior (fit higher); noise floor tail at the lower edge"
+39633293750045061,0.3304,6.0437,,yes,yes,ok; bump +1 at 4595; low pixel at 5577 observed,small age tail beyond the dotted line
+39627853700006267,0.3309,5.5964,,yes,yes,"strong narrow spike up and down (+5 / -4) at 5577 observed (4190 rest), small one at 6300 observed; model not pulled",
+39627682727594333,0.3312,3.7218,,yes,yes,"dip -1 at 4430, 4650 and 5175; small low pixel at 6300 observed; SFH peaks at 2-3.5 Gyr","dispersion about 243, blue line about 220 outside the posterior (fit higher)"
+39627664608201146,0.3329,4.7107,,yes,yes,"W1 +1.0, W2 -0.8; strong pixel spike both ways at 5577 observed (4184), beyond 4 sigma, model not pulled",noise floor near the lower edge
+39627652578936858,0.3339,5.4439,other parameter at prior edge; poor photometry fit,no,yes,"i -3.1, g +2.1, r +1.9, z +1.2; i point below the run of its neighbours; high pixel at 5577 observed","dust slope piled up hard and narrow at the upper edge 0.4, not broad as in the others; dispersion above the blue line, about 163 against 151 km/s"
+39627664645948055,0.3342,5.0827,,yes,yes,"deep narrow low spike at 5577 observed (4181 rest), model not pulled; dip -1.1 at 4650 and 5175","[N/Fe] high, tail reaches the upper edge; dispersion about 255, blue line about 273 at the edge of the posterior"
+39632975100381203,0.3345,5.453,,yes,yes,"W1 +1.4, W2 -1.2; narrow spikes at 5577 (4178 rest) and 6300 observed (4720 rest), model not pulled","dispersion about 212, blue line about 226 at the edge of the posterior"
+39628443746307874,0.3372,4.666,,yes,yes,ok; high pixel at 5577 observed; W2 -0.7,
+39628516446177965,0.3383,6.8693,,yes,yes,"ok; bump +1.0 at 4595, dip -0.9 at 5175; single spike at 5577 observed and one high pixel (+5) near 4905, model not pulled",small part of the age posterior reaches the age of the Universe
+39632945559899545,0.3389,3.1225,young stars,yes,yes,"narrow spike up and down at 5577 observed (4165 rest), model not pulled; dip -1 at 4650 and 4915; W2 +0.9",
+39632929944504768,0.3403,4.2007,,yes,no,"emission-like line in data, several pixels wide, peak +4.4 and mean +1.1, at 5163 observed (3854 rest), not in model; narrow spikes at 5577 and 6300 observed; W1 -1, W2 +1.1, r +0.9","dispersion about 261, blue line about 277 at the edge of the posterior"
+39632950043609027,0.3419,4.9249,,yes,yes,"ok; dip -1.1 at 4510; z +1.0; single spike at 5577 observed, model not pulled",
+39632950232352962,0.3425,4.506,,yes,yes,ok; z +1.2; sky spike 5577 observed,
+39627853674844536,0.3439,3.6764,other parameter at prior edge; young stars,yes,yes,"ok; small bump +0.8 at 4595, dip -0.9 at 4645",
+39633315250045431,0.3445,5.5161,,yes,yes,"ok; bump +1.0 at 4590, dip -0.8 at 4650",
+39627865741853156,0.3457,5.3211,,yes,yes,"ok; W2 +1.0; bump +1.0 at 4590, dip -1.0 at 4645","age: two weak peaks near 3 and 5 Gyr, sharp left edge at 3 Gyr"
+39633559522116027,0.3466,3.2345,young stars,yes,yes,"ok; dip -1.0 at 4925; noisy pixels near 4320; young, most mass at 1-3 Gyr","dispersion about 141 against 121 of the catalogue, blue line in the tail; noise floor against its lower edge"
+39632929894171332,0.3469,6.1457,other parameter at prior edge,yes,yes,"ok; z -1.0, r +1.0; downward sky spike 5577 observed",age tail beyond the dotted line (few per cent)
+39627847643431058,0.3486,6.2895,,yes,yes,"r +1.4, z -1.2 small; dip -1.0 at 5175; single spikes 5577 and 6300 observed",
+39632950039413681,0.3499,4.545,,yes,yes,ok; W2 -0.9; sky spike 5577 observed,
+39632940237327500,0.3506,5.7145,,yes,yes,"ok; r +1.1; wave +0.9 at 4595, -0.8 at 4650; dip -0.9 at 5170",
+39628289202983277,0.3516,5.1432,,yes,yes,"narrow spike up inside H-beta (about 6565 observed), a few pixels, model stays below; dip -0.8 at 4640; W2 error bar large",[N/Fe] piles up at the lower edge -0.3
+39633311944935988,0.3518,3.8617,,yes,yes,"noisy pixels at 4290-4310 (5795-5825 observed, both signs), residual there normal and model not pulled; dip -0.7 at 5175; star formation peak at 1.5-3.5 Gyr",noise floor tail reaches the lower edge
+39633429741962281,0.3521,4.6429,,yes,yes,ok; dips -0.9 at 4650 and 5175; single low pixel at 5577 observed,
+39633432430511209,0.3532,4.9065,,yes,yes,"W2 +1.8 and W1 -1.2, opposite signs; dip -0.9 at 4650; single low pixel at 5577 observed",
+39633148081868743,0.3552,5.43,,yes,yes,"narrow spike +4 at 4845 (about 6565 observed), left of H-beta; sky spike 5577 observed; dip -0.9 at 5175",
+39627811404645103,0.3555,3.44,other parameter at prior edge; young stars,yes,yes,bump +1.2 at 4845 (6565 observed); dip -1.3 at 4920; dip -1.0 at 4645,
+39627640570649211,0.3598,3.3591,young stars,yes,yes,"ok; bump +1.2 at 4590, dip -0.9 at 4650; young, most mass at 1-3 Gyr",
+39628526772553515,0.3621,4.3145,,yes,yes,ok; bump +0.9 at 4595 and +0.9 at 4820 (6565 observed); sky spike 5577 observed inside H-delta,
+39628158961455163,0.3631,3.0366,other parameter at prior edge; young stars,yes,yes,"ok; g +1.3, z -1.1; dip -0.9 at 4515, bumps +0.9 at 4600 and 4820; young, star formation peak at 1.5-2.5 Gyr",
+39627823484244826,0.3631,4.9573,other parameter at prior edge,no,yes,"r +2.5 and z -2.7, model too red from r to z; W1 and W2 fit; bump +0.8 at 4820","dispersion about 253 against 281 of the catalogue, blue line outside the histogram; [N/Fe] runs into the upper edge 1"
+39633452986796020,0.3661,4.6475,other parameter at prior edge,yes,yes,spike +4.5 and bump +0.9 at 4800 (6560 observed); dip -0.9 at 5175,
+39628527066157242,0.3687,2.7619,young stars,yes,yes,"ok; W1 -0.8; strong Balmer lines, model follows; young, star formation peak near 1 Gyr",
+39627688746423951,0.3696,4.6245,,yes,yes,"ok; bump +1.0 at 4595, dip -1.0 at 4920; one low pixel near 4605",
+39633422498401750,0.3712,4.8182,,yes,yes,bump +1.2 at 4795 (6570 observed); dips -1.2 at 4645 and -1.2 at 4695,
+39627847630853170,0.3718,6.1826,,yes,yes,bump +1.5 at 4790 (6570 observed); dip -1.0 at 4645; spike 6300 observed,
+39632934998640642,0.3741,4.428,,yes,yes,ok; z +1.1,
+39627847630848950,0.3753,5.2417,,yes,yes,"ok; bump +1.0 at 4595, dips -0.8 at 4515 and 4710; single spikes at 5577 and about 5890 observed, model not pulled",[N/Fe] piles up at the lower edge
+39627770313052442,0.3757,5.768,,yes,yes,"ok; r +1.2, i +0.9; dip -0.9 at 4640",
+39632940061163824,0.3809,5.9536,,yes,yes,ok; dip -0.9 at 5175,
+39632955655586621,0.3811,5.121,,yes,yes,"ok; r +1.4; dips -1.0 at 4650 and 5180; single spike at 5577 observed, model not pulled",noise floor tail reaches the lower edge
+39627664633369720,0.382,6.2537,,yes,yes,"ok; r +1.0, W2 -0.9; bump +0.8 at 4600; noisy from 4000 to 4200","dispersion about 230 against 264 km/s in the catalogue, no overlap with the blue line; age tail reaches the age of the Universe"
+39632940056972880,0.384,4.9442,,yes,yes,"ok; W2 +1.2, z +0.9; bump +0.9 at 4595; small spike at 5577 observed",
+39627847630851461,0.3845,7.3992,,yes,yes,ok; bump +1.0 at 4595; sky spikes 5577 and about 7280 observed (inside Fe 5270),age: clear part beyond the dotted line (to 11 Gyr); small second peak near 3 Gyr
+39632950525954258,0.3848,5.017,,yes,yes,ok; i +0.9; dips -0.7 at 4650 and 4695,noise floor near the lower edge
+39628527003241033,0.3852,5.0972,,yes,yes,"W2 +2.2 and W1 -1.0, opposite signs, other bands good; dip -1.0 at 4650",
+39632970134324117,0.3852,5.4723,,yes,yes,ok; bump +0.9 at 4425; dip -1.0 at 5175; noisy pixels about 7280 observed,
+39633047724756529,0.3892,5.3329,,yes,yes,"ok; dip -0.9 at 5180; tall single spike at 5577 observed, both signs, model not pulled",
+39628220634499547,0.3915,5.402,,yes,yes,bump +1.0 at 4790 (6670 observed); dip -1.0 at 4645; r +1.0,
+39627670681552343,0.3928,4.8576,,yes,yes,ok; dip -1.0 at 4675; sky spike 5577 observed at the edge of the gap,
+39627871794236950,0.3944,3.4932,young stars,yes,yes,"ok; W2 +0.9; dip -0.9 at 5175; spike at 5577 observed at the edge of the gap, model not pulled; star formation peak at 1.5-3.5 Gyr",
+39627787773939866,0.3966,4.4379,young stars,yes,yes,"W1 +2.0 and W2 -1.5, model W1-W2 slope too red; z -1.2, r +1.2; noisy pixels near 7300 observed; spike 5577 observed at gap edge","dispersion about 168 against 153 of the catalogue, blue line in the tail"
+39628373663682721,0.3968,3.9351,young stars,yes,yes,"W1 +1.4 and W2 -1.0; spectrum ok, dip -0.8 at 3790",
+39633442878522464,0.3982,5.3549,,yes,yes,"ok; r +1.0, z -0.8; spikes both ways about 7280 observed (5205 rest)",
+39628328449082847,0.3985,5.6666,poor photometry fit,no,yes,W2 -3.7 and W1 +2.7: W1/W2 colour bluer than the model,
+39627776344458345,0.4005,5.0036,other parameter at prior edge,yes,yes,ok; bump +0.7 at 4595,
+39628317283844273,0.4017,4.6894,other parameter at prior edge,yes,yes,"ok; g +1.1; bump +0.9 at 4595, dips -0.8 at 4700 and 4930","dispersion about 278 against 252 km/s in the catalogue, blue line at the edge of the posterior"
+39632955089356281,0.403,7.1317,,yes,yes,ok; noisy pixels 5800-5820 observed (4140 rest); spike both ways at 7280 observed beside Mg b,"age: part beyond the dotted line (to 11.5 Gyr), small second peak near 4 Gyr"
+39627871777460617,0.4047,6.3614,,yes,yes,"dip -1.0 at 4640; dip -0.9 at 5170; spikes 7245 (up, at Mg b) and 6300 observed",age tail beyond the dotted line (to 11 Gyr)
+39628496032500132,0.4058,3.9254,other parameter at prior edge; young stars,yes,yes,ok; W1 +0.9; dip -0.8 at 5175,[N/Fe] runs into the lower edge -0.3
+39632940358960114,0.4071,5.1865,,yes,yes,"W1 +1.2 and W2 -1.1; group of high pixels about 5805 observed (4125 rest), up to 2x the model, model not pulled; spike 7345 observed",
+39628527070349047,0.4076,6.5989,,yes,yes,"r +1.2, i +1.0; noisy pixels 5800-5820 observed (4130 rest); single spikes 6365 and 7280 observed; flat SFH with small rise in the last bins","noise floor piles up at its lower edge; age broad, tail beyond the dotted line (to 12 Gyr)"
+39632955076774776,0.4079,5.1549,other parameter at prior edge,yes,yes,ok; g +1.4; narrow bump +1.0 at 5298; noisy pixels near 4120,
+39627805905916355,0.4084,4.9824,,yes,yes,ok; dip -0.9 at 4510,"dispersion about 283 against 303 of the catalogue, blue line at the end of the histogram"
+39633169669949935,0.4102,3.3767,young stars,yes,yes,"ok; z -1.0; bump +1.0 at 4995; dips -0.9 at 4510, 4675 and 5175; most mass at 1-3 Gyr",
+39628368383053045,0.4112,5.2137,,yes,yes,"ok; r +0.8; bump +0.9 at 4350, dip -0.8 at 4510",noise floor tail reaches the lower edge
+39632930330379123,0.4122,6.2644,,yes,yes,ok; r +0.8; flat SFH with some star formation in the youngest bins,"age: small tail beyond the dotted line, shoulder near 4 Gyr"
+39632944976888427,0.4146,6.124,,yes,yes,"ok; i +0.8; bump +1.0 at 4600, dip -0.6 at 5175","dispersion about 270 against 296 km/s in the catalogue, blue line outside the posterior; [C/Fe] high (0.36), tail reaches the upper edge"
+39628511626920580,0.4149,5.2971,,yes,yes,"ok; g +0.9; bump +0.9 at 4595, dips -0.9 at 4650 and 5180; one noisy pixel pair near 5190","dispersion about 323 against 343 km/s in the catalogue, blue line at the edge of the posterior"
+39628526999046089,0.4174,3.6711,abundance or dust amount at prior edge; young stars,yes,yes,"bump +1.2 at 4635 with single pixels to +4 (6565 observed), then drop to -0.7; i +1.0, W1 +0.9, W2 -0.8",[N/Fe] piles up at the lower edge
+39628526718027889,0.4199,4.5543,,yes,yes,ok,
+39627823480046370,0.421,3.5142,,yes,yes,"z -1.0, W2 -1.0, W1 +0.9; noisy pixels 5800-5830 observed inside H-delta; bump +0.9 at 4570; old bins nearly empty, mass at 1-3.5 Gyr","dispersion about 236 against 253 of the catalogue, blue line at the end of the histogram; [N/Fe] touches the lower edge"
+39628283570031095,0.4211,5.2393,,yes,yes,"ok; bump +0.7 at 4595, dips -0.8 at 4895 and 5180",
+39628516785917130,0.4241,4.6635,,yes,yes,ok; bump +0.8 at 4600; noisy pixels about 7290 observed (5120 rest),"dispersion about 179 against 209 of the catalogue, blue line outside the histogram"
+39628511274603414,0.4257,5.0133,,yes,no,"run of bad pixels 5795-5825 observed (4070-4085 rest, edge of H-delta), swings from 5 to 85 around 50; model not pulled, black line flat there; r +1.1",
+39628346107103104,0.4269,7.0497,,yes,yes,"W2 -1.8 and W1 +1.1, model W1-W2 too red; bump +1.1 at 4600; spike 5577 observed",age: part beyond the dotted line (to 11 Gyr)
+39633445428660322,0.43,5.497,,yes,yes,"i +1.6, r +1.3, z -1.3, g -1.1, z falls below the r-i run; dip -0.8 at 4650; spike 5577 observed","age: small tail beyond the dotted line, side peak near 3.5 Gyr"
+39627700779884004,0.4321,7.8826,,yes,yes,"bump +1.3 at 4590 with one pixel +4.5, dips -0.9 at 4510, 4650, 5090 and 5175; r +1.2; single spike at 5577 observed; star formation peak at 3.5-8 Gyr","two age peaks (about 7 and 8.5 Gyr), part of the posterior beyond the age of the Universe"
+39628328453278564,0.4383,6.7088,,yes,yes,"ok; z +0.9, g +0.8; dip -0.9 at 4675; noisy pixels near 4010 rest (about 5770 observed)","age: part beyond the dotted line (to 10.5 Gyr), two peaks near 5 and 7 Gyr; noise floor reaches its lower edge"
+39633437715335121,0.4434,4.1549,young stars,yes,no,"emission-like bump at 5158 (7445 observed), about 10 A wide, 20 % above the model, pixels to +4.5, black line +1.3, not in model; W1 +1.0, W2 -0.9; spike 5577 observed",[N/Fe] piles up at the lower edge -0.3
+39627676679408874,0.4456,8.0488,,yes,yes,"r +1.4, i +0.9, z -1.2, W1 +1.4, W2 -1.2, zigzag below 2 sigma; dip -0.9 at 4895; spike at 5577 observed, model not pulled; flat star formation history over all old bins",about a quarter of the age posterior is beyond the age of the Universe; noise floor tail reaches the lower edge; dispersion about 225 against 239 km/s
+39627658627125838,0.4457,5.366,,yes,yes,"W1 +1.5 and W2 -1.4, model W1-W2 too red; g +1.0, z -0.9; spectrum ok","dispersion about 184 against 204 of the catalogue, blue line at the end of the histogram"
+39632935275463306,0.4475,4.4622,,yes,yes,ok; dip -0.8 at 4510; dip -0.8 at 5175; spike 5577 observed,[N/Fe] piles up at the upper edge 1
+39633455436268697,0.4489,5.3814,,yes,yes,ok; r +1.3; spike 5577 observed,[N/Fe] runs into the lower edge -0.3
+39627714650442797,0.4489,4.7568,other parameter at prior edge,yes,yes,"ok; g +1.3, z -1.0, W1 +1.0; dip -0.8 at 5175; tall single spike at 5577 observed, model not pulled",
+39627793796957896,0.4508,4.7947,other parameter at prior edge,no,yes,"g +1.8, r +1.0, z -2.1: residual falls steadily from g to z, model too red in the optical; spectrum ok, spike 5577 observed","dispersion about 170 against 150 of the catalogue, blue line outside the histogram; [N/Fe] piles up at the lower edge -0.3; noise floor reaches its lower edge"
+39632929936116300,0.4535,4.9432,,yes,yes,"ok; i +1.2, r +0.9, z -0.8; bump +0.8 at 4595, dip -0.7 at 4640; noisy pixels near 5577 observed","dispersion about 268 against 290 km/s in the catalogue, blue line at the edge of the posterior"
+39632941336234869,0.4536,3.8501,,yes,yes,"ok; bump +1.0 at 4590, dip -1.0 at 4630; tall single spike at 5577 observed, model not pulled; star formation peak at 1.5-3.5 Gyr",
+39628306085054854,0.4541,5.0992,,yes,yes,"ok; g +0.9, z +1.1; two single high pixels (+5) at 4515 and 4620 (6565 and 6715 observed); spike at 5577 observed","dispersion about 263 against 280 km/s in the catalogue, blue line at the edge of the posterior; [N/Fe] tail reaches the lower edge"
+39633136421701048,0.4557,2.9933,other parameter at prior edge; young stars,yes,yes,"W1 +1.2, g +1.1, W2 -1.0 small; spectrum ok; spike both ways 5577 observed; young, most mass near 1 Gyr",noise floor piles up at its lower edge; [N/Fe] piles up at the lower edge -0.3; [alpha/Fe] tail reaches -0.2
+39628511282987347,0.4567,6.0172,,yes,yes,"ok; i +1.2; dip -0.8 at 4435; noisy pixels at 3828-3840 (5577-5590 observed), model not pulled","[alpha/Fe] and [C/Fe] low, tails near the lower edge; small part of the age posterior beyond the age of the Universe"
+39633442870134381,0.4567,4.9066,,yes,yes,"W1 +2.1 and W2 -1.8, opposite signs, r +1.3, just inside the limit; bump +0.9 at 3690, dip -0.8 at 4650",[alpha/Fe] low (0.0) with a tail to the lower edge; [N/Fe] tail and noise floor tail reach the lower edge
+39627764235503633,0.4614,2.8597,abundance or dust amount at prior edge; young stars,yes,yes,"ok; strong Balmer lines fitted; young, most mass near 1 Gyr",[N/Fe] piles up hard at the lower edge -0.3; [alpha/Fe] and [C/Fe] tails reach their lower edges
+39632929877394998,0.463,8.6333,,yes,yes,"ok; bump +0.8 at 4570, dips -0.8 at 4590 and 4665; spike at 5577 observed; star formation history rises to the oldest bins",about half of the age posterior is beyond the age of the Universe; dispersion about 226 against 240 km/s in the catalogue
+39627865741853667,0.466,3.6239,young stars,yes,yes,dip -1.1 at 5175 at the edge of the gap; dip -0.9 at 4650; spikes about 7310-7370 observed (5000-5030 rest),
+39632935258687117,0.4672,4.6766,,yes,yes,ok; dip -0.9 at 5175 at the edge of the gap,age: two weak peaks near 3.5 and 5 Gyr; [N/Fe] and [alpha/Fe] tails reach their lower edges
+39633135666725893,0.4673,3.7882,abundance or dust amount at prior edge; young stars; odd [alpha/Fe],yes,yes,ok; dip -0.8 at 4645; spike both ways 5577 observed,"[alpha/Fe] piles up at the lower edge -0.2; [N/Fe] piles up at -0.3; [C/Fe] tail reaches -0.3; dispersion about 233 against 268 of the catalogue, blue line outside the histogram"
+39627640566453197,0.4673,3.1398,other parameter at prior edge; young stars,yes,yes,"ok; bump +0.9 at 4595, dip -0.9 at 4645; dip -1.0 at 5175 at the edge of the gap; old bins nearly empty",[N/Fe] runs into the lower edge -0.3
+39627676696186358,0.4695,4.9245,abundance or dust amount at prior edge; other parameter at prior edge; odd [alpha/Fe],yes,yes,r +1.5; bump +1.0 at 4460 (6555 observed); spike 5577 observed,[alpha/Fe] piles up at the lower edge -0.2; [N/Fe] piles up at -0.3
+39632955236157193,0.4705,4.9496,abundance or dust amount at prior edge; odd [alpha/Fe],yes,yes,ok; single low pixel -4.5 at 5577 observed,[alpha/Fe] piled up at the lower edge -0.2
+39633432396957109,0.4705,3.7861,abundance or dust amount at prior edge; other parameter at prior edge; young stars,yes,yes,"ok; single high pixel at 5577 observed, model not pulled","[alpha/Fe] broad and cut by the lower edge; [N/Fe] piled up at the lower edge; dispersion about 168 against catalogue 185, blue line in the far tail"
+39627652591520686,0.4722,4.7949,,yes,yes,"ok; tall single spike at 5577 observed (120 against 25 microJy), model not pulled; small bump +0.8 near 4595",[N/Fe] piled up at the lower edge; dispersion about 208 against catalogue 226
+39627658601958684,0.4723,5.9338,abundance or dust amount at prior edge; odd [alpha/Fe],yes,yes,"ok; single spikes at 5577 observed and near 4940 rest (+4), model not pulled",[alpha/Fe] piled up at the lower edge; [N/Fe] cut by the lower edge; age tail beyond the dotted line
+39633445449632262,0.4725,4.0063,abundance or dust amount at prior edge; young stars,yes,yes,ok,[alpha/Fe] and [N/Fe] both piled up at the lower edge
+39628483273425554,0.4777,2.9916,abundance or dust amount at prior edge; other parameter at prior edge; young stars; odd [alpha/Fe],yes,yes,ok; g +1.2; star formation peaks at about 1 Gyr lookback,[alpha/Fe] piled up at the lower edge
+39628220638694680,0.4788,4.7255,,yes,yes,"ok; W1 +1.3, W2 -0.9; single high pixel (+4) at 4440; dip -0.7 at 4510, bump +0.8 at 4600","dispersion about 278 against 305 km/s in the catalogue, blue line outside the posterior"
+39628501279573568,0.4792,4.4633,abundance or dust amount at prior edge; young stars; odd [alpha/Fe],yes,yes,ok; single low pixel at 5577 observed and high one near 4945 rest,"[alpha/Fe] close to and cut by the lower edge; dispersion about 199 against catalogue 180, blue line in the far tail; noise floor tail to its lower edge"
+39632950374958899,0.4793,5.7497,abundance or dust amount at prior edge; odd [alpha/Fe]; high dust,yes,yes,ok; i +1.3; dip -0.8 near 3790; star formation history flat with a small tail to the present,"dispersion about 212 against catalogue 179, blue line outside the posterior; [alpha/Fe] piled up at the lower edge; [N/Fe] cut by the lower edge; tau_V high, about 0.8; age tail beyond the dotted line and a small separate clump near 3 Gyr"
+39627847630850197,0.4815,4.056,,yes,yes,W1 +1.7 and W2 -1.4 opposite in sign; spike up and down at 5577 observed; dips -0.8 near 4285 and 4615,"[N/Fe] piled up near the upper edge 1; [alpha/Fe] and [C/Fe] both high, about 0.35; age has a sharp lower cut near 3 Gyr"
+39633404962013480,0.4866,5.5961,,yes,yes,ok; r +1.2; bump +0.8 near 4595,noise floor tail reaches its lower edge; small age tail beyond the dotted line
+39628521793915090,0.4871,5.7234,,yes,yes,"tall single spike at 5577 observed (130 against 20 microJy, +4.5), model not pulled; up-down pixel pair near 4895 rest",age tail beyond the dotted line
+39633179136493438,0.4881,2.8952,other parameter at prior edge; young stars,yes,yes,ok; z -1.3; star formation peaks at about 1 Gyr lookback,[N/Fe] cut by the upper edge; noise floor piled up toward its lower edge
+39627670652193599,0.4909,4.9517,,yes,yes,"ok; noisy pixels 5800-5840 observed (about 3900 rest), within their errors",
+39627865750242818,0.491,3.8617,poor spectrum fit,yes,no,"run of bad pixels from 5195 to 5340 (7750 to 7960 observed), many spikes of both signs, some beyond 4 sigma, one beyond the panel at 5247; model runs through the middle, black line within 0.8",
+39627853674843955,0.4922,5.5555,,yes,yes,"ok; i +1.0; bump +0.8 at 4440; noisy pixels above 5170 (7750 observed), residual there normal; spike at 5577 observed",
+39627682702435109,0.495,4.3944,,yes,yes,"g +1.3, W1 +1.2, W2 -1.1; noisy pixels near 5810 observed within errors; dip -0.9 near 4650; single low pixel in H-beta",
+39632950060386734,0.4964,3.9667,,yes,yes,"ok; g +1.2, W1 +1.0; single spike at 5577 observed",noise floor tail reaches its lower edge
+39627664624983882,0.4983,6.0171,,yes,yes,noisy pixels 5800-5850 observed within errors; single low pixel -5 at 5577 observed,"age tail beyond the dotted line, to about 11 Gyr"
+39628526927743188,0.4984,5.2981,,yes,yes,ok; single pixel +4.5 at 5577 observed; z -0.9,"dispersion about 186 against catalogue 217, blue line outside the posterior; [N/Fe] cut by the lower edge"
+39633162212475206,0.5007,2.3708,young stars,yes,yes,"ok; strong Balmer lines, model follows; young, star formation peak at 0.5-1 Gyr","[N/Fe] high, cut by the upper edge; noise floor cut by the lower edge"
+39632955093553050,0.5033,3.6102,young stars,yes,yes,"W1 +1.9 and W2 -1.6, opposite signs, g +1.2; bump +0.9 at 4590; low spike at 5577 observed","wide age posterior with its peak at about 1.7 Gyr and a tail to 10 Gyr, beyond the age of the Universe; noise floor tail reaches the lower edge; shoulder at low [C/Fe]"
+39633432409539078,0.5045,6.2952,,yes,yes,ok; r +1.2; single low pixel -4.5 near 5010 rest,"age tail beyond the dotted line, to about 10 Gyr"
+39632951771661154,0.5056,2.8764,other parameter at prior edge; young stars,yes,yes,ok; star formation peaks at about 1 Gyr lookback,noise floor piled up at its lower edge; [N/Fe] tail cut by the upper edge
+39627817444444059,0.5087,3.5106,young stars,yes,yes,"g +1.2; dip -0.9 and bump +0.9 around the G band (4280 and 4355), dip -0.8 near 4650; spike at 5577 observed, model not pulled",
+39627640549678023,0.5093,5.1399,,yes,yes,ok; noisy pixels 5800-5850 observed within errors; dip -0.7 near 4650,
+39632960101550493,0.5107,6.3934,,yes,yes,"ok; z +0.9; tall single spike at 5577 observed and low pixels near 3845 (5810 observed), model not pulled",part of the age posterior (about a tenth) is beyond the age of the Universe
+39628511270406397,0.5152,4.0875,other parameter at prior edge,yes,yes,ok; r +0.9; bumps +0.8 at 4335 and 4590; single low pixel at 5577 observed; single high pixel at 5165,"dispersion about 254 against 275 km/s in the catalogue, blue line at the edge of the posterior"
+39628203345579489,0.5163,5.5605,,yes,yes,"W1 +1.8 and W2 -1.8, opposite signs; dip -0.8 at 4695 and 5180",
+39632950202990826,0.5191,4.7874,,yes,yes,"ok; W1 +1.2; dips -0.9 at 4155 and 5180, bump +0.8 at 4825; single spike at 5577 observed",age tail goes beyond the age of the Universe
+39628516504897321,0.5213,5.6378,,yes,yes,"W1 +1.3 and W2 -1.0 opposite in sign; spike at 5577 observed (115 against 25 microJy); bump +0.9 near 4410, dip -0.9 near 4510 and 4650",noise floor tail reaches its lower edge
+39628521588393283,0.5247,4.1392,young stars,yes,yes,W2 -1.7 with W1 +1.3; single spike at 5577 observed,"age ragged, peaks near 2.5 and 4 Gyr not clearly separate; [alpha/Fe] tail reaches the lower edge"
+39633410704016351,0.525,2.9402,young stars,yes,yes,ok; star formation peaks at about 1 Gyr lookback,age with a narrow peak near 1.5 Gyr beside the broad one near 3 Gyr; [N/Fe] piled up at the lower edge
+39628526705445972,0.5262,3.9761,,yes,yes,"g -1.1, r +1.3; bump +1.0 near 4595 and dip -0.8 near 4650; dip -0.9 near 4930; noisy pixels near 5820 observed within errors; spike at 5577 observed",
+39628526738997559,0.5271,4.3658,,yes,yes,ok; bump +0.9 near 4595; single low pixel in the Mg b region,
+39627676691993352,0.5272,5.7147,other parameter at prior edge; poor spectrum fit,yes,yes,ok; bump +0.9 near 4595; several single spikes up and down 7520-7980 observed; up-down pixel pair near 4125 rest,[N/Fe] piled up near the upper edge; age tail beyond the dotted line
+39633442912076126,0.5282,5.2001,,yes,yes,ok; bump +0.9 near 4595; a few high pixels 7300-7400 observed,[N/Fe] tail cut by the upper edge
+39628516450369821,0.5361,3.3089,other parameter at prior edge; young stars; high dust,yes,yes,"ok; bump +1.0 at 4590, dip -0.8 at 4645; tall single spike at 5577 observed; a few spiky pixels near 5045 and 5095, model not pulled","dispersion about 174 against 148 km/s in the catalogue, blue line outside the posterior; [N/Fe] high, cut by the upper edge; tau_V high (0.8), tail near the upper edge"
+39628243527012672,0.5387,3.8686,other parameter at prior edge; young stars,yes,yes,"g +2.5, measured g above the model; z -0.9; spectrum ok, single pixel +4.5 near 5045 rest","age ragged, small peak near 2 Gyr beside the main one near 4 Gyr; [N/Fe] cut by the lower edge"
+39632950051998417,0.5401,4.3649,,yes,yes,ok; z +1.2; single spikes at 5577 and near 5890 observed,
+39628346316818470,0.541,3.6904,young stars,yes,yes,ok; bump +0.7 near 4595; black line falls to -0.7 at the gap edges,noise floor piled up toward its lower edge
+39627700813431926,0.5444,4.9997,other parameter at prior edge,yes,yes,g +1.8; bump +1.0 near 4355; dip -0.7 near 4650; a few low pixels,small age tail beyond the dotted line
+39627805360656196,0.5493,5.0448,poor spectrum fit,yes,yes,"many single low and high pixels 7750-8060 observed (rest 5000-5200), about four at -4 to -5; +4.5 at 7400 observed; model stays smooth, black line within 0.7; spike at 5577 observed",
+39627700775689708,0.5513,6.3291,,yes,yes,W1 +1.3 and W2 -1.5 opposite in sign; noisy pixels 7750-8000 observed within errors,"age beyond the dotted line for a clear part of the posterior; tau_V low, about 0.15, tail to zero; [N/Fe] tail cut by the upper edge; dispersion about 242 against catalogue 255"
+39633132017683708,0.5523,4.0715,other parameter at prior edge; young stars,yes,yes,ok; tall single spike at 5577 observed (55 against 10 microJy); noisy low pixels near 5810 observed,noise floor piled up at its lower edge
+39627788281449480,0.5542,7.7719,other parameter at prior edge,yes,yes,"g -1.0; black line wavy: -1.3 near 4195 at the gap edge, +1.0 near 4285, -1.1 near 4775; very broad lines, almost no Balmer; spike at 5577 observed (+5); star formation history old and flat, with a jump up in the youngest bin","age median on the dotted line, about half of the posterior beyond it, to about 12 Gyr; [C/Fe] low, about -0.16, near the lower edge; [N/Fe] tail cut by the upper edge"
+39627703623619896,0.5683,3.8505,young stars,yes,yes,"ok; tall single spike at 5577 observed, off the scale, model not pulled; star formation peaks at about 1 Gyr lookback",
+39633297378116632,0.571,5.982,,yes,yes,"g +1.1, W1 +1.2, W2 -0.9; several single spikes up and down from 7750 observed",[N/Fe] piled up at the lower edge; age tail beyond the dotted line
+39633447957824431,0.5732,3.6865,,yes,yes,"ok; spike at 5577 observed; bump +0.8 near 4600, dip -0.7 near 4510",
+39632960097357522,0.5734,3.9728,young stars,yes,yes,"ok; r +1.3, W1 +1.0, g -0.9, W2 -0.9; noisy pixels at 3685-3725 (5800-5860 observed), model not pulled","dispersion about 260 against 288 km/s in the catalogue, blue line outside the posterior"
+39628516467148862,0.5829,7.5287,,no,yes,"all six bands 1 sigma or more off with changing sign: g -1.0, r +1.3, i +1.5, z -1.8, W1 +1.5, W2 -1.4; z point clearly below the model and the run of i to W1 (borderline no); spectrum ok, single low pixel near 5310 rest","age median just below the dotted line, a large part of the posterior beyond it, to about 11 Gyr; [alpha/Fe] high, about 0.4"
+39628360040582195,0.5876,4.3219,young stars,yes,yes,"W1 +1.5 and W2 -1.8, opposite signs; strong Balmer lines, model follows; one high pixel (+5) at 3843; star formation peak at 0.5-1.5 Gyr with a flat old tail",[N/Fe] piles up at the lower edge; [C/Fe] and [alpha/Fe] low with tails to the lower edge; noise floor tail reaches the lower edge
+39628214980580457,0.5955,1.7606,young stars,yes,yes,"ok; bump +0.8 at 4590; strong Balmer lines, model follows; very young, star formation peak near 1 Gyr","dispersion about 301 against 280 km/s in the catalogue, blue line at the edge of the posterior"
+39632965143104652,0.6022,4.1452,young stars,yes,yes,"ok; i +1.0; strong Balmer lines, model follows; high spikes at 4810-4830, 4965 and 5200-5290, model not pulled; star formation peak at 0.5-1.5 Gyr","[alpha/Fe] piles up at the lower edge; [N/Fe] and [C/Fe] low, cut by the lower edge"
+39627762683615773,0.611,8.4968,abundance or dust amount at prior edge,yes,no,"H-beta: data have a narrow absorption line at 4873, model is shallow and bluer there, black line -1.2, pixels to -3.5; r +1.8, g -1.1; dip -0.8 at 4275; most mass older than 3.5 Gyr",more than half of the age posterior is beyond the age of the Universe; [C/Fe] piles up at the lower edge
+39627694756865156,0.6132,5.1731,,yes,yes,"ok; bump +0.8 at 4595, dip -0.7 at 4645; a few low spikes, one very deep at 5172 (8345 observed), model not pulled; S/N 9","[N/Fe] piles up at the lower edge; dispersion about 256 against 237 km/s in the catalogue, blue line at the edge of the posterior"
+39628511647893393,0.6153,4.241,young stars,yes,yes,ok; dip -0.7 near 4650,
+39627646568498944,0.6154,2.7721,other parameter at prior edge; young stars; high dust,yes,yes,"i +1.1; strong Balmer lines, fitted well; dip -0.8 in the wing of H-delta and at 4280; noisy pixels near 5810 observed; star formation peaks at about 1 Gyr lookback","tau_V high, about 0.8; age steep at its young side near 1.5 Gyr"
+39632955412317626,0.6228,3.4716,young stars,yes,yes,"r +1.5, g -1.2, rest below 1; spikes of both signs at 5165-5210 (8385-8450 observed), residual there mostly normal, model not pulled",
+39627805192885570,0.6264,4.1167,young stars,yes,yes,ok; bump +0.8 near 4045; star formation still 0.1 per Gyr in the youngest bin,"[N/Fe] piled up at the lower edge; [alpha/Fe] broad, cut by the lower edge; noise floor cut by its lower edge; dispersion about 217 against catalogue 198; small age tail beyond the dotted line"
+39633447957826742,0.6298,5.2237,,no,yes,"g +1.9 and z +2.1, both measured points visibly above the model, z breaks the run from i to W1; W1 +1.1, W2 -1.3 (borderline no); spectrum ok, dip -0.7 near Mg b","dispersion about 262 against catalogue 234, blue line in the far tail; [N/Fe] cut by the lower edge; age tail beyond the dotted line"
+39627658631319363,0.6493,5.186,,yes,yes,"W2 +1.6 and W1 -1.0 opposite in sign; several single spikes, lowest near 5080 rest (8400 observed), +5 near 8320 observed; model not pulled","age with a small second peak near 2.5 Gyr beside the main one near 5 Gyr, tail beyond the dotted line"
+39628526722223988,0.6531,4.7256,,yes,yes,"r +1.1, W1 +1.0, W2 -1.1; single deep pixel near 8350 observed (-5 or more) and noisy pixels 8280-8400; model not pulled","age with two peaks, near 3.5 and 6.5 Gyr, tail beyond the dotted line"
+39633132390977476,0.6616,2.9599,young stars,yes,yes,"SFH peak at 1 Gyr, strong Balmer lines; [C/Fe] low",
+39627829519844392,0.6688,4.4944,young stars; poor spectrum fit,yes,yes,"r +1.3; noisy, many single spikes up and down over the whole range (S/N 7), two to three beyond 4 sigma; model not pulled",small age tail beyond the dotted line
+39627896939089743,0.6716,4.2346,young stars,yes,yes,W2 -1.1; ok; single pixels +4.5 near 3710 and 5120 rest; star formation 0.05 per Gyr in the youngest bin,"[alpha/Fe] and [N/Fe] both piled up at the lower edge; age tail beyond the dotted line, to about 10 Gyr"
+39628220609336561,0.6728,2.5674,young stars; high dust,yes,yes,"i +1.8, z -1.2, neighbours opposite in sign; strong Balmer lines, fitted well; young: star formation peaks below 1 Gyr lookback","tau_V about 0.9, cut by the upper edge 1; [N/Fe] piled up near the upper edge"
+39632950198798223,0.6898,2.0235,young stars,yes,yes,"i +1.7, z -1.5, neighbours opposite in sign; strong Balmer lines, fitted well; single deep pixels near 4990 and 5225 rest; young: peak below 1 Gyr lookback",
+39628526709639273,0.7016,3.098,young stars; poor spectrum fit,no,yes,W2 +2.4; sky residuals beyond 8800 observed; SFH peak at 2 Gyr,
+39633562852396176,0.7124,2.0505,young stars,yes,yes,"z +1.7, measured z above the model; single spikes near H-beta and 5190 rest up to -4.5; young: peak below 1 Gyr lookback",[N/Fe] piled up at the lower edge; dispersion about 187 against catalogue 170
+39633165395953614,0.742,1.9516,abundance or dust amount at prior edge; young stars; dispersion off,yes,yes,"SFH peak at 1 Gyr, strong Balmer lines; dispersion far above the catalogue; [C/Fe] at the lower edge",
+39627641061376954,0.7426,1.404,young stars,yes,yes,"W1 +1.1, W2 -1.4; single pixel below -5 near 3765 rest; strong Balmer lines, fitted well; narrow star formation peak below 1 Gyr lookback, very little old mass",age narrow and piled up near 1 Gyr; [N/Fe] tail cut by the upper edge
+39627829519845118,0.7465,4.9723,poor spectrum fit,yes,no,"runs of bad pixels at 4745-4850, 5010-5030, 5050-5160 and at the red end near 5335 (8290-8470, 8760-8780, 8820-9010, 9320 observed), spikes of both signs, some beyond 4 sigma; model runs through the middle, black line within 0.8; r +1.4; S/N 6",part of the age posterior (about a tenth) is beyond the age of the Universe; noise floor higher than in the other galaxies
+39628422305023113,0.7512,3.9684,young stars,no,yes,"W2 -2.6 and W1 +2.0, model W2 too bright and W1 too faint; optical bands ok; spectrum ok, single high pixels beyond 8300 observed",[N/Fe] piled up at the lower edge; noise floor piled up toward its lower edge; dispersion about 214 against catalogue 198; age tail beyond the dotted line

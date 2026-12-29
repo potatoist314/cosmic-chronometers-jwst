@@ -1,22 +1,27 @@
 # DESI full sample: where each run is and how to start it
 
-**Running since 2026-12-28 at order 18.** Liu Hao, 28 Dec: "go ahead with desi as well", then "just finish desi". `mask_bad_data` is off. Cost limit: $30 for this folder, from the existing Vast credit.
+**Finished 2026-12-29 02:46.** All 543 galaxies are fitted at polynomial order 18 with `mask_bad_data` off, and each fit was looked at by eye. Vast billed $16.50 from the existing credit for 90 rentals, all destroyed. Liu Hao, 28 Dec: "go ahead with desi as well", then "just finish desi".
 
-Where the fits are, always `<part>/run/fits/desi_cn_free_age15_wide/<id>-<id>/`:
+Where the fits are: `<part>/run/fits/desi_cn_free_age15_wide/<id>-<id>/`. The column `folder` of `ages.csv` gives the complete fit of each galaxy.
 
-- `part-1` (10 fits, complete), `part-2` to `part-9` (120 fits) and `rest-01` to `rest-04` (21 fits) stopped early. `part-10` to `part-17`, `rest-05` to `rest-07` and `own-01` have no fit. They stay because their cost counts.
-- `proof` (3 fits) tested the self-running rental.
-- `solo-01` to `solo-10` hold the other 389 galaxies, the pilot's 30 and z > 0.3 first. `make_rest.py` made them.
+- `part-1` to `part-9`: 130 fits. `rest-01` to `rest-04`: 21. `proof`: 3. `solo-01` to `solo-10`: 389, among them the pilot's 30.
+- Six galaxies also have an incomplete copy in an earlier part, without `ceridwen_result.h5`.
 
-Start or resume (process 24822 since 2026-12-29 00:00; logs `driver.log` and `<part>/driver.log`):
+Results:
 
-    cd "/Users/liuhao/Downloads/Astro project" && nohup caffeinate -i nice -n 5 ceridwen/.venv/bin/python results/desi-full-2026-12-26/run_parts.py --budget 30 --jobs 8 solo-01 solo-02 solo-03 solo-04 solo-05 solo-06 solo-07 solo-08 solo-09 solo-10 >> results/desi-full-2026-12-26/driver.log 2>&1 < /dev/null &
+- `ages.csv`: one row per galaxy. `clock.csv`: slopes with cuts and with one property held fixed. `trends.csv`: medians per redshift bin. `order_pairs.csv`: the pilot's 30 at order 10 and 18. All from `clock.py`.
+- `eye.csv`: the verdict by eye on photometry and spectrum, notes on spectrum and posteriors, and the number rules that a fit breaks.
+- `review/`: the sheets. `review/clock/clock.html`: the standard age-redshift viewer.
 
-- One rental fits its whole part alone. This Mac uploads, then only collects, so it can sleep. The same command continues after a break: finished fits are skipped, and a rental in use is found again.
-- A rental without a running fit for 25 minutes stops itself, and each stops after 3 hours. It uses the key that Vast gives each instance for itself. A stopped rental costs its disk only. The driver starts it again, collects the fits and destroys it.
+Start or resume a part, if one is ever needed again:
+
+    cd "/Users/liuhao/Downloads/Astro project" && nohup caffeinate -i nice -n 5 ceridwen/.venv/bin/python results/desi-full-2026-12-26/run_parts.py --budget 30 --jobs 8 PART [PART ...] >> results/desi-full-2026-12-26/driver.log 2>&1 < /dev/null &
+
+- One rental fits its whole part alone. This Mac uploads, then only collects, so it can sleep. The same command continues after a break.
+- A rental without a running fit for 25 minutes stops itself, and each stops after 3 hours. It uses the key that Vast gives each instance for itself. The driver starts a stopped rental again, collects the fits and destroys it.
 - To stop: end `run_parts.py` and its `--one` children with SIGTERM. Each child destroys its own rental. Then check `vastai show instances`.
 
-Why the first way failed on 28 December: this Mac slept with its lid closed (19:15 to 22:20) while the rentals waited for it and billed, interruptible rentals were lost to higher bids 32 times, and eight uploads at once timed out. $10.40 gave 151 fits. On a self-running rental a fit takes about 1.9 minutes, against 2.3 to 3.5 before, because all fits of the part share one Python process.
+Cost: $10.4 for the first 151 fits, on interruptible rentals that this Mac drove one fit at a time; $6.0 for the last 392 on self-running rentals. The first way lost 32 rentals to higher bids, and two rentals billed while this Mac slept with its lid closed.
 
 Upload: 222 MB for each rental. `pack_upload.py` makes the files in `upload/` (not in Git). The rental gets Ceridwen from GitHub and the published grid from Zenodo.
 

@@ -344,3 +344,6 @@ host_id,outcome,gpu,date,run,reason
 275710,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-5/run/manifest.json,instance 67234476 finished the remaining fits of the run
 195919,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-6/run/manifest.json,instance 67230729 finished the remaining fits of the run
 407571,good,RTX 5090,2026-12-22,results/legac-199-2026-12-21/part-7/run/manifest.json,instance 67233799 finished the remaining fits of the run
+406325,good,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-01/run/manifest.json,finished 349 fits on nine rentals in one night; instance 68643071 finished 40 in 79 minutes
+563284,good,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-07/run/manifest.json,finished 40 of 40 fits
+80586,poor,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-07/run/manifest.json,instance 68645592 still loading the image after 50 minutes

@@ -1,0 +1,31 @@
+cut,redshift,held_fixed,n,slope,error
+no cut,all z,none,543,0.38,0.034
+no cut,all z,dispersion,543,0.403,0.032
+no cut,all z,mass,543,0.443,0.035
+no cut,all z,S/N,543,0.523,0.05
+no cut,all z,fibre,543,0.244,0.044
+no cut,z >= 0.15,none,304,0.455,0.063
+no cut,z >= 0.15,dispersion,304,0.468,0.059
+no cut,z >= 0.15,mass,304,0.483,0.06
+no cut,z >= 0.15,S/N,304,0.532,0.065
+no cut,z >= 0.15,fibre,304,0.316,0.073
+no cut,z < 0.15,none,239,1.057,0.312
+no cut,z < 0.15,dispersion,239,1.185,0.285
+no cut,z < 0.15,mass,239,1.245,0.322
+no cut,z < 0.15,S/N,239,1.115,0.308
+no cut,z < 0.15,fibre,239,0.814,0.33
+young cut,all z,none,516,0.298,0.035
+young cut,all z,dispersion,516,0.334,0.035
+young cut,all z,mass,516,0.351,0.038
+young cut,all z,S/N,516,0.418,0.056
+young cut,all z,fibre,516,0.188,0.044
+young cut,z >= 0.15,none,277,0.301,0.067
+young cut,z >= 0.15,dispersion,277,0.33,0.065
+young cut,z >= 0.15,mass,277,0.327,0.064
+young cut,z >= 0.15,S/N,277,0.383,0.072
+young cut,z >= 0.15,fibre,277,0.228,0.075
+young cut,z < 0.15,none,239,1.057,0.312
+young cut,z < 0.15,dispersion,239,1.185,0.285
+young cut,z < 0.15,mass,239,1.245,0.322
+young cut,z < 0.15,S/N,239,1.115,0.308
+young cut,z < 0.15,fibre,239,0.814,0.33
