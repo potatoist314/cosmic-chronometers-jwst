@@ -1,0 +1,39 @@
+{
+  "targets": [
+    "39627658618739029",
+    "2842569583099913",
+    "39627835547059935",
+    "2842658649145347",
+    "39628526927741806",
+    "2843292609806346",
+    "39632934998640642",
+    "39628527020016288",
+    "39632950232352962",
+    "39633300595148513",
+    "39633293750045061"
+  ],
+  "seed": 20260832,
+  "settings": {
+    "data_source": "desi_dr1",
+    "sampler": {
+      "num_inner_steps": 65
+    },
+    "calibration_order": "auto"
+  },
+  "priors": {},
+  "arms": {
+    "desi_cn_free_age15_long": {
+      "settings": {
+        "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+        "rest_range": [
+          3604.0,
+          7079.3
+        ],
+        "sfh_grid_age": 15.0,
+        "masked_absorption_features": [
+          "NaD"
+        ]
+      }
+    }
+  }
+}

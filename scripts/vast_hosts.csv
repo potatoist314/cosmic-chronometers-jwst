@@ -347,3 +347,7 @@ host_id,outcome,gpu,date,run,reason
 406325,good,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-01/run/manifest.json,finished 349 fits on nine rentals in one night; instance 68643071 finished 40 in 79 minutes
 563284,good,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-07/run/manifest.json,finished 40 of 40 fits
 80586,poor,RTX 5090,2026-12-29,results/desi-full-2026-12-26/solo-07/run/manifest.json,instance 68645592 still loading the image after 50 minutes
+382033,good,RTX 5090,2026-12-29,results/desi-long-range-2026-12-29/proof/run/manifest.json,instance 68751073 finished 3 fits in the run
+406325,good,RTX 5090,2026-12-29,results/desi-long-range-2026-12-29/long-1/run/manifest.json,instance 68755370 finished 12 fits in the run
+655487,good,RTX 5090,2026-12-29,results/desi-long-range-2026-12-29/long-3/run/manifest.json,instance 68756276 finished 11 fits in the run
+197906,good,RTX 5090,2026-12-29,results/desi-long-range-2026-12-29/long-4/run/manifest.json,instance 68757082 finished 11 fits in the run
