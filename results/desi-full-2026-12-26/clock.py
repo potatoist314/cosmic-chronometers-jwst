@@ -2,9 +2,10 @@
 
     ceridwen/.venv/bin/python results/desi-full-2026-12-26/clock.py < /dev/null
 
-Reads review/galaxies.csv (scripts/review_fits.py over every part; part-17 is the pilot), candidates.csv and inputs.csv.
+Reads review/galaxies.csv (scripts/review_fits.py over every part), candidates.csv, inputs.csv and, for the pilot's 30 at
+polynomial order 10, ../fit-review-2026-12-24/desi/galaxies.csv.
 Age: posterior median of the mass weighted age. Young cut: under 10 % of the mass formed in the last 1 Gyr. Errors:
-bootstrap over galaxies, 10,000 resamples, seed 20261213. Writes ages.csv, clock.csv and trends.csv.
+bootstrap over galaxies, 10,000 resamples, seed 20261213. Writes ages.csv, clock.csv, trends.csv and order_pairs.csv.
 """
 from pathlib import Path
 
@@ -57,3 +58,17 @@ trends = pd.DataFrame(rows).round(3)
 trends.to_csv(HERE / "trends.csv", index=False)
 print(trends.to_string())
 print(g[["z", "sigma", "snr_wide", "aperture_scale", "logm", "age"]].corr("spearman").round(2)["z"].to_string())
+
+# The pilot's 30 at order 10 and at order 18, galaxy by galaxy.
+old = pd.read_csv(HERE.parent / "fit-review-2026-12-24/desi/galaxies.csv", dtype={"target": str})
+old["targetid"] = old.target.str.split("-").str[0]
+names = ["age", "age_q16", "age_q84", "logzsol", "afe", "cfe", "nfe", "diffuse_tau_noll", "sigma_smooth", "spec_chi2", "share_1gyr"]
+pairs = old[["targetid", *names]].merge(d[["targetid", "z", "universe", *names]], on="targetid", suffixes=("_10", "_18"))
+pairs["age_change"] = pairs.age_18 - pairs.age_10
+pairs.round(4).to_csv(HERE / "order_pairs.csv", index=False)
+pick = np.random.default_rng(20261213).integers(0, len(pairs), (10000, len(pairs)))
+line = lambda x, y: ((x - x.mean(-1, keepdims=True)) * y).sum(-1) / ((x - x.mean(-1, keepdims=True)) ** 2).sum(-1)  # noqa: E731
+print(f"pairs {len(pairs)}: age change {pairs.age_change.mean():+.2f} +- {pairs.age_change.std() / len(pairs) ** .5:.2f} Gyr, scatter {pairs.age_change.std():.2f}")
+for name in ("age_10", "age_18", "age_change"):
+    x, y = pairs.universe.to_numpy(), pairs[name].to_numpy()
+    print(f"slope of {name}: {line(x, y):+.2f} +- {line(x[pick], y[pick]).std():.2f}")
