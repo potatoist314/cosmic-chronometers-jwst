@@ -9,7 +9,7 @@
  "effects": [
   {"name": "prior_width", "title": "Star formation history prior, 0.2 to 0.5 dex", "kind": "reweighted", "role": "error", "scale": 0.5},
   {"name": "noise_trend", "title": "Same signal-to-noise at every redshift", "kind": "paired", "role": "error"},
-  {"name": "velocity_offset", "title": "Line shift against the catalogue redshift", "kind": "covariate", "role": "error", "column": "velocity_offset"},
+  {"name": "velocity_offset", "title": "Line shift against the catalogue redshift", "kind": "covariate", "role": "no change found", "column": "velocity_offset"},
   {"name": "polynomial_order", "title": "Continuum polynomial of order 10 to 18", "kind": "paired", "role": "no change found"},
   {"name": "prior_flat_age", "title": "Prior flat in age", "kind": "reweighted", "role": "same as prior width"},
   {"name": "half_information", "title": "Data given half their weight", "kind": "reweighted", "role": "same as prior width"},
