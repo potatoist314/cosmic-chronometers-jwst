@@ -14,7 +14,7 @@ The cause: Sandro gave a rule in September for the order of the calibration poly
 1. Do not copy the settings of an older run. Read each row of "Settings that change with the fit" for your window, survey and redshift range.
 2. Read "Settings with no recorded reason". Do not supply a reason. If your fit changes one of these settings, or depends on it, ask Liu Hao.
 3. Read "Rules of 2026-12-28". Do a dry run and read `changed_settings`.
-4. Show him the plan before the launch. Liu Hao, 2026-11-28: "for future experiments always get me to review experiment planning and implementation before proceeding". The plan gives each setting that is different from the last run of the same survey (rule 5).
+4. When you launch, tell him in chat which settings are different from the last run of the same survey (rule 5). He does not review a plan first (Liu Hao, 2026-12-29: "can you remove the plan writing rule from the whole system").
 5. Tell him immediately when a sample mixes two data sources or two values of one setting. Liu Hao, 2026-12-25, on the two COSMOS catalogues in LEGA-C: "i thought every galaxy used 2025".
 
 ## Rules of 2026-12-28
@@ -25,7 +25,7 @@ The lead proposed these rules. The question to Liu Hao was: "add the five skill 
 2. **New fits.** A new fit in each survey uses the notebook defaults: `log_f_calib` Uniform ln 0.01 to ln 0.10 (a 1 % lower limit of the noise floor) and 33 inner steps. Do not set these two in `experiment.json`. Use a different value only when he says so.
 3. **Fits for a comparison with stored fits.** These keep the two values of the stored fits. The 60 LEGA-C fits of 2026-12-28 at order 6 keep 65 inner steps, because the stored fits have 65.
 4. **New polynomial order.** Before a batch with a new order, show him the fitted polynomial of three galaxies at the old order and at the new order.
-5. **Settings that differ.** The launcher lists each setting and prior that is different from the last run of the same survey (commit `06fc8a4f`). Put the list in the plan that he reviews. See "What the launcher prints".
+5. **Settings that differ.** The launcher lists each setting and prior that is different from the last run of the same survey (commit `06fc8a4f`). Put the list in the message about the launch. See "What the launcher prints".
 6. **Planck bins.** The launcher refuses a new fit with `sfh_grid_age` `null`. A file with no `sfh_grid_age` gets the notebook default, which is `null`. The exception: the experiment file has `"reference": true`. His words of 2026-12-21 are in the row `sfh_grid_age`.
 
 Other skills hold these subjects. Read them there:
