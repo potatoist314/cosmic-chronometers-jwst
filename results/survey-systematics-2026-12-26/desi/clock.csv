@@ -1,0 +1,7 @@
+quantity,fit,value,stat,syst,total,stat_resampling_galaxies,stat_resampling_groups
+C,unweighted,0.3802,0.0339,0.2032,0.2060,0.0347,0.0346
+C,weighted,0.3802,0.0339,0.2032,0.2060,,
+C,"weighted, redshift bins",0.3785,0.0343,0.2032,0.2061,,
+B,unweighted,4.7560,0.4224,2.5308,2.5658,0.4343,0.4278
+B,weighted,5.1932,0.4224,2.4477,2.4839,,
+B,"weighted, redshift bins",5.4712,0.4267,2.4544,2.4912,,

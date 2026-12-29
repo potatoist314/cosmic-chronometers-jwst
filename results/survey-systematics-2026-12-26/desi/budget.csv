@@ -1,0 +1,16 @@
+name,title,role,kind,n,change,error,change_B,error_B,size,total_if_switched,largest_change_95
+prior_width,"Star formation history prior, 0.2 to 0.5 dex",error,reweighted,543,0.1330,0.0117,1.6373,0.1477,0.0665,0.1950,0.1522
+noise_trend,Same signal-to-noise at every redshift,error,paired,543,0.1924,0.0112,2.3629,0.1429,0.1920,0.0746,0.2108
+velocity_offset,Line shift against the catalogue redshift,error,covariate,543,-0.0009,0.0069,-0.0237,0.0837,0.0000,0.2060,0.0122
+polynomial_order,Continuum polynomial of order 10 to 18,no change found,paired,30,0.0578,0.0676,0.7543,0.8212,0.0000,0.2060,0.1689
+prior_flat_age,Prior flat in age,same as prior width,reweighted,543,0.0212,0.0030,0.2608,0.0377,0.0212,0.2071,0.0261
+half_information,Data given half their weight,same as prior width,reweighted,543,-0.0775,0.0164,-0.9373,0.2037,0.0775,0.2201,0.1045
+log_sn,"Same signal-to-noise, as a second predictor",same as signal-to-noise trend,covariate,543,0.1454,0.0409,1.6539,0.4950,0.1396,0.2489,0.2126
+log_dispersion,Same velocity dispersion at every redshift,selection,covariate,543,0.0232,0.0111,0.2805,0.1385,0.0204,0.2070,0.0415
+log_mass,Same stellar mass at every redshift,selection,covariate,543,0.0628,0.0163,0.7408,0.1975,0.0606,0.2148,0.0895
+log_fibre,Same share of the light in the fibre,selection,covariate,543,-0.1383,0.0292,-1.7056,0.3595,0.1352,0.2464,0.1863
+no_visible_misfit,Only fits with no visible misfit,selection,subset,510,0.0149,0.0120,0.2141,0.1580,0.0088,0.2062,0.0346
+not_young,Without galaxies that formed over 10 per cent of their mass in the last Gyr,selection,subset,516,-0.0827,0.0176,-1.0394,0.2243,0.0808,0.2213,0.1117
+nearest,Below z = 0.15 against above,selection,split,543,0.5841,0.3192,8.9928,4.3978,0.2446,0.3198,1.1093
+model_low,"Library, isochrones and IMF, 9.2 per cent",not measured,fraction,0,,,,,0.0350,0.2090,
+model_high,"Library, isochrones and IMF, 15.3 per cent",not measured,fraction,0,,,,,0.0582,0.2141,

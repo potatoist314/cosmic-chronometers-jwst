@@ -1,15 +1,12 @@
 """SDSS, GAMA, JWST and DESI input of scripts/clock_covariance.py, read from the stored fits (no new fits).
 
-    nice -n 5 ceridwen/.venv/bin/python results/survey-systematics-2026-12-26/inputs.py sdss gama jwst
+    nice -n 5 ceridwen/.venv/bin/python results/survey-systematics-2026-12-26/inputs.py sdss gama jwst desi
 
 Writes <survey>/galaxies.csv (the accepted sample) and <survey>/pairs.csv (the age of the same galaxy under two analyses, one
 block of rows per effect), with the definitions of results/legac-systematics-2026-12-26/inputs.py. Ages are the stored
-posterior medians. The full DESI run is added when it is finished:
+posterior medians. DESI is the full run at polynomial order 18 (results/desi-full-2026-12-26, one row per galaxy in ages.csv). Then, per survey:
 
-    ceridwen/.venv/bin/python scripts/review_fits.py results/desi-30-prep-2026-12-22 results/desi-full-2026-12-26 --name DESI \\
-        --arm desi_cn_free_age15_wide --out results/fit-review-2026-12-24/desi-full
-    ceridwen/.venv/bin/python results/survey-systematics-2026-12-26/inputs.py desi
-    ceridwen/.venv/bin/python scripts/clock_covariance.py results/survey-systematics-2026-12-26/desi/survey.json
+    nice -n 5 ceridwen/.venv/bin/python scripts/clock_covariance.py results/survey-systematics-2026-12-26/desi/survey.json
 
 The one definition that differs from LEGA-C is the signal-to-noise trend. The signal-to-noise ratio is that of the fitted pixels,
 and the comparison is with the same weights shuffled between the galaxies. LEGA-C gives no change with this definition either
@@ -104,9 +101,9 @@ def median_ages(folders):
     return pd.Series(out)
 
 
-def sample(folder):
+def sample(folder, table=None):
     """Accepted sample of a survey: the reviewed fits, their ages and the result by eye."""
-    g = pd.read_csv(REVIEW / folder / "galaxies.csv")
+    g = pd.read_csv(table or REVIEW / folder / "galaxies.csv")
     g["target"] = g.target.map(key)
     g = g.set_index("target")
     folders = {t: ROOT / f for t, f in g.folder.items()}
@@ -183,10 +180,15 @@ def jwst():
 
 
 def desi():
-    g, folders = sample("desi-full")
-    c = pd.read_csv(ROOT / "results/desi-full-2026-12-26/candidates.csv", dtype={"targetid": str}).set_index("targetid")
-    g["group"] = c.healpix.reindex(g.index).astype(int)
-    return g, folders, {}
+    run = ROOT / "results/desi-full-2026-12-26"
+    g, folders = sample("desi-full", run / "ages.csv")
+    t, eye, sky = (pd.read_csv(run / f, dtype={"targetid": str}).set_index("targetid").loc[g.index] for f in ("ages.csv", "eye.csv", "candidates.csv"))
+    g["no_visible_misfit"] = (eye.photometry == "yes") & (eye.spectrum == "yes")
+    g["log_mass"], g["log_fibre"], g["log_sn"] = t.logm, np.log10(t.aperture_scale), np.log10(t.snr_wide)
+    g["not_young"], g["nearest"] = g.young < .1, g.z < .15
+    g["group"] = sky.healpix.astype(int)
+    pairs = {"polynomial_order": (stored("desi-30-prep-2026-12-22/run-*/fits/desi_cn_free_age15_wide"), g.age)}
+    return g, folders, pairs
 
 
 if __name__ == "__main__":
