@@ -1,8 +1,8 @@
 """Watch every stored fit of a survey one galaxy after another: one self-contained HTML file, and one MP4 per survey.
 
     ceridwen/.venv/bin/python scripts/fit_viewer.py                                  read all surveys and write the viewer
-    ceridwen/.venv/bin/python scripts/fit_viewer.py DESI --also results/NEW/run-*    add runs to one survey; the others are not read again
-    ceridwen/.venv/bin/python scripts/fit_viewer.py --video                          also write the MP4s, two galaxies per second
+    ceridwen/.venv/bin/python scripts/fit_viewer.py JWST --also results/NEW/run-*    add runs to one survey; the others are not read again
+    ceridwen/.venv/bin/python scripts/fit_viewer.py DESI LEGA-C --video              read these two again and write their MP4s, two galaxies per second
 
 Reads stored fits; evaluates no model. Output folder: results/fit-viewer-2026-12-26 (--out). Each survey is kept in packs/, with the
 list of its run folders, so a later --also adds to it. A galaxy found in two runs is taken from the run given last.
@@ -31,10 +31,11 @@ from ceridwen.observation.absorption_features import feature_windows  # noqa: E4
 from review_fits import MICROJANSKY_PHOT, MICROJANSKY_SPEC, find, load_galaxy, short  # noqa: E402
 
 RESULTS, REVIEW = ROOT / "results", ROOT / "results/fit-review-2026-12-24"
-LEGAC = RESULTS / "legac-cosmos2020-prep-2026-12-24"
-SURVEYS = {  # run folders and arm; LEGA-C is chosen galaxy by galaxy in legac()
+LEGAC, LEGAC6 = RESULTS / "legac-cosmos2020-prep-2026-12-24", RESULTS / "legac-order6-2026-12-28"
+DESI = RESULTS / "desi-full-2026-12-26"
+SURVEYS = {  # run folders and arm; desi() and legac() choose the fit galaxy by galaxy
     "SDSS": (["results/sdss-500-2026-11-26"], "age15_nad"),
-    "DESI": (["results/desi-30-prep-2026-12-22/run-*"], None),
+    "DESI": ([], None),
     "LEGA-C": ([], None),
     "JWST": (["results/jwst-fixed-clock/pilot", "results/jwst-fixed-clock/part?"], "fixed5"),
 }
@@ -42,18 +43,26 @@ FONT = Path("/System/Library/Fonts/Supplemental/STIXTwoText.ttf")
 CHROME = "Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell"
 
 
+def desi():
+    """The complete order-18 fit of each galaxy, from the table of the full run."""
+    return {Path(f).name: ROOT / f for f in pd.read_csv(DESI / "ages.csv").folder}
+
+
 def legac():
-    """The COSMOS2020 fit of each galaxy: the refit where there is one, else the stored fit that already used COSMOS2020."""
+    """The order-6 fit of each clock galaxy; for the others the order-10 COSMOS2020 fit (the refit, else the stored one)."""
     table = pd.read_csv(LEGAC / "ages.csv")
     table = table[table.on2020]
     name = lambda found: {k.split("-", 1)[1]: v for k, v in found.items()}  # noqa: E731
     stored = name(find([RESULTS / r for r in ("legac-dr3-cn-free-age15-2026-11-29", "legac-199-2026-12-21", "legac-bad-data-prep-2026-12-22")], None))
-    refit = name(find([LEGAC], None))
-    return {(refit if r.refit else stored)[r.target].name: (refit if r.refit else stored)[r.target] for r in table.itertuples()}
+    refit, order6 = name(find([LEGAC], None)), name(find([LEGAC6], None))
+    fits = [order6.get(r.target) or (refit if r.refit else stored)[r.target] for r in table.itertuples()]
+    return {f.name: f for f in fits}
 
 
 def notes(survey):
     """Notes made by eye: {galaxy: [photometry fits, spectrum fits, note]}."""
+    if survey == "DESI":
+        return {f"{r.targetid}-{r.targetid}": [r.photometry, r.spectrum, r.note] for r in pd.read_csv(DESI / "eye.csv").itertuples()}
     v = pd.read_csv(REVIEW / "verdicts.csv")
     v = v[(v.survey == survey.lower().replace("-", "")) & v.photometry.notna()]
     out = {r.target: [r.photometry, r.spectrum, r.note] for r in v.itertuples()}
@@ -61,6 +70,9 @@ def notes(survey):
         for path in sorted((REVIEW / "legac-2020").glob("eye-*.tsv")):
             for q in (line.split("\t") for line in path.read_text().splitlines()):
                 out[q[1]] = [q[2], q[3], "; ".join(q[4:]).strip()]
+        judged = {r.target: [r.photometry, r.spectrum, r.note] for r in pd.read_csv(LEGAC6 / "look.csv").itertuples()}
+        for f in find([LEGAC6], None):  # a note on the order-10 fit does not describe the order-6 fit
+            out[f] = judged.get(f.split("-", 1)[1])
     return out
 
 
@@ -86,7 +98,7 @@ def galaxy(folder, note):
     flux, sigma, fit = (p[n][order] * MICROJANSKY_PHOT for n in ("observed", "uncertainty", "posterior_q50"))
     ok = p["mask"].astype(bool)[order]
     middle, seen = np.median(model[m]), data[m]
-    entry = dict(id=g.target, z=g.z, sn=g.catalogue_sn, n=len(wave), w0=int(ticks[0]), lo=lowest, step=step, unit=unit, note=note,
+    entry = dict(id=g.target, z=g.z, poly=int(g.extra["calibration_order"]) if "calibration_order" in g.extra else None, sn=g.catalogue_sn, n=len(wave), w0=int(ticks[0]), lo=lowest, step=step, unit=unit, note=note,
                  middle=middle, low=min(np.percentile(seen, .5), model[m].min()), high=max(np.percentile(seen, 99.5), model[m].max()),
                  chi=[float(np.mean(((flux - fit) / sigma)[ok] ** 2)), float(np.mean(pull[m] ** 2))],
                  bands=[short(g.phot["filters"][i]) for i in order], x=p["wavelength"][order].round(1).tolist(),
@@ -105,7 +117,7 @@ def pack(survey, also, out):
             extra = json.loads(stored[4:4 + int.from_bytes(stored[:4], "little")])["extra"]
         extra = list(dict.fromkeys(extra + [str(Path(r).resolve().relative_to(ROOT)) for r in also]))
     globs, arm = SURVEYS[survey]
-    fits = legac() if survey == "LEGA-C" else find([p for g in globs for p in sorted(ROOT.glob(g))], arm)
+    fits = {"DESI": desi, "LEGA-C": legac}[survey]() if survey in ("DESI", "LEGA-C") else find([p for g in globs for p in sorted(ROOT.glob(g))], arm)
     fits |= find([ROOT / r for r in extra], None)
     judged = notes(survey)
     entries, arrays, rest = zip(*(galaxy(f, judged.get(k)) for k, f in fits.items()))
@@ -113,9 +125,10 @@ def pack(survey, also, out):
     entries, arrays = [entries[i] for i in order], [arrays[i] for i in order]
     ratio = lambda key, q: float(np.percentile([e[key] / e["middle"] for e in entries], q))  # noqa: E731
     first, last = min(r[0] for r in rest), max(r[1] for r in rest)
+    orders = {e["poly"] for e in entries}
     windows = feature_windows([n for n, _ in sf.MARKED_FEATURES], zred=0, window_kms=1000.0)
     header = dict(
-        name=survey, extra=extra, rest=[float(first), float(last)],
+        name=survey, extra=extra, mixed=len(orders) > 1, rest=[float(first), float(last)],
         spectrum=[max(0.0, ratio("low", 5) - .05) if ratio("low", 5) > .35 else 0.0, ratio("high", 80) + .08],  # share of the median flux
         band_range=[min(min(e["x"]) for e in entries), max(max(e["x"]) for e in entries)],
         decades=float(np.percentile([np.log10(max(e["m"]) / min(e["m"])) for e in entries], 90)) + .15,
@@ -127,7 +140,8 @@ def pack(survey, also, out):
                     for joined in (np.concatenate([a[n] for a in arrays]) for n in ("wave", "model", "pull", "error", "ratio")))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(len(text).to_bytes(4, "little") + text + b"\0" + body, 9))
-    print(f"{survey}: {len(entries)} galaxies, {path.stat().st_size / 1e6:.1f} MB, {sum(e['note'] is not None for e in entries)} with notes")
+    print(f"{survey}: {len(entries)} galaxies, {path.stat().st_size / 1e6:.1f} MB, {sum(e['note'] is not None for e in entries)} with notes, "
+          + ", ".join(f"{sum(e['poly'] == o for e in entries)} at polynomial order {o}" for o in orders))
 
 
 def font():
@@ -157,7 +171,7 @@ def video(out, survey):
     """The page draws each frame in a headless browser and posts it here; ffmpeg joins them."""
     path = out / f"{survey.lower()}-fits.mp4"
     encoder = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "2", "-c:v", "png", "-i", "-", "-c:v", "libx264",
-                                "-crf", "23", "-g", "4", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)], stdin=subprocess.PIPE)
+                                "-crf", "26", "-g", "4", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)], stdin=subprocess.PIPE)
     count = [0]
 
     class Handler(BaseHTTPRequestHandler):
@@ -235,7 +249,7 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--plate); }
 .name h1 { font-size: 22px; font-weight: 600; margin: 0; line-height: 1.15; }
 .name i { font-style: italic; }
 .name button { font: 13px system-ui, -apple-system, sans-serif; margin-left: auto; min-height: 28px; color: var(--soft); }
-.note { margin: 0; min-height: 2.6em; max-width: 110ch; }
+.note { margin: 0; flex: none; height: 3.9em; overflow-y: auto; max-width: 110ch; }  /* fixed, so that the panels do not move */
 .note[hidden] { display: none; }
 .plate { flex: 1; min-height: 300px; position: relative; background: var(--plate); border-radius: 3px; cursor: pointer; overflow: hidden; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -399,7 +413,8 @@ function draw(c, W, H, s, g, kind) {
     across(r, false, range(a0 * one, a1 * one, os).map(t => [t, plain(t)]), t => X(t / one), "Observed vacuum wavelength (\u00c5)");
     levels(b, range(low, high, nice((high - low) / Math.max(3, (b[3] - b[1]) / (3 * fs)))).map(t => [t, plain(t)]), Y);
     levels(r, (r[3] - r[1] < 7 * fs ? [-4, 0, 4] : [-4, -2, 0, 2, 4]).map(t => [t, plain(t)]), R);
-    write("Spectrum", b[0], b[1] - 7 - 2.35 * fs, "left", "600");
+    const named = write("Spectrum", b[0], b[1] - 7 - 2.35 * fs, "left", "600");
+    if (s.mixed) write("Polynomial order " + g.poly, b[0] + named + fs, b[1] - 7 - 2.35 * fs);
     write("\u03c7\u00b2/N " + g.chi[1].toFixed(2), b[2], b[1] - 7 - 2.35 * fs, "right");
     flux(b); turned(r[0] - 3.75 * fs, (r[1] + r[3]) / 2, [["Residual (", ""], ["\u03c3", "italic"], [")", ""]]);
   }
