@@ -51,6 +51,11 @@ Already answered, so do not reopen: LEGA-C uses COSMOS2020 only ("my final decis
 - Then: the `sandro-weekly-slides` skill, `harsh-reader`, and `~/.claude/scripts/weekly-slides/CLAUDE.md`. The skill still describes one running deck in places; "separate deck each time, dont merge weeks" (23 December) is newer.
 - The Thursday question session comes before a Sandro meeting. With no meeting, skip it unless they ask.
 
+## Reports and nights
+
+- **No daily report.** Liu Hao, 30 December: "remove daily report from all old overseers and don't reintroduce in projects". Astronomy has no timer for one; the only daily page is `notes/daily/2026-12-22.html`.
+- Night work goes to the projects (same message). The Main overseer moves the trigger.
+
 ## Uncommitted files in the main folder
 
 None is finished work of this lead, so none was committed. Do not revert or clean any of them.
