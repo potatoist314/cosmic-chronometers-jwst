@@ -81,12 +81,12 @@ HEADINGS = [("error", "Counted as errors", SYST), ("no change found", "No change
             ("selection", "Differences between galaxies, not counted", INK)]
 LABELS = {"prior_width": "Star formation history prior, 0.2 to 0.5 dex", "carbon_bands_masked": "Carbon bands left out",
           "velocity_offset": "Line shift taken out", "photometry_catalogue": "COSMOS2025 to 2020 photometry",
-          "carbon_nitrogen": "Carbon and nitrogen fixed to free",
+          "carbon_nitrogen": "Carbon and nitrogen fixed to free", "polynomial_order": "Continuum polynomial, order 10 to 6",
           "inside_cosmos2025": "Inside minus outside COSMOS2025"}
 
 
 def changes(wide):
-    fig, ax = plt.subplots(figsize=(760 * PX, 540 * PX) if wide else (350 * PX, 860 * PX))
+    fig, ax = plt.subplots(figsize=(760 * PX, 568 * PX) if wide else (350 * PX, 905 * PX))
     page = blended_transform_factory(fig.transFigure, ax.transData)
     above, indent, small = (0, .018, 11.25) if wide else (.62, 0, 10.5)  # on a phone the label stands above its mark
     at = 0
@@ -202,7 +202,7 @@ QUESTIONS = [
 ]
 FITS = [("Isochrones and stellar library together, both α-enhanced (sMILES against α-MC; its grid must be added first)", "60, and 60 for the reference"),
         ("Initial mass function (Chabrier against Kroupa)", "60"), ("Carbon bands in the main setup", "60"),
-        ("Redshift taken from the absorption lines", "60"), ("Metallicity history, dust law, continuum polynomial", "60 each"),
+        ("Redshift taken from the absorption lines", "60"), ("Metallicity history, dust law", "60 each"),
         ("Simulated galaxies with a known clock, main setup", "72")]
 
 CSS = f"""
@@ -295,6 +295,8 @@ sample, a prior flat in age, half the weight on the data) move it by {f(same.min
 used the older age bins that follow the Planck cosmology.</li>
 <li><b>Line shift.</b> Galaxies whose lines sit redward of the catalogue redshift come out older. Taking this out changes the clock by
 {f(budget.change.velocity_offset)} ± {f(budget.error.velocity_offset)}.</li>
+<li><b>Polynomial order.</b> All {budget.n.polynomial_order} galaxies were fitted again with a continuum polynomial of order 6 in place of 10. The clock changes by
+{change("polynomial_order").replace(" ", "&nbsp;")}, so I found no change. The clock and every other systematic error on this page were measured at order 10.</li>
 </ul>
 
 <h2>What is copied from Moresco et al. (2020) and what is not</h2>

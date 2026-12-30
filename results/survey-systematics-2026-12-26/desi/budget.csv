@@ -14,3 +14,4 @@ not_young,Without galaxies that formed over 10 per cent of their mass in the las
 nearest,Below z = 0.15 against above,selection,split,543,0.5841,0.3192,8.9928,4.3978,0.2446,0.3198,1.1093
 model_low,"Library, isochrones and IMF, 9.2 per cent",not measured,fraction,0,,,,,0.0350,0.2090,
 model_high,"Library, isochrones and IMF, 15.3 per cent",not measured,fraction,0,,,,,0.0582,0.2141,
+long_range,Range 3520 to 5345 Å changed to 3604 to 7079 Å,no change found,paired,60,0.0214,0.0888,0.2769,1.1597,0.0000,0.2060,0.1675

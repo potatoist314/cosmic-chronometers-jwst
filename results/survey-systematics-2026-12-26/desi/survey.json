@@ -21,6 +21,7 @@
   {"name": "not_young", "title": "Without galaxies that formed over 10 per cent of their mass in the last Gyr", "kind": "subset", "role": "selection", "column": "not_young"},
   {"name": "nearest", "title": "Below z = 0.15 against above", "kind": "split", "role": "selection", "column": "nearest", "scale": 0.5},
   {"name": "model_low", "title": "Library, isochrones and IMF, 9.2 per cent", "kind": "fraction", "role": "not measured", "fraction": 0.092},
-  {"name": "model_high", "title": "Library, isochrones and IMF, 15.3 per cent", "kind": "fraction", "role": "not measured", "fraction": 0.153}
+  {"name": "model_high", "title": "Library, isochrones and IMF, 15.3 per cent", "kind": "fraction", "role": "not measured", "fraction": 0.153},
+  {"name": "long_range", "title": "Range 3520 to 5345 Å changed to 3604 to 7079 Å", "kind": "paired", "role": "no change found"}
  ]
 }

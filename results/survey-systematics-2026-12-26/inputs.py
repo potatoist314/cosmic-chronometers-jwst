@@ -187,7 +187,8 @@ def desi():
     g["log_mass"], g["log_fibre"], g["log_sn"] = t.logm, np.log10(t.aperture_scale), np.log10(t.snr_wide)
     g["not_young"], g["nearest"] = g.young < .1, g.z < .15
     g["group"] = sky.healpix.astype(int)
-    pairs = {"polynomial_order": (stored("desi-30-prep-2026-12-22/run-*/fits/desi_cn_free_age15_wide"), g.age)}
+    long = stored(*(f"desi-long-range-2026-12-29/{part}/run/fits/desi_cn_free_age15_long" for part in ("proof", "long-*")))
+    pairs = {"polynomial_order": (stored("desi-30-prep-2026-12-22/run-*/fits/desi_cn_free_age15_wide"), g.age), "long_range": (g.age, long)}
     return g, folders, pairs
 
 

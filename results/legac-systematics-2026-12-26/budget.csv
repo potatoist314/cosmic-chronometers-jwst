@@ -20,3 +20,4 @@ all_wavelengths,All usable wavelengths,known cause,paired,347,-1.5639,0.2286,-14
 alf_ages,Ages from alf (Cheng et al. 2025),cross-check,paired,214,0.1491,0.2324,1.3477,2.1567,0.0000,0.3400,0.5314
 model_low,"Library, isochrones and IMF, 7.9 per cent",not measured,fraction,0,,,,,0.0840,0.3502,
 model_high,"Library, isochrones and IMF, 12.3 per cent",not measured,fraction,0,,,,,0.1309,0.3643,
+polynomial_order,Continuum polynomial of order 10 to 6,no change found,paired,468,-0.0070,0.0950,-0.0805,0.8790,0.0000,0.3400,0.1632

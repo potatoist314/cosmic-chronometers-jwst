@@ -114,10 +114,13 @@ if __name__ == "__main__":
         "all_wavelengths": (free, wide[~wide.index.duplicated()])}
     cheng = pd.read_csv(ROOT / "results/chronometer-results/Cheng2025-matches.csv", comment="#").set_index("target").age_gyr
     pairs["alf_ages"] = k.age, cheng
+    pairs["polynomial_order"] = k.age, stored("legac-order6-2026-12-28/*/run/fits/order_auto")
     rows = []
     for name, (x, y) in pairs.items():
         j = pd.concat([x.rename("before"), y.rename("after")], axis=1, join="inner").dropna()
         j = j.assign(effect=name, z=a.z.reindex(j.index), group=j.index.str.split("_").str[0]).dropna()
+        if name == "polynomial_order":  # the age change jumps between redshift slices of 0.01, so slices are resampled and not slit masks
+            j["group"] = (j.z / .01).astype(int)
         rows.append(j.rename_axis("target").reset_index())
         print(name, len(j))
     pd.concat(rows)[["effect", "target", "z", "group", "before", "after"]].to_csv(HERE / "pairs.csv", index=False, float_format="%.6g")

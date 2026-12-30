@@ -187,7 +187,7 @@ LABELS = {
     "nuv_left_out": "NUV flux left out", "nuv_catalogue": "Other NUV catalogue", "magphys": "MAGPHYS ages",
     "prior_1dex": "Prior width, 0.3 to 1 dex", "line_redshifts": "Absorption line redshifts", "line_redshifts_gas_tied": "Same, gas tied to stars",
     "resolution": "Resolution up 1.3 times", "dust_limit": "Higher dust limit",
-    "polynomial_order": "Polynomial order 10 to 18", "log_sn": "S/N as second predictor", "log_fibre": "Same share of light in fibre",
+    "polynomial_order": "Polynomial order 10 to 18", "long_range": "Range to 7079 Å, not 5345 Å", "log_sn": "S/N as second predictor", "log_fibre": "Same share of light in fibre",
     "not_young": "No recent star formation", "nearest": "$z$ below 0.15 against above",
     ("SDSS", "photometry_catalogue"): "Model magnitudes", ("GAMA", "photometry_catalogue"): "SDSS and WISE fluxes",
     ("SDSS", "sfh_bins"): "Oldest age bins split", ("JWST", "sfh_bins"): "Youngest age bins moved"}
@@ -333,6 +333,8 @@ untested = pd.concat({k: s.budget[s.budget.role == "no change found"] for k, s i
 weakest = untested.largest_change_95.idxmax()
 swap, carbon = GAMA.budget.loc["photometry_catalogue"], SDSS.budget.loc["carbon_bands_masked"]
 moved = pd.read_csv(HERE / "gama/pairs.csv").query("effect == 'photometry_catalogue'")
+both = pd.read_csv(HERE.parent / "desi-long-range-2026-12-29/both.csv")
+younger = both.age_long - both.age_sdss
 swap_clock = [np.polyfit(Planck18.age(moved.z.to_numpy()).value, moved[k], 1)[0] for k in ("before", "after")]
 
 QUESTIONS = [
@@ -438,6 +440,8 @@ high redshift.</p>
 <h2>Galaxy ages and the fitted clock</h2>
 {picture(ages, f"Age against redshift for {NAMES}: single galaxies, mean ages in redshift bins with statistical and total error, and the fitted line.")}
 <p>Grey points are single galaxies and black points are means in redshift bins. The line is the weighted fit. It is straight in cosmic time, so it curves a little in redshift. Error bars are 1&nbsp;sigma.</p>
+<p>Do not compare the ages of DESI and SDSS directly. Five galaxies have a spectrum in both, and over the same wavelengths DESI makes them
+{f(-younger.mean(), 1)} ± {f(younger.sem(), 1)}&nbsp;Gyr younger. The two sets of fits had different settings. This is not explained and not counted.</p>
 
 <h2>Which bins move together?</h2>
 {picture(together, f"Correlation between the mean ages of the redshift bins from the total error, for {NAMES}.")}
@@ -455,8 +459,11 @@ the ages move towards the average age of the prior, 6.4&nbsp;Gyr. Most SDSS gala
 {f(swap_clock[0])} to {f(swap_clock[1])}, a change of {change(GAMA, "photometry_catalogue")}. This is the largest term of the four surveys.</li>
 <li><b>Carbon bands in SDSS.</b> {carbon.n} galaxies were fitted with and without the carbon absorption bands. The clock changes by
 {change(SDSS, "carbon_bands_masked")}. In LEGA-C the same test gives {change(LEGAC, "carbon_bands_masked")}, the opposite sign.</li>
-<li><b>Polynomial order in DESI.</b> {DESI.budget.n.polynomial_order} galaxies were fitted with a continuum polynomial of order 10 and of order 18. The clock changes by
-{change(DESI, "polynomial_order")}, so I found no change.</li>
+<li><b>Polynomial order in DESI and LEGA-C.</b> In DESI {DESI.budget.n.polynomial_order} galaxies were fitted with a continuum polynomial of order 10 and of order 18. The clock changes by
+{change(DESI, "polynomial_order")}. In LEGA-C all {LEGAC.budget.n.polynomial_order} galaxies were fitted again at order 6 in place of 10, and the clock changes by
+{change(LEGAC, "polynomial_order")}. I found no change in either. The LEGA-C clock and its other systematic errors were measured at order 10.</li>
+<li><b>Wavelength range in DESI.</b> {DESI.budget.n.long_range} galaxies at the two ends (30 at <i>z</i>&nbsp;=&nbsp;0.05 to 0.10 and 30 at 0.30 to 0.38) were fitted again over 3604 to 7079&nbsp;Å
+in place of 3520 to 5345&nbsp;Å, with Na&nbsp;D left out and polynomial order 35 in place of 18. The clock changes by {change(DESI, "long_range")}, so I found no change.</li>
 <li><b>Star formation history prior.</b> Half of the change from a prior width of 0.2 dex to 0.5 dex, as in LEGA-C.</li>
 </ul>
 
