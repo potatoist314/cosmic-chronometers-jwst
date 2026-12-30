@@ -43,6 +43,7 @@ Already answered, so do not reopen: LEGA-C uses COSMOS2020 only ("my final decis
 
 ## Slides for the next Sandro meeting
 
+- **The old Astronomy lead makes the deck of 31 December**, because the Thursday message, the wiki failure messages and the night trigger still go to that session. Project threads leave this deck alone.
 - The date is not known. Liu Hao said "no meeting on at friday" for 25 December. This Friday is New Year's Day, and their calendar shows no Sandro meeting up to 15 January. The Thursday 20:00 message comes in any case.
 - One new deck for the week, never merged into an older one. The deck of 24 December was made but not shown at a meeting. Two of its slides are out of date: LEGA-C (515 galaxies on mixed photometry) and DESI (30 galaxies). They edit decks by hand, so leave that deck alone unless they ask.
 - Suggested, all from stored results: (1) the DESI clock with 543 galaxies; (2) LEGA-C with both errors; (3) the DESI range test; (4) at most three questions: rest frame or observed for the polynomial rule, why DESI is 3 Gyr younger than SDSS for the same galaxies, tight or wide number.
