@@ -54,7 +54,7 @@ Already answered, so do not reopen: LEGA-C uses COSMOS2020 only ("my final decis
 ## Reports and nights
 
 - **No daily report.** Liu Hao, 30 December: "remove daily report from all old overseers and don't reintroduce in projects". Astronomy has no timer for one; the only daily page is `notes/daily/2026-12-22.html`.
-- Night work goes to the projects (same message). The Main overseer moves the trigger.
+- No automatic night work for the old Astronomy lead. Liu Hao, 31 December: "you can cancel overnight work on all overseers i migrated to projects". The project has no nightly schedule.
 
 ## Uncommitted files in the main folder
 
