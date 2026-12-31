@@ -60,6 +60,32 @@ def result_archive(cells, exit_codes, started=1000.0, finished=1150.0, call=None
     return buffer.getvalue()
 
 
+FIRST, SECOND, THIRD = WORKSPACES = ('first', 'second', 'third')
+
+
+class Credits:
+    """The shared credit check with `left` USD per profile; every price is $1 for each container-hour."""
+    WORKSPACES, MARGIN_USD = WORKSPACES, 0.5
+
+    def __init__(self):
+        self.left, self.recorded, self.taken = dict.fromkeys(WORKSPACES, 280.0), [], set()
+
+    def run_worst_usd(self, profile, gpu, seconds, cpu, mem_gib, containers=1):
+        return seconds / 3600 * containers + self.MARGIN_USD
+
+    def choose(self, price, only, most_left=False):
+        fit = [(p, self.left[p] - price(p)) for p in only if self.left[p] >= price(p)]
+        return (sorted(fit, key=lambda x: -x[1]) if most_left else fit,
+                {p: f'has ${self.left[p]:.2f} left' for p in only if self.left[p] < price(p)})
+
+    def reserve(self, profile, worst, window_s, app_id):
+        if profile in self.taken:
+            raise SystemExit('refused: held by another run')
+
+    def record_run(self, profile, app_id, worst, window_s, replaces=()):
+        self.recorded.append((profile, app_id, worst))
+
+
 @pytest.fixture
 def modal_run(tmp_path, monkeypatch):
     source = {'commit': 'abc', 'submodules': {}, 'image': 'example/image@sha256:abc', 'input_files': [],
@@ -122,6 +148,8 @@ def modal_run(tmp_path, monkeypatch):
             return state['billing'][profile or run.profile]
         return {('billing', 'summary'): state['billing'], ('billing', 'report'): state['report']}[arguments[:2]]
 
+    state['credits'] = Credits()
+    monkeypatch.setattr(modal_gpu, 'credits', lambda: state['credits'])
     monkeypatch.setattr(run, 'client', client)
     monkeypatch.setattr(run, 'modal_json', modal_json)
     monkeypatch.setattr(run, 'archives', lambda work: [])
@@ -333,33 +361,36 @@ def test_guard_allows_launch_while_credits_and_allowances_cover_usage(modal_run)
     assert len(state['launches']) == 1
 
 
-def test_charge_guard_stops_before_launch(modal_run):
+def test_guard_stops_before_launch_when_no_workspace_has_an_hour_of_credit(modal_run):
     run, state = modal_run
-    state['billing'] = {'billed_cost': '69.5', 'adjustments': {'plan_cost': '0', 'credits': '-30'}}
-    with pytest.raises(exp.vast.SweepError, match=r'credits only.*\$70\.00 limit.*\$14\.00 limit'):
+    state['credits'].left = dict.fromkeys(WORKSPACES, 1.4)
+    with pytest.raises(exp.vast.SweepError, match=r'no Modal profile can launch on free credit.*first: has \$1\.40 left'):
         run.execute()
     assert not state['launches']
 
 
-def test_paying_profiles_launch_until_billed_cost_reaches_the_limit_less_the_margin(modal_run):
+def test_guard_takes_a_workspace_that_covers_the_whole_run_else_the_one_with_most_credit(modal_run):
     run, state = modal_run
-    first, second, third = modal_gpu.PROFILES
-    margin = modal_gpu.MAX_CONTAINERS * modal_gpu.cost_usd(
-        'L40S', modal_gpu.BILLING_LAG_SECONDS + modal_gpu.CREDIT_CHECK_SECONDS)
-    # `modal billing summary --json`, 2026-11-23: both paying profiles are past their credits.
-    state['billing'] = {first: {'billed_cost': '0.01'}, second: {'billed_cost': '0.83000000'},
-                        third: {'billed_cost': '0.44000000'}}
-    run.guard()
-    assert run.profile == second
-    state['billing'][second] = {'billed_cost': str(70 - margin + 0.01)}
-    run.guard()
-    assert run.profile == third
-    state['billing'][third] = {'billed_cost': str(14 - margin - 0.01)}
-    run.guard()
-    assert run.profile == third
-    state['billing'][third] = {'billed_cost': str(14 - margin + 0.01)}
+    state['credits'].left = {FIRST: 30.0, SECOND: 80.0, THIRD: 280.0}
+    run.guard(10)  # 10 containers for 7 h: $70.50
+    assert run.profile == SECOND and run.budget == 70.5 and run.credit_seconds == 7 * 3600
+    state['credits'].left = {FIRST: 15.0, SECOND: 40.5, THIRD: 5.0}
+    run.guard(10)
+    assert run.profile == SECOND and run.budget == 40.5 and run.credit_seconds == 4 * 3600
     with pytest.raises(exp.vast.SweepError, match='no Modal profile can launch'):
-        run.guard()
+        run.guard(10, partial=False)
+
+
+def test_guard_holds_the_credit_before_it_launches(modal_run):
+    run, state = modal_run
+    state['credits'].taken = {FIRST}  # another launch took it between the look and the reservation
+    run.guard(1)
+    assert run.profile == SECOND and run.ticket.startswith('starting-')
+    run.hold(None, 0)
+    assert state['credits'].recorded == [(SECOND, run.ticket, 0)]  # no app started: nothing is held
+    state['credits'].taken = set(WORKSPACES)
+    with pytest.raises(exp.vast.SweepError, match='held by another run'):
+        run.guard(1)
 
 
 def test_billed_cost_from_modal_report_raises_the_total(modal_run):
@@ -404,17 +435,17 @@ def test_interrupted_launch_stops_the_app_and_keeps_the_attempt(modal_run):
 def test_fits_run_in_the_first_profile_and_each_fit_records_it(modal_run):
     run, state = modal_run
     assert run.execute() == 0
-    assert state['profiles'] == [modal_gpu.PROFILES[0]]
+    assert state['profiles'] == [FIRST]
     attempt = run.data['attempts'][0]
-    assert attempt['profile'] == attempt['cells']['fit/M1_210210']['profile'] == modal_gpu.PROFILES[0]
+    assert attempt['profile'] == attempt['cells']['fit/M1_210210']['profile'] == FIRST
     # The container returned each fit: the copies on the results Volume are removed, none is downloaded.
-    assert state['removed'] == [modal_gpu.PROFILES[0]]
+    assert state['removed'] == [FIRST]
 
 
 def test_launch_skips_a_profile_that_modal_bills_above_its_credits(modal_run):
     run, state = modal_run
-    first, second = modal_gpu.PROFILES[:2]
-    state['billing'] = {first: {'billed_cost': '0.61'}, second: {'billed_cost': '0E-8'}}
+    first, second = FIRST, SECOND
+    state['credits'].left[first] = 0.0
     assert run.execute() == 0
     assert state['profiles'] == [second]
     assert run.data['attempts'][0]['cells']['fit/M1_210210']['profile'] == second
@@ -424,7 +455,7 @@ def test_stopped_container_gives_its_kept_fits_and_the_resume_fits_the_rest(moda
     run, state = modal_run
     cells = run.data['source']['experiment'] = arms(3)
     monkeypatch.setattr(modal_gpu, 'MAX_CONTAINERS', 1)
-    state['lost'], state['kept'] = {0}, {modal_gpu.PROFILES[0]: {1: cells[1]}}
+    state['lost'], state['kept'] = {0}, {FIRST: {1: cells[1]}}
     assert run.execute() == 1
     assert run.data['completed_cells'] == ['a1/M1_210210']
     assert (run.root / 'fits/a1/210210-M1_210210/ceridwen_result.h5').read_text() == 'h5'
@@ -434,7 +465,7 @@ def test_stopped_container_gives_its_kept_fits_and_the_resume_fits_the_rest(moda
     # A kept fit carries the cost of its own seconds.
     assert records['a1/M1_210210']['estimated_usd'] == pytest.approx(modal_gpu.cost_usd('L40S', 100))
     assert 'RemoteError' in records['a0/M1_210210']['error'] and run.data['attempts'][0]['status'] == 'failed'
-    assert state['removed'] == [modal_gpu.PROFILES[0]] and not list((run.root / '.modal').glob(run.data['kept']))
+    assert state['removed'] == [FIRST] and not list((run.root / '.modal').glob(run.data['kept']))
     state['lost'] = set()
     assert run.execute() == 0
     assert [c['index'] for cells in state['launches'][1]['containers'] for c in cells] == [0, 2]
@@ -446,12 +477,12 @@ def test_stopped_container_gives_only_its_final_fits_and_the_resume_fits_the_pro
     run, state = modal_run
     cells = run.data['source']['experiment'] = arms(3)
     monkeypatch.setattr(modal_gpu, 'MAX_CONTAINERS', 1)
-    state['lost'], state['kept'], state['provisional'] = {0}, {modal_gpu.PROFILES[0]: {1: cells[1], 2: cells[2]}}, {2}
+    state['lost'], state['kept'], state['provisional'] = {0}, {FIRST: {1: cells[1], 2: cells[2]}}, {2}
     assert run.execute() == 1
     assert run.data['completed_cells'] == ['a1/M1_210210']
     assert not (run.root / 'fits/a2').exists() and not (run.root / 'fc-kept-fit-2.log').exists()
     assert 'a2/M1_210210: provisional on Volume ceridwen-results; fitted again' in capsys.readouterr().out
-    assert state['removed'] == [modal_gpu.PROFILES[0]]
+    assert state['removed'] == [FIRST]
     state['lost'] = set()
     assert run.execute() == 0
     assert [c['index'] for cells in state['launches'][1]['containers'] for c in cells] == [0, 2]
@@ -464,32 +495,33 @@ def test_resume_after_an_interrupted_driver_takes_the_kept_fits_first(modal_run)
     state['interrupt'] = True
     with pytest.raises(KeyboardInterrupt):
         run.execute()
-    state['interrupt'], state['kept'] = False, {modal_gpu.PROFILES[0]: {0: CELL}}
+    state['interrupt'], state['kept'] = False, {FIRST: {0: CELL}}
     assert run.execute() == 0
     assert len(state['launches']) == 1
     assert run.data['completed_cells'] == ['fit/M1_210210']
     assert run.data['attempts'][0]['cells']['fit/M1_210210']['call_id'] == 'fc-kept'
 
 
-@pytest.mark.parametrize('first, second, billed', [
-    ('censusgalaxy', 'initalincrease', '0.61'),  # credits only: any billed cost stops the run
-    ('initalincrease', 'liuhaoo3-14', '69.5'),  # above the $70 limit less the margin
-])
-def test_charge_stop_during_a_run_keeps_finished_fits_and_resumes_in_the_next_profile(
-        modal_run, monkeypatch, first, second, billed):
+@pytest.mark.parametrize('stop', ['billed', 'time'])
+def test_credit_stop_during_a_run_keeps_finished_fits_and_resumes_in_the_next_profile(modal_run, monkeypatch, stop):
+    first, second = FIRST, SECOND
     run, state = modal_run
     cells = run.data['source']['experiment'] = arms(2)
     monkeypatch.setattr(modal_gpu, 'MAX_CONTAINERS', 1)
     monkeypatch.setattr(modal_gpu, 'CREDIT_CHECK_SECONDS', 0.01)
-    state['refuses'] = set(modal_gpu.PROFILES[:modal_gpu.PROFILES.index(first)])
-    state['billing'] = {profile: {'billed_cost': '0E-8'} for profile in modal_gpu.PROFILES}
+    state['billing'] = {profile: {'billed_cost': '0E-8'} for profile in WORKSPACES}
+    state['credits'].left[THIRD] = 0.0
     state['running'].append('ap-1')
     stopped = threading.Event()
 
     def launched(profile):
-        """The first profile goes above its threshold during its run; its container stops with one fit kept."""
+        """The first profile uses up its credit during its run; its container stops with one fit kept."""
         if profile == first:
-            state['billing'][first] = {'billed_cost': billed}
+            state['credits'].left[first] = 0.0
+            if stop == 'billed':
+                state['billing'][first] = {'billed_cost': '0.61'}
+            else:
+                run.credit_seconds = 0.05
             state['lost'], state['kept'] = {0}, {first: {0: cells[0]}}
             while 'ap-1' not in state['stopped']:
                 stopped.wait(0.01)
@@ -500,6 +532,7 @@ def test_charge_stop_during_a_run_keeps_finished_fits_and_resumes_in_the_next_pr
     assert run.execute() == 0
     assert state['profiles'][-2:] == [first, second]
     first_attempt, second_attempt = [a for a in run.data['attempts'] if a['status'] != 'refused']
+    assert state['credits'].recorded[0] == (first, 'ap-1', 7.5)  # what the other launchers count
     assert 'credit_stop' in first_attempt and first_attempt['status'] == 'failed'
     assert first_attempt['cells']['a0/M1_210210']['profile'] == first
     assert second_attempt['cells']['a1/M1_210210']['profile'] == second and second_attempt['status'] == 'complete'
@@ -509,11 +542,11 @@ def test_charge_stop_during_a_run_keeps_finished_fits_and_resumes_in_the_next_pr
 
 def test_profile_that_starts_no_container_gives_the_launch_to_the_next_profile(modal_run, capsys):
     run, state = modal_run
-    first, second, third = modal_gpu.PROFILES
-    # 2026-11-11: censusgalaxy has no payment method and Modal refuses its GPU functions; here initalincrease
-    # is billed above its threshold.
+    first, second, third = WORKSPACES
+    # 2026-11-11: censusgalaxy has no payment method and Modal refuses its GPU functions; the second
+    # has no credit left.
     state['refuses'] = {first}
-    state['billing'] = {first: {'billed_cost': '0E-8'}, second: {'billed_cost': '69.5'}, third: {'billed_cost': '0E-8'}}
+    state['credits'].left[second] = 0.0
     assert run.execute() == 0
     assert state['profiles'] == [first, third]
     refused, attempt = run.data['attempts']
@@ -523,7 +556,7 @@ def test_profile_that_starts_no_container_gives_the_launch_to_the_next_profile(m
         f'skipping {first}: Modal started no container (InvalidError: Please add a payment method to use L4 GPU '
         'functions.); the next profile launches')
     assert attempt['cells']['fit/M1_210210']['profile'] == third
-    state['refuses'] = set(modal_gpu.PROFILES)
+    state['refuses'] = set(WORKSPACES)
     run.data['completed_cells'] = []
     with pytest.raises(exp.vast.SweepError, match='started no container'):
         run.execute()

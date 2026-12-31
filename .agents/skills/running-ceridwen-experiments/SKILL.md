@@ -15,8 +15,8 @@ several runs, use `ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2`.
   `colab --auth adc usage` shows compute units left, then Modal for the fits still pending
   (Liu Hao, 2026-11-11: "try and exhaust those before using modal credits?"). Stop every Colab
   runtime you start, and only your own: check `colab --auth adc sessions`, then `colab --auth adc stop -s <session>`.
-- After Colab, `experiment.py` runs GPU fits on Modal (`scripts/modal_gpu.py`; CLI profiles `censusgalaxy`,
-  `initalincrease`, `liuhaoo3-14`: a launch uses the first one whose billed cost for the month is below its threshold):
+- After Colab, `experiment.py` runs GPU fits on Modal (`scripts/modal_gpu.py`; each launch
+  takes a workspace whose free credit, read at that moment, covers the run):
   the compact image pinned in `scripts/vast.py`, selected input uploads, and grids, compile caches and
   finished fits on Modal Volumes of each workspace. Preserve the image and backend recorded for resumed runs.
 - GPU type: lowest cost per fit in `results/gpu-bench-modal-2026-10-14/REPORT.md` (A100-40GB;
@@ -28,8 +28,8 @@ several runs, use `ceridwen/.venv/bin/python scripts/clock_report.py RUN1 RUN2`.
 ## Workflow update: Modal is the default
 
 Liu Hao, 2026-10-14: "switch gpus to initalincrease@gmail.com on modal instead of vast".
-`scripts/experiment.py run` now runs fits on Modal (`scripts/modal_gpu.py`, CLI profiles
-`censusgalaxy`, `initalincrease`, `liuhaoo3-14`; read "Modal credit ends during a run").
+`scripts/experiment.py run` now runs fits on Modal (`scripts/modal_gpu.py`;
+read "Modal credit ends during a run").
 The spend limits are in `AGENTS.md`. The other Modal rules are in "Rules for the GPU services".
 Liu Hao, 2026-10-25: "don't discard vast, just note that the workflow is updated".
 The Vast steps stay in this skill. Use them with `--backend vast`. A resumed run
@@ -170,8 +170,8 @@ default is `Uniform(low=0.0, high=6.0)`.
    ```
    Use the GPU type requested by the user. If the user names no type, use A100-40GB.
    It has the lowest cost per fit in `results/gpu-bench-modal-2026-10-14/REPORT.md`.
-   There is no per-run spend cap. The runner refuses a launch when Modal's
-   `billing summary` shows a billed cost above $0 for the month in each profile.
+   There is no per-run spend cap. The runner refuses a launch when no workspace has free
+   credit for at least an hour of the run.
 
    Missing registered grids download locally before the launch. The runner puts
    each grid in the Modal Volume `ceridwen-grids` one time. It starts one container
@@ -269,9 +269,10 @@ On that day Modal refused GPU functions in `censusgalaxy` ("Please add a payment
 use L4 GPU functions.") and `initalincrease` had a billed cost of $0.61. The fits ran in
 `liuhaoo3-14`.
 
-1. **Know the profiles.** `PROFILES` in `scripts/modal_gpu.py` is the ordered list of
-   Modal CLI profiles: `censusgalaxy`, `initalincrease`, `liuhaoo3-14`. A launch uses the
-   first profile that has a billed cost of $0 for the month. If Modal starts no container
+1. **Know the profiles.** `python3 ~/.claude/gpu-credit-check.py` shows every workspace and
+   its free credit now. A launch reads the same numbers and takes a workspace that covers
+   the run at its longest, or else the one with the most credit. `PROFILES` in
+   `scripts/modal_gpu.py` can restrict the choice; it is empty. If Modal starts no container
    in a profile, the runner uses the next profile. Each workspace has its own Volumes:
    `ceridwen-grids`, `ceridwen-xla-cache` and `ceridwen-results`.
 2. **See that the credit ended.** Read `billed_cost`:
@@ -281,10 +282,11 @@ use L4 GPU functions.") and `initalincrease` had a billed cost of $0.61. The fit
    A value above 0 means that the usage is more than the credits. Modal does not stop the
    containers. On 2026-11-11 the credits of `initalincrease` ended during a 388-fit run, and
    the billed cost went to $0.12–1.40 (`results/legac-dr3-2026-11-11/REPORT.md`).
-   During a run, the runner reads this value each 120 s. When the value is above 0, the
-   runner stops its app, gets the finished fits, and starts the missing fits in the next
-   profile. The driver log then shows `Modal credits of <profile> are used up`. If no
-   profile is left, the runner stops with `no Modal profile can launch`. On 2026-11-11 at
+   Bills arrive about an hour late, so the runner also counts the time: it stops its app
+   before the containers can have used the credit found at launch, or when this value is
+   above 0 (read each 120 s). It then gets the finished fits and starts the missing fits in
+   the next profile. The driver log shows `free credit used up`. If no profile is left, the
+   runner stops with `no Modal profile can launch`. On 2026-11-11 at
    21:01 UTC this occurred in `initalincrease` at $0.07 billed. The runner started the fit
    again in `liuhaoo3-14` 14 s later (`uninterrupted-m1-driver.log`).
 3. **Know where the finished fits are.** Each container writes each finished fit to the

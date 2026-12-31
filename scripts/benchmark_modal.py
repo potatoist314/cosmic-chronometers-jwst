@@ -175,16 +175,15 @@ def run(args):
     entry = next(g for g in source['grids'] if g['remote_name'] == grid)
     args.output.mkdir(parents=True, exist_ok=True)
     holder = exp.ModalRun(SimpleNamespace(output=args.output, gpu=args.gpu), source)
-    # billed_cost is the month's cost after credits and allowances (ModalRun.guard omits the latter).
-    if float(holder.modal_json('billing', 'summary')['billed_cost']) > 0:
-        raise ValueError('Modal credits no longer cover this month')
+    rounds = -(-args.containers // args.concurrent)
+    holder.guard(args.concurrent, rounds * modal_gpu.TIMEOUT_SECONDS, partial=False)
     work = args.output / '.modal' / str(len(holder.data['attempts']))
     work.mkdir(parents=True, exist_ok=True)
     request = {'gpu': args.gpu, 'containers': args.containers, 'concurrent': args.concurrent,
                'fits': args.fits, 'grids': source['grids'], 'archives': holder.archives(work), 'cell': cell,
                'grid': grid, 'grid_sha256': entry['grid_sha256']}
     (work / 'request.json').write_text(json.dumps(request))
-    attempt = {'gpu': args.gpu, 'containers': {}, 'fits_per_container': args.fits, 'started': time.time(),
+    attempt = {'gpu': args.gpu, 'profile': holder.profile, 'containers': {}, 'fits_per_container': args.fits, 'started': time.time(),
                'status': 'running'}
     holder.data['attempts'].append(attempt)
     holder.save()
@@ -197,6 +196,7 @@ def run(args):
         attempt['app_id'] = calls.get('app_id')
         if attempt['app_id']:
             holder.stop(attempt['app_id'])
+        holder.hold(attempt['app_id'], 0)
         holder.save()
     failed = []
     for index, call in sorted(calls.get('calls', {}).items(), key=lambda item: int(item[0])):

@@ -92,12 +92,12 @@ It also has the commands of `scripts/clock_report.py`, the offline viewer.
   results, and report. Do not create experiment prose, separate analysis notebooks, extra figures, or
   wiki pages unless requested.
 - Before another paid Ceridwen GPU benchmark, read `BENCHMARK_CHECK.md`.
-- No per-run spend cap. Monthly billed-cost limits per profile (Liu Hao, 2026-11-23: "it only bills my card
-  once 100 in charges accumulates. to keep it safe keep the charges on both accounts under 70", then
-  "initialincrease bills at 100, liuhaoo bills at 20"): under $70 in `initalincrease`, under $14 in
-  `liuhaoo3-14` (70 % of $20, set by the lead), $0 in `censusgalaxy` (credits only). `experiment.py` refuses
-  a launch, and stops a run, once a profile's billed cost is above its limit less 10 containers of the run's
-  GPU for 17 minutes (`CHARGE_LIMIT_USD`, `charge_threshold` in `scripts/modal_gpu.py`).
+- Modal runs on free credit only, in any workspace (Liu Hao, 2026-12-31: "you can use any workspace as long as you're
+  spending credits and not being billed"; "all launchers should be updated live based on current workspace credits").
+  This replaces the limits of 2026-11-23 ($70 in `initalincrease`, $14 in `liuhaoo3-14`). At each launch
+  `experiment.py` reads the credit left in every workspace, takes one that covers the run at its longest, and
+  refuses when none has an hour of it. It stops a run before its credit can be used up (`ModalRun.guard` and `watch`;
+  the check itself is `~/code/defer-to-users/lora/modal_credits.py`). No per-run spend cap otherwise.
   Never add a payment method.
 - Stop every Modal container, Colab runtime and Vast instance you start, and only your own.
 

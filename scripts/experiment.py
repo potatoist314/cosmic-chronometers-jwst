@@ -573,7 +573,7 @@ class ModalRun:
             if self.data[key] != value:
                 raise vast.SweepError(f'{key} differs from the saved run; use a new --output directory')
         self.data.setdefault('kept', uuid.uuid4().hex)  # this run's directory in each results Volume
-        self.profile = modal_gpu.PROFILES[0]  # guard() sets the profile of a launch
+        self.profile = None  # guard() sets the profile of a launch
         self.refused = set()  # profiles in which Modal started no container for this driver
         self.save()
 
@@ -603,43 +603,66 @@ class ModalRun:
         """This month's cost in the profile after credits and allowances (network egress, free storage)."""
         return float(self.modal_json('billing', 'summary')['billed_cost'])
 
-    def threshold(self):
-        """The profile's billed-cost threshold for this GPU (modal_gpu.charge_threshold) and its rule for logs."""
-        threshold = modal_gpu.charge_threshold(self.profile, self.args.gpu)
-        limit = modal_gpu.CHARGE_LIMIT_USD.get(self.profile)
-        rule = 'credits only' if limit is None else f'${limit:.2f} limit less ${limit - threshold:.2f} margin'
-        return threshold, rule
+    def guard(self, containers, seconds=modal_gpu.TIMEOUT_SECONDS + 3600, partial=True):
+        """Launch in a profile whose free credit, read now, covers every container for `seconds`
+        (the timeout, and an hour to upload and queue). When none has that much and `partial`, take the one with
+        the most credit, at least an hour of it: watch() stops the run in time.
+        Raises when no profile can launch without being billed."""
+        credit = modal_gpu.credits()
+        reasons = {p: 'started no container' for p in self.refused}
+        names = [p for p in modal_gpu.PROFILES or credit.WORKSPACES if p not in self.refused]
 
-    def guard(self):
-        """Launch in the first profile whose billed cost is at most its threshold and that starts containers;
-        stop when none is left."""
-        reasons = []
-        for profile in modal_gpu.PROFILES:
-            self.profile = profile
-            if profile in self.refused:
-                reasons.append(f'{profile} started no container')
-                continue
-            billed, (threshold, rule) = self.billed(), self.threshold()
-            if billed <= threshold:
-                engine.log(f'Modal {profile}: ${billed:.2f} billed, threshold ${threshold:.2f} ({rule})')
+        def price(profile, seconds=seconds):
+            return credit.run_worst_usd(profile, self.args.gpu, seconds, modal_gpu.CPU_CORES, modal_gpu.MEMORY_GIB,
+                                        containers)
+
+        for length in (seconds, 3600)[:2 if partial else 1] if names else ():
+            fit, refusals = credit.choose(lambda p: price(p, length), only=names, most_left=length != seconds)
+            reasons.update(refusals)
+            for profile, spare in fit:
+                budget = float(min(price(profile), spare + price(profile, length)))
+                ticket = f'starting-{uuid.uuid4().hex}'  # holds the credit until Modal gives the app an id
+                try:
+                    credit.reserve(profile, budget, seconds, app_id=ticket)
+                except SystemExit as refusal:  # another launch took the credit since choose() looked
+                    reasons[profile] = str(refusal)
+                    continue
+                self.profile, self.budget, self.ticket = profile, budget, ticket
+                margin = float(credit.MARGIN_USD)
+                self.credit_seconds = (budget - margin) / ((float(price(profile, 3600)) - margin) / 3600)
+                engine.log(f'Modal {profile}: at most ${budget:.2f} of its free credit, '
+                           f'{self.credit_seconds / 3600:.1f} h of {containers} container(s)')
                 return
-            reasons.append(f'{profile} has ${billed:.2f} billed, above ${threshold:.2f} ({rule})')
-        raise vast.SweepError('no Modal profile can launch: ' + '; '.join(reasons))
+        raise vast.SweepError('no Modal profile can launch on free credit: '
+                              + '; '.join(f'{p}: {why}' for p, why in reasons.items()))
+
+    def hold(self, app_id, seconds):
+        """Tell the other launchers on this Mac what this run can still cost: its budget while it runs and until its
+        bill has arrived, or nothing when no app started."""
+        modal_gpu.credits().record_run(self.profile, app_id or self.ticket, self.budget if app_id else 0, seconds,
+                                       replaces=(self.ticket, app_id))
 
     def watch(self, attempt, work, done):
-        """While the containers run: stop the app once the profile's billed cost is above its threshold."""
+        """While the containers run: stop the app before they can have used the credit that guard() found, or once
+        Modal shows a billed cost. Bills arrive about an hour late, so the time counts, not the bill."""
+        calls = work / 'calls.json'
+        while not calls.exists():
+            if done.wait(min(5, modal_gpu.CREDIT_CHECK_SECONDS)):
+                return
+        app_id = json.loads(calls.read_text())['app_id']
+        self.hold(app_id, modal_gpu.TIMEOUT_SECONDS)
         while not done.wait(modal_gpu.CREDIT_CHECK_SECONDS):
             try:
                 billed = self.billed()
             except (subprocess.SubprocessError, ValueError) as error:
                 engine.log(f'Modal billing summary unavailable: {error}')
-                continue
-            threshold, rule = self.threshold()
-            if billed > threshold and (work / 'calls.json').exists():
-                engine.log(f'Modal {self.profile}: ${billed:.2f} billed, above ${threshold:.2f} ({rule}); '
-                           'stopping the app')
+                billed = 0
+            used = time.time() - attempt['started'] + 2 * modal_gpu.CREDIT_CHECK_SECONDS  # stopped by the next check
+            if billed > 0 or used > self.credit_seconds:
+                engine.log(f'Modal {self.profile}: free credit used up (${billed:.2f} billed, ${self.budget:.2f} for '
+                           'this run); stopping the app')
                 attempt['credit_stop'] = time.time()
-                self.stop(json.loads((work / 'calls.json').read_text())['app_id'])
+                self.stop(app_id)
                 return
 
     def archives(self, work):
@@ -785,7 +808,8 @@ class ModalRun:
         if not pending:
             self.save()
             return 0
-        self.guard()
+        containers = self.containers(pending)
+        self.guard(len(containers))
         work = self.root / '.modal' / str(len(self.data['attempts']))
         work.mkdir(parents=True, exist_ok=True)
         grids = {entry['remote_name']: entry for entry in self.data['source']['grids']}
@@ -793,7 +817,6 @@ class ModalRun:
                    'status': 'running'}
         self.data['attempts'].append(attempt)
         self.save()
-        containers = self.containers(pending)
         engine.log(f'launching {len(containers)} Modal {self.args.gpu} container(s) for {len(pending)} cell(s) '
                    f'in {self.profile}')
         done = threading.Event()
@@ -815,6 +838,7 @@ class ModalRun:
             attempt['app_id'] = calls.get('app_id')
             if attempt['app_id']:
                 self.stop(attempt['app_id'])
+            self.hold(attempt['app_id'], 0)
             self.save()
         if not calls:
             # censusgalaxy, 2026-11-11: "InvalidError: Please add a payment method to use L4 GPU functions."
@@ -849,7 +873,7 @@ class ModalRun:
         self.save()
         engine.log(f"Modal attempt: ${attempt['estimated_usd']:.4f} estimated; failed cells: {failed or 'none'}")
         if failed and 'credit_stop' in attempt:
-            return self.execute()  # the missing fits, in the next profile below its threshold
+            return self.execute()  # the missing fits, in the next profile with free credit
         return 1 if failed else 0
 
 
