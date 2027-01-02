@@ -1,0 +1,132 @@
+group,survey,range,column,kind,tag,galaxies,spectra,fits,unfinished,order,steps,bad,runs
+older,LEGA-C DR2,"[0.0, 5144.0]",planck,old,"C, N fixed",61,61,61,0,10,65,,chronometer-135-2026-11-10:baseline_noMgb
+older,LEGA-C DR2,"[0.0, 5144.0]",planck,old,"C, N free",61,61,61,0,10,65,,chronometer-135-2026-11-10:cn_free_noMgb
+older,LEGA-C DR2,"[3742.9, 4666.1]",planck,old,"C, N fixed",60,60,60,0,10,65,,chronometer-135-2026-11-10:baseline_blue
+older,LEGA-C DR2,"[4074.5, 4666.1]",planck,old,"C, N fixed",110,110,110,0,10,65,,chronometer-135-2026-11-10:baseline_w110
+older,LEGA-C DR2,"[4074.5, 4666.1]",planck,old,"C, N free",110,110,110,0,10,65,,chronometer-135-2026-11-10:cn_free_w110
+older,LEGA-C DR2,"[4074.5, 4893.0]",planck,old,"C, N fixed",96,96,96,0,10,65,,chronometer-135-2026-11-10:baseline_red_hb
+older,LEGA-C DR2,"[4074.5, 5207.9]",planck,old,"C, N fixed",46,46,46,0,10,65,,chronometer-135-2026-11-10:baseline_red_mgb
+older,LEGA-C DR2,"[4155.0, 4438.1]",planck,old,"C, N fixed",130,130,130,5,10,65,,chronometer-135-2026-11-10:baseline_common
+older,LEGA-C DR2,"[4155.0, 4438.1]",planck,old,"C, N free",130,130,130,5,10,65,,chronometer-135-2026-11-10:cn_afe0p25_common
+older,LEGA-C DR2,null,planck,old,"C, N fixed",136,136,350,18,10,65,,afe-ladder-floor-2026-11-10:afe_0p0 afe-ladder-floor-2026-11-10:afe_0p2 afe-ladder-floor-2026-11-10:afe_0p4 afe-ladder-floor-2026-11-10:data_floor_afe_0p2 afe-ladder-floor-2026-11-10:data_floor_free afe-ladder-floor-2026-11-10:free_afe carbon-mask-2026-11-08:baseline carbon-mask-2026-11-08:carbon_mask chronometer-135-2026-11-10:carbon_mask cn-response-2026-11-10:baseline dr2-refit-2026-10-12:fit
+older,LEGA-C DR2,null,planck,old,"C, N free",136,136,290,0,10,65,,chronometer-135-2026-11-10:cn_afe0p25 chronometer-135-2026-11-10:cn_free cn-response-2026-11-10:cn cn-response-2026-11-10:cn_carbon_mask
+older,MaNGA,"[3860.0, 5330.0]",planck,old,"C, N fixed",8,8,32,0,10,65,,cn-response-2026-11-10:baseline manga-afe-2026-11-09:legac_range manga-afe-2026-11-09:legac_range_carbon manga-afe-2026-11-09:legac_range_data_floor
+older,MaNGA,"[3860.0, 5330.0]",planck,old,"C, N free",8,8,16,0,10,65,,cn-response-2026-11-10:cn cn-response-2026-11-10:cn_carbon_mask
+older,MaNGA,null,planck,old,"C, N fixed",8,8,64,0,10,65,,cn-response-2026-11-10:baseline manga-afe-2026-11-09:data_floor manga-afe-2026-11-09:data_floor_carbon manga-afe-2026-11-09:default manga-afe-2026-11-09:no_wise manga-afe-2026-11-09:no_wise_carbon manga-afe-2026-11-09:spectrum_r_only manga-dr17-first-test-2026-11-08:fit
+older,MaNGA,null,planck,old,"C, N free",8,8,16,0,10,65,,cn-response-2026-11-10:cn cn-response-2026-11-10:cn_carbon_mask
+older,VANDELS,"[4074.5, 4666.1]",planck,old,"C, N free",10,10,10,0,10,65,,vandels-pilot-2026-11-20:vandels
+real,DESI,"[3520.0, 5345.0]",free,main,,543,543,543,0,18,65,,desi-full-2026-12-26:desi_cn_free_age15_wide
+real,DESI,"[3520.0, 5345.0]",free,test,order 10,30,30,30,0,10,65,,desi-30-prep-2026-12-22:desi_cn_free_age15_wide
+real,DESI,"[3604.0, 7079.3]",free,test,,65,65,65,0,35,65,,desi-long-range-2026-12-29:desi_cn_free_age15_long
+real,GAMA,"[3673.0, 6829.0]",burst,test,,22,22,22,0,10,33,,gama-hunt-clock:delayed
+real,GAMA,"[3673.0, 6829.0]",burst,test,plus recent stars,22,22,22,0,10,33,,gama-hunt-clock:recent
+real,GAMA,"[3673.0, 6829.0]",burst,test,"plus recent stars, GALEX NUV flux",22,22,22,0,10,33,,gama-hunt-clock:recent_galex
+real,GAMA,"[3673.0, 6829.0]",free,main,,190,190,190,0,10,33,,gama-hunt-clock:hunt15
+real,GAMA,"[3673.0, 6829.0]",free,test,7 bands,79,79,79,0,10,33,,gama-hunt-clock:common7
+real,GAMA,"[3673.0, 6829.0]",free,test,GALEX NUV flux,95,95,95,0,10,33,,gama-hunt-clock:continuity_galex gama-hunt-clock:galex
+real,GAMA,"[3673.0, 6829.0]",free,test,SDSS photometry,170,170,170,0,10,33,,gama-hunt-clock:sdssphot
+real,GAMA,"[3673.0, 6829.0]",free,test,matched pixels,22,22,22,0,10,33,,gama-hunt-clock:paired
+real,GAMA,"[3673.0, 6829.0]",free,test,no NUV,79,79,79,0,10,33,,gama-hunt-clock:nouv
+real,GAMA,"[3673.0, 6829.0]",free,test,no g band,1,1,1,0,10,33,,gama-hunt-clock:omit_g
+real,GAMA,"[3673.0, 6829.0]",free,test,other photometry tile,0,0,0,26,,,,
+real,GAMA,"[4074.5, 4666.1]",planck,old,,10,10,10,0,10,65,,gama-pilot-2026-11-20:gama
+real,JWST,"[3604.0, 7079.3]",burst,test,,57,57,57,0,10,33,,jwst-fixed-clock:starded
+real,JWST,"[3604.0, 7079.3]",free,main,,57,57,57,0,10,33,,jwst-fixed-clock:fixed5
+real,JWST,"[3604.0, 7079.3]",free,test,history prior 1 dex,57,57,57,0,10,33,,jwst-fixed-clock:wide5
+real,JWST,"[3604.0, 7079.3]",free,test,"more dust allowed, separate gas redshift, 1500 live points",6,6,9,0,10,99,,jwst-fixed-clock:dust25 jwst-fixed-clock:dust4
+real,JWST,"[3604.0, 7079.3]",free,test,"recent bin edges moved, separate gas redshift",16,16,16,0,10,33,,jwst-fixed-clock:recent_edges
+real,JWST,"[3604.0, 7079.3]",free,test,"recent bin edges moved, separate gas redshift, 1500 live points",16,16,18,0,10,99,,jwst-fixed-clock:recent_1500_a jwst-fixed-clock:recent_1500_b
+real,JWST,"[3604.0, 7079.3]",free,test,resolution × 1.3,57,57,57,0,10,33,,jwst-fixed-clock:R13
+real,JWST,"[3604.0, 7079.3]",free,test,separate gas redshift,18,18,36,0,10,33,,jwst-fixed-clock:gas18 jwst-fixed-clock:width18
+real,JWST,"[3604.0, 7079.3]",free,test,"separate gas redshift, 1500 live points",16,16,18,41,10,99,,jwst-fixed-clock:base_1500_a jwst-fixed-clock:base_1500_b
+real,JWST,"[3604.0, 7079.3]",free,test,stellar redshift,57,57,57,0,10,33,,jwst-fixed-clock:stellar
+real,JWST,"[3604.0, 7079.3]",other,old,H0 = 52.05,10,10,10,0,10,33,,jwst-t90-bins-2026-11-26:planck_plus30
+real,JWST,"[3604.0, 7079.3]",planck,old,,57,57,57,0,10,33,,jwst-t90-bins-2026-11-26:planck
+real,JWST,"[4074.5, 4666.1]",planck,old,,10,10,10,0,10,65,,jwst-pilot-2026-11-20:jwst
+real,LEGA-C,"[3604.0, 4666.1]",free,old,,36,36,36,0,10,65,,legac-wide-clock:blue15
+real,LEGA-C,"[3850.0, 4666.1]",free,old,,36,36,36,0,10,65,,legac-wide-clock:common15
+real,LEGA-C,"[3850.0, 4666.1]",free,old,"C, N fixed",60,60,60,0,10,33,,legac-break-fixed-grid-2026-11-24:c_age15_break
+real,LEGA-C,"[4074.5, 4666.1]",free,main,"order 6, COSMOS2020",468,468,468,0,6,65,,legac-order6-2026-12-28:order_auto
+real,LEGA-C,"[4074.5, 4666.1]",free,old,0.1 % noise floor,36,36,36,0,10,65,,legac-wide-clock:narrow15
+real,LEGA-C,"[4074.5, 4666.1]",free,old,"C, N fixed",60,60,60,0,10,33,,legac-break-fixed-grid-2026-11-24:b_age15
+real,LEGA-C,"[4074.5, 4666.1]",free,old,matched pixels,36,36,36,0,10,65,,legac-wide-clock:paired
+real,LEGA-C,"[4074.5, 4666.1]",free,old,"order 10, COSMOS2025",285,285,334,0,10,65,M11_245325,legac-199-2026-12-21:dr3_cn_free_age15 legac-bad-data-prep-2026-12-22:dr3_cn_free_age15 legac-dr3-cn-free-age15-2026-11-29:dr3_cn_free_age15
+real,LEGA-C,"[4074.5, 4666.1]",free,test,"order 10, COSMOS2020",495,495,520,0,10,65,,legac-199-2026-12-21:dr3_cn_free_age15 legac-bad-data-prep-2026-12-22:dr3_cn_free_age15 legac-cosmos2020-prep-2026-12-24:cosmos2020 legac-dr3-cn-free-age15-2026-11-29:dr3_cn_free_age15
+real,LEGA-C,"[4074.5, 4666.1]",other,old,"C, N fixed, bins to 10 Gyr",36,36,36,0,10,33,,legac-full-range-test-2026-11-24:e_window_age10
+real,LEGA-C,"[4074.5, 4666.1]",other,old,H0 = 50,10,10,10,0,10,33,,legac-prior-cosmology-2026-11-24:h0_50
+real,LEGA-C,"[4074.5, 4666.1]",other,old,H0 = 90,10,10,10,0,10,33,,legac-prior-cosmology-2026-11-24:h0_90
+real,LEGA-C,"[4074.5, 4666.1]",planck,old,,351,351,367,1,10,33 65,,dr3-more-galaxies-2026-11-16:dr3_cn_free_w legac-dr3-2026-11-11:dr3_cn_free_w legac-prior-cosmology-2026-11-24:planck18 sfh-bins-2026-11-20:bins14
+real,LEGA-C,"[4074.5, 4666.1]",planck,old,20 bins,10,10,10,0,10,65,,sfh-bins-2026-11-20:bins20
+real,LEGA-C,"[4074.5, 4666.1]",planck,old,28 bins,10,10,10,0,10,65,,sfh-bins-2026-11-20:bins28
+real,LEGA-C,"[4074.5, 4666.1]",planck,old,"C, N fixed",352,352,358,0,10,65,,dr3-more-galaxies-2026-11-16:dr3_plain_w legac-dr3-2026-11-11:dr3_plain_w legac-dr3-2026-11-11:dr3_window
+real,LEGA-C,"[4074.5, 4666.1]",planck,old,"C, N fixed, carbon bands masked",198,198,204,0,10,65,,carbon-mask-window-2026-11-13:dr3_mask_w
+real,LEGA-C,whole,burst,old,,36,36,36,0,10,65,,legac-wide-clock:delayed
+real,LEGA-C,whole,free,old,,347,407,407,0,10,65,,legac-wide-clock:wide15
+real,LEGA-C,whole,free,old,"C, N fixed",36,36,36,0,10,33,,legac-full-range-test-2026-11-24:d_full_age15
+real,LEGA-C,whole,free,old,Mg b masked,26,26,26,0,10,65,,legac-wide-clock:drop_mgb
+real,LEGA-C,whole,free,old,flux rescaled,4,4,4,0,10,65,,legac-wide-clock:wide15
+real,LEGA-C,whole,free,old,odd pixels masked,58,58,58,0,10,65,,legac-wide-clock:wide15
+real,LEGA-C,whole,free,old,"repeat spectra, shared pixels",21,42,42,0,10,65,,legac-wide-clock:overlap
+real,LEGA-C,whole,free,old,residual added to errors,5,5,5,31,10,65,,legac-wide-clock:wide15
+real,LEGA-C,whole,free,old,spectrum corrected,36,36,36,0,10,65,,legac-wide-clock:wide15
+real,LEGA-C,whole,other,old,"C, N fixed, bins to 10 Gyr",36,36,36,0,10,33,,legac-full-range-test-2026-11-24:f_full_age10
+real,LEGA-C,whole,other,old,bins to 9 Gyr,36,36,36,0,10,65,,legac-wide-clock:wide9
+real,LEGA-C,whole,planck,old,"C, N fixed",10,10,10,0,10,65,,legac-dr3-2026-11-11:dr3_full
+real,SDSS,"[3604.0, 4735.0]",free,test,,60,60,60,0,10,33,,sdss-noise-clock:highz
+real,SDSS,"[3604.0, 4735.0]",free,test,abundance priors,10,10,10,0,10,33,,sdss-noise-clock:highz
+real,SDSS,"[3604.0, 4735.0]",free,test,spectrum corrected,60,60,60,0,10,33,,sdss-noise-clock:highz
+real,SDSS,"[3604.0, 4884.0]",free,test,,60,60,60,0,10,33,,sdss-noise-clock:mid2
+real,SDSS,"[3604.0, 7079.3]",burst,test,,60,60,60,0,10,33,,sdss-noise-clock:delayed
+real,SDSS,"[3604.0, 7079.3]",burst,test,S/N set to 14,60,60,60,0,10,33,,sdss-noise-clock:delayed
+real,SDSS,"[3604.0, 7079.3]",free,main,,501,501,501,0,10,33,,sdss-500-2026-11-26:age15_nad
+real,SDSS,"[3604.0, 7079.3]",free,test,S/N set to 14,60,60,60,0,10,33,,sdss-noise-clock:weights
+real,SDSS,"[3604.0, 7079.3]",free,test,cModel photometry,50,50,50,0,10,33,,sdss-mask-nad-2026-11-24:age15_nad
+real,SDSS,"[3604.0, 7079.3]",free,test,"cModel photometry, Na D kept",50,50,50,0,10,33,,sdss-wide-fixed-age-2026-11-24:age15
+real,SDSS,"[3604.0, 7079.3]",free,test,"cModel photometry, carbon bands masked",50,50,50,0,10,33,,sdss-carbon-mask-15gyr-2026-11-25:age15_nad_carbon
+real,SDSS,"[3604.0, 7079.3]",free,test,finer old bins,10,10,10,0,10,33,,sdss-fine-old-bins-2026-11-27:age15_nad_old8
+real,SDSS,"[3604.0, 7079.3]",free,test,matched pixels,60,60,60,0,10,33,,sdss-noise-clock:paired
+real,SDSS,"[3604.0, 7079.3]",free,test,noise added to S/N 14,60,60,60,0,10,33,,sdss-noise-clock:matched
+real,SDSS,"[3604.0, 7079.3]",free,test,spectrum corrected,60,60,61,0,10,33,,sdss-noise-clock:corrected_wide sdss-noise-clock:local
+real,SDSS,"[3604.0, 7079.3]",free,test,spectrum perturbed,10,10,20,0,10,33,,sdss-noise-clock:minus sdss-noise-clock:plus
+real,SDSS,"[3604.0, 7079.3]",other,old,H0 = 50,50,50,50,0,10,33,,sdss-wide-range-2026-11-24:h0_50
+real,SDSS,"[3604.0, 7079.3]",other,old,H0 = 90,50,50,50,0,10,33,,sdss-wide-range-2026-11-24:h0_90
+real,SDSS,"[3604.0, 7079.3]",planck,old,,50,50,50,0,10,33,,sdss-wide-range-2026-11-24:planck18
+real,SDSS,"[3695.0, 5101.0]",free,test,,60,60,60,0,10,33,,sdss-noise-clock:mid1
+real,SDSS,"[3809.0, 5295.0]",free,test,,60,60,60,0,10,33,,sdss-noise-clock:lowz
+real,SDSS,"[3809.0, 5295.0]",free,test,abundance priors,10,10,10,0,10,33,,sdss-noise-clock:lowz
+real,SDSS,"[3809.0, 5295.0]",free,test,spectrum corrected,60,60,60,0,10,33,,sdss-noise-clock:lowz
+real,SDSS,"[4074.5, 4666.1]",other,old,H0 = 50,50,50,50,0,10,33,,sdss-prior-cosmology-2026-11-24:h0_50
+real,SDSS,"[4074.5, 4666.1]",other,old,H0 = 90,50,50,50,0,10,33,,sdss-prior-cosmology-2026-11-24:h0_90
+real,SDSS,"[4074.5, 4666.1]",planck,old,,60,60,60,0,10,33 65,,sdss-50-2026-11-24:sdss sdss-pilot-2026-11-20:sdss
+simulated,GAMA,"[3673.0, 6829.0]",burst,test,,22,44,44,0,10,33,,gama-hunt-clock:delayed
+simulated,GAMA,"[3673.0, 6829.0]",free,main,,22,44,44,0,10,33,,gama-hunt-clock:hunt15
+simulated,JWST,"[3604.0, 7079.3]",burst,test,,20,40,40,0,10,33,,jwst-fixed-clock:delayed
+simulated,JWST,"[3604.0, 7079.3]",free,main,,20,40,40,0,10,33,,jwst-fixed-clock:default5 jwst-fixed-clock:fixed5
+simulated,JWST,"[3604.0, 7079.3]",free,test,history prior 1 dex,20,40,40,0,10,33,,jwst-fixed-clock:fixed5 jwst-fixed-clock:wide5
+simulated,JWST,"[3604.0, 7079.3]",planck,test,,10,20,20,0,10,33,,jwst-fixed-clock:planck
+simulated,JWST,"[3604.0, 7079.3]",planck,test,history prior 1 dex,10,20,20,0,10,33,,jwst-fixed-clock:planck
+simulated,LEGA-C,"[4074.5, 4666.1]",free,test,"C, N fixed",2,12,12,0,10,33,,legac-fixed-grid-mock-2026-11-24:g15_a30_s1 legac-fixed-grid-mock-2026-11-24:g15_a30_s2 legac-fixed-grid-mock-2026-11-24:g15_a45_s1 legac-fixed-grid-mock-2026-11-24:g15_a45_s2 legac-fixed-grid-mock-2026-11-24:g15_a60_s1 legac-fixed-grid-mock-2026-11-24:g15_a60_s2
+simulated,LEGA-C,"[4074.5, 4666.1]",other,test,"C, N fixed",2,12,12,0,10,33,,legac-full-range-test-2026-11-24:e_a30_s1 legac-full-range-test-2026-11-24:e_a30_s2 legac-full-range-test-2026-11-24:e_a45_s1 legac-full-range-test-2026-11-24:e_a45_s2 legac-full-range-test-2026-11-24:e_a60_s1 legac-full-range-test-2026-11-24:e_a60_s2
+simulated,LEGA-C,"[4074.5, 4666.1]",planck,test,,40,40,40,0,10,65,,mock-chronometer-cn-free-2026-11-16:mock_cn_free_w
+simulated,LEGA-C,"[4074.5, 4666.1]",planck,test,"C, N fixed",194,206,206,0,10,33 65,,legac-fixed-grid-mock-2026-11-24:p18_a30_s1 legac-fixed-grid-mock-2026-11-24:p18_a30_s2 legac-fixed-grid-mock-2026-11-24:p18_a45_s1 legac-fixed-grid-mock-2026-11-24:p18_a45_s2 legac-fixed-grid-mock-2026-11-24:p18_a60_s1 legac-fixed-grid-mock-2026-11-24:p18_a60_s2 mock-chronometer-window-2026-11-13:mock_w
+simulated,LEGA-C,whole,burst,test,,36,72,72,0,10,65,,legac-wide-clock:delayed
+simulated,LEGA-C,whole,free,test,,36,72,72,0,10,65,,legac-wide-clock:wide15
+simulated,LEGA-C,whole,free,test,"C, N fixed",2,12,12,0,10,33,,legac-full-range-test-2026-11-24:d_a30_s1 legac-full-range-test-2026-11-24:d_a30_s2 legac-full-range-test-2026-11-24:d_a45_s1 legac-full-range-test-2026-11-24:d_a45_s2 legac-full-range-test-2026-11-24:d_a60_s1 legac-full-range-test-2026-11-24:d_a60_s2
+simulated,LEGA-C,whole,other,test,,36,72,72,0,10,65,,legac-wide-clock:wide9
+simulated,LEGA-C,whole,other,test,"C, N fixed",2,12,12,0,10,33,,legac-full-range-test-2026-11-24:f_a30_s1 legac-full-range-test-2026-11-24:f_a30_s2 legac-full-range-test-2026-11-24:f_a45_s1 legac-full-range-test-2026-11-24:f_a45_s2 legac-full-range-test-2026-11-24:f_a60_s1 legac-full-range-test-2026-11-24:f_a60_s2
+simulated,LEGA-C DR2,"[4074.5, 4666.1]",planck,test,,10,30,30,0,10,65,,cn-response-2026-11-10:C3_s20261111 cn-response-2026-11-10:C3_s20261112 cn-response-2026-11-10:C3_s20261113
+simulated,LEGA-C DR2,"[4074.5, 4666.1]",planck,test,"C, N fixed",10,60,60,0,10,65,,cn-response-2026-11-10:C1_s20261111 cn-response-2026-11-10:C1_s20261112 cn-response-2026-11-10:C1_s20261113 cn-response-2026-11-10:C2_s20261111 cn-response-2026-11-10:C2_s20261112 cn-response-2026-11-10:C2_s20261113
+simulated,LEGA-C DR2,"[4155.0, 4438.1]",planck,test,"C, N fixed",10,60,60,0,10,65,,cn-response-2026-11-10:A_s20261111 cn-response-2026-11-10:A_s20261112 cn-response-2026-11-10:A_s20261113 cn-response-2026-11-10:B3_s20261111 cn-response-2026-11-10:B3_s20261112 cn-response-2026-11-10:B3_s20261113
+simulated,LEGA-C DR2,cn,planck,test,,1,27,54,0,10,65,,cn-response-2026-11-10:c0p00_n0p00_s20261111 cn-response-2026-11-10:c0p00_n0p00_s20261112 cn-response-2026-11-10:c0p00_n0p00_s20261113 cn-response-2026-11-10:c0p00_n0p30_s20261111 cn-response-2026-11-10:c0p00_n0p30_s20261112 cn-response-2026-11-10:c0p00_n0p30_s20261113 cn-response-2026-11-10:c0p00_n0p60_s20261111 cn-response-2026-11-10:c0p00_n0p60_s20261112 cn-response-2026-11-10:c0p00_n0p60_s20261113 cn-response-2026-11-10:c0p15_n0p00_s20261111 cn-response-2026-11-10:c0p15_n0p00_s20261112 cn-response-2026-11-10:c0p15_n0p00_s20261113 cn-response-2026-11-10:c0p15_n0p30_s20261111 cn-response-2026-11-10:c0p15_n0p30_s20261112 cn-response-2026-11-10:c0p15_n0p30_s20261113 cn-response-2026-11-10:c0p15_n0p60_s20261111 cn-response-2026-11-10:c0p15_n0p60_s20261112 cn-response-2026-11-10:c0p15_n0p60_s20261113 cn-response-2026-11-10:c0p30_n0p00_s20261111 cn-response-2026-11-10:c0p30_n0p00_s20261112 cn-response-2026-11-10:c0p30_n0p00_s20261113 cn-response-2026-11-10:c0p30_n0p30_s20261111 cn-response-2026-11-10:c0p30_n0p30_s20261112 cn-response-2026-11-10:c0p30_n0p30_s20261113 cn-response-2026-11-10:c0p30_n0p60_s20261111 cn-response-2026-11-10:c0p30_n0p60_s20261112 cn-response-2026-11-10:c0p30_n0p60_s20261113
+simulated,LEGA-C DR2,cn,planck,test,"C, N fixed",1,27,81,0,10,65,,cn-response-2026-11-10:c0p00_n0p00_s20261111 cn-response-2026-11-10:c0p00_n0p00_s20261112 cn-response-2026-11-10:c0p00_n0p00_s20261113 cn-response-2026-11-10:c0p00_n0p30_s20261111 cn-response-2026-11-10:c0p00_n0p30_s20261112 cn-response-2026-11-10:c0p00_n0p30_s20261113 cn-response-2026-11-10:c0p00_n0p60_s20261111 cn-response-2026-11-10:c0p00_n0p60_s20261112 cn-response-2026-11-10:c0p00_n0p60_s20261113 cn-response-2026-11-10:c0p15_n0p00_s20261111 cn-response-2026-11-10:c0p15_n0p00_s20261112 cn-response-2026-11-10:c0p15_n0p00_s20261113 cn-response-2026-11-10:c0p15_n0p30_s20261111 cn-response-2026-11-10:c0p15_n0p30_s20261112 cn-response-2026-11-10:c0p15_n0p30_s20261113 cn-response-2026-11-10:c0p15_n0p60_s20261111 cn-response-2026-11-10:c0p15_n0p60_s20261112 cn-response-2026-11-10:c0p15_n0p60_s20261113 cn-response-2026-11-10:c0p30_n0p00_s20261111 cn-response-2026-11-10:c0p30_n0p00_s20261112 cn-response-2026-11-10:c0p30_n0p00_s20261113 cn-response-2026-11-10:c0p30_n0p30_s20261111 cn-response-2026-11-10:c0p30_n0p30_s20261112 cn-response-2026-11-10:c0p30_n0p30_s20261113 cn-response-2026-11-10:c0p30_n0p60_s20261111 cn-response-2026-11-10:c0p30_n0p60_s20261112 cn-response-2026-11-10:c0p30_n0p60_s20261113
+simulated,LEGA-C DR2,null,planck,test,,10,30,30,0,10,65,,cn-response-2026-11-10:B2_s20261111 cn-response-2026-11-10:B2_s20261112 cn-response-2026-11-10:B2_s20261113
+simulated,LEGA-C DR2,null,planck,test,"C, N fixed",10,60,60,0,10,65,,cn-response-2026-11-10:B1_s20261111 cn-response-2026-11-10:B1_s20261112 cn-response-2026-11-10:B1_s20261113 cn-response-2026-11-10:P_s20261111 cn-response-2026-11-10:P_s20261112 cn-response-2026-11-10:P_s20261113
+simulated,LEGA-C DR2,null,planck,test,"history prior 1 dex, C, N fixed",10,30,30,0,10,65,,cn-response-2026-11-10:W_s20261111 cn-response-2026-11-10:W_s20261112 cn-response-2026-11-10:W_s20261113
+simulated,SDSS,"[3604.0, 7079.3]",burst,test,,20,40,40,0,10,33,,sdss-noise-clock:delayed
+simulated,SDSS,"[3604.0, 7079.3]",free,main,,20,40,40,0,10,33,,sdss-noise-clock:age15_nad
+simulated,SDSS,"[3604.0, 7079.3]",free,test,fewer emission lines,20,40,40,0,10,33,,sdss-noise-clock:shortlines
+simulated,SDSS,"[3604.0, 7079.3]",free,test,finer old bins,20,40,40,0,10,33,,sdss-noise-clock:age15_nad
+simulated,SDSS,"[3604.0, 7079.3]",free,test,history prior 1 dex,20,40,40,0,10,33,,sdss-noise-clock:age15_nad
+simulated,SDSS,"[3604.0, 7079.3]",free,test,one metallicity,20,40,40,0,10,33,,sdss-noise-clock:age15_nad
+simulated,SDSS,"[3604.0, 7079.3]",free,test,redshift fixed,20,40,40,0,10,33,,sdss-noise-clock:age15_nad
+software,,,,,,65,65,187,1,10,23 33 46 65 99,,bench-5090-float32-2026-11-06:new bench-5090-float32-2026-11-06:old ceridwen-upstream-merge-2026-10-10:fit colab-backend-2026-11-11:baseline credit-robust-fits-2026-11-11:window hillclimb-one-program-2026-11-23:dr3_cn_free_w hillclimb-one-program-2026-11-23:dr3_plain_w inner-steps-10-2026-11-23:steps33 inner-steps-10-2026-11-23:steps65 jwst-fixed-clock:gas1500 jwst-fixed-clock:gas1500s33 jwst-fixed-clock:gas1500s99 jwst-fixed-clock:gas500 jwst-fixed-clock:gas500s99 jwst-fixed-clock:width1500 jwst-fixed-clock:width1500s33 jwst-fixed-clock:width1500s99 jwst-fixed-clock:width500 jwst-fixed-clock:width500s99 legac-steps-control-2026-11-24:steps33_seed2 legac-steps-control-2026-11-24:steps65 m1-210210-kcbump-2026-09-29:default14 m1-210210-kcbump-wide-2026-09-29:wide m1-210210-kcbump-wide-zevo-2026-09-29:zevo m1-210210-maskallca-2026-09-30:neb_maskallca m1-210210-neb-eline-ca-2026-09-30:neb_eline_ca m1-210210-neb-eline-ca-nohe-2026-09-30:neb_eline_ca_nohe m1-210210-neb-eline-ca-nohe-zevo-2026-09-30:neb_eline_ca_nohe_zevo m1-210210-neb-eline-ca-noo-2026-09-30:neb_eline_ca_noO m1-210210-nebular-2026-09-30:neb m1-210210-nebular-2026-09-30:neb_eline m1-210210-nebular-2026-09-30:neb_maskca modal-smoke-2026-10-14:fit per-fit-save-shared-2026-11-11:w1 per-fit-save-shared-2026-11-11:w2 per-fit-save-shared-2026-11-11:w3 quiescent-test-set-speedups-2026-10-01:fit speedup-ablations-2026-09-30:delete250 speedup-ablations-2026-09-30:inner23 speedup-ablations-2026-09-30:inner46 upstream-2-0-merge-2026-11-17:mock_w

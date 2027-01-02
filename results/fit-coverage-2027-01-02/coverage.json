@@ -1,0 +1,3942 @@
+{
+ "stored": 10992,
+ "sets": [
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[0.0, 5144.0]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 61,
+   "spectra": 61,
+   "fits": 61,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_noMgb"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[0.0, 5144.0]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 61,
+   "spectra": 61,
+   "fits": 61,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:cn_free_noMgb"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[3742.9, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_blue"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 110,
+   "spectra": 110,
+   "fits": 110,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_w110"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 110,
+   "spectra": 110,
+   "fits": 110,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:cn_free_w110"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 4893.0]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 96,
+   "spectra": 96,
+   "fits": 96,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_red_hb"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 5207.9]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 46,
+   "spectra": 46,
+   "fits": 46,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_red_mgb"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4155.0, 4438.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 130,
+   "spectra": 130,
+   "fits": 130,
+   "unfinished": 5,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:baseline_common"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "[4155.0, 4438.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 130,
+   "spectra": 130,
+   "fits": 130,
+   "unfinished": 5,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:cn_afe0p25_common"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "null",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 136,
+   "spectra": 136,
+   "fits": 350,
+   "unfinished": 18,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "afe-ladder-floor-2026-11-10:afe_0p0",
+    "afe-ladder-floor-2026-11-10:afe_0p2",
+    "afe-ladder-floor-2026-11-10:afe_0p4",
+    "afe-ladder-floor-2026-11-10:data_floor_afe_0p2",
+    "afe-ladder-floor-2026-11-10:data_floor_free",
+    "afe-ladder-floor-2026-11-10:free_afe",
+    "carbon-mask-2026-11-08:baseline",
+    "carbon-mask-2026-11-08:carbon_mask",
+    "chronometer-135-2026-11-10:carbon_mask",
+    "cn-response-2026-11-10:baseline",
+    "dr2-refit-2026-10-12:fit"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "LEGA-C DR2",
+   "range": "null",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 136,
+   "spectra": 136,
+   "fits": 290,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "chronometer-135-2026-11-10:cn_afe0p25",
+    "chronometer-135-2026-11-10:cn_free",
+    "cn-response-2026-11-10:cn",
+    "cn-response-2026-11-10:cn_carbon_mask"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "MaNGA",
+   "range": "[3860.0, 5330.0]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 8,
+   "spectra": 8,
+   "fits": 32,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:baseline",
+    "manga-afe-2026-11-09:legac_range",
+    "manga-afe-2026-11-09:legac_range_carbon",
+    "manga-afe-2026-11-09:legac_range_data_floor"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "MaNGA",
+   "range": "[3860.0, 5330.0]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 8,
+   "spectra": 8,
+   "fits": 16,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:cn",
+    "cn-response-2026-11-10:cn_carbon_mask"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "MaNGA",
+   "range": "null",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 8,
+   "spectra": 8,
+   "fits": 64,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:baseline",
+    "manga-afe-2026-11-09:data_floor",
+    "manga-afe-2026-11-09:data_floor_carbon",
+    "manga-afe-2026-11-09:default",
+    "manga-afe-2026-11-09:no_wise",
+    "manga-afe-2026-11-09:no_wise_carbon",
+    "manga-afe-2026-11-09:spectrum_r_only",
+    "manga-dr17-first-test-2026-11-08:fit"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "MaNGA",
+   "range": "null",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 8,
+   "spectra": 8,
+   "fits": 16,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:cn",
+    "cn-response-2026-11-10:cn_carbon_mask"
+   ]
+  },
+  {
+   "group": "older",
+   "survey": "VANDELS",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N free",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "vandels-pilot-2026-11-20:vandels"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "DESI",
+   "range": "[3520.0, 5345.0]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 543,
+   "spectra": 543,
+   "fits": 543,
+   "unfinished": 0,
+   "order": [
+    18
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "desi-full-2026-12-26:desi_cn_free_age15_wide"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "DESI",
+   "range": "[3520.0, 5345.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "order 10",
+   "galaxies": 30,
+   "spectra": 30,
+   "fits": 30,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "desi-30-prep-2026-12-22:desi_cn_free_age15_wide"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "DESI",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 65,
+   "spectra": 65,
+   "fits": 65,
+   "unfinished": 0,
+   "order": [
+    35
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "desi-long-range-2026-12-29:desi_cn_free_age15_long"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 22,
+   "spectra": 22,
+   "fits": 22,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:delayed"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "plus recent stars",
+   "galaxies": 22,
+   "spectra": 22,
+   "fits": 22,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:recent"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "plus recent stars, GALEX NUV flux",
+   "galaxies": 22,
+   "spectra": 22,
+   "fits": 22,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:recent_galex"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 190,
+   "spectra": 190,
+   "fits": 190,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:hunt15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "7 bands",
+   "galaxies": 79,
+   "spectra": 79,
+   "fits": 79,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:common7"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "GALEX NUV flux",
+   "galaxies": 95,
+   "spectra": 95,
+   "fits": 95,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:continuity_galex",
+    "gama-hunt-clock:galex"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "SDSS photometry",
+   "galaxies": 170,
+   "spectra": 170,
+   "fits": 170,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:sdssphot"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "matched pixels",
+   "galaxies": 22,
+   "spectra": 22,
+   "fits": 22,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:paired"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "no NUV",
+   "galaxies": 79,
+   "spectra": 79,
+   "fits": 79,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:nouv"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "no g band",
+   "galaxies": 1,
+   "spectra": 1,
+   "fits": 1,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:omit_g"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "other photometry tile",
+   "galaxies": 0,
+   "spectra": 0,
+   "fits": 0,
+   "unfinished": 26,
+   "order": [],
+   "steps": [],
+   "bad": [],
+   "runs": []
+  },
+  {
+   "group": "real",
+   "survey": "GAMA",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "gama-pilot-2026-11-20:gama"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:starded"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:fixed5"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "history prior 1 dex",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:wide5"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "more dust allowed, separate gas redshift, 1500 live points",
+   "galaxies": 6,
+   "spectra": 6,
+   "fits": 9,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    99
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:dust25",
+    "jwst-fixed-clock:dust4"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "recent bin edges moved, separate gas redshift",
+   "galaxies": 16,
+   "spectra": 16,
+   "fits": 16,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:recent_edges"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "recent bin edges moved, separate gas redshift, 1500 live points",
+   "galaxies": 16,
+   "spectra": 16,
+   "fits": 18,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    99
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:recent_1500_a",
+    "jwst-fixed-clock:recent_1500_b"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "resolution \u00d7 1.3",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:R13"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "separate gas redshift",
+   "galaxies": 18,
+   "spectra": 18,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:gas18",
+    "jwst-fixed-clock:width18"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "separate gas redshift, 1500 live points",
+   "galaxies": 16,
+   "spectra": 16,
+   "fits": 18,
+   "unfinished": 41,
+   "order": [
+    10
+   ],
+   "steps": [
+    99
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:base_1500_a",
+    "jwst-fixed-clock:base_1500_b"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "stellar redshift",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:stellar"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 52.05",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-t90-bins-2026-11-26:planck_plus30"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 57,
+   "spectra": 57,
+   "fits": 57,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-t90-bins-2026-11-26:planck"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "JWST",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-pilot-2026-11-20:jwst"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[3604.0, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:blue15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[3850.0, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:common15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[3850.0, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-break-fixed-grid-2026-11-24:c_age15_break"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "main",
+   "tag": "order 6, COSMOS2020",
+   "galaxies": 468,
+   "spectra": 468,
+   "fits": 468,
+   "unfinished": 0,
+   "order": [
+    6
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-order6-2026-12-28:order_auto"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "0.1 % noise floor",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:narrow15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-break-fixed-grid-2026-11-24:b_age15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "matched pixels",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:paired"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "old",
+   "tag": "order 10, COSMOS2025",
+   "galaxies": 285,
+   "spectra": 285,
+   "fits": 334,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [
+    "M11_245325"
+   ],
+   "runs": [
+    "legac-199-2026-12-21:dr3_cn_free_age15",
+    "legac-bad-data-prep-2026-12-22:dr3_cn_free_age15",
+    "legac-dr3-cn-free-age15-2026-11-29:dr3_cn_free_age15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "test",
+   "tag": "order 10, COSMOS2020",
+   "galaxies": 495,
+   "spectra": 495,
+   "fits": 520,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-199-2026-12-21:dr3_cn_free_age15",
+    "legac-bad-data-prep-2026-12-22:dr3_cn_free_age15",
+    "legac-cosmos2020-prep-2026-12-24:cosmos2020",
+    "legac-dr3-cn-free-age15-2026-11-29:dr3_cn_free_age15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "old",
+   "tag": "C, N fixed, bins to 10 Gyr",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:e_window_age10"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 50",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-prior-cosmology-2026-11-24:h0_50"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 90",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-prior-cosmology-2026-11-24:h0_90"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 351,
+   "spectra": 351,
+   "fits": 367,
+   "unfinished": 1,
+   "order": [
+    10
+   ],
+   "steps": [
+    33,
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "dr3-more-galaxies-2026-11-16:dr3_cn_free_w",
+    "legac-dr3-2026-11-11:dr3_cn_free_w",
+    "legac-prior-cosmology-2026-11-24:planck18",
+    "sfh-bins-2026-11-20:bins14"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "20 bins",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "sfh-bins-2026-11-20:bins20"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "28 bins",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "sfh-bins-2026-11-20:bins28"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 352,
+   "spectra": 352,
+   "fits": 358,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "dr3-more-galaxies-2026-11-16:dr3_plain_w",
+    "legac-dr3-2026-11-11:dr3_plain_w",
+    "legac-dr3-2026-11-11:dr3_window"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed, carbon bands masked",
+   "galaxies": 198,
+   "spectra": 198,
+   "fits": 204,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "carbon-mask-window-2026-11-13:dr3_mask_w"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "burst",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:delayed"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 347,
+   "spectra": 407,
+   "fits": 407,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:d_full_age15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "Mg b masked",
+   "galaxies": 26,
+   "spectra": 26,
+   "fits": 26,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:drop_mgb"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "flux rescaled",
+   "galaxies": 4,
+   "spectra": 4,
+   "fits": 4,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "odd pixels masked",
+   "galaxies": 58,
+   "spectra": 58,
+   "fits": 58,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "repeat spectra, shared pixels",
+   "galaxies": 21,
+   "spectra": 42,
+   "fits": 42,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:overlap"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "residual added to errors",
+   "galaxies": 5,
+   "spectra": 5,
+   "fits": 5,
+   "unfinished": 31,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "old",
+   "tag": "spectrum corrected",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "other",
+   "kind": "old",
+   "tag": "C, N fixed, bins to 10 Gyr",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:f_full_age10"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "other",
+   "kind": "old",
+   "tag": "bins to 9 Gyr",
+   "galaxies": 36,
+   "spectra": 36,
+   "fits": 36,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide9"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "planck",
+   "kind": "old",
+   "tag": "C, N fixed",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-dr3-2026-11-11:dr3_full"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 4735.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:highz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 4735.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "abundance priors",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:highz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 4735.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "spectrum corrected",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:highz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 4884.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:mid2"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:delayed"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "S/N set to 14",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:delayed"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 501,
+   "spectra": 501,
+   "fits": 501,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-500-2026-11-26:age15_nad"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "S/N set to 14",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:weights"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "cModel photometry",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-mask-nad-2026-11-24:age15_nad"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "cModel photometry, Na D kept",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-wide-fixed-age-2026-11-24:age15"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "cModel photometry, carbon bands masked",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-carbon-mask-15gyr-2026-11-25:age15_nad_carbon"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "finer old bins",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-fine-old-bins-2026-11-27:age15_nad_old8"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "matched pixels",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:paired"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "noise added to S/N 14",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:matched"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "spectrum corrected",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 61,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:corrected_wide",
+    "sdss-noise-clock:local"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "spectrum perturbed",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 20,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:minus",
+    "sdss-noise-clock:plus"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 50",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-wide-range-2026-11-24:h0_50"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 90",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-wide-range-2026-11-24:h0_90"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-wide-range-2026-11-24:planck18"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3695.0, 5101.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:mid1"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3809.0, 5295.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:lowz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3809.0, 5295.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "abundance priors",
+   "galaxies": 10,
+   "spectra": 10,
+   "fits": 10,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:lowz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[3809.0, 5295.0]",
+   "column": "free",
+   "kind": "test",
+   "tag": "spectrum corrected",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:lowz"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 50",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-prior-cosmology-2026-11-24:h0_50"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "old",
+   "tag": "H0 = 90",
+   "galaxies": 50,
+   "spectra": 50,
+   "fits": 50,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-prior-cosmology-2026-11-24:h0_90"
+   ]
+  },
+  {
+   "group": "real",
+   "survey": "SDSS",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "old",
+   "tag": "",
+   "galaxies": 60,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33,
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-50-2026-11-24:sdss",
+    "sdss-pilot-2026-11-20:sdss"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 22,
+   "spectra": 44,
+   "fits": 44,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:delayed"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "GAMA",
+   "range": "[3673.0, 6829.0]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 22,
+   "spectra": 44,
+   "fits": 44,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "gama-hunt-clock:hunt15"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:delayed"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:default5",
+    "jwst-fixed-clock:fixed5"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "history prior 1 dex",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:fixed5",
+    "jwst-fixed-clock:wide5"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 10,
+   "spectra": 20,
+   "fits": 20,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:planck"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "JWST",
+   "range": "[3604.0, 7079.3]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "history prior 1 dex",
+   "galaxies": 10,
+   "spectra": 20,
+   "fits": 20,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "jwst-fixed-clock:planck"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "free",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 2,
+   "spectra": 12,
+   "fits": 12,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-fixed-grid-mock-2026-11-24:g15_a30_s1",
+    "legac-fixed-grid-mock-2026-11-24:g15_a30_s2",
+    "legac-fixed-grid-mock-2026-11-24:g15_a45_s1",
+    "legac-fixed-grid-mock-2026-11-24:g15_a45_s2",
+    "legac-fixed-grid-mock-2026-11-24:g15_a60_s1",
+    "legac-fixed-grid-mock-2026-11-24:g15_a60_s2"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "other",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 2,
+   "spectra": 12,
+   "fits": 12,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:e_a30_s1",
+    "legac-full-range-test-2026-11-24:e_a30_s2",
+    "legac-full-range-test-2026-11-24:e_a45_s1",
+    "legac-full-range-test-2026-11-24:e_a45_s2",
+    "legac-full-range-test-2026-11-24:e_a60_s1",
+    "legac-full-range-test-2026-11-24:e_a60_s2"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 40,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "mock-chronometer-cn-free-2026-11-16:mock_cn_free_w"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 194,
+   "spectra": 206,
+   "fits": 206,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33,
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-fixed-grid-mock-2026-11-24:p18_a30_s1",
+    "legac-fixed-grid-mock-2026-11-24:p18_a30_s2",
+    "legac-fixed-grid-mock-2026-11-24:p18_a45_s1",
+    "legac-fixed-grid-mock-2026-11-24:p18_a45_s2",
+    "legac-fixed-grid-mock-2026-11-24:p18_a60_s1",
+    "legac-fixed-grid-mock-2026-11-24:p18_a60_s2",
+    "mock-chronometer-window-2026-11-13:mock_w"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 72,
+   "fits": 72,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:delayed"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 72,
+   "fits": 72,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide15"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "free",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 2,
+   "spectra": 12,
+   "fits": 12,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:d_a30_s1",
+    "legac-full-range-test-2026-11-24:d_a30_s2",
+    "legac-full-range-test-2026-11-24:d_a45_s1",
+    "legac-full-range-test-2026-11-24:d_a45_s2",
+    "legac-full-range-test-2026-11-24:d_a60_s1",
+    "legac-full-range-test-2026-11-24:d_a60_s2"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "other",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 36,
+   "spectra": 72,
+   "fits": 72,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "legac-wide-clock:wide9"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C",
+   "range": "whole",
+   "column": "other",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 2,
+   "spectra": 12,
+   "fits": 12,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "legac-full-range-test-2026-11-24:f_a30_s1",
+    "legac-full-range-test-2026-11-24:f_a30_s2",
+    "legac-full-range-test-2026-11-24:f_a45_s1",
+    "legac-full-range-test-2026-11-24:f_a45_s2",
+    "legac-full-range-test-2026-11-24:f_a60_s1",
+    "legac-full-range-test-2026-11-24:f_a60_s2"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 10,
+   "spectra": 30,
+   "fits": 30,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:C3_s20261111",
+    "cn-response-2026-11-10:C3_s20261112",
+    "cn-response-2026-11-10:C3_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "[4074.5, 4666.1]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 10,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:C1_s20261111",
+    "cn-response-2026-11-10:C1_s20261112",
+    "cn-response-2026-11-10:C1_s20261113",
+    "cn-response-2026-11-10:C2_s20261111",
+    "cn-response-2026-11-10:C2_s20261112",
+    "cn-response-2026-11-10:C2_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "[4155.0, 4438.1]",
+   "column": "planck",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 10,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:A_s20261111",
+    "cn-response-2026-11-10:A_s20261112",
+    "cn-response-2026-11-10:A_s20261113",
+    "cn-response-2026-11-10:B3_s20261111",
+    "cn-response-2026-11-10:B3_s20261112",
+    "cn-response-2026-11-10:B3_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "cn",
+   "column": "planck",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 1,
+   "spectra": 27,
+   "fits": 54,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:c0p00_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "cn",
+   "column": "planck",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 1,
+   "spectra": 27,
+   "fits": 81,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:c0p00_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p00_n0p60_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p15_n0p60_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p00_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p30_s20261113",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261111",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261112",
+    "cn-response-2026-11-10:c0p30_n0p60_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "null",
+   "column": "planck",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 10,
+   "spectra": 30,
+   "fits": 30,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:B2_s20261111",
+    "cn-response-2026-11-10:B2_s20261112",
+    "cn-response-2026-11-10:B2_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "null",
+   "column": "planck",
+   "kind": "test",
+   "tag": "C, N fixed",
+   "galaxies": 10,
+   "spectra": 60,
+   "fits": 60,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:B1_s20261111",
+    "cn-response-2026-11-10:B1_s20261112",
+    "cn-response-2026-11-10:B1_s20261113",
+    "cn-response-2026-11-10:P_s20261111",
+    "cn-response-2026-11-10:P_s20261112",
+    "cn-response-2026-11-10:P_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "LEGA-C DR2",
+   "range": "null",
+   "column": "planck",
+   "kind": "test",
+   "tag": "history prior 1 dex, C, N fixed",
+   "galaxies": 10,
+   "spectra": 30,
+   "fits": 30,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    65
+   ],
+   "bad": [],
+   "runs": [
+    "cn-response-2026-11-10:W_s20261111",
+    "cn-response-2026-11-10:W_s20261112",
+    "cn-response-2026-11-10:W_s20261113"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "burst",
+   "kind": "test",
+   "tag": "",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:delayed"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "main",
+   "tag": "",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:age15_nad"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "fewer emission lines",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:shortlines"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "finer old bins",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:age15_nad"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "history prior 1 dex",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:age15_nad"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "one metallicity",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:age15_nad"
+   ]
+  },
+  {
+   "group": "simulated",
+   "survey": "SDSS",
+   "range": "[3604.0, 7079.3]",
+   "column": "free",
+   "kind": "test",
+   "tag": "redshift fixed",
+   "galaxies": 20,
+   "spectra": 40,
+   "fits": 40,
+   "unfinished": 0,
+   "order": [
+    10
+   ],
+   "steps": [
+    33
+   ],
+   "bad": [],
+   "runs": [
+    "sdss-noise-clock:age15_nad"
+   ]
+  },
+  {
+   "group": "software",
+   "survey": "",
+   "range": "",
+   "column": "",
+   "kind": "",
+   "tag": "",
+   "galaxies": 65,
+   "spectra": 65,
+   "fits": 187,
+   "unfinished": 1,
+   "order": [
+    10
+   ],
+   "steps": [
+    23,
+    33,
+    46,
+    65,
+    99
+   ],
+   "bad": [],
+   "runs": [
+    "bench-5090-float32-2026-11-06:new",
+    "bench-5090-float32-2026-11-06:old",
+    "ceridwen-upstream-merge-2026-10-10:fit",
+    "colab-backend-2026-11-11:baseline",
+    "credit-robust-fits-2026-11-11:window",
+    "hillclimb-one-program-2026-11-23:dr3_cn_free_w",
+    "hillclimb-one-program-2026-11-23:dr3_plain_w",
+    "inner-steps-10-2026-11-23:steps33",
+    "inner-steps-10-2026-11-23:steps65",
+    "jwst-fixed-clock:gas1500",
+    "jwst-fixed-clock:gas1500s33",
+    "jwst-fixed-clock:gas1500s99",
+    "jwst-fixed-clock:gas500",
+    "jwst-fixed-clock:gas500s99",
+    "jwst-fixed-clock:width1500",
+    "jwst-fixed-clock:width1500s33",
+    "jwst-fixed-clock:width1500s99",
+    "jwst-fixed-clock:width500",
+    "jwst-fixed-clock:width500s99",
+    "legac-steps-control-2026-11-24:steps33_seed2",
+    "legac-steps-control-2026-11-24:steps65",
+    "m1-210210-kcbump-2026-09-29:default14",
+    "m1-210210-kcbump-wide-2026-09-29:wide",
+    "m1-210210-kcbump-wide-zevo-2026-09-29:zevo",
+    "m1-210210-maskallca-2026-09-30:neb_maskallca",
+    "m1-210210-neb-eline-ca-2026-09-30:neb_eline_ca",
+    "m1-210210-neb-eline-ca-nohe-2026-09-30:neb_eline_ca_nohe",
+    "m1-210210-neb-eline-ca-nohe-zevo-2026-09-30:neb_eline_ca_nohe_zevo",
+    "m1-210210-neb-eline-ca-noo-2026-09-30:neb_eline_ca_noO",
+    "m1-210210-nebular-2026-09-30:neb",
+    "m1-210210-nebular-2026-09-30:neb_eline",
+    "m1-210210-nebular-2026-09-30:neb_maskca",
+    "modal-smoke-2026-10-14:fit",
+    "per-fit-save-shared-2026-11-11:w1",
+    "per-fit-save-shared-2026-11-11:w2",
+    "per-fit-save-shared-2026-11-11:w3",
+    "quiescent-test-set-speedups-2026-10-01:fit",
+    "speedup-ablations-2026-09-30:delete250",
+    "speedup-ablations-2026-09-30:inner23",
+    "speedup-ablations-2026-09-30:inner46",
+    "upstream-2-0-merge-2026-11-17:mock_w"
+   ]
+  }
+ ],
+ "no_manifest": {
+  "software": 340,
+  "early": 575,
+  "sdss-noise-clock": 1
+ },
+ "main": {
+  "DESI": {
+   "galaxies": 543,
+   "z": [
+    0.05027,
+    0.75115
+   ],
+   "rest_median": [
+    3520.321089508944,
+    5344.672166000612
+   ],
+   "order": [
+    [
+     18,
+     543
+    ]
+   ],
+   "rule": [
+    [
+     18,
+     543
+    ]
+   ],
+   "steps": [
+    65
+   ],
+   "live": [
+    500
+   ],
+   "bands": [
+    6,
+    6
+   ],
+   "photometry": [
+    "sdss_model_wise"
+   ],
+   "settings": {
+    "photometry": "cosmos2025",
+    "data_source": "desi_dr1",
+    "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+    "fix_afe": null,
+    "abundance_normals": {
+     "logzsol": null,
+     "afe": null,
+     "cfe": null,
+     "nfe": null
+    },
+    "ssp_grid": "/workspace/cosmic-chronometers-jwst/grid/6fe00c55a177a93d5c74782e94d3a78418ce2ad856a4edfca8dcd8ed5e572a67.h5",
+    "photometry_floor": 0.05,
+    "jwst_resolving_power_scale": 1.0,
+    "emission_lines": [
+     3934.77,
+     3966.6,
+     3973.3,
+     4227.92
+    ],
+    "emission_line_subset": null,
+    "emission_line_marginalisation": true,
+    "telluric_air": [
+     7590.0,
+     7660.0
+    ],
+    "sky_lines_air": [],
+    "rest_range": [
+     3520.0,
+     5345.0
+    ],
+    "photometry_excluded": [],
+    "mask_bad_data": false,
+    "spectrum_floor_anchor": "model",
+    "masked_absorption_features": [],
+    "sfh_delayed_tau_max_gyr": null,
+    "sfh_recent_log10_fraction": null,
+    "sfh_nbins": 14,
+    "sfh_grid_h0": null,
+    "sfh_grid_age": 15.0,
+    "sfh_old_bins": null,
+    "sfh_recent_edges_gyr": null,
+    "calibration_order": "auto",
+    "calibration_prior_sigma": 0.1,
+    "calibration_constant_prior_sigma": 0.3,
+    "calibration_fit_constant": true,
+    "zred_half_width": 0.1,
+    "sigma_clip": 3.0,
+    "sigma_err_fraction": null,
+    "birth_cloud_dust": true,
+    "metallicity_evolution": true,
+    "sampler": {
+     "num_live": 500,
+     "num_inner_steps": 65,
+     "num_delete": 100,
+     "logZ_tol": -5.0
+    },
+    "sampler_quick": {
+     "num_live": 16,
+     "num_inner_steps": 2,
+     "num_delete": 8,
+     "logZ_tol": 10000.0
+    }
+   },
+   "priors": {
+    "logmass": "Uniform(low=8.0, high=13.0)",
+    "logsfr_ratios": "StudentT(mean=0.0, scale=0.3, df=2.0)",
+    "logzsol": "'Uniform over the grid'",
+    "zh_beta_unit": "Uniform(low=0.0, high=1.0)",
+    "afe": "'Uniform over the grid'",
+    "cfe": "Uniform(low=-0.3, high=0.5)",
+    "nfe": "Uniform(low=-0.3, high=1.0)",
+    "diffuse_tau_noll": "Uniform(low=0.0, high=1.0)",
+    "diffuse_delta": "Uniform(low=-1.0, high=0.4)",
+    "diffuse_Ebump": "Uniform(low=0.0, high=6.0)",
+    "dust_ratio": "ClippedNormal(mean=1.0, sigma=0.3, low=0.0, high=2.0)",
+    "log_f_calib": "Uniform(low=np.log(0.01), high=np.log(0.1))",
+    "zred": "'Uniform(z_cat - zred_half_width, z_cat + zred_half_width)'",
+    "sigma_smooth": "'ClippedNormal(sigma_DR2, err_DR2, clipped at sigma_clip err)'"
+   }
+  },
+  "GAMA": {
+   "galaxies": 190,
+   "z": [
+    0.03847237,
+    0.4003025
+   ],
+   "rest_median": [
+    3673.397214918555,
+    6828.124612940212
+   ],
+   "order": [
+    [
+     10,
+     190
+    ]
+   ],
+   "rule": [
+    [
+     31,
+     9
+    ],
+    [
+     32,
+     181
+    ]
+   ],
+   "steps": [
+    33
+   ],
+   "live": [
+    500
+   ],
+   "bands": [
+    12,
+    12
+   ],
+   "photometry": [
+    "gkv_total"
+   ],
+   "settings": {
+    "photometry": "cosmos2025",
+    "data_source": "gama_dr4",
+    "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+    "fix_afe": null,
+    "ssp_grid": "/workspace/cosmic-chronometers-jwst/grid/6fe00c55a177a93d5c74782e94d3a78418ce2ad856a4edfca8dcd8ed5e572a67.h5",
+    "photometry_floor": 0.05,
+    "emission_lines": [
+     3934.77,
+     3966.6,
+     3973.3,
+     4227.92
+    ],
+    "emission_line_marginalisation": true,
+    "telluric_air": [
+     7590.0,
+     7660.0
+    ],
+    "sky_lines_air": [],
+    "rest_range": [
+     3673.0,
+     6829.0
+    ],
+    "photometry_excluded": [
+     "FUV"
+    ],
+    "spectrum_floor_anchor": "model",
+    "masked_absorption_features": [
+     "NaD"
+    ],
+    "sfh_nbins": 14,
+    "sfh_grid_h0": null,
+    "sfh_grid_age": 15.0,
+    "sfh_old_bins": null,
+    "calibration_order": 10,
+    "calibration_prior_sigma": 0.1,
+    "calibration_constant_prior_sigma": 0.3,
+    "calibration_fit_constant": true,
+    "zred_half_width": 0.1,
+    "sigma_clip": 3.0,
+    "sigma_err_fraction": null,
+    "birth_cloud_dust": true,
+    "metallicity_evolution": true,
+    "sampler": {
+     "num_live": 500,
+     "num_inner_steps": 33,
+     "num_delete": 100,
+     "logZ_tol": -5.0
+    },
+    "sampler_quick": {
+     "num_live": 16,
+     "num_inner_steps": 2,
+     "num_delete": 8,
+     "logZ_tol": 10000.0
+    }
+   },
+   "priors": {
+    "logmass": "Uniform(low=8.0, high=13.0)",
+    "logsfr_ratios": "StudentT(mean=0.0, scale=0.3, df=2.0)",
+    "logzsol": "'Uniform over the grid'",
+    "zh_beta_unit": "Uniform(low=0.0, high=1.0)",
+    "afe": "'Uniform over the grid'",
+    "cfe": "Uniform(low=-0.3, high=0.5)",
+    "nfe": "Uniform(low=-0.3, high=1.0)",
+    "diffuse_tau_noll": "Uniform(low=0.0, high=1.0)",
+    "diffuse_delta": "Uniform(low=-1.0, high=0.4)",
+    "diffuse_Ebump": "Uniform(low=0.0, high=6.0)",
+    "dust_ratio": "ClippedNormal(mean=1.0, sigma=0.3, low=0.0, high=2.0)",
+    "log_f_calib": "Uniform(low=np.log(0.001), high=np.log(0.10))",
+    "zred": "'Uniform(z_cat - zred_half_width, z_cat + zred_half_width)'",
+    "sigma_smooth": "'ClippedNormal(sigma_DR2, err_DR2, clipped at sigma_clip err)'"
+   }
+  },
+  "JWST": {
+   "galaxies": 57,
+   "z": [
+    1.5078,
+    4.6216
+   ],
+   "rest_median": [
+    3605.116984878114,
+    7077.925816733762
+   ],
+   "order": [
+    [
+     10,
+     57
+    ]
+   ],
+   "rule": [
+    [
+     29,
+     1
+    ],
+    [
+     30,
+     1
+    ],
+    [
+     32,
+     4
+    ],
+    [
+     33,
+     5
+    ],
+    [
+     34,
+     3
+    ],
+    [
+     35,
+     43
+    ]
+   ],
+   "steps": [
+    33
+   ],
+   "live": [
+    500
+   ],
+   "bands": [
+    4,
+    16
+   ],
+   "photometry": [
+    "dja_sep_total"
+   ],
+   "settings": {
+    "photometry": "cosmos2025",
+    "data_source": "jwst_ito2026",
+    "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+    "fix_afe": null,
+    "ssp_grid": "/workspace/cosmic-chronometers-jwst/grid/6fe00c55a177a93d5c74782e94d3a78418ce2ad856a4edfca8dcd8ed5e572a67.h5",
+    "photometry_floor": 0.05,
+    "emission_lines": [
+     3934.77,
+     3966.6,
+     3973.3,
+     4227.92
+    ],
+    "emission_line_marginalisation": true,
+    "telluric_air": [
+     7590.0,
+     7660.0
+    ],
+    "sky_lines_air": [],
+    "rest_range": [
+     3604.0,
+     7079.3
+    ],
+    "photometry_excluded": [],
+    "spectrum_floor_anchor": "model",
+    "masked_absorption_features": [
+     "NaD"
+    ],
+    "sfh_nbins": 14,
+    "sfh_grid_h0": null,
+    "sfh_grid_age": 5.0,
+    "sfh_old_bins": null,
+    "calibration_order": 10,
+    "calibration_prior_sigma": 0.1,
+    "calibration_constant_prior_sigma": 0.3,
+    "calibration_fit_constant": true,
+    "zred_half_width": 0.1,
+    "sigma_clip": 3.0,
+    "sigma_err_fraction": null,
+    "birth_cloud_dust": true,
+    "metallicity_evolution": true,
+    "sampler": {
+     "num_live": 500,
+     "num_inner_steps": 33,
+     "num_delete": 100,
+     "logZ_tol": -5.0
+    },
+    "sampler_quick": {
+     "num_live": 16,
+     "num_inner_steps": 2,
+     "num_delete": 8,
+     "logZ_tol": 10000.0
+    }
+   },
+   "priors": {
+    "logmass": "Uniform(low=8.0, high=13.0)",
+    "logsfr_ratios": "StudentT(mean=0.0, scale=0.3, df=2.0)",
+    "logzsol": "'Uniform over the grid'",
+    "zh_beta_unit": "Uniform(low=0.0, high=1.0)",
+    "afe": "'Uniform over the grid'",
+    "cfe": "Uniform(low=-0.3, high=0.5)",
+    "nfe": "Uniform(low=-0.3, high=1.0)",
+    "diffuse_tau_noll": "Uniform(low=0.0, high=1.0)",
+    "diffuse_delta": "Uniform(low=-1.0, high=0.4)",
+    "diffuse_Ebump": "Uniform(low=0.0, high=6.0)",
+    "dust_ratio": "ClippedNormal(mean=1.0, sigma=0.3, low=0.0, high=2.0)",
+    "log_f_calib": "Uniform(low=np.log(0.001), high=np.log(0.10))",
+    "zred": "'Uniform(z_cat - zred_half_width, z_cat + zred_half_width)'",
+    "sigma_smooth": "'ClippedNormal(sigma_DR2, err_DR2, clipped at sigma_clip err)'"
+   }
+  },
+  "LEGA-C": {
+   "galaxies": 468,
+   "z": [
+    0.6026999950408936,
+    0.9993000030517578
+   ],
+   "rest_median": [
+    4074.6712900910356,
+    4665.906174421288
+   ],
+   "order": [
+    [
+     6,
+     468
+    ]
+   ],
+   "rule": [
+    [
+     6,
+     468
+    ]
+   ],
+   "steps": [
+    65
+   ],
+   "live": [
+    500
+   ],
+   "bands": [
+    29,
+    31
+   ],
+   "photometry": [
+    "cosmos2020_classic"
+   ],
+   "settings": {
+    "photometry": "cosmos2020_classic",
+    "data_source": "legac_dr3",
+    "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+    "fix_afe": null,
+    "abundance_normals": {
+     "logzsol": null,
+     "afe": null,
+     "cfe": null,
+     "nfe": null
+    },
+    "ssp_grid": "/workspace/cosmic-chronometers-jwst/grid/6fe00c55a177a93d5c74782e94d3a78418ce2ad856a4edfca8dcd8ed5e572a67.h5",
+    "photometry_floor": 0.05,
+    "jwst_resolving_power_scale": 1.0,
+    "emission_lines": [
+     3934.77,
+     3966.6,
+     3973.3,
+     4227.92
+    ],
+    "emission_line_subset": null,
+    "emission_line_marginalisation": true,
+    "telluric_air": [
+     7590.0,
+     7660.0
+    ],
+    "sky_lines_air": [],
+    "rest_range": [
+     4074.5,
+     4666.1
+    ],
+    "photometry_excluded": [],
+    "mask_bad_data": true,
+    "spectrum_floor_anchor": "model",
+    "masked_absorption_features": [],
+    "sfh_delayed_tau_max_gyr": null,
+    "sfh_recent_log10_fraction": null,
+    "sfh_nbins": 14,
+    "sfh_grid_h0": null,
+    "sfh_grid_age": 15.0,
+    "sfh_old_bins": null,
+    "sfh_recent_edges_gyr": null,
+    "calibration_order": "auto",
+    "calibration_prior_sigma": 0.1,
+    "calibration_constant_prior_sigma": 0.3,
+    "calibration_fit_constant": true,
+    "zred_half_width": 0.1,
+    "sigma_clip": 3.0,
+    "sigma_err_fraction": 0.0388,
+    "birth_cloud_dust": true,
+    "metallicity_evolution": true,
+    "sampler": {
+     "num_live": 500,
+     "num_inner_steps": 65,
+     "num_delete": 100,
+     "logZ_tol": -5.0
+    },
+    "sampler_quick": {
+     "num_live": 16,
+     "num_inner_steps": 2,
+     "num_delete": 8,
+     "logZ_tol": 10000.0
+    }
+   },
+   "priors": {
+    "logmass": "Uniform(low=8.0, high=13.0)",
+    "logsfr_ratios": "StudentT(mean=0.0, scale=0.3, df=2.0)",
+    "logzsol": "'Uniform over the grid'",
+    "zh_beta_unit": "Uniform(low=0.0, high=1.0)",
+    "afe": "'Uniform over the grid'",
+    "cfe": "Uniform(low=-0.3, high=0.5)",
+    "nfe": "Uniform(low=-0.3, high=1.0)",
+    "diffuse_tau_noll": "Uniform(low=0.0, high=1.0)",
+    "diffuse_delta": "Uniform(low=-1.0, high=0.4)",
+    "diffuse_Ebump": "Uniform(low=0.0, high=6.0)",
+    "dust_ratio": "ClippedNormal(mean=1.0, sigma=0.3, low=0.0, high=2.0)",
+    "log_f_calib": "Uniform(low=np.log(0.01), high=np.log(0.1))",
+    "zred": "'Uniform(z_cat - zred_half_width, z_cat + zred_half_width)'",
+    "sigma_smooth": "'ClippedNormal(sigma_DR2, err_DR2, clipped at sigma_clip err)'"
+   }
+  },
+  "SDSS": {
+   "galaxies": 501,
+   "z": [
+    0.05106292,
+    0.2998812
+   ],
+   "rest_median": [
+    3604.4491355688933,
+    7078.404564065911
+   ],
+   "order": [
+    [
+     10,
+     501
+    ]
+   ],
+   "rule": [
+    [
+     30,
+     1
+    ],
+    [
+     33,
+     1
+    ],
+    [
+     34,
+     19
+    ],
+    [
+     35,
+     480
+    ]
+   ],
+   "steps": [
+    33
+   ],
+   "live": [
+    500
+   ],
+   "bands": [
+    7,
+    7
+   ],
+   "photometry": [
+    "sdss_model_wise"
+   ],
+   "settings": {
+    "photometry": "cosmos2025",
+    "data_source": "sdss_dr17_model",
+    "abundance_response": "data/raw/alf/cda32111c721efe586945d7dfcb9f605a9f6a105",
+    "fix_afe": null,
+    "ssp_grid": "/workspace/cosmic-chronometers-jwst/grid/6fe00c55a177a93d5c74782e94d3a78418ce2ad856a4edfca8dcd8ed5e572a67.h5",
+    "photometry_floor": 0.05,
+    "emission_lines": [
+     3934.77,
+     3966.6,
+     3973.3,
+     4227.92
+    ],
+    "emission_line_marginalisation": true,
+    "telluric_air": [
+     7590.0,
+     7660.0
+    ],
+    "sky_lines_air": [],
+    "rest_range": [
+     3604.0,
+     7079.3
+    ],
+    "photometry_excluded": [],
+    "spectrum_floor_anchor": "model",
+    "masked_absorption_features": [
+     "NaD"
+    ],
+    "sfh_nbins": 14,
+    "sfh_grid_h0": null,
+    "sfh_grid_age": 15.0,
+    "calibration_order": 10,
+    "calibration_prior_sigma": 0.1,
+    "calibration_constant_prior_sigma": 0.3,
+    "calibration_fit_constant": true,
+    "zred_half_width": 0.1,
+    "sigma_clip": 3.0,
+    "sigma_err_fraction": 0.0388,
+    "birth_cloud_dust": true,
+    "metallicity_evolution": true,
+    "sampler": {
+     "num_live": 500,
+     "num_inner_steps": 33,
+     "num_delete": 100,
+     "logZ_tol": -5.0
+    },
+    "sampler_quick": {
+     "num_live": 16,
+     "num_inner_steps": 2,
+     "num_delete": 8,
+     "logZ_tol": 10000.0
+    }
+   },
+   "priors": {
+    "logmass": "Uniform(low=8.0, high=13.0)",
+    "logsfr_ratios": "StudentT(mean=0.0, scale=0.3, df=2.0)",
+    "logzsol": "'Uniform over the grid'",
+    "zh_beta_unit": "Uniform(low=0.0, high=1.0)",
+    "afe": "'Uniform over the grid'",
+    "cfe": "Uniform(low=-0.3, high=0.5)",
+    "nfe": "Uniform(low=-0.3, high=1.0)",
+    "diffuse_tau_noll": "Uniform(low=0.0, high=1.0)",
+    "diffuse_delta": "Uniform(low=-1.0, high=0.4)",
+    "diffuse_Ebump": "Uniform(low=0.0, high=6.0)",
+    "dust_ratio": "ClippedNormal(mean=1.0, sigma=0.3, low=0.0, high=2.0)",
+    "log_f_calib": "Uniform(low=np.log(0.001), high=np.log(0.10))",
+    "zred": "'Uniform(z_cat - zred_half_width, z_cat + zred_half_width)'",
+    "sigma_smooth": "'ClippedNormal(sigma_DR2, err_DR2, clipped at sigma_clip err)'"
+   }
+  }
+ },
+ "totals": {
+  "LEGA-C": {
+   "galaxies": 548,
+   "fits": 3323
+  },
+  "SDSS": {
+   "galaxies": 511,
+   "fits": 1732
+  },
+  "GAMA": {
+   "galaxies": 200,
+   "fits": 712
+  },
+  "DESI": {
+   "galaxies": 543,
+   "fits": 638
+  },
+  "JWST": {
+   "galaxies": 57,
+   "fits": 459
+  }
+ },
+ "rows": {
+  "real|LEGA-C|[4074.5, 4666.1]": {
+   "low": 4074.6759237596943,
+   "high": 4665.895210333513,
+   "max": 4666.0996367322,
+   "rule": [
+    6,
+    6,
+    6
+   ]
+  },
+  "simulated|LEGA-C DR2|cn": {
+   "low": 3742.8436972881113,
+   "high": 5220.2100068133495,
+   "max": 5220.2100068133495,
+   "rule": [
+    13,
+    15,
+    15
+   ]
+  },
+  "simulated|LEGA-C DR2|null": {
+   "low": 3725.5621257655675,
+   "high": 5158.235392215483,
+   "max": 5425.124975192879,
+   "rule": [
+    13,
+    14,
+    15
+   ]
+  },
+  "simulated|LEGA-C DR2|[4155.0, 4438.1]": {
+   "low": 4155.268871275262,
+   "high": 4437.931217141142,
+   "max": 4438.0431974468065,
+   "rule": [
+    3,
+    3,
+    3
+   ]
+  },
+  "simulated|LEGA-C DR2|[4074.5, 4666.1]": {
+   "low": 4074.677508489557,
+   "high": 4665.88288789922,
+   "max": 4666.062287313673,
+   "rule": [
+    5,
+    6,
+    6
+   ]
+  },
+  "real|DESI|[3520.0, 5345.0]": {
+   "low": 3520.318853849741,
+   "high": 5344.673658958839,
+   "max": 5344.998860788356,
+   "rule": [
+    18,
+    18,
+    18
+   ]
+  },
+  "real|DESI|[3604.0, 7079.3]": {
+   "low": 3604.3547882773632,
+   "high": 7078.983799154797,
+   "max": 7079.297029629353,
+   "rule": [
+    35,
+    35,
+    35
+   ]
+  },
+  "real|GAMA|[3673.0, 6829.0]": {
+   "low": 3673.3992511006054,
+   "high": 6828.113037032287,
+   "max": 6828.998721597533,
+   "rule": [
+    31,
+    32,
+    32
+   ]
+  },
+  "simulated|GAMA|[3673.0, 6829.0]": {
+   "low": 3673.3685649345634,
+   "high": 6828.066830735568,
+   "max": 6828.926399417143,
+   "rule": [
+    32,
+    32,
+    32
+   ]
+  },
+  "real|GAMA|[4074.5, 4666.1]": {
+   "low": 4074.975623968262,
+   "high": 4665.847554586992,
+   "max": 4666.075138764352,
+   "rule": [
+    6,
+    6,
+    6
+   ]
+  },
+  "real|JWST|[3604.0, 7079.3]": {
+   "low": 3605.116984878114,
+   "high": 7077.729363695696,
+   "max": 7079.2967849193155,
+   "rule": [
+    32,
+    35,
+    35
+   ]
+  },
+  "simulated|JWST|[3604.0, 7079.3]": {
+   "low": 3604.8381052636887,
+   "high": 7078.147195000172,
+   "max": 7079.2967849193155,
+   "rule": [
+    32,
+    35,
+    35
+   ]
+  },
+  "real|JWST|[4074.5, 4666.1]": {
+   "low": 4075.6939362335333,
+   "high": 4664.837526543104,
+   "max": 4665.96306698945,
+   "rule": [
+    6,
+    6,
+    6
+   ]
+  },
+  "real|LEGA-C|[3850.0, 4666.1]": {
+   "low": 3850.172122242317,
+   "high": 4665.923477015236,
+   "max": 4666.09708234494,
+   "rule": [
+    8,
+    8,
+    8
+   ]
+  },
+  "real|LEGA-C|whole": {
+   "low": 3652.8396765680186,
+   "high": 5034.018099622906,
+   "max": 5650.180756264439,
+   "rule": [
+    10,
+    14,
+    15
+   ]
+  },
+  "simulated|LEGA-C|[4074.5, 4666.1]": {
+   "low": 4074.673537243642,
+   "high": 4665.922648083537,
+   "max": 4666.09708234494,
+   "rule": [
+    6,
+    6,
+    6
+   ]
+  },
+  "simulated|LEGA-C|whole": {
+   "low": 3611.7971602503185,
+   "high": 4978.48133447523,
+   "max": 5361.827288635579,
+   "rule": [
+    11,
+    13,
+    15
+   ]
+  },
+  "real|LEGA-C|[3604.0, 4666.1]": {
+   "low": 3604.3004807359207,
+   "high": 4665.914363928635,
+   "max": 4666.095605491016,
+   "rule": [
+    8,
+    11,
+    11
+   ]
+  },
+  "real|SDSS|[4074.5, 4666.1]": {
+   "low": 4075.0271582851333,
+   "high": 4665.538692259107,
+   "max": 4666.063603005597,
+   "rule": [
+    6,
+    6,
+    6
+   ]
+  },
+  "real|SDSS|[3604.0, 7079.3]": {
+   "low": 3604.492341219638,
+   "high": 7078.38378643115,
+   "max": 7079.292011668368,
+   "rule": [
+    29,
+    35,
+    35
+   ]
+  },
+  "real|SDSS|[3809.0, 5295.0]": {
+   "low": 3809.4120966372698,
+   "high": 5294.3963980072,
+   "max": 5294.9908061341575,
+   "rule": [
+    15,
+    15,
+    15
+   ]
+  },
+  "real|SDSS|[3604.0, 4735.0]": {
+   "low": 3604.450877774727,
+   "high": 4734.458271768978,
+   "max": 4734.9838569990825,
+   "rule": [
+    11,
+    11,
+    11
+   ]
+  },
+  "simulated|SDSS|[3604.0, 7079.3]": {
+   "low": 3604.454621030844,
+   "high": 7078.457675798983,
+   "max": 7079.251575690439,
+   "rule": [
+    34,
+    35,
+    35
+   ]
+  },
+  "real|SDSS|[3695.0, 5101.0]": {
+   "low": 3695.416494096895,
+   "high": 5100.420226945413,
+   "max": 5100.995487220595,
+   "rule": [
+    14,
+    14,
+    14
+   ]
+  },
+  "real|SDSS|[3604.0, 4884.0]": {
+   "low": 3604.4476897869163,
+   "high": 4883.410909202292,
+   "max": 4883.952027587778,
+   "rule": [
+    13,
+    13,
+    13
+   ]
+  }
+ }
+}
