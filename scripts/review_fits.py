@@ -4,7 +4,7 @@
         [--compare RUN [RUN ...] --compare-arm ARM]
 
 RUN is any folder that holds fits. A galaxy found in two runs is taken from the run given last. --compare draws a second
-fit of the same galaxy (same last part of the folder name) in blue. Written to --out:
+fit of the same galaxy (same folder name, or else same last part of it) in blue. Written to --out:
     galaxies.csv   one row per galaxy: ages, parameters, chi2, worst band, velocity offset, and the number rules it breaks
     bands.csv      one row per galaxy and band: fluxes in microjansky, residual in sigma and in per cent
     spectra.npz    residual of each galaxy in 5 A bins, rest and observed frame, in per cent and in sigma
@@ -288,7 +288,8 @@ if __name__ == "__main__":
     ap.add_argument("--processes", type=int, default=2)
     a = ap.parse_args()
     fits = find(a.runs, a.arm)
-    other = {k.split("-")[-1]: v for k, v in find(a.compare, a.compare_arm).items()}
+    same = find(a.compare, a.compare_arm)  # the whole name first: the last part of an SDSS name is only the fibre number
+    other = {k.split("-")[-1]: v for k, v in same.items()} | same
     (a.out / "sheets").mkdir(parents=True, exist_ok=True)
     with Pool(a.processes) as pool:
         rows, bands, binned = zip(*pool.imap(measure, fits.values(), chunksize=4))
@@ -309,7 +310,7 @@ if __name__ == "__main__":
         for n, start in enumerate(range(0, len(drawn), a.per_sheet), 1):
             part = drawn.iloc[start:start + a.per_sheet]
             path = a.out / "sheets" / f"{a.name}-{n:03d}.png"
-            jobs.append((path, [(Path(f), other.get(t.split("-")[-1])) for f, t in zip(part.folder, part.target)], start + 1))
+            jobs.append((path, [(Path(f), other.get(t, other.get(t.split("-")[-1]))) for f, t in zip(part.folder, part.target)], start + 1))
             where += [(path.name, start + 1 + i, t) for i, t in enumerate(part.target)]
         pd.DataFrame(where, columns=["sheet", "number", "target"]).to_csv(a.out / "sheets.csv", index=False)
         for _ in pool.imap_unordered(sheet, jobs):

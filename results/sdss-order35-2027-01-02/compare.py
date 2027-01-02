@@ -73,14 +73,14 @@ if __name__ == "__main__":
         floor, rest = np.exp(a["log_f_calib"]), sa["wavelength"] / (1 + z[t])
         m = (sa["mask"] > 0)
         assert np.array_equal(sa["mask"], sb["mask"]) and np.allclose(sa["observed"], sb["observed"]), t
-        x, y = rest[m], np.log(pb / pa)[m]
+        x, y = rest[m], np.log(pb[m] / pa[m])
         rows.append({"target": t, "z": z[t], "universe": Planck18.age(z[t]).value, "pixels": int(m.sum()),
                      **{k + "_10": v for k, v in a.items()}, **{k + "_35": v for k, v in b.items()},
                      "chi2_10": quality(sa, floor), "chi2_35": quality(sb, floor),
                      "curve_rms": 100 * np.std(y - np.polyval(np.polyfit(x, y, 1), x))})
         curves["target"].append(t)
         for k, p in (("p10", pa), ("p35", pb)):
-            curves[k].append(np.interp(REST, rest, np.log(p / np.median(p[m])), np.nan, np.nan))
+            curves[k].append(np.interp(REST, x, np.log(p[m] / np.median(p[m]))))
     d = pd.DataFrame(rows).sort_values("z")
     d.round(5).to_csv(HERE / "pairs.csv", index=False)
     np.savez_compressed(HERE / "curves.npz", rest=REST, **{k: np.array(v) for k, v in curves.items()})
