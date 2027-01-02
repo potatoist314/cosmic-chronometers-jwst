@@ -206,7 +206,7 @@ def real_blocks():
         if COMMON not in keys:
             keys.append(COMMON)
         out.append(f'<h3>{letter}. {s}: {TOTALS[s]["fits"]:,} fits of {TOTALS[s]["galaxies"]:,} galaxies</h3>'
-                   + ('<p>Every row below the first was run with COSMOS2025 photometry only, before the choice of COSMOS2020.</p>' if s == "LEGA-C" else "")
+                   + ('<p>The rows below the first were run before the choice of COSMOS2020. They mix the two catalogues: of the 347 galaxies, 184 have COSMOS2025 photometry and 163 have COSMOS2020.</p>' if s == "LEGA-C" else "")
                    + table([range_row("real", s, k) for k in keys], f"Fits of real {s} galaxies"))
     return "".join(out)
 
@@ -348,7 +348,7 @@ HTML = f"""<!doctype html>
 <ul class="legend">
 {box("main", MAIN["LEGA-C"]["galaxies"], "main fit", sets=("legend",))}
 {example("test", "test of a change")}
-{example("old", "since ruled out: Planck bins, C and N fixed, LEGA‑C with COSMOS2025 photometry")}
+{example("old", "since ruled out: Planck bins, C and N fixed, LEGA‑C runs not on COSMOS2020 alone")}
 {box("test", partial["galaxies"], "the rest set up, never run", partial["galaxies"] / MAIN["JWST"]["galaxies"], ("legend",), partial["galaxies"] + partial["unfinished"])}
 {box("idea", 5, "suggested, not decided")}
 </ul>
