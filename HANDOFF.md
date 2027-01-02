@@ -4,6 +4,8 @@
 
 **Running or rented now: nothing.** No Vast instance, no container in the three Modal profiles, no local fit. The only live process is the wiki publisher (`scripts/publish_wiki.py --watch`), which stays.
 
+**The story in one screen:** `notes/storyline.md` (question, what is shown, the hole, what comes next). Rewrite it there when a result changes it.
+
 ## Where the clocks stand
 
 Age gained per Gyr of cosmic time (1 = Planck), mass weighted, cosmology independent, ± statistical ± systematic.
